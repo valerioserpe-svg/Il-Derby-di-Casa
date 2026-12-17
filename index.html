@@ -539,13 +539,25 @@ alter publication supabase_realtime add table public.derby_state;`;
       }
     }
 
+    const DEFAULT_CFG = {
+      url: 'https://jnxwcjzmfnqkscmlwebk.supabase.co',
+      key: 'sb_publishable_6bMbgeG928oG7g8ylNyxFw_M9E8-hBq',
+      room: 'derby-casa-2627',
+      autosave: true
+    };
+
     function loadLocalConfig() {
       try {
         const raw = localStorage.getItem(LOCAL_CFG_KEY);
-        if (!raw) return { url: '', key: '', room: 'derby-casa-2627', autosave: true };
-        return Object.assign({ url: '', key: '', room: 'derby-casa-2627', autosave: true }, JSON.parse(raw));
+        const stored = raw ? JSON.parse(raw) : {};
+        const cfg = Object.assign({}, DEFAULT_CFG, stored);
+        // Se sul telefono erano salvati valori vuoti, usa quelli predefiniti
+        if (!cfg.url) cfg.url = DEFAULT_CFG.url;
+        if (!cfg.key) cfg.key = DEFAULT_CFG.key;
+        if (!cfg.room) cfg.room = DEFAULT_CFG.room;
+        return cfg;
       } catch (e) {
-        return { url: '', key: '', room: 'derby-casa-2627', autosave: true };
+        return Object.assign({}, DEFAULT_CFG);
       }
     }
 
@@ -579,6 +591,51 @@ alter publication supabase_realtime add table public.derby_state;`;
       }
     }
 
+    let pushInFlight = false;
+    let reconnectTimer = null;
+    let pollTimer = null;
+
+    function mergeWithDefaults(d) {
+      return Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), d);
+    }
+
+    // Applica lo stato remoto SOLO se è diverso da quello locale,
+    // mantenendo il campo che si sta compilando (niente tastiera che si chiude).
+    function applyRemoteState(data) {
+      const next = mergeWithDefaults(data);
+      if (JSON.stringify(next) === JSON.stringify(appState)) return false;
+
+      const ae = document.activeElement;
+      let sel = null;
+      if (ae && ae.tagName === 'INPUT' && (ae.dataset.field || ae.dataset.sc)) {
+        sel = { id: ae.dataset.id, field: ae.dataset.field, sc: ae.dataset.sc, who: ae.dataset.who, s: null, e: null };
+        try { sel.s = ae.selectionStart; sel.e = ae.selectionEnd; } catch (_) {}
+      }
+
+      isApplyingRemote = true;
+      appState = next;
+      saveLocalState();
+      renderAll();
+      isApplyingRemote = false;
+
+      if (sel) {
+        const q = sel.field
+          ? `[data-id="${sel.id}"][data-field="${sel.field}"]`
+          : `[data-sc="${sel.sc}"][data-who="${sel.who}"]`;
+        const el = document.querySelector(q);
+        if (el) {
+          el.focus();
+          try { if (sel.s !== null) el.setSelectionRange(sel.s, sel.e); } catch (_) {}
+        }
+      }
+      return true;
+    }
+
+    function scheduleReconnect() {
+      clearTimeout(reconnectTimer);
+      reconnectTimer = setTimeout(() => initSupabase(false), 4000);
+    }
+
     async function initSupabase(showFeedback = false) {
       if (!sbConfig.url || !sbConfig.key || !window.supabase) {
         setSyncStatus('offline', 'Locale', 'Modalità: Offline / Locale (localStorage)');
@@ -587,41 +644,43 @@ alter publication supabase_realtime add table public.derby_state;`;
       try {
         setSyncStatus('connecting', 'Cloud...', 'Connessione a Supabase in corso...');
         if (realtimeChannel && supabaseClient) {
-          await supabaseClient.removeChannel(realtimeChannel);
+          const old = realtimeChannel;
           realtimeChannel = null;
+          await supabaseClient.removeChannel(old);
         }
         supabaseClient = window.supabase.createClient(sbConfig.url.trim(), sbConfig.key.trim());
 
         await pullFromCloud(false);
 
         const roomCode = (sbConfig.room || 'derby-casa-2627').trim();
-        realtimeChannel = supabaseClient
-          .channel(`derby-sync-${roomCode}`)
-          .on(
-            'postgres_changes',
-            { event: '*', schema: 'public', table: 'derby_state', filter: `room_code=eq.${roomCode}` },
-            payload => {
-              if (payload.new && payload.new.data) {
-                isApplyingRemote = true;
-                appState = Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), payload.new.data);
-                saveLocalState();
-                renderAll();
-                isApplyingRemote = false;
-                setSyncStatus('connected', 'Cloud', `Realtime attivo • Room: ${roomCode}`);
-                showToast('Aggiornato da un altro telefono', 'info');
-              }
+        const ch = supabaseClient.channel(`derby-sync-${roomCode}`);
+        realtimeChannel = ch;
+        ch.on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'derby_state', filter: `room_code=eq.${roomCode}` },
+          payload => {
+            if (!payload.new || !payload.new.data) return;
+            if (autosaveTimer || pushInFlight) return; // modifiche locali in corso
+            if (applyRemoteState(payload.new.data)) {
+              setSyncStatus('connected', 'Cloud', `Realtime attivo • Room: ${roomCode}`);
+              showToast('Aggiornato da un altro telefono', 'info');
             }
-          )
-          .subscribe(status => {
-            if (status === 'SUBSCRIBED') {
-              setSyncStatus('connected', 'Cloud', `Connesso • Room: ${roomCode}`);
-              if (showFeedback) showToast('Supabase connesso in tempo reale!', 'ok');
-            }
-          });
+          }
+        ).subscribe(status => {
+          if (ch !== realtimeChannel) return;
+          if (status === 'SUBSCRIBED') {
+            setSyncStatus('connected', 'Cloud', `Connesso • Room: ${roomCode}`);
+            if (showFeedback) showToast('Supabase connesso in tempo reale!', 'ok');
+          } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+            setSyncStatus('error', 'Riconnetto...', 'Realtime interrotto, riprovo');
+            scheduleReconnect();
+          }
+        });
       } catch (err) {
         console.error(err);
         setSyncStatus('error', 'Errore', 'Errore di connessione Supabase');
         if (showFeedback) showToast('Controlla URL e ANON KEY', 'err');
+        scheduleReconnect();
       }
     }
 
@@ -631,6 +690,7 @@ alter publication supabase_realtime add table public.derby_state;`;
         if (!silent) showToast('Salvato in locale (configura Supabase per Cloud)', 'dark');
         return;
       }
+      pushInFlight = true;
       try {
         const roomCode = (sbConfig.room || 'derby-casa-2627').trim();
         setSyncStatus('syncing', 'Salvo...', `Invio dati • Room: ${roomCode}`);
@@ -644,41 +704,61 @@ alter publication supabase_realtime add table public.derby_state;`;
         console.error(err);
         setSyncStatus('error', 'Errore', 'Impossibile salvare su Supabase');
         if (!silent) showToast('Errore salvataggio Cloud', 'err');
+      } finally {
+        pushInFlight = false;
       }
     }
 
-    async function pullFromCloud(notify = true) {
+    // quiet = lettura periodica in background (nessun toast, nessun lampeggio del badge)
+    async function pullFromCloud(notify = true, quiet = false) {
       if (!supabaseClient || !sbConfig.url || !sbConfig.key) {
         if (notify) showToast('Configura prima le credenziali Supabase', 'dark');
         return;
       }
+      if (quiet && (autosaveTimer || pushInFlight)) return;
       try {
         const roomCode = (sbConfig.room || 'derby-casa-2627').trim();
-        setSyncStatus('syncing', 'Carico...', `Lettura dati • Room: ${roomCode}`);
+        if (!quiet) setSyncStatus('syncing', 'Carico...', `Lettura dati • Room: ${roomCode}`);
         const { data, error } = await supabaseClient
           .from('derby_state')
           .select('data, updated_at')
           .eq('room_code', roomCode)
           .maybeSingle();
         if (error) throw error;
+        if (autosaveTimer || pushInFlight) return; // nel frattempo hai scritto qualcosa
 
         if (data && data.data) {
-          isApplyingRemote = true;
-          appState = Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), data.data);
-          saveLocalState();
-          renderAll();
-          isApplyingRemote = false;
+          const changed = applyRemoteState(data.data);
           setSyncStatus('connected', 'Cloud', `Connesso • Room: ${roomCode}`);
           if (notify) showToast('Dati ricaricati da Cloud!', 'ok');
-        } else {
+          else if (quiet && changed) showToast('Aggiornato da un altro telefono', 'info');
+        } else if (!quiet) {
           await pushToCloud(true);
           if (notify) showToast('Room creata e inizializzata su Cloud!', 'info');
         }
       } catch (err) {
         console.error(err);
-        setSyncStatus('error', 'Errore', 'Errore lettura da Supabase');
-        if (notify) showToast('Impossibile leggere dal Cloud', 'err');
+        if (!quiet) {
+          setSyncStatus('error', 'Errore', 'Errore lettura da Supabase');
+          if (notify) showToast('Impossibile leggere dal Cloud', 'err');
+        }
       }
+    }
+
+    // Rete di sicurezza: rilegge quando l'app torna in primo piano e ogni 8 secondi
+    function startBackgroundSync() {
+      const refresh = () => {
+        if (document.visibilityState !== 'visible' || !supabaseClient) return;
+        pullFromCloud(false, true);
+        if (!realtimeChannel || realtimeChannel.state !== 'joined') scheduleReconnect();
+      };
+      document.addEventListener('visibilitychange', refresh);
+      window.addEventListener('online', refresh);
+      window.addEventListener('focus', refresh);
+      clearInterval(pollTimer);
+      pollTimer = setInterval(() => {
+        if (document.visibilityState === 'visible') pullFromCloud(false, true);
+      }, 8000);
     }
 
     function scheduleSave() {
@@ -687,6 +767,7 @@ alter publication supabase_realtime add table public.derby_state;`;
       if (!sbConfig.autosave || !supabaseClient) return;
       clearTimeout(autosaveTimer);
       autosaveTimer = setTimeout(() => {
+        autosaveTimer = null;
         pushToCloud(true);
       }, 800);
     }
@@ -1052,6 +1133,7 @@ alter publication supabase_realtime add table public.derby_state;`;
 
       renderAll();
       initSupabase(false);
+      startBackgroundSync();
     });
   </script>
 </body>
