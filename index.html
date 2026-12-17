@@ -491,6 +491,13 @@ alter publication supabase_realtime add table public.derby_state;`;
       { key: 'winner', label: '4. Vincitore finale del trofeo', placeholder: 'Squadra vincitrice' }
     ];
 
+    const DEFAULT_CFG = {
+      url: 'https://jnxwcjzmfnqkscmlwebk.supabase.co',
+      key: 'sb_publishable_6bMbgeG928oG7g8ylNyxFw_M9E8-hBq',
+      room: 'derby-casa-2627',
+      autosave: true
+    };
+
     let appState = loadLocalState();
     let sbConfig = loadLocalConfig();
     let supabaseClient = null;
@@ -538,13 +545,6 @@ alter publication supabase_realtime add table public.derby_state;`;
         console.warn('localStorage save failed', e);
       }
     }
-
-    const DEFAULT_CFG = {
-      url: 'https://jnxwcjzmfnqkscmlwebk.supabase.co',
-      key: 'sb_publishable_6bMbgeG928oG7g8ylNyxFw_M9E8-hBq',
-      room: 'derby-casa-2627',
-      autosave: true
-    };
 
     function loadLocalConfig() {
       try {
