@@ -87,6 +87,15 @@
     <!-- Main scrollable views -->
     <main class="flex-1 px-4 pt-4 safe-pb space-y-4">
 
+      <!-- Banner chiusura automatica giornata -->
+      <div id="close-banner" class="hidden rounded-2xl bg-amber-50 border border-amber-200 p-3.5 space-y-2">
+        <p id="close-banner-text" class="text-xs font-semibold text-amber-900"></p>
+        <div class="flex gap-2">
+          <button id="close-now-btn" type="button" class="flex-1 text-[11px] font-bold text-white bg-amber-600 hover:bg-amber-700 px-3 py-2 rounded-xl active:scale-95 transition cursor-pointer">Chiudi ora</button>
+          <button id="close-wait-btn" type="button" class="flex-1 text-[11px] font-bold text-amber-800 bg-white border border-amber-300 px-3 py-2 rounded-xl active:scale-95 transition cursor-pointer">Aspetta</button>
+        </div>
+      </div>
+
       <!-- Tab 1: Classifica -->
       <section id="tab-home" class="tab-panel space-y-4">
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-4">
@@ -145,15 +154,15 @@
         <div class="bg-gradient-to-br from-slate-900 to-slate-800 rounded-2xl p-4 text-white shadow-sm space-y-3">
           <div class="flex items-center justify-between gap-2">
             <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Prossimo Turno</span>
-            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white/10 text-slate-200">Ven 18 Dic 2026 • 18:30</span>
+            <span id="home-next-time" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white/10 text-slate-200">—</span>
           </div>
           <div>
-            <h2 class="text-lg font-extrabold leading-snug">16ª Giornata di Serie A</h2>
-            <p class="text-xs text-slate-300 mt-0.5">Si parte con <strong class="text-white">Frosinone – Lazio</strong> (18:30) e <strong class="text-white">Lecce – Inter</strong> (20:45).</p>
+            <h2 id="home-next-title" class="text-lg font-extrabold leading-snug">16ª Giornata di Serie A</h2>
+            <p id="home-next-desc" class="text-xs text-slate-300 mt-0.5"></p>
           </div>
           <div class="flex gap-2 pt-1">
             <button type="button" onclick="switchTab('schedina')" class="flex-1 bg-valerio-500 hover:bg-valerio-600 active:scale-95 text-white font-bold text-xs py-2.5 px-3 rounded-xl transition cursor-pointer">
-              Apri Schedina 16ª
+              <span id="home-next-btn">Apri Schedina 16ª</span>
             </button>
             <button type="button" onclick="switchTab('supercoppa')" class="flex-1 bg-white/10 hover:bg-white/20 active:scale-95 text-white font-bold text-xs py-2.5 px-3 rounded-xl transition cursor-pointer">
               Supercoppa 22/12
@@ -164,14 +173,14 @@
         <!-- Quick summary tiles -->
         <div class="grid grid-cols-3 gap-2.5">
           <div class="bg-white rounded-2xl p-3 border border-slate-200/80 text-center">
-            <div class="text-[10px] font-bold uppercase text-slate-400">15ª Giornata</div>
-            <div class="text-sm font-extrabold text-valerio-700 mt-0.5">16 – 5</div>
-            <div class="text-[10px] text-slate-500">Valerio • Playlist 24h</div>
+            <div id="tile-last-day" class="text-[10px] font-bold uppercase text-slate-400">—</div>
+            <div id="tile-last-score" class="text-sm font-extrabold text-valerio-700 mt-0.5">—</div>
+            <div id="tile-last-sub" class="text-[10px] text-slate-500 truncate">—</div>
           </div>
           <div class="bg-white rounded-2xl p-3 border border-slate-200/80 text-center">
             <div class="text-[10px] font-bold uppercase text-slate-400">Record Turno</div>
-            <div class="text-sm font-extrabold text-clarissa-700 mt-0.5">22 pt</div>
-            <div class="text-[10px] text-slate-500">3ª • Clarissa</div>
+            <div id="tile-rec-score" class="text-sm font-extrabold text-clarissa-700 mt-0.5">—</div>
+            <div id="tile-rec-sub" class="text-[10px] text-slate-500 truncate">—</div>
           </div>
           <div class="bg-white rounded-2xl p-3 border border-slate-200/80 text-center">
             <div class="text-[10px] font-bold uppercase text-slate-400">Supercoppa</div>
@@ -186,8 +195,8 @@
         <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <div>
-              <h2 class="text-sm font-extrabold text-slate-900">16ª Giornata — Live</h2>
-              <p class="text-[11px] text-slate-500">Valerio precompilato • Clarissa modificabile • Marcatori su esito 1/X/2</p>
+              <h2 id="md-title" class="text-sm font-extrabold text-slate-900">16ª Giornata — Live</h2>
+              <p class="text-[11px] text-slate-500">Pronostici bloccati al fischio d'inizio • Marcatori su esito 1/X/2</p>
             </div>
             <button type="button" onclick="saveStateNow()" class="text-[11px] font-bold text-white bg-clarissa-600 hover:bg-clarissa-700 px-3 py-1.5 rounded-xl transition active:scale-95 cursor-pointer">
               Salva
@@ -210,6 +219,11 @@
             <input id="md16-prize" type="text" placeholder="Decidete insieme la posta della 16ª..."
               class="flex-1 text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-clarissa-500" />
           </div>
+
+          <div class="flex items-center gap-2 pt-1">
+            <button id="close-md-btn" type="button" class="flex-1 text-[11px] font-bold text-white bg-slate-800 hover:bg-slate-900 px-3 py-2 rounded-xl active:scale-95 transition cursor-pointer">Chiudi giornata</button>
+            <button id="undo-close-btn" type="button" class="hidden flex-1 text-[11px] font-bold text-slate-700 bg-slate-100 border border-slate-200 px-3 py-2 rounded-xl active:scale-95 transition cursor-pointer">Annulla ultima chiusura</button>
+          </div>
         </div>
 
         <div id="matches-list" class="space-y-3"></div>
@@ -221,11 +235,11 @@
           <div class="flex items-center justify-between">
             <div>
               <h2 class="text-base font-extrabold text-slate-900">Albo d'Oro</h2>
-              <p class="text-xs text-slate-500">Storico delle 11 giornate concluse (2ª–15ª)</p>
+              <p id="albo-sub" class="text-xs text-slate-500">Storico delle giornate concluse</p>
             </div>
             <div class="text-right">
-              <div class="text-xs font-extrabold text-valerio-700">V: 7V</div>
-              <div class="text-xs font-extrabold text-clarissa-700">C: 4V</div>
+              <div id="albo-v-wins" class="text-xs font-extrabold text-valerio-700">V: 7V</div>
+              <div id="albo-c-wins" class="text-xs font-extrabold text-clarissa-700">C: 4V</div>
             </div>
           </div>
 
@@ -449,6 +463,8 @@ alter publication supabase_realtime add table public.derby_state;`;
         clarissaWins: 4,
         playedDays: 11
       },
+      md: 16,
+      undo: null,
       md16Prize: '',
       md16: [
         { id: 1, time: 'Ven 18/12 18:30', home: 'Frosinone', away: 'Lazio', vh: '1', va: '2', vScorers: 'Calò, Frattesi, Noslin', ch: '', ca: '', cScorers: '', rh: '', ra: '', rScorers: '' },
@@ -859,22 +875,31 @@ alter publication supabase_realtime add table public.derby_state;`;
 
       const gapEl = document.getElementById('home-gap-text');
       if (cTotal > vTotal) {
-        gapEl.innerHTML = `In testa: <strong class="text-clarissa-700">Clarissa +${cTotal - vTotal} pt</strong> • Vittorie di turno: <strong class="text-valerio-700">Valerio 7V–4V</strong>.`;
+        gapEl.innerHTML = `In testa: <strong class="text-clarissa-700">Clarissa +${cTotal - vTotal} pt</strong> • Vittorie di turno: ${winsLead()}.`;
       } else if (vTotal > cTotal) {
-        gapEl.innerHTML = `In testa: <strong class="text-valerio-700">Valerio +${vTotal - cTotal} pt</strong> • Vittorie di turno: <strong class="text-valerio-700">Valerio 7V–4V</strong>.`;
+        gapEl.innerHTML = `In testa: <strong class="text-valerio-700">Valerio +${vTotal - cTotal} pt</strong> • Vittorie di turno: ${winsLead()}.`;
       } else {
-        gapEl.innerHTML = `<strong>Parità assoluta (${vTotal}–${cTotal})!</strong> • Vittorie di turno: <strong class="text-valerio-700">Valerio 7V–4V</strong>.`;
+        gapEl.innerHTML = `<strong>Parità assoluta (${vTotal}–${cTotal})!</strong> • Vittorie di turno: ${winsLead()}.`;
       }
     }
 
     function renderMd16() {
       document.getElementById('md16-prize').value = appState.md16Prize || '';
       const container = document.getElementById('matches-list');
+      if (!appState.md16.length) {
+        renderNewMatchdayForm(container);
+        updateStandingsAndMd16Totals();
+        return;
+      }
       container.innerHTML = appState.md16.map(m => `
         <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80 space-y-2.5">
           <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-2">
             <div class="min-w-0">
-              <div class="text-[10px] font-bold text-slate-400 uppercase">${m.time}</div>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <input data-id="${m.id}" data-field="time" type="text" value="${m.time}" aria-label="Orario partita"
+                  class="text-[10px] font-bold text-slate-400 uppercase bg-transparent w-[7.5rem] focus:outline-none focus:text-slate-700 border-b border-dashed border-transparent focus:border-slate-300" />
+                <span id="m-${m.id}-badge" class="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-500"></span>
+              </div>
               <div class="text-sm font-extrabold text-slate-900 truncate">${m.id}. ${m.home} – ${m.away}</div>
             </div>
             <div class="flex items-center gap-1 shrink-0 bg-slate-900 rounded-xl px-2 py-1">
@@ -936,21 +961,28 @@ alter publication supabase_realtime add table public.derby_state;`;
           if (m) {
             m[field] = e.target.value;
             updateStandingsAndMd16Totals();
+            applyLocks();
+            if (field === 'rh' || field === 'ra' || field === 'rScorers') {
+              closeSnoozed = false;
+              checkAutoClose();
+            }
             scheduleSave();
           }
         });
       });
 
+      applyLocks();
       updateStandingsAndMd16Totals();
     }
 
     function renderAlbo() {
       const container = document.getElementById('albo-list');
       container.innerHTML = appState.albo.map(item => {
-        const isV = item.winner === 'Valerio';
-        const pill = isV
+        const pill = item.winner === 'Valerio'
           ? 'bg-valerio-50 text-valerio-700 border-valerio-100'
-          : 'bg-clarissa-50 text-clarissa-700 border-clarissa-100';
+          : item.winner === 'Clarissa'
+            ? 'bg-clarissa-50 text-clarissa-700 border-clarissa-100'
+            : 'bg-slate-100 text-slate-700 border-slate-200';
         return `
           <div class="py-3 flex items-center justify-between gap-2">
             <div class="min-w-0">
@@ -1047,10 +1079,278 @@ alter publication supabase_realtime add table public.derby_state;`;
       updateSupercoppaTotals();
     }
 
+
+    // ===== Blocco al fischio d'inizio, chiusura giornata, giornata successiva =====
+    const SEASON_START_YEAR = 2026; // stagione 2026/27: da luglio = 2026, fino a giugno = 2027
+    const AUTO_CLOSE_MS = 90000;
+    let closeDeadline = null;
+    let closeTick = null;
+    let closeSnoozed = false;
+    let closeArmTimer = null;
+
+    const $ = id => document.getElementById(id);
+
+    function parseKickoff(str) {
+      const r = /(\d{1,2})\/(\d{1,2})\s+(\d{1,2})[:.](\d{2})/.exec(str || '');
+      if (!r) return null;
+      const day = +r[1], mon = +r[2], hh = +r[3], mm = +r[4];
+      if (mon < 1 || mon > 12 || day < 1 || day > 31 || hh > 23 || mm > 59) return null;
+      const year = mon >= 7 ? SEASON_START_YEAR : SEASON_START_YEAR + 1;
+      return new Date(year, mon - 1, day, hh, mm).getTime();
+    }
+
+    function formatCountdown(ms) {
+      const mins = Math.max(0, Math.floor(ms / 60000));
+      const d = Math.floor(mins / 1440);
+      const h = Math.floor((mins % 1440) / 60);
+      const m = mins % 60;
+      if (d > 0) return `${d}g ${h}h`;
+      if (h > 0) return `${h}h ${m}m`;
+      return `${m}m`;
+    }
+
+    function applyLocks() {
+      const now = Date.now();
+      appState.md16.forEach(m => {
+        const ko = parseKickoff(m.time);
+        const locked = ko !== null && now >= ko;
+        ['vh', 'va', 'vScorers', 'ch', 'ca', 'cScorers'].forEach(f => {
+          const el = document.querySelector(`#matches-list [data-id="${m.id}"][data-field="${f}"]`);
+          if (el) {
+            el.disabled = locked;
+            el.classList.toggle('opacity-50', locked);
+          }
+        });
+        const badge = $(`m-${m.id}-badge`);
+        if (badge) {
+          const hasRes = toInt(m.rh) !== null && toInt(m.ra) !== null;
+          let txt = '';
+          let cls = 'bg-slate-100 text-slate-500';
+          if (hasRes) {
+            txt = '✅ Finita';
+            cls = 'bg-emerald-100 text-emerald-700';
+          } else if (locked) {
+            txt = '🔒 Pronostici chiusi';
+            cls = 'bg-rose-100 text-rose-700';
+          } else if (ko !== null) {
+            txt = `⏳ chiude tra ${formatCountdown(ko - now)}`;
+            cls = 'bg-amber-100 text-amber-800';
+          }
+          badge.textContent = txt;
+          badge.className = `text-[9px] font-bold px-1.5 py-0.5 rounded-full ${cls}`;
+          badge.classList.toggle('hidden', !txt);
+        }
+      });
+    }
+
+    function winsLead() {
+      const b = appState.baseStandings;
+      const v = b.valerioWins, c = b.clarissaWins;
+      if (v > c) return `<strong class="text-valerio-700">Valerio ${v}V–${c}V</strong>`;
+      if (c > v) return `<strong class="text-clarissa-700">Clarissa ${c}V–${v}V</strong>`;
+      return `<strong>${v}V–${c}V</strong>`;
+    }
+
+    function computeMd() {
+      let v = 0, c = 0, any = false, all = appState.md16.length > 0;
+      appState.md16.forEach(m => {
+        const vr = calcMatch(m.vh, m.va, m.vScorers, m.rh, m.ra, m.rScorers);
+        const cr = calcMatch(m.ch, m.ca, m.cScorers, m.rh, m.ra, m.rScorers);
+        if (vr.ready || cr.ready) any = true;
+        v += vr.total;
+        c += cr.total;
+        if (toInt(m.rh) === null || toInt(m.ra) === null) all = false;
+      });
+      return { v, c, any, all };
+    }
+
+    function renderDynamic() {
+      const md = appState.md;
+      const b = appState.baseStandings;
+      $('md-title').textContent = `${md}ª Giornata — Live`;
+      $('md16-prize').placeholder = `Decidete insieme la posta della ${md}ª...`;
+      $('home-played-badge').textContent = `${b.playedDays} giornate giocate`;
+      $('home-v-wins').textContent = `${b.valerioWins} ${b.valerioWins === 1 ? 'Vittoria' : 'Vittorie'}`;
+      $('home-c-wins').textContent = `${b.clarissaWins} ${b.clarissaWins === 1 ? 'Vittoria' : 'Vittorie'}`;
+      $('albo-sub').textContent = `Storico delle ${appState.albo.length} giornate concluse`;
+      $('albo-v-wins').textContent = `V: ${b.valerioWins}V`;
+      $('albo-c-wins').textContent = `C: ${b.clarissaWins}V`;
+      $('home-next-title').textContent = `${md}ª Giornata di Serie A`;
+      $('home-next-btn').textContent = `Apri Schedina ${md}ª`;
+
+      // Prossimo turno
+      const sorted = appState.md16.slice().sort((x, y) => (parseKickoff(x.time) || 0) - (parseKickoff(y.time) || 0));
+      const hhmm = t => ((/(\d{1,2}[:.]\d{2})/.exec(t || '')) || [, ''])[1].replace('.', ':');
+      if (sorted.length) {
+        $('home-next-time').textContent = sorted[0].time;
+        const parts = sorted.slice(0, 2).map(m => `<strong class="text-white">${m.home} – ${m.away}</strong> (${hhmm(m.time)})`);
+        $('home-next-desc').innerHTML = `Si parte con ${parts.join(' e ')}.`;
+      } else {
+        $('home-next-time').textContent = 'Da definire';
+        $('home-next-desc').textContent = 'Partite non ancora inserite: aggiungile dalla Schedina.';
+      }
+
+      // Riquadri riepilogo
+      const last = appState.albo[appState.albo.length - 1];
+      if (last) {
+        const n = (/\d+/.exec(last.day) || [''])[0];
+        $('tile-last-day').textContent = n ? `${n}ª Giornata` : last.day;
+        $('tile-last-score').textContent = last.score.replace('-', ' – ');
+        const col = last.winner === 'Valerio' ? 'text-valerio-700' : last.winner === 'Clarissa' ? 'text-clarissa-700' : 'text-slate-700';
+        $('tile-last-score').className = `text-sm font-extrabold ${col} mt-0.5`;
+        $('tile-last-sub').textContent = `${last.winner} • ${last.prize}`;
+      }
+      let rec = null;
+      appState.albo.forEach(it => {
+        const pts = parseInt(it.score, 10);
+        if (!Number.isNaN(pts) && (!rec || pts > rec.pts)) rec = { pts, it };
+      });
+      if (rec) {
+        const n = (/\d+/.exec(rec.it.day) || [''])[0];
+        $('tile-rec-score').textContent = `${rec.pts} pt`;
+        const col = rec.it.winner === 'Valerio' ? 'text-valerio-700' : rec.it.winner === 'Clarissa' ? 'text-clarissa-700' : 'text-slate-700';
+        $('tile-rec-score').className = `text-sm font-extrabold ${col} mt-0.5`;
+        $('tile-rec-sub').textContent = `${n ? n + 'ª' : rec.it.day} • ${rec.it.winner}`;
+      }
+
+      $('undo-close-btn').classList.toggle('hidden', !appState.undo);
+    }
+
+    function closeMatchday(auto) {
+      if (!appState.md16.length) return;
+      const t = computeMd();
+      appState.undo = JSON.parse(JSON.stringify({
+        md: appState.md,
+        baseStandings: appState.baseStandings,
+        md16: appState.md16,
+        md16Prize: appState.md16Prize,
+        albo: appState.albo
+      }));
+      const b = appState.baseStandings;
+      b.valerioPts += t.v;
+      b.clarissaPts += t.c;
+      b.playedDays += 1;
+      let winner = 'Pareggio';
+      if (t.v > t.c) { winner = 'Valerio'; b.valerioWins += 1; }
+      else if (t.c > t.v) { winner = 'Clarissa'; b.clarissaWins += 1; }
+      const score = t.c > t.v ? `${t.c}-${t.v}` : `${t.v}-${t.c}`;
+      appState.albo.push({ day: 'G' + appState.md, winner, score, prize: (appState.md16Prize || '').trim() || '—' });
+      const closed = appState.md;
+      appState.md += 1;
+      appState.md16 = [];
+      appState.md16Prize = '';
+      closeSnoozed = false;
+      stopCloseTimer();
+      renderAll();
+      scheduleSave();
+      const msg = winner === 'Pareggio'
+        ? `${closed}ª chiusa: pareggio ${score}`
+        : `${closed}ª chiusa: vince ${winner} (${score})`;
+      showToast(auto ? `Chiusura automatica • ${msg}` : msg, 'ok');
+    }
+
+    function undoClose() {
+      const u = appState.undo;
+      if (!u) return;
+      appState.md = u.md;
+      appState.baseStandings = u.baseStandings;
+      appState.md16 = u.md16;
+      appState.md16Prize = u.md16Prize;
+      appState.albo = u.albo;
+      appState.undo = null;
+      closeSnoozed = true; // non richiudere subito da sola
+      stopCloseTimer();
+      renderAll();
+      scheduleSave();
+      showToast('Chiusura annullata', 'info');
+    }
+
+    function stopCloseTimer() {
+      clearInterval(closeTick);
+      closeTick = null;
+      closeDeadline = null;
+      const bn = $('close-banner');
+      if (bn) bn.classList.add('hidden');
+    }
+
+    function updateCloseBanner() {
+      const secs = Math.max(0, Math.ceil((closeDeadline - Date.now()) / 1000));
+      $('close-banner-text').textContent =
+        `Tutte le partite hanno il risultato. Controlla i marcatori reali: la ${appState.md}ª si chiude da sola tra ${secs}s se non cambi nulla.`;
+    }
+
+    function checkAutoClose() {
+      const t = computeMd();
+      if (!t.all) {
+        closeSnoozed = false;
+        stopCloseTimer();
+        return;
+      }
+      if (closeSnoozed) {
+        stopCloseTimer();
+        return;
+      }
+      closeDeadline = Date.now() + AUTO_CLOSE_MS;
+      $('close-banner').classList.remove('hidden');
+      updateCloseBanner();
+      if (!closeTick) {
+        closeTick = setInterval(() => {
+          if (!computeMd().all) { stopCloseTimer(); return; }
+          if (Date.now() >= closeDeadline) closeMatchday(true);
+          else updateCloseBanner();
+        }, 1000);
+      }
+    }
+
+    function parseMatchesText(text) {
+      const re = /^\s*(.*?\d{1,2}\/\d{1,2}\s+\d{1,2}[:.]\d{2})\s*[|;,]?\s*(.+?)\s+[-–—]\s+(.+?)\s*$/;
+      const clean = x => x.replace(/[<>"&]/g, '').trim();
+      const ok = [];
+      let bad = 0;
+      text.split('\n').forEach(line => {
+        if (!line.trim()) return;
+        const r = re.exec(line);
+        if (!r || !clean(r[2]) || !clean(r[3])) { bad += 1; return; }
+        ok.push({
+          time: clean(r[1]).replace(/(\d)\.(\d{2})$/, '$1:$2'),
+          home: clean(r[2]),
+          away: clean(r[3])
+        });
+      });
+      return { ok, bad };
+    }
+
+    function renderNewMatchdayForm(container) {
+      container.innerHTML = `
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
+          <div>
+            <h3 class="text-sm font-extrabold text-slate-900">Inserisci le partite della ${appState.md}ª giornata</h3>
+            <p class="text-[11px] text-slate-500 mt-0.5">Una partita per riga, nel formato <strong>Giorno gg/mm hh:mm | Casa - Ospite</strong></p>
+          </div>
+          <textarea id="new-md-text" rows="7" placeholder="Ven 25/12 18:30 | Milan - Como&#10;Sab 26/12 15:00 | Roma - Juventus"
+            class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-clarissa-500"></textarea>
+          <button id="new-md-btn" type="button" class="w-full text-xs font-bold text-white bg-clarissa-600 hover:bg-clarissa-700 px-3 py-2.5 rounded-xl active:scale-95 transition cursor-pointer">Aggiungi partite</button>
+        </div>`;
+      $('new-md-btn').addEventListener('click', () => {
+        const { ok, bad } = parseMatchesText($('new-md-text').value);
+        if (!ok.length) {
+          showToast(bad ? 'Formato non riconosciuto, controlla le righe' : 'Scrivi almeno una partita', 'err');
+          return;
+        }
+        appState.md16 = ok.map((m, i) => Object.assign({ id: i + 1 }, m,
+          { vh: '', va: '', vScorers: '', ch: '', ca: '', cScorers: '', rh: '', ra: '', rScorers: '' }));
+        renderAll();
+        scheduleSave();
+        showToast(bad ? `${ok.length} partite aggiunte • ${bad} righe ignorate` : `${ok.length} partite aggiunte`, bad ? 'dark' : 'ok');
+      });
+    }
+
     function renderAll() {
+      renderDynamic();
       renderMd16();
       renderAlbo();
       renderSupercoppa();
+      checkAutoClose();
     }
 
     function switchTab(tabId) {
@@ -1130,6 +1430,32 @@ alter publication supabase_realtime add table public.derby_state;`;
 
       document.getElementById('sb-push-btn').addEventListener('click', () => pushToCloud(false));
       document.getElementById('sb-pull-btn').addEventListener('click', () => pullFromCloud(true));
+
+      $('close-md-btn').addEventListener('click', () => {
+        const btn = $('close-md-btn');
+        if (closeArmTimer) {
+          clearTimeout(closeArmTimer);
+          closeArmTimer = null;
+          btn.textContent = 'Chiudi giornata';
+          closeMatchday(false);
+        } else {
+          btn.textContent = 'Sicuro? Tocca di nuovo';
+          closeArmTimer = setTimeout(() => {
+            closeArmTimer = null;
+            btn.textContent = 'Chiudi giornata';
+          }, 4000);
+        }
+      });
+      $('undo-close-btn').addEventListener('click', undoClose);
+      $('close-now-btn').addEventListener('click', () => closeMatchday(true));
+      $('close-wait-btn').addEventListener('click', () => {
+        closeSnoozed = true;
+        stopCloseTimer();
+      });
+      setInterval(applyLocks, 30000);
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') applyLocks();
+      });
 
       renderAll();
       initSupabase(false);
