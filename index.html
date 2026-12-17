@@ -3,6 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0c4a6e" />
+  <meta name="description" content="Il Derby di Casa: la sfida privata di pronostici tra Valerio e Clarissa." />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
   <title>Il Derby di Casa — Serie A 2026/27 • Valerio vs Clarissa</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -60,7 +64,7 @@
   <!-- Access gate: the app remains hidden until the server validates the session -->
   <div id="login-screen" class="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950 px-5 py-8">
     <form id="login-form" class="w-full max-w-sm rounded-3xl bg-white p-6 shadow-2xl space-y-4">
-      <div class="mx-auto w-14 h-14 rounded-2xl bg-gradient-to-br from-clarissa-700 to-teal-600 flex items-center justify-center text-white text-lg font-extrabold">DC</div>
+      <img src="./icon-192.png" alt="Logo Il Derby di Casa" class="mx-auto w-20 h-20 rounded-2xl object-cover shadow-sm border border-slate-200" />
       <div class="text-center space-y-1">
         <h1 class="text-xl font-extrabold text-slate-900">Il Derby di Casa</h1>
         <p class="text-sm text-slate-500">Inserisci il codice condiviso per entrare.</p>
@@ -83,11 +87,9 @@
   <div id="app-shell" class="hidden w-full max-w-md md:max-w-2xl mx-auto bg-slate-50 min-h-screen flex flex-col shadow-xl relative">
 
     <!-- Header -->
-    <header class="sticky top-0 z-30 bg-gradient-to-r from-clarissa-700 via-clarissa-600 to-teal-600 text-white shadow-md px-4 py-3 flex items-center justify-between gap-2">
+    <header class="sticky top-0 z-30 bg-gradient-to-r from-slate-900 via-sky-900 to-sky-700 text-white shadow-md px-4 py-3 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center text-white font-extrabold text-sm shadow-sm shrink-0">
-          DC
-        </div>
+        <img src="./icon-192.png" alt="Logo Il Derby di Casa" class="w-10 h-10 rounded-xl object-cover border border-white/40 shadow-sm shrink-0 bg-white" />
         <div class="min-w-0">
           <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white truncate leading-tight">Il Derby di Casa</h1>
           <p class="text-[11px] font-medium text-sky-100 truncate">Serie A 2026/27 • Valerio vs Clarissa</p>
@@ -216,7 +218,7 @@
           <div class="flex items-center justify-between gap-2">
             <div>
               <h2 id="md-title" class="text-sm font-extrabold text-slate-900">16ª Giornata — Live</h2>
-              <p class="text-[11px] text-slate-500">Pronostici bloccati al fischio d'inizio • Marcatori su esito 1/X/2</p>
+              <p class="text-[11px] text-slate-500">Pronostici bloccati al calcio d'inizio • Punti e bonus calcolati automaticamente</p>
             </div>
             <button type="button" onclick="saveStateNow()" class="text-[11px] font-bold text-white bg-clarissa-600 hover:bg-clarissa-700 px-3 py-1.5 rounded-xl transition active:scale-95 cursor-pointer">
               Salva
@@ -436,9 +438,9 @@
         <button id="sb-connect-btn" type="button" class="bg-clarissa-600 hover:bg-clarissa-700 text-white font-bold text-xs py-2.5 rounded-xl transition active:scale-95 cursor-pointer">
           Salva & Connetti
         </button>
-        <button id="sb-copy-sql-btn" type="button" class="bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs py-2.5 rounded-xl transition active:scale-95 cursor-pointer">
-          Copia SQL tabella
-        </button>
+        <div class="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2.5 text-[10px] leading-relaxed text-slate-500 col-span-2">
+          La configurazione e i permessi del database sono gestiti in modo protetto su Supabase.
+        </div>
       </div>
 
       <div class="grid grid-cols-2 gap-2 pt-1 border-t border-slate-100">
@@ -456,23 +458,7 @@
     const LOCAL_STATE_KEY = 'derby_di_casa_state_v3';
     const LOCAL_CFG_KEY = 'derby_di_casa_sb_cfg_v1';
 
-    const SUPABASE_SQL = `create table if not exists public.derby_state (
-  room_code text primary key,
-  data jsonb not null default '{}'::jsonb,
-  updated_at timestamptz not null default now()
-);
 
-alter table public.derby_state enable row level security;
-
-drop policy if exists "derby_state_all" on public.derby_state;
-create policy "derby_state_all"
-  on public.derby_state
-  for all
-  to anon, authenticated
-  using (true)
-  with check (true);
-
-alter publication supabase_realtime add table public.derby_state;`;
 
     // Default initial state: Clarissa leads 116-115 across 11 played matchdays, Valerio 7-4 wins, MD15 won by Valerio 16-5 (Playlist 24h no veto)
     const DEFAULT_STATE = {
@@ -764,6 +750,7 @@ alter publication supabase_realtime add table public.derby_state;`;
         console.error(err);
         setSyncStatus('error', 'Errore', 'Impossibile salvare su Cloud');
         if (!silent) showToast(err.message || 'Errore salvataggio Cloud', 'err');
+        if (err.status === 423 || err.status === 409) setTimeout(() => pullFromCloud(false), 150);
         return false;
       } finally {
         pushInFlight = false;
@@ -1173,14 +1160,15 @@ alter publication supabase_realtime add table public.derby_state;`;
       return new Date(year, mon - 1, day, hh, mm).getTime();
     }
 
-    function formatCountdown(ms) {
-      const mins = Math.max(0, Math.floor(ms / 60000));
-      const d = Math.floor(mins / 1440);
-      const h = Math.floor((mins % 1440) / 60);
-      const m = mins % 60;
-      if (d > 0) return `${d}g ${h}h`;
-      if (h > 0) return `${h}h ${m}m`;
-      return `${m}m`;
+    function formatKickoffLabel(str) {
+      const match = /(\d{1,2})\/(\d{1,2})\s+(\d{1,2})[:.](\d{2})/.exec(str || '');
+      if (!match) return str || 'Orario da definire';
+      const day = String(match[1]).padStart(2, '0');
+      const month = String(match[2]).padStart(2, '0');
+      const hour = String(match[3]).padStart(2, '0');
+      const minute = match[4];
+      const weekday = (str.match(/^\s*([A-Za-zÀ-ÿ]+)/) || [,''])[1];
+      return `${weekday ? weekday + ' ' : ''}${day}/${month} • ${hour}:${minute}`;
     }
 
     function applyLocks() {
@@ -1188,7 +1176,7 @@ alter publication supabase_realtime add table public.derby_state;`;
       appState.md16.forEach(m => {
         const ko = parseKickoff(m.time);
         const locked = ko !== null && now >= ko;
-        ['vh', 'va', 'vScorers', 'ch', 'ca', 'cScorers'].forEach(f => {
+        ['time', 'vh', 'va', 'vScorers', 'ch', 'ca', 'cScorers'].forEach(f => {
           const el = document.querySelector(`#matches-list [data-id="${m.id}"][data-field="${f}"]`);
           if (el) {
             el.disabled = locked;
@@ -1201,14 +1189,16 @@ alter publication supabase_realtime add table public.derby_state;`;
           let txt = '';
           let cls = 'bg-slate-100 text-slate-500';
           if (hasRes) {
-            txt = '✅ Finita';
+            txt = 'Terminata';
             cls = 'bg-emerald-100 text-emerald-700';
           } else if (locked) {
-            txt = '🔒 Pronostici chiusi';
+            txt = 'In corso';
             cls = 'bg-rose-100 text-rose-700';
           } else if (ko !== null) {
-            txt = `⏳ chiude tra ${formatCountdown(ko - now)}`;
+            txt = `In programma • ${formatKickoffLabel(m.time)}`;
             cls = 'bg-amber-100 text-amber-800';
+          } else {
+            txt = 'Orario da definire';
           }
           badge.textContent = txt;
           badge.className = `text-[9px] font-bold px-1.5 py-0.5 rounded-full ${cls}`;
@@ -1256,7 +1246,7 @@ alter publication supabase_realtime add table public.derby_state;`;
       const sorted = appState.md16.slice().sort((x, y) => (parseKickoff(x.time) || 0) - (parseKickoff(y.time) || 0));
       const hhmm = t => ((/(\d{1,2}[:.]\d{2})/.exec(t || '')) || [, ''])[1].replace('.', ':');
       if (sorted.length) {
-        $('home-next-time').textContent = sorted[0].time;
+        $('home-next-time').textContent = formatKickoffLabel(sorted[0].time);
         const parts = sorted.slice(0, 2).map(m => `<strong class="text-white">${m.home} – ${m.away}</strong> (${hhmm(m.time)})`);
         $('home-next-desc').innerHTML = `Si parte con ${parts.join(' e ')}.`;
       } else {
@@ -1498,10 +1488,6 @@ alter publication supabase_realtime add table public.derby_state;`;
         initSupabase(true);
       });
 
-      document.getElementById('sb-copy-sql-btn').addEventListener('click', () => {
-        copyTextFallback(SUPABASE_SQL);
-      });
-
       document.getElementById('sb-push-btn').addEventListener('click', () => pushToCloud(false));
       document.getElementById('sb-pull-btn').addEventListener('click', () => pullFromCloud(true));
 
@@ -1561,6 +1547,13 @@ alter publication supabase_realtime add table public.derby_state;`;
       });
 
       bootApp();
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./service-worker.js', { scope: './' })
+            .catch(err => console.warn('PWA service worker non registrato:', err));
+        });
+      }
     });
   </script>
 </body>
