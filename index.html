@@ -10,8 +10,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <!-- Supabase JS v2 CDN -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -59,8 +57,30 @@
     </div>
   </div>
 
+  <!-- Access gate: the app remains hidden until the server validates the session -->
+  <div id="login-screen" class="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950 px-5 py-8">
+    <form id="login-form" class="w-full max-w-sm rounded-3xl bg-white p-6 shadow-2xl space-y-4">
+      <div class="mx-auto w-14 h-14 rounded-2xl bg-gradient-to-br from-clarissa-700 to-teal-600 flex items-center justify-center text-white text-lg font-extrabold">DC</div>
+      <div class="text-center space-y-1">
+        <h1 class="text-xl font-extrabold text-slate-900">Il Derby di Casa</h1>
+        <p class="text-sm text-slate-500">Inserisci il codice condiviso per entrare.</p>
+      </div>
+      <div class="space-y-1.5">
+        <label for="access-code" class="block text-xs font-bold text-slate-700">Codice di accesso</label>
+        <input id="access-code" type="password" autocomplete="current-password" required
+          class="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-clarissa-500"
+          placeholder="Codice condiviso" />
+      </div>
+      <p id="login-message" class="hidden text-xs font-semibold text-rose-600" role="alert"></p>
+      <button id="login-submit" type="submit" class="w-full rounded-xl bg-clarissa-600 px-4 py-3 text-sm font-bold text-white hover:bg-clarissa-700 active:scale-[0.99] transition">
+        Entra nel Derby
+      </button>
+      <p class="text-center text-[10px] leading-relaxed text-slate-400">Accesso riservato. La sessione dura fino a 12 ore.</p>
+    </form>
+  </div>
+
   <!-- Main mobile-first app container -->
-  <div class="w-full max-w-md md:max-w-2xl mx-auto bg-slate-50 min-h-screen flex flex-col shadow-xl relative">
+  <div id="app-shell" class="hidden w-full max-w-md md:max-w-2xl mx-auto bg-slate-50 min-h-screen flex flex-col shadow-xl relative">
 
     <!-- Header -->
     <header class="sticky top-0 z-30 bg-gradient-to-r from-clarissa-700 via-clarissa-600 to-teal-600 text-white shadow-md px-4 py-3 flex items-center justify-between gap-2">
@@ -516,8 +536,9 @@ alter publication supabase_realtime add table public.derby_state;`;
 
     let appState = loadLocalState();
     let sbConfig = loadLocalConfig();
-    let supabaseClient = null;
-    let realtimeChannel = null;
+    const SESSION_STORAGE_KEY = 'derby_di_casa_session_v1';
+    let sessionToken = sessionStorage.getItem(SESSION_STORAGE_KEY) || '';
+    let appStarted = false;
     let autosaveTimer = null;
     let isApplyingRemote = false;
 
@@ -608,8 +629,8 @@ alter publication supabase_realtime add table public.derby_state;`;
     }
 
     let pushInFlight = false;
-    let reconnectTimer = null;
     let pollTimer = null;
+    let backgroundSyncStarted = false;
 
     function mergeWithDefaults(d) {
       return Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), d);
@@ -647,140 +668,193 @@ alter publication supabase_realtime add table public.derby_state;`;
       return true;
     }
 
-    function scheduleReconnect() {
-      clearTimeout(reconnectTimer);
-      reconnectTimer = setTimeout(() => initSupabase(false), 4000);
+    function setLoginMessage(message, isError = true) {
+      const el = document.getElementById('login-message');
+      if (!el) return;
+      el.textContent = message || '';
+      el.classList.toggle('hidden', !message);
+      el.classList.toggle('text-rose-600', isError);
+      el.classList.toggle('text-slate-500', !isError);
+    }
+
+    function lockApp(message = 'La sessione è scaduta. Inserisci nuovamente il codice.') {
+      sessionToken = '';
+      sessionStorage.removeItem(SESSION_STORAGE_KEY);
+      appStarted = false;
+      clearTimeout(autosaveTimer);
+      autosaveTimer = null;
+      clearInterval(pollTimer);
+      const shell = document.getElementById('app-shell');
+      const login = document.getElementById('login-screen');
+      if (shell) shell.classList.add('hidden');
+      if (login) login.classList.remove('hidden');
+      setLoginMessage(message);
+      const input = document.getElementById('access-code');
+      if (input) input.value = '';
+    }
+
+    async function callDerbyAuth(action, payload = {}) {
+      if (!sbConfig.url || !sbConfig.key) {
+        throw new Error('Configurazione Supabase mancante.');
+      }
+
+      const endpoint = `${sbConfig.url.replace(/\/+$/, '')}/functions/v1/derby-auth`;
+      const headers = {
+        'Content-Type': 'application/json',
+        'apikey': sbConfig.key
+      };
+      if (action !== 'login' && sessionToken) {
+        headers.Authorization = `Bearer ${sessionToken}`;
+      }
+
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          action,
+          room_code: (sbConfig.room || 'derby-casa-2627').trim(),
+          ...payload
+        })
+      });
+
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        const error = new Error(result.error || `Errore server (${response.status})`);
+        error.status = response.status;
+        if (response.status === 401 && action !== 'login') {
+          lockApp('La sessione è scaduta o non è valida. Inserisci nuovamente il codice.');
+        }
+        throw error;
+      }
+      return result;
     }
 
     async function initSupabase(showFeedback = false) {
-      if (!sbConfig.url || !sbConfig.key || !window.supabase) {
-        setSyncStatus('offline', 'Locale', 'Modalità: Offline / Locale (localStorage)');
-        return;
-      }
+      if (!sessionToken) return false;
       try {
-        setSyncStatus('connecting', 'Cloud...', 'Connessione a Supabase in corso...');
-        if (realtimeChannel && supabaseClient) {
-          const old = realtimeChannel;
-          realtimeChannel = null;
-          await supabaseClient.removeChannel(old);
-        }
-        supabaseClient = window.supabase.createClient(sbConfig.url.trim(), sbConfig.key.trim());
-
-        await pullFromCloud(false);
-
+        setSyncStatus('connecting', 'Cloud...', 'Verifico la sessione e carico i dati...');
+        const ok = await pullFromCloud(false);
+        if (!ok) return false;
         const roomCode = (sbConfig.room || 'derby-casa-2627').trim();
-        const ch = supabaseClient.channel(`derby-sync-${roomCode}`);
-        realtimeChannel = ch;
-        ch.on(
-          'postgres_changes',
-          { event: '*', schema: 'public', table: 'derby_state', filter: `room_code=eq.${roomCode}` },
-          payload => {
-            if (!payload.new || !payload.new.data) return;
-            if (autosaveTimer || pushInFlight) return; // modifiche locali in corso
-            if (applyRemoteState(payload.new.data)) {
-              setSyncStatus('connected', 'Cloud', `Realtime attivo • Room: ${roomCode}`);
-              showToast('Aggiornato da un altro telefono', 'info');
-            }
-          }
-        ).subscribe(status => {
-          if (ch !== realtimeChannel) return;
-          if (status === 'SUBSCRIBED') {
-            setSyncStatus('connected', 'Cloud', `Connesso • Room: ${roomCode}`);
-            if (showFeedback) showToast('Supabase connesso in tempo reale!', 'ok');
-          } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
-            setSyncStatus('error', 'Riconnetto...', 'Realtime interrotto, riprovo');
-            scheduleReconnect();
-          }
-        });
+        setSyncStatus('connected', 'Cloud', `Connesso • Room: ${roomCode}`);
+        if (showFeedback) showToast('Accesso e connessione completati!', 'ok');
+        return true;
       } catch (err) {
         console.error(err);
-        setSyncStatus('error', 'Errore', 'Errore di connessione Supabase');
-        if (showFeedback) showToast('Controlla URL e ANON KEY', 'err');
-        scheduleReconnect();
+        setSyncStatus('error', 'Errore', 'Connessione protetta non disponibile');
+        return false;
       }
     }
 
     async function pushToCloud(silent = false) {
       saveLocalState();
-      if (!supabaseClient || !sbConfig.url || !sbConfig.key) {
-        if (!silent) showToast('Salvato in locale (configura Supabase per Cloud)', 'dark');
-        return;
+      if (!sessionToken) {
+        if (!silent) showToast('Accedi per salvare su Cloud', 'dark');
+        return false;
       }
       pushInFlight = true;
       try {
         const roomCode = (sbConfig.room || 'derby-casa-2627').trim();
         setSyncStatus('syncing', 'Salvo...', `Invio dati • Room: ${roomCode}`);
-        const { error } = await supabaseClient
-          .from('derby_state')
-          .upsert({ room_code: roomCode, data: appState, updated_at: new Date().toISOString() }, { onConflict: 'room_code' });
-        if (error) throw error;
+        await callDerbyAuth('save', { data: appState });
         setSyncStatus('connected', 'Cloud', `Connesso • Room: ${roomCode}`);
         if (!silent) showToast('Salvato su Cloud!', 'ok');
+        return true;
       } catch (err) {
         console.error(err);
-        setSyncStatus('error', 'Errore', 'Impossibile salvare su Supabase');
-        if (!silent) showToast('Errore salvataggio Cloud', 'err');
+        setSyncStatus('error', 'Errore', 'Impossibile salvare su Cloud');
+        if (!silent) showToast(err.message || 'Errore salvataggio Cloud', 'err');
+        return false;
       } finally {
         pushInFlight = false;
       }
     }
 
-    // quiet = lettura periodica in background (nessun toast, nessun lampeggio del badge)
+    // Lettura protetta: nessuna query diretta alla tabella dal browser.
     async function pullFromCloud(notify = true, quiet = false) {
-      if (!supabaseClient || !sbConfig.url || !sbConfig.key) {
-        if (notify) showToast('Configura prima le credenziali Supabase', 'dark');
-        return;
+      if (!sessionToken) {
+        if (notify) showToast('Accedi prima di caricare i dati', 'dark');
+        return false;
       }
-      if (quiet && (autosaveTimer || pushInFlight)) return;
+      if (quiet && (autosaveTimer || pushInFlight)) return true;
       try {
         const roomCode = (sbConfig.room || 'derby-casa-2627').trim();
         if (!quiet) setSyncStatus('syncing', 'Carico...', `Lettura dati • Room: ${roomCode}`);
-        const { data, error } = await supabaseClient
-          .from('derby_state')
-          .select('data, updated_at')
-          .eq('room_code', roomCode)
-          .maybeSingle();
-        if (error) throw error;
-        if (autosaveTimer || pushInFlight) return; // nel frattempo hai scritto qualcosa
+        const result = await callDerbyAuth('get');
+        if (autosaveTimer || pushInFlight) return true;
 
-        if (data && data.data) {
-          const changed = applyRemoteState(data.data);
+        if (result.data && result.data.data) {
+          const changed = applyRemoteState(result.data.data);
           setSyncStatus('connected', 'Cloud', `Connesso • Room: ${roomCode}`);
           if (notify) showToast('Dati ricaricati da Cloud!', 'ok');
           else if (quiet && changed) showToast('Aggiornato da un altro telefono', 'info');
-        } else if (!quiet) {
-          await pushToCloud(true);
+        } else {
+          const saved = await pushToCloud(true);
+          if (!saved) return false;
           if (notify) showToast('Room creata e inizializzata su Cloud!', 'info');
         }
+        return true;
       } catch (err) {
         console.error(err);
         if (!quiet) {
-          setSyncStatus('error', 'Errore', 'Errore lettura da Supabase');
-          if (notify) showToast('Impossibile leggere dal Cloud', 'err');
+          setSyncStatus('error', 'Errore', 'Errore lettura dal Cloud');
+          if (notify) showToast(err.message || 'Impossibile leggere dal Cloud', 'err');
         }
+        return false;
       }
     }
 
-    // Rete di sicurezza: rilegge quando l'app torna in primo piano e ogni 8 secondi
+    // Polling protetto ogni 8 secondi: sostituisce la vecchia sottoscrizione Realtime.
     function startBackgroundSync() {
       const refresh = () => {
-        if (document.visibilityState !== 'visible' || !supabaseClient) return;
+        if (document.visibilityState !== 'visible' || !sessionToken || !appStarted) return;
         pullFromCloud(false, true);
-        if (!realtimeChannel || realtimeChannel.state !== 'joined') scheduleReconnect();
       };
-      document.addEventListener('visibilitychange', refresh);
-      window.addEventListener('online', refresh);
-      window.addEventListener('focus', refresh);
+      if (!backgroundSyncStarted) {
+        document.addEventListener('visibilitychange', refresh);
+        window.addEventListener('online', refresh);
+        window.addEventListener('focus', refresh);
+        backgroundSyncStarted = true;
+      }
       clearInterval(pollTimer);
       pollTimer = setInterval(() => {
-        if (document.visibilityState === 'visible') pullFromCloud(false, true);
+        if (document.visibilityState === 'visible' && sessionToken && appStarted) {
+          pullFromCloud(false, true);
+        }
       }, 8000);
+    }
+
+    function startAuthenticatedApp() {
+      if (appStarted) return;
+      appStarted = true;
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+      setLoginMessage('');
+      renderAll();
+      startBackgroundSync();
+    }
+
+    async function bootApp() {
+      const loginScreen = document.getElementById('login-screen');
+      loginScreen.classList.remove('hidden');
+      if (!sessionToken) {
+        setLoginMessage('');
+        return;
+      }
+      setLoginMessage('Verifica della sessione in corso...', false);
+      const valid = await initSupabase(false);
+      if (valid) {
+        startAuthenticatedApp();
+      } else if (sessionToken) {
+        // Un errore di rete non equivale a una sessione valida: resta sulla schermata di accesso.
+        setLoginMessage('Non riesco a verificare la sessione. Controlla la connessione e accedi di nuovo.');
+      }
     }
 
     function scheduleSave() {
       saveLocalState();
       if (isApplyingRemote) return;
-      if (!sbConfig.autosave || !supabaseClient) return;
+      if (!sbConfig.autosave || !sessionToken) return;
       clearTimeout(autosaveTimer);
       autosaveTimer = setTimeout(() => {
         autosaveTimer = null;
@@ -1452,14 +1526,41 @@ alter publication supabase_realtime add table public.derby_state;`;
         closeSnoozed = true;
         stopCloseTimer();
       });
-      setInterval(applyLocks, 30000);
-      document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible') applyLocks();
+      document.getElementById('login-form').addEventListener('submit', async e => {
+        e.preventDefault();
+        const button = document.getElementById('login-submit');
+        const code = document.getElementById('access-code').value;
+        button.disabled = true;
+        button.textContent = 'Verifico...';
+        setLoginMessage('');
+        try {
+          const result = await callDerbyAuth('login', { code });
+          if (!result.token) throw new Error('Il server non ha restituito una sessione valida.');
+          sessionToken = result.token;
+          sessionStorage.setItem(SESSION_STORAGE_KEY, sessionToken);
+          document.getElementById('access-code').value = '';
+          const valid = await initSupabase(true);
+          if (!valid) {
+            sessionToken = '';
+            sessionStorage.removeItem(SESSION_STORAGE_KEY);
+            throw new Error('Accesso verificato, ma non riesco a caricare i dati dal Cloud. Riprova.');
+          }
+          startAuthenticatedApp();
+        } catch (err) {
+          console.error(err);
+          setLoginMessage(err.message || 'Codice non valido o server non raggiungibile.');
+        } finally {
+          button.disabled = false;
+          button.textContent = 'Entra nel Derby';
+        }
       });
 
-      renderAll();
-      initSupabase(false);
-      startBackgroundSync();
+      setInterval(() => { if (appStarted) applyLocks(); }, 30000);
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && appStarted) applyLocks();
+      });
+
+      bootApp();
     });
   </script>
 </body>
