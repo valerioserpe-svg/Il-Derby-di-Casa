@@ -316,11 +316,19 @@
           </div>
 
           <div class="space-y-2">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Punteggio Base (non cumulabile)</h3>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Punteggio base per singola partita</h3>
+            <p class="text-[11px] text-slate-500 leading-relaxed">Per ogni partita si assegna soltanto il punteggio base più alto raggiunto. I punti delle diverse partite si sommano.</p>
             <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
               <div>
-                <div class="text-xs font-bold text-slate-900">Risultato Esatto</div>
-                <div class="text-[11px] text-slate-500">Punteggio finale identico a quello reale</div>
+                <div class="text-xs font-bold text-slate-900">Pareggio esatto</div>
+                <div class="text-[11px] text-slate-500">Risultato finale identico e con esito X</div>
+              </div>
+              <span class="text-sm font-extrabold px-2.5 py-1 rounded-lg bg-valerio-500 text-white">6 pt</span>
+            </div>
+            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <div>
+                <div class="text-xs font-bold text-slate-900">Vittoria con risultato esatto</div>
+                <div class="text-[11px] text-slate-500">Risultato finale identico e con esito 1 o 2</div>
               </div>
               <span class="text-sm font-extrabold px-2.5 py-1 rounded-lg bg-valerio-500 text-white">5 pt</span>
             </div>
@@ -337,6 +345,13 @@
                 <div class="text-[11px] text-slate-500">Segno della gara corretto senza scarto né risultato</div>
               </div>
               <span class="text-sm font-extrabold px-2.5 py-1 rounded-lg bg-slate-700 text-white">1 pt</span>
+            </div>
+            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <div>
+                <div class="text-xs font-bold text-slate-900">Esito (1/X/2) errato</div>
+                <div class="text-[11px] text-slate-500">Nessun punto assegnato e nessuna penalità</div>
+              </div>
+              <span class="text-sm font-extrabold px-2.5 py-1 rounded-lg bg-slate-700 text-white">0 pt</span>
             </div>
           </div>
 
@@ -883,7 +898,8 @@
       let base = 0;
       let bonus = 0;
 
-      if (ph === rh && pa === ra) base = 5;
+      // Fasce alternative per singola partita: pareggio esatto 6; vittoria esatta 5.
+      if (ph === rh && pa === ra) base = (rOut === 'X' ? 6 : 5);
       else if (pOut === rOut && (ph - pa) === (rh - ra)) base = 3;
       else if (pOut === rOut) base = 1;
 
