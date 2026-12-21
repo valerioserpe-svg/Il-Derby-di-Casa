@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0c4a6e" />
   <meta name="description" content="Il Derby di Casa: pronostici sportivi, sfide e classifica della Serie A 2026/27." />
   <link rel="manifest" href="./manifest.json" />
@@ -10,7 +10,7 @@
   <title>Il Derby di Casa — Serie A 2026/27</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter -->
+  <!-- Tipografia: Barlow per i titoli, Inter per testi e dati -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
@@ -133,7 +133,7 @@
     .rules-score-row:nth-of-type(4):before{background:#1299d0}
     .rules-score-row:nth-of-type(5):before,.rules-score-row:nth-of-type(6):before{background:#64748b}
     @media(max-width:390px){.cup-crest{width:72px;height:72px;border-radius:18px}.sc-row{grid-template-columns:70px minmax(0,1fr);gap:6px}.sc-options{gap:4px}.sc-choice{font-size:10px;padding:7px 3px}.rules-score-row{gap:9px;padding:12px}.rules-score-value{flex-basis:52px;min-width:52px;min-height:42px;font-size:14px}.rules-score-title{font-size:12px}.rules-score-description{font-size:10.5px}}
-  
+
     /* Derby visual refresh: editorial sport, light typography, calm surfaces */
     :root {
       color-scheme: light;
@@ -199,7 +199,7 @@
     @media (prefers-reduced-motion: reduce) {
       #app-shell *, #app-shell *::before, #app-shell *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
     }
-  
+
     /* Tipografia Derby: Barlow per gerarchia e Inter per lettura/dati */
     #app-shell h1, #app-shell h2, #app-shell h3,
     #login-screen h1,
@@ -755,7 +755,6 @@
   <script>
     const LOCAL_STATE_KEY = 'derby_di_casa_test_state_v1';
     const LOCAL_CFG_KEY = 'derby_di_casa_test_sb_cfg_v1';
-
 
 
     // Default initial state: Clarissa leads 116-115 across 11 played matchdays, Valerio 7-4 wins, MD15 won by Valerio 16-5 (Playlist 24h no veto)
