@@ -103,9 +103,11 @@ const DerbySync = (() => {
 
     get draftKey() { return 'derby_draft_v1:' + JSON.stringify([this.cfg.url, this.cfg.room]); }
 
-    async call(action, payload = {}) {
+    async call(action, payload = {}, tokenOverride = undefined) {
       const headers = { 'Content-Type': 'application/json', apikey: this.cfg.key };
-      if (action !== 'login') headers.Authorization = 'Bearer ' + this.token;
+      const publicActions = ['login', 'participant_login', 'admin_login'];
+      const bearer = tokenOverride === undefined ? this.token : tokenOverride;
+      if (!publicActions.includes(action) && bearer) headers.Authorization = 'Bearer ' + bearer;
       const controller = new AbortController();
       this.request = controller;
       const timer = setTimeout(() => controller.abort(), 15000);
@@ -127,7 +129,7 @@ const DerbySync = (() => {
       let result;
       try { result = JSON.parse(body); } catch { /* Errore HTTP o risposta non JSON. */ }
       if (!response.ok || result?.error || result?.success === false || result?.ok === false) {
-        const message = response.status === 401 && action === 'login' ? 'Codice non valido. Riprova.' :
+        const message = response.status === 401 && ['login', 'participant_login', 'admin_login'].includes(action) ? 'Codice non valido. Riprova.' :
           result?.error || 'Errore del server (' + response.status + ').';
         throw Object.assign(new Error(message), { status: response.status });
       }
@@ -140,6 +142,34 @@ const DerbySync = (() => {
         return R.validateState(result.data?.data);
       }
       return result;
+    }
+
+    async participantLogin(participant, code) {
+      if (!['v', 'c'].includes(participant) || !code) throw new Error('Seleziona il partecipante e inserisci il codice personale.');
+      const result = await this.call('participant_login', { participant, code });
+      if (typeof result.token !== 'string' || result.participant !== participant) throw new Error('Autenticazione personale non valida.');
+      storage.write('sessionStorage', 'derby_participant_' + participant, result.token);
+      return result;
+    }
+
+    async adminLogin(code) {
+      if (!code) throw new Error('Inserisci il codice amministratore.');
+      const result = await this.call('admin_login', { code });
+      if (typeof result.token !== 'string') throw new Error('Autenticazione amministratore non valida.');
+      storage.write('sessionStorage', 'derby_admin_session', result.token);
+      return result;
+    }
+
+    async useVolante(participant, matchId, pick) {
+      const token = storage.read('sessionStorage', 'derby_participant_' + participant);
+      if (!token) throw new Error('Prima autentica il partecipante con il suo codice personale.');
+      return this.call('use_volante', { participant, match_id: matchId, pick }, token);
+    }
+
+    async adminCorrect(matchId, participant, patch, reason) {
+      const token = storage.read('sessionStorage', 'derby_admin_session');
+      if (!token) throw new Error('Prima autentica l’amministratore.');
+      return this.call('admin_correct', { match_id: matchId, participant, patch, reason }, token);
     }
 
     async start(code) {
