@@ -6,7 +6,7 @@ const PRODUCTION_ORIGIN = "https://il-derby-di-casa-test.netlify.app";
 const corsHeaders = (origin: string | null) => ({
   // Consenti il sito stabile e solo le anteprime Netlify di questo progetto.
   "Access-Control-Allow-Origin": origin === PRODUCTION_ORIGIN ||
-    (origin !== null && /^https:\/\/deploy-preview-\\d+--il-derby-di-casa-test\\.netlify\\.app$/.test(origin))
+    (origin !== null && /^https:\/\/deploy-preview-\d+--il-derby-di-casa-test\.netlify\.app$/.test(origin))
       ? origin : PRODUCTION_ORIGIN,
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
