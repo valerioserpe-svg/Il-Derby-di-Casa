@@ -377,3 +377,7 @@ dialog .actions button {flex-grow:1}
   .cup-choice-name {min-height:0}
   .cup-choice select {min-height:42px}
 }
+
+
+/* Section heading for the Coppe e Sfide hub */
+.section-kicker {margin:3px 0 0;color:var(--muted);font-size:.82rem;font-weight:650;letter-spacing:.04em}
