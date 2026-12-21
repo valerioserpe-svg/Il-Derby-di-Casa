@@ -1,8 +1,7 @@
-// Configurazione isolata per il progetto Supabase di test.
-// Non usare questa configurazione nella versione di produzione.
+// Configurazione del progetto Supabase principale del Derby di Casa.
 const DEFAULT_CFG = {
-  url: 'https://zpzoneiujrmffibwefwv.supabase.co',
-  key: 'sb_publishable_zTypyU2eXiXoZW25W3nL2Q_mttZniOI',
+  url: 'https://jnxwcjzmfnqkscmlwebk.supabase.co',
+  key: 'sb_publishable_6bMbgeG928oG7g8ylNyxFw_M9E8-hBq',
   room: 'derby-casa-2627',
   autosave: true
 };
