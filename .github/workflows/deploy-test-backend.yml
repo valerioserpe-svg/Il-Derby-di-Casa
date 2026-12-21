@@ -3,7 +3,7 @@ name: Deploy test backend
 on:
   push:
     branches:
-      - integrazione-restyling-dicembre-2026
+      - main
   workflow_dispatch:
 
 permissions:
