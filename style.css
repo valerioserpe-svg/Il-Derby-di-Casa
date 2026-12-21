@@ -1,5 +1,5 @@
-@font-face{font-family:Inter;src:url(assets/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
-@font-face{font-family:Barlow;src:url(assets/barlow.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:Inter;src:url(inter.woff2.) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:Barlow;src:url(barlow.woff2) format("woff2");font-weight:700;font-display:swap}
 :root {
   --ink:#0b2546; --muted:#526781; --blue:#095dbf; --line:#dae3ee; --paper:#f0f5fa;
   --green:#087557; --sky:#1261bf; --shadow:0 3px 6px #0f325007,0 12px 30px #0f325005;
@@ -62,7 +62,7 @@ em {font:italic 700 1rem Barlow,sans-serif;color:var(--muted);text-transform:upp
 
 /* Accesso */
 #login-screen,.next {
-  background:#092343 url(assets/stadio.svg) center/100% 100% no-repeat;
+  background:#092343 url(stadio.svg) center/100% 100% no-repeat;
 }
 #login-screen {
   display:grid;place-items:center;min-height:100vh;min-height:100svh;
@@ -326,7 +326,7 @@ dialog .actions button {flex-grow:1}
   #login-screen {position:relative}
   #login-screen::before {
     content:"";position:absolute;inset:0 0 auto;height:calc(50% - 185px);pointer-events:none;
-    background:url(assets/stadio.svg) center top / 100% 205% no-repeat;
+    background:url(stadio.svg) center top / 100% 205% no-repeat;
     mask-image:linear-gradient(to bottom,black 65%,transparent);
   }
 }
