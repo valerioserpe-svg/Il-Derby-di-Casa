@@ -97,14 +97,18 @@
     .sc-options-numeric{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
     .sc-options-numeric .sc-choice{padding:6px 2px}
     /* Badge punteggio nella schermata Regole: larghezza stabile e valore sempre su una riga */
-    .rules-score-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 14px;border:1px solid #e2e8f0;border-radius:16px;background:linear-gradient(135deg,#fff 0%,#f8fafc 100%)}
-    .rules-score-copy{min-width:0;flex:1}
-    .rules-score-title{font-size:13px;font-weight:700;line-height:1.35;color:#0f172a}
-    .rules-score-description{margin-top:3px;font-size:11px;line-height:1.45;color:#64748b}
-    .rules-score-value{display:inline-flex;flex:0 0 58px;min-width:58px;min-height:44px;align-items:center;justify-content:center;padding:0 8px;border-radius:12px;font-size:16px;font-weight:800;line-height:1;letter-spacing:-.03em;white-space:nowrap;font-variant-numeric:tabular-nums;box-shadow:0 2px 5px rgba(15,23,42,.10)}
-    .rules-score-value--top{background:#159a50;color:#fff}
-    .rules-score-value--mid{background:#087fb8;color:#fff}
-    .rules-score-value--zero{background:#334155;color:#fff}
+    .rules-score-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 15px;border:1px solid #dce5ed;border-radius:17px;background:linear-gradient(115deg,#fff 0%,#f7fafc 100%);box-shadow:0 2px 7px rgba(15,35,55,.045);position:relative;overflow:hidden}
+    .rules-score-row:before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:0 4px 4px 0;background:#cbd5e1}
+    .rules-score-copy{min-width:0;flex:1;padding-left:3px}
+    .rules-score-title{font-size:13px;font-weight:750;line-height:1.35;color:#10243a}
+    .rules-score-description{margin-top:4px;font-size:11px;line-height:1.5;color:#607286}
+    .rules-score-value{display:inline-flex;flex:0 0 62px;min-width:62px;min-height:48px;align-items:center;justify-content:center;padding:0 8px;border-radius:14px;font-size:17px;font-weight:850;line-height:1;letter-spacing:-.035em;white-space:nowrap;font-variant-numeric:tabular-nums;box-shadow:0 4px 10px rgba(15,35,55,.13);border:1px solid rgba(255,255,255,.55)}
+    .rules-score-value--top{background:linear-gradient(145deg,#20ad65,#11834b);color:#fff}
+    .rules-score-value--mid{background:linear-gradient(145deg,#1299d0,#0875ad);color:#fff}
+    .rules-score-value--zero{background:linear-gradient(145deg,#475569,#29384a);color:#fff}
+    .rules-score-row:nth-of-type(2):before,.rules-score-row:nth-of-type(3):before{background:#19a45c}
+    .rules-score-row:nth-of-type(4):before{background:#1299d0}
+    .rules-score-row:nth-of-type(5):before,.rules-score-row:nth-of-type(6):before{background:#64748b}
     @media(max-width:390px){.cup-crest{width:72px;height:72px;border-radius:18px}.sc-row{grid-template-columns:70px minmax(0,1fr);gap:6px}.sc-options{gap:4px}.sc-choice{font-size:10px;padding:7px 3px}.rules-score-row{gap:9px;padding:12px}.rules-score-value{flex-basis:52px;min-width:52px;min-height:42px;font-size:14px}.rules-score-title{font-size:12px}.rules-score-description{font-size:10.5px}}
   </style>
 </head>
@@ -1220,7 +1224,7 @@
         open.type = 'button';
         open.className = 'rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-[11px] font-semibold text-slate-700';
         open.textContent = 'Schedina';
-        open.disabled = !Array.isArray(item.matches);
+        open.disabled = !Array.isArray(item.matches) || item.matches.length === 0;
         open.classList.toggle('opacity-40', open.disabled);
         open.setAttribute('aria-label', 'Consulta schedina ' + item.day);
         open.addEventListener('click', () => showArchivedDay(index));
