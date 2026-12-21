@@ -350,3 +350,30 @@ dialog .actions button {flex-grow:1}
 .cup-attribution {font-size:.7rem;line-height:1.5;color:var(--muted);text-align:center;margin:12px auto;max-width:680px}
 .cup-attribution a {color:inherit;text-decoration:underline}
 @media(max-width:420px) {.cup-fixture {padding:17px 12px}.cup-teams {gap:8px}.cup-team img {width:64px;height:76px}.cup-team strong {font-size:.88rem}}
+
+
+/* Supercoppa: guided, participant-by-participant prediction cards */
+.cup {padding:clamp(16px,3vw,23px);border-radius:18px;border:1px solid #24445a;background:linear-gradient(155deg,#10283a,#0a1c2b);color:#f4f8fb;box-shadow:0 12px 28px #06172524}
+.cup-question-head {display:flex;align-items:center;justify-content:space-between;gap:12px}
+.cup-question-head>div {display:flex;align-items:center;gap:10px;min-width:0}
+.cup-question-head h3 {margin:0;color:#fff;font-size:1.04rem}
+.cup-step {display:grid;place-items:center;flex:0 0 27px;height:27px;border-radius:50%;background:#0d805d;color:#fff;font-size:.73rem;font-weight:800}
+.cup-question-help {margin:10px 0 16px;color:#b9c9d4;font-size:.86rem;line-height:1.45}
+.cup .badge {white-space:nowrap;background:#164b3d;color:#8ce0b7;border:1px solid #28775d;border-radius:99px;padding:5px 10px;font-size:.76rem;font-weight:800}
+.cup .triplet {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.cup-choice {display:flex;flex-direction:column;gap:8px;min-width:0;padding:11px;border:1px solid #29485a;border-radius:13px;background:#132f42;color:#f5f8fa;font-size:.78rem;font-weight:750}
+.cup-choice.v {border-color:#16845e}
+.cup-choice.c {border-color:#2875a7}
+.cup-choice.r {background:#071722;border-color:#587181}
+.cup-choice-name {min-height:2.2em;display:flex;align-items:center;line-height:1.2}
+.cup-choice select {width:100%;min-width:0;min-height:43px;padding:8px 7px;border-radius:9px;border:1px solid #466477;background:#f4f8fa;color:#10283a;font-weight:750;font-size:.9rem}
+.cup-choice.v select {border-color:#36a77b}
+.cup-choice.c select {border-color:#4b9bd1}
+.cup-choice.r select {background:#dce7ec}
+.cup .error {color:#ffb5a8}
+@media(max-width:540px) {
+  .cup .triplet {grid-template-columns:1fr}
+  .cup-choice {display:grid;grid-template-columns:minmax(105px,.8fr) minmax(0,1.2fr);align-items:center;padding:9px 11px}
+  .cup-choice-name {min-height:0}
+  .cup-choice select {min-height:42px}
+}
