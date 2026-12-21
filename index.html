@@ -168,6 +168,37 @@
         </div>
         <p class="note"><svg aria-hidden="true"><use href="#i-Clock3"/></svg> <span>Orari italiani. I pronostici si bloccano al calcio d’inizio. Separa i marcatori con virgole e ripeti il nome per ogni gol.</span></p>
         <div id="matches-list" class="grid"></div>
+
+        <section class="panel feature-panel" aria-labelledby="volante-title">
+          <div class="feature-heading"><div><p class="eyebrow">BONUS LIVE</p><h3 id="volante-title">Pronostico Volante</h3></div><span id="volante-remaining" class="badge">2 utilizzi a testa</span></div>
+          <p>Durante una partita già iniziata e non ancora terminata, puoi aggiungere un nuovo segno 1X2. Il pronostico originale resta invariato. Ogni utilizzo corretto vale 1 punto.</p>
+          <div class="feature-form">
+            <label for="volante-player">Chi sta utilizzando il bonus<select id="volante-player"><option value="v">Valerio</option><option value="c">Clarissa</option></select></label>
+            <label for="volante-code">Codice personale<input id="volante-code" type="password" autocomplete="off" placeholder="Codice personale"></label>
+            <label for="volante-match">Partita live<select id="volante-match"></select></label>
+            <label for="volante-pick">Nuovo pronostico<select id="volante-pick"><option value="1">1 · Vince casa</option><option value="X">X · Pareggio</option><option value="2">2 · Vince trasferta</option></select></label>
+          </div>
+          <button id="volante-submit" class="primary" type="button">Conferma Pronostico Volante</button>
+          <p id="volante-status" class="note" role="status">Il server verifica disponibilità, orario e utilizzi residui.</p>
+          <div id="volante-history" class="feature-history"></div>
+        </section>
+
+        <section class="panel feature-panel" aria-labelledby="correction-title">
+          <div class="feature-heading"><div><p class="eyebrow">AREA RISERVATA</p><h3 id="correction-title">Gestione e correzioni</h3></div><span class="badge">Amministratore</span></div>
+          <p>Correggi un pronostico soltanto in caso di errore materiale. Ogni intervento viene registrato con valore precedente, nuovo valore, motivo e data.</p>
+          <label for="admin-code">Codice amministratore<input id="admin-code" type="password" autocomplete="off" placeholder="Codice amministratore"></label>
+          <div class="feature-form">
+            <label for="admin-match">Partita<select id="admin-match"></select></label>
+            <label for="admin-player">Partecipante<select id="admin-player"><option value="v">Valerio</option><option value="c">Clarissa</option></select></label>
+            <label for="admin-home">Gol casa<input id="admin-home" inputmode="numeric" placeholder="Lascia vuoto per non modificare"></label>
+            <label for="admin-away">Gol trasferta<input id="admin-away" inputmode="numeric" placeholder="Lascia vuoto per non modificare"></label>
+            <label for="admin-scorers">Marcatori pronosticati<input id="admin-scorers" placeholder="Nomi separati da virgole (facoltativo)"></label>
+          </div>
+          <label for="admin-reason">Motivo della correzione<textarea id="admin-reason" rows="2" maxlength="500" placeholder="Descrivi l'errore materiale da correggere"></textarea></label>
+          <button id="admin-correct-submit" class="solid" type="button">Autorizza e registra correzione</button>
+          <p id="admin-status" class="note" role="status">L'accesso amministratore viene verificato dal server.</p>
+          <div id="admin-history" class="feature-history"></div>
+        </section>
         <div id="new-md-form" class="panel stack" hidden>
           <label for="new-md-text">Inserisci una partita per riga</label>
           <p>Usa il formato <b>gg/mm hh:mm | Casa - Ospite</b>. Puoi aggiungere il giorno della settimana prima della data.</p>
