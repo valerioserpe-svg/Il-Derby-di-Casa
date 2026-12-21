@@ -13,7 +13,7 @@
   <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <script>
     tailwind.config = {
       theme: {
@@ -198,6 +198,46 @@
     }
     @media (prefers-reduced-motion: reduce) {
       #app-shell *, #app-shell *::before, #app-shell *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    }
+  
+    /* Tipografia Derby: Barlow per gerarchia e Inter per lettura/dati */
+    #app-shell h1, #app-shell h2, #app-shell h3,
+    #login-screen h1,
+    #app-shell .matchday-number,
+    #app-shell .badge-label,
+    #app-shell .achievement-label,
+    #app-shell .font-extrabold {
+      font-family: 'Barlow', 'Inter', sans-serif !important;
+      font-weight: 600 !important;
+      letter-spacing: -.018em;
+    }
+    #app-shell h1, #app-shell h2, #app-shell h3 {
+      font-weight: 600 !important;
+    }
+    #app-shell .font-bold {
+      font-family: 'Inter', sans-serif;
+      font-weight: 500 !important;
+    }
+    #app-shell .font-semibold {
+      font-family: 'Inter', sans-serif;
+      font-weight: 500 !important;
+    }
+    #app-shell .tabular-nums,
+    #app-shell #home-v-points, #app-shell #home-c-points,
+    #app-shell #live-v-total, #app-shell #live-c-total,
+    #app-shell #sc-v-total, #app-shell #sc-c-total,
+    #app-shell #albo-v-wins, #app-shell #albo-c-wins,
+    #app-shell #home-v-pct, #app-shell #home-c-pct,
+    #app-shell #tile-last-score, #app-shell #tile-rec-score,
+    #app-shell [id$="-vpts"], #app-shell [id$="-cpts"] {
+      font-family: 'Inter', sans-serif !important;
+      font-variant-numeric: tabular-nums lining-nums;
+      font-feature-settings: "tnum" 1, "lnum" 1;
+    }
+    #app-shell .badge-label,
+    #app-shell .achievement-label {
+      text-transform: uppercase;
+      letter-spacing: .045em;
     }
   </style>
 </head>
