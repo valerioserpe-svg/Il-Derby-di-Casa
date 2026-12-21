@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0c4a6e" />
-  <meta name="description" content="Il Derby di Casa: la sfida privata di pronostici tra Valerio e Clarissa." />
+  <meta name="description" content="Il Derby di Casa: pronostici sportivi, sfide e classifica della Serie A 2026/27." />
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
-  <title>Il Derby di Casa — Serie A 2026/27 • Valerio vs Clarissa</title>
+  <title>Il Derby di Casa — Serie A 2026/27</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Inter -->
@@ -40,6 +40,17 @@
     };
   </script>
   <style>
+    /* Sfondo stadio della schermata di accesso */
+    #login-screen {
+      background: #092343 url('./stadio.svg') center / 100% 100% no-repeat;
+    }
+
+    /* Test visual: tipografia più leggera e leggibile */
+    body, button, input, textarea, select { font-family: 'Inter', sans-serif; }
+    h1,h2,h3 { font-weight: 600 !important; letter-spacing: -0.025em; }
+    .font-extrabold { font-weight: 600 !important; }
+    .font-bold { font-weight: 600 !important; }
+    .font-semibold { font-weight: 500 !important; }
     body {
       font-family: 'Inter', sans-serif;
       -webkit-tap-highlight-color: transparent;
@@ -50,6 +61,42 @@
     .nav-safe-pb {
       padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
     }
+
+    .nav-icon{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+    .cup-hub-hero,.cup-italia-hero{background:linear-gradient(135deg,#102b46 0%,#075985 100%)}
+    .cup-hub-card{display:flex;align-items:center;gap:14px;min-height:108px;text-align:left;transition:transform .15s,border-color .15s}
+    .cup-hub-card:active{transform:scale(.99)}
+    .cup-hub-icon{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border-radius:15px;background:#fff7e6;color:#a66a08}
+    .cup-hub-icon svg,.cup-chevron,.cup-back svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    .cup-hub-icon-muted{background:#eff4f8;color:#46627c}
+    .cup-chevron{width:19px;height:19px;color:#8b9bad}
+    .cup-back{display:inline-flex;align-items:center;gap:6px;color:#526781;font-size:13px;font-weight:600;min-height:36px;padding:4px 2px}
+    .cup-back svg{width:18px;height:18px}
+    .cup-match-hero{background:radial-gradient(circle at 50% 50%,#1d4564 0%,#102b46 55%,#0a1c30 100%);border:1px solid #284965}
+    /* Stadio in prospettiva laterale per il riquadro del prossimo turno */
+    .home-stadium-card{background-image:linear-gradient(100deg,rgba(5,20,39,.96) 0%,rgba(5,20,39,.84) 48%,rgba(5,20,39,.52) 100%),url('./stadio-prossimo-turno.svg');background-size:cover,cover;background-position:center,center;background-repeat:no-repeat;border:1px solid rgba(148,190,220,.2);box-shadow:0 12px 28px rgba(5,20,39,.16)}
+    .cup-teams{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px;max-width:440px;margin:20px auto 0}
+    .cup-team{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}
+    .cup-team strong{font-size:15px;letter-spacing:.1em;color:#fff}
+    .cup-team small{font-size:11px;color:#b9c9d8}
+    .cup-crest{width:88px;height:88px;border-radius:22px;background:#fff;display:grid;place-items:center;padding:10px;box-shadow:0 8px 24px #0003}
+    .cup-crest img{width:100%;height:100%;object-fit:contain}
+    .cup-crest span{font-size:17px;font-weight:700;color:#12304a}
+    .cup-vs{font-size:21px;font-weight:700;letter-spacing:.08em;color:#e5bd68}
+    .sc-question-number{display:inline-grid;place-items:center;width:25px;height:25px;border-radius:9px;background:#f3f6fa;color:#64748b;font-size:11px;font-weight:700;vertical-align:middle}
+    .sc-points{flex:0 0 auto;padding:5px 9px;border-radius:99px;background:#fff4d8;color:#94620c;font-size:11px;font-weight:700}
+    .sc-row{display:grid;grid-template-columns:minmax(76px,92px) minmax(0,1fr);align-items:center;gap:9px;padding:10px 0;border-top:1px solid #edf1f5}
+    .sc-row-name{font-size:11px;font-weight:650;color:#53657a}
+    .sc-valerio .sc-row-name{color:#15803d}.sc-clarissa .sc-row-name{color:#0369a1}.sc-real .sc-row-name{color:#344256}
+    .sc-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;min-width:0}
+    .sc-choice{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;min-width:0;padding:7px 5px;border:1px solid #dce4ec;border-radius:10px;background:#f8fafc;color:#344256;font-size:clamp(10px,2.7vw,12px);font-weight:600;line-height:1.2;white-space:normal;overflow-wrap:anywhere;text-align:center}
+    .sc-choice.is-selected{border-color:#153b59;background:#153b59;color:#fff;box-shadow:0 2px 6px #153b5925}
+    .sc-valerio .sc-choice.is-selected{border-color:#16834f;background:#e8f7ef;color:#11643f}
+    .sc-clarissa .sc-choice.is-selected{border-color:#1676ad;background:#eaf5fc;color:#075985}
+    .sc-real .sc-choice.is-selected{border-color:#b98224;background:#fff4dc;color:#81530b}
+    .sc-options-numeric{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+    .sc-options-numeric .sc-choice{padding:6px 2px}
+    @media(max-width:390px){.cup-crest{width:72px;height:72px;border-radius:18px}.sc-row{grid-template-columns:70px minmax(0,1fr);gap:6px}.sc-options{gap:4px}.sc-choice{font-size:10px;padding:7px 3px}}
   </style>
 </head>
 <body class="bg-slate-100 text-slate-900 min-h-screen flex flex-col">
@@ -58,6 +105,28 @@
   <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[60] pointer-events-none opacity-0 transition-all duration-300 max-w-[92vw]">
     <div id="toast-inner" class="px-4 py-2.5 rounded-2xl shadow-lg text-xs font-bold text-white bg-slate-900 flex items-center gap-2">
       <span id="toast-text">Messaggio</span>
+    </div>
+  </div>
+
+  <!-- Confirmation banner for changing an already saved prediction -->
+  <div id="prediction-confirm" class="fixed inset-0 z-[90] hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="prediction-confirm-title">
+    <div class="w-full max-w-sm rounded-2xl bg-white p-5 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-start gap-3">
+        <span class="grid place-items-center w-10 h-10 shrink-0 rounded-full bg-amber-50 text-amber-700 text-xl" aria-hidden="true">!</span>
+        <div class="min-w-0">
+          <h2 id="prediction-confirm-title" class="text-base font-bold text-slate-900">Conferma modifica pronostico</h2>
+          <p id="prediction-confirm-owner" class="mt-1 text-xs text-slate-600"></p>
+        </div>
+      </div>
+      <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-2 text-sm">
+        <div><span class="block text-[11px] font-semibold text-slate-500">Valore attuale</span><strong id="prediction-confirm-current" class="text-slate-800 break-words"></strong></div>
+        <div><span class="block text-[11px] font-semibold text-slate-500">Nuovo valore</span><strong id="prediction-confirm-next" class="text-slate-800 break-words"></strong></div>
+      </div>
+      <p class="text-xs text-slate-600">Vuoi confermare la modifica? Se annulli, il pronostico originale resterà salvato.</p>
+      <div class="grid grid-cols-2 gap-2">
+        <button id="prediction-confirm-cancel" type="button" class="rounded-xl border border-slate-200 bg-slate-100 px-3 py-3 text-sm font-semibold text-slate-700">Annulla</button>
+        <button id="prediction-confirm-accept" type="button" class="rounded-xl bg-emerald-700 px-3 py-3 text-sm font-semibold text-white">Conferma modifica</button>
+      </div>
     </div>
   </div>
 
@@ -92,7 +161,7 @@
         <img src="./icon-192.png" alt="Logo Il Derby di Casa" class="w-10 h-10 rounded-xl object-cover border border-white/40 shadow-sm shrink-0 bg-white" />
         <div class="min-w-0">
           <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white truncate leading-tight">Il Derby di Casa</h1>
-          <p class="text-[11px] font-medium text-sky-100 truncate">Serie A 2026/27 • Valerio vs Clarissa</p>
+          <p class="text-[11px] font-medium text-sky-100 truncate">Serie A 2026/27 • Lo sport ci sfida. La vita ci unisce.</p>
         </div>
       </div>
 
@@ -173,7 +242,7 @@
         </div>
 
         <!-- Matchday 16 callout -->
-        <div class="bg-gradient-to-br from-slate-900 to-slate-800 rounded-2xl p-4 text-white shadow-sm space-y-3">
+        <div class="home-stadium-card rounded-2xl p-4 text-white space-y-3">
           <div class="flex items-center justify-between gap-2">
             <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Prossimo Turno</span>
             <span id="home-next-time" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white/10 text-slate-200">—</span>
@@ -186,7 +255,7 @@
             <button type="button" onclick="switchTab('schedina')" class="flex-1 bg-valerio-500 hover:bg-valerio-600 active:scale-95 text-white font-bold text-xs py-2.5 px-3 rounded-xl transition cursor-pointer">
               <span id="home-next-btn">Apri Schedina 16ª</span>
             </button>
-            <button type="button" onclick="switchTab('supercoppa')" class="flex-1 bg-white/10 hover:bg-white/20 active:scale-95 text-white font-bold text-xs py-2.5 px-3 rounded-xl transition cursor-pointer">
+            <button type="button" onclick="switchTab('coppe'); showCupView('supercoppa')" class="flex-1 bg-white/10 hover:bg-white/20 active:scale-95 text-white font-bold text-xs py-2.5 px-3 rounded-xl transition cursor-pointer">
               Supercoppa 22/12
             </button>
           </div>
@@ -251,6 +320,22 @@
         <div id="matches-list" class="space-y-3"></div>
       </section>
 
+      <!-- Tab Serie A: riepilogo del turno attivo -->
+      <section id="tab-seriea" class="tab-panel hidden space-y-4">
+        <div class="bg-gradient-to-br from-slate-900 to-sky-900 rounded-2xl p-4 text-white shadow-sm space-y-2">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-sky-200">Campionato • Stagione 2026/27</span>
+          <h2 class="text-xl font-semibold">Serie A</h2>
+          <p class="text-xs text-slate-200">Calendario del turno attivo e collegamento diretto ai pronostici.</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 id="seriea-title" class="text-sm font-semibold text-slate-900">Turno attivo</h3>
+            <button type="button" onclick="switchTab('schedina')" class="text-xs font-semibold text-white bg-clarissa-600 px-3 py-2 rounded-xl">Apri schedina</button>
+          </div>
+          <div id="seriea-fixtures" class="space-y-2"></div>
+        </div>
+      </section>
+
       <!-- Tab 3: Albo d'Oro -->
       <section id="tab-albo" class="tab-panel hidden space-y-4">
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
@@ -266,45 +351,111 @@
           </div>
 
           <div id="albo-list" class="divide-y divide-slate-100"></div>
+          <section id="albo-detail" class="hidden mt-3 rounded-2xl border border-slate-200 bg-slate-50 p-3 space-y-3" aria-live="polite">
+            <div class="flex items-center justify-between gap-2">
+              <div><h3 id="albo-detail-title" class="text-sm font-bold text-slate-900">Dettaglio giornata</h3><p id="albo-detail-sub" class="text-[11px] text-slate-500"></p></div>
+              <button id="albo-detail-close" type="button" class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600">Chiudi</button>
+            </div>
+            <div id="albo-detail-table" class="space-y-2"></div>
+          </section>
 
-          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 text-[11px] text-slate-600">
-            <strong>Nota:</strong> Le giornate <strong>11ª</strong> e <strong>12ª</strong> sono state saltate di comune accordo e non rientrano nel conteggio della classifica generale.
-          </div>
         </div>
       </section>
 
-      <!-- Tab 4: Supercoppa Italiana Final (22 Dic 2026) -->
-      <section id="tab-supercoppa" class="tab-panel hidden space-y-4">
-        <div class="bg-gradient-to-br from-amber-900 to-amber-700 rounded-2xl p-4 text-white shadow-sm space-y-1.5">
-          <span class="text-[11px] font-bold uppercase tracking-wider text-amber-200">Finale Supercoppa Italiana • 22 Dic 2026</span>
-          <h2 class="text-xl font-extrabold">Mini-Gioco Supercoppa</h2>
-          <p class="text-xs text-amber-100">4 pronostici dedicati da <strong>2 pt</strong> ciascuno: esito 90', scarto gol, supplementari/rigori e vincitore finale.</p>
+      <!-- Area Coppe e Sfide -->
+      <section id="tab-coppe" class="tab-panel hidden space-y-4">
+        <div id="cup-view-hub" class="space-y-4">
+          <div class="cup-hub-hero rounded-2xl p-5 text-white shadow-sm">
+            <span class="text-[11px] font-semibold uppercase tracking-[.16em] text-amber-200">Le competizioni del Derby</span>
+            <h2 class="text-2xl font-semibold mt-1">Coppe e Sfide</h2>
+            <p class="text-sm text-slate-200 mt-1">Le grandi finali, i pronostici e le sfide speciali di Valerio e Clarissa.</p>
+          </div>
+          <button type="button" onclick="showCupView('supercoppa')" class="cup-hub-card w-full text-left rounded-2xl p-4 bg-white border border-slate-200 shadow-sm">
+            <span class="cup-hub-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v4a4 4 0 0 1-8 0V4Z"/><path d="M8 6H5v2a4 4 0 0 0 4 4M16 6h3v2a4 4 0 0 1-4 4M12 12v5m-4 3h8m-7-3h6"/></svg></span>
+            <span class="min-w-0 flex-1">
+              <span class="block text-base font-semibold text-slate-900">Supercoppa Italiana</span>
+              <span class="block text-xs text-slate-500 mt-1">Finale Inter – Lazio · 22 dicembre 2026</span>
+              <span class="inline-flex mt-2 text-[10px] font-semibold rounded-full px-2.5 py-1 bg-emerald-50 text-emerald-700">Apri la competizione</span>
+            </span>
+            <svg class="cup-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+          <button type="button" onclick="showCupView('italia')" class="cup-hub-card w-full text-left rounded-2xl p-4 bg-white border border-slate-200 shadow-sm">
+            <span class="cup-hub-icon cup-hub-icon-muted"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 7v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4Z"/><path d="m9 12 2 2 4-4"/></svg></span>
+            <span class="min-w-0 flex-1">
+              <span class="block text-base font-semibold text-slate-900">Coppa Italia</span>
+              <span class="block text-xs text-slate-500 mt-1">Sezione pronta per la prossima competizione</span>
+              <span class="inline-flex mt-2 text-[10px] font-semibold rounded-full px-2.5 py-1 bg-slate-100 text-slate-600">In preparazione</span>
+            </span>
+            <svg class="cup-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
         </div>
 
-        <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200 space-y-3">
-          <div class="grid grid-cols-2 gap-2.5">
-            <div class="rounded-xl bg-valerio-50 border border-valerio-100 px-3 py-2 flex items-center justify-between">
-              <span class="text-xs font-bold text-valerio-700">Valerio</span>
-              <span id="sc-v-total" class="text-xl font-extrabold text-valerio-700">0 pt</span>
+        <div id="cup-view-supercoppa" class="hidden space-y-4">
+          <button type="button" onclick="showCupView('hub')" class="cup-back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg> Tutte le competizioni</button>
+          <div class="cup-match-hero rounded-2xl p-4 text-white shadow-sm">
+            <div class="text-center">
+              <span class="text-[10px] font-semibold uppercase tracking-[.18em] text-amber-200">Finale · 22 dicembre 2026</span>
+              <h2 class="text-2xl font-semibold mt-1">Supercoppa Italiana</h2>
+              <p class="text-xs text-slate-300 mt-1">Una finale, quattro pronostici, una coppa da conquistare.</p>
             </div>
-            <div class="rounded-xl bg-clarissa-50 border border-clarissa-100 px-3 py-2 flex items-center justify-between">
-              <span class="text-xs font-bold text-clarissa-700">Clarissa</span>
-              <span id="sc-c-total" class="text-xl font-extrabold text-clarissa-700">0 pt</span>
+            <div class="cup-teams">
+              <div class="cup-team">
+                <div class="cup-crest"><img src="https://media.api-sports.io/football/teams/505.png" alt="Stemma ufficiale Inter" loading="eager" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span hidden>INT</span></div>
+                <strong>INTER</strong><small>Milano</small>
+              </div>
+              <div class="cup-vs">VS</div>
+              <div class="cup-team">
+                <div class="cup-crest"><img src="https://media.api-sports.io/football/teams/487.png" alt="Stemma ufficiale Lazio" loading="eager" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span hidden>LAZ</span></div>
+                <strong>LAZIO</strong><small>Roma</small>
+              </div>
             </div>
+            <p class="text-center text-[11px] text-slate-300 mt-3">Pronostica il risultato e prova a conquistare gli 8 punti in palio.</p>
           </div>
 
-          <div id="sc-winner-banner" class="text-center text-xs font-bold text-slate-600 bg-slate-50 border border-slate-200 rounded-xl py-2 px-3">
-            Compila gli esiti reali per calcolare il vincitore della Supercoppa
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+            <div class="grid grid-cols-2 gap-2.5">
+              <div class="rounded-xl bg-valerio-50 border border-valerio-100 px-3 py-3 text-center">
+                <span class="block text-[11px] font-semibold uppercase tracking-wide text-valerio-700">Valerio</span>
+                <span id="sc-v-total" class="block text-2xl font-semibold text-valerio-700 leading-tight">0 pt</span>
+              </div>
+              <div class="rounded-xl bg-clarissa-50 border border-clarissa-100 px-3 py-3 text-center">
+                <span class="block text-[11px] font-semibold uppercase tracking-wide text-clarissa-700">Clarissa</span>
+                <span id="sc-c-total" class="block text-2xl font-semibold text-clarissa-700 leading-tight">0 pt</span>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs text-slate-500">Punteggio massimo</span>
+              <strong class="text-sm text-amber-700">8 punti</strong>
+            </div>
+            <div id="sc-winner-banner" role="status" aria-live="polite" class="text-center text-xs font-semibold text-slate-600 bg-slate-50 border border-slate-200 rounded-xl py-3 px-3">
+              Inserisci i risultati reali per calcolare i punti.
+            </div>
+            <label for="sc-prize" class="block text-xs font-semibold text-slate-600">Posta in palio
+              <input id="sc-prize" type="text" placeholder="Es. scelta del film, cena, premio speciale…" class="mt-1.5 w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            </label>
           </div>
-
-          <div class="flex items-center gap-2">
-            <label for="sc-prize" class="text-[11px] font-bold text-slate-600 whitespace-nowrap">Posta in palio:</label>
-            <input id="sc-prize" type="text" placeholder="Premio speciale finale Supercoppa..."
-              class="flex-1 text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          <div class="space-y-2">
+            <div class="flex items-end justify-between gap-2 px-1">
+              <div><h3 class="text-base font-semibold text-slate-900">I quattro pronostici</h3><p class="text-xs text-slate-500 mt-0.5">Tocca una risposta per Valerio e Clarissa.</p></div>
+              <span class="shrink-0 text-[10px] font-semibold text-amber-700 bg-amber-50 rounded-full px-2.5 py-1">2 pt ciascuno</span>
+            </div>
+            <div id="sc-form" class="space-y-3"></div>
           </div>
         </div>
 
-        <div id="sc-form" class="space-y-3"></div>
+        <div id="cup-view-italia" class="hidden space-y-4">
+          <button type="button" onclick="showCupView('hub')" class="cup-back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg> Tutte le competizioni</button>
+          <div class="cup-italia-hero rounded-2xl p-5 text-white shadow-sm">
+            <span class="text-[10px] font-semibold uppercase tracking-[.16em] text-amber-200">Prossima competizione</span>
+            <h2 class="text-2xl font-semibold mt-1">Coppa Italia</h2>
+            <p class="text-sm text-slate-200 mt-2">La sezione è predisposta. Calendario, squadre e pronostici verranno configurati nel prossimo aggiornamento.</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 text-center space-y-2">
+            <svg class="mx-auto w-10 h-10 text-amber-600" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v4a4 4 0 0 1-8 0V4Z"/><path d="M8 6H5v2a4 4 0 0 0 4 4M16 6h3v2a4 4 0 0 1-4 4M12 12v5m-4 3h8m-7-3h6"/></svg>
+            <h3 class="font-semibold text-slate-900">Ci vediamo in Coppa</h3>
+            <p class="text-xs text-slate-500">Torneremo qui per aggiungere la prossima sfida.</p>
+          </div>
+        </div>
       </section>
 
       <!-- Tab 5: Regolamento -->
@@ -365,13 +516,6 @@
             </p>
           </div>
 
-          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 space-y-1">
-            <div class="text-xs font-extrabold text-slate-800">Carte Rimosse Definitivamente</div>
-            <p class="text-xs text-slate-600 leading-relaxed">
-              Le carte <strong>Capitano</strong> e <strong>Salvagente</strong> sono rimosse definitivamente dal regolamento.
-            </p>
-          </div>
-
           <div class="rounded-xl bg-amber-50 border border-amber-200 p-3.5 space-y-1">
             <div class="text-xs font-extrabold text-amber-800">Finale Supercoppa Italiana (22 Dicembre 2026)</div>
             <p class="text-xs text-amber-900/80 leading-relaxed">
@@ -382,27 +526,25 @@
       </section>
     </main>
 
-    <!-- Bottom 5-tab bar -->
-    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md md:max-w-2xl bg-white/95 backdrop-blur border-t border-slate-200 z-40 px-2 pt-1.5 nav-safe-pb grid grid-cols-5 gap-1">
-      <button type="button" data-tab="home" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-clarissa-700 bg-clarissa-50 font-bold transition cursor-pointer">
-        <span class="text-base leading-none">🏆</span>
-        <span class="text-[10px] mt-1">Classifica</span>
+    <!-- Navigazione principale -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md md:max-w-2xl bg-white/95 backdrop-blur border-t border-slate-200 z-40 px-2 pt-1.5 nav-safe-pb grid grid-cols-6 gap-1">
+      <button type="button" data-tab="home" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-clarissa-700 bg-clarissa-50 font-semibold transition cursor-pointer">
+        <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9v11h13V9M9 20v-6h6v6"/></svg><span class="text-[10px] mt-1">Classifica</span>
       </button>
       <button type="button" data-tab="schedina" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:bg-slate-50 font-medium transition cursor-pointer">
-        <span class="text-base leading-none">📝</span>
-        <span class="text-[10px] mt-1">Schedina</span>
+        <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h11a2 2 0 0 1 2 2v14H8a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Z"/><path d="M8 4a3 3 0 0 0-3 3v10M10 9h7M10 13h7M10 17h4"/></svg><span class="text-[10px] mt-1">Schedina</span>
       </button>
       <button type="button" data-tab="albo" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:bg-slate-50 font-medium transition cursor-pointer">
-        <span class="text-base leading-none">📜</span>
-        <span class="text-[10px] mt-1">Albo d'Oro</span>
+        <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/></svg><span class="text-[10px] mt-1">Albo d'Oro</span>
       </button>
-      <button type="button" data-tab="supercoppa" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:bg-slate-50 font-medium transition cursor-pointer">
-        <span class="text-base leading-none">⭐</span>
-        <span class="text-[10px] mt-1">Supercoppa</span>
+      <button type="button" data-tab="coppe" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:bg-slate-50 font-medium transition cursor-pointer">
+        <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v4a4 4 0 0 1-8 0V4Z"/><path d="M8 6H5v2a4 4 0 0 0 4 4M16 6h3v2a4 4 0 0 1-4 4M12 12v5m-4 3h8m-7-3h6"/></svg><span class="text-[10px] mt-1">Coppe e Sfide</span>
+      </button>
+      <button type="button" data-tab="seriea" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:bg-slate-50 font-medium transition cursor-pointer">
+        <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m12 7 3 2-1 4h-4L9 9l3-2Zm-8 5 5 1 2 7m9-8-5 1-2 7"/></svg><span class="text-[10px] mt-1">Serie A</span>
       </button>
       <button type="button" data-tab="regole" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:bg-slate-50 font-medium transition cursor-pointer">
-        <span class="text-base leading-none">📘</span>
-        <span class="text-[10px] mt-1">Regole</span>
+        <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM15 3v5h4M9 12h7M9 16h7"/></svg><span class="text-[10px] mt-1">Regole</span>
       </button>
     </nav>
   </div>
@@ -470,48 +612,25 @@
   </div>
 
   <script>
-    const LOCAL_STATE_KEY = 'derby_di_casa_state_v3';
-    const LOCAL_CFG_KEY = 'derby_di_casa_sb_cfg_v1';
+    const LOCAL_STATE_KEY = 'derby_di_casa_test_state_v1';
+    const LOCAL_CFG_KEY = 'derby_di_casa_test_sb_cfg_v1';
 
 
 
     // Default initial state: Clarissa leads 116-115 across 11 played matchdays, Valerio 7-4 wins, MD15 won by Valerio 16-5 (Playlist 24h no veto)
     const DEFAULT_STATE = {
       baseStandings: {
-        valerioPts: 115,
-        clarissaPts: 116,
-        valerioWins: 7,
-        clarissaWins: 4,
-        playedDays: 11
+        valerioPts: 0,
+        clarissaPts: 0,
+        valerioWins: 0,
+        clarissaWins: 0,
+        playedDays: 0
       },
-      md: 16,
+      md: 1,
       undo: null,
       md16Prize: '',
-      md16: [
-        { id: 1, time: 'Ven 18/12 18:30', home: 'Frosinone', away: 'Lazio', vh: '1', va: '2', vScorers: 'Calò, Frattesi, Noslin', ch: '', ca: '', cScorers: '', rh: '', ra: '', rScorers: '' },
-        { id: 2, time: 'Ven 18/12 20:45', home: 'Lecce', away: 'Inter', vh: '2', va: '2', vScorers: 'Lautaro, Esposito', ch: '', ca: '', cScorers: '', rh: '', ra: '', rScorers: '' },
-        { id: 3, time: 'Sab 19/12 15:00', home: 'Sassuolo', away: 'Parma', vh: '1', va: '2', vScorers: 'Berardi, Elphege, Frigan', ch: '', ca: '', cScorers: '', rh: '', ra: '', rScorers: '' },
-        { id: 4, time: 'Sab 19/12 18:00', home: 'Milan', away: 'Como', vh: '3', va: '1', vScorers: 'Moreira, Rabiot, Douvikas', ch: '', ca: '', cScorers: '', rh: '', ra: '', rScorers: '' },
-        { id: 5, time: 'Sab 19/12 20:45', home: 'Roma', away: 'Juventus', vh: '1', va: '3', vScorers: 'Malen, Woltemade', ch: '', ca: '', cScorers: '', rh: '', ra: '', rScorers: '' },
-        { id: 6, time: 'Dom 20/12 12:30', home: 'Fiorentina', away: 'Bologna', vh: '0', va: '1', vScorers: '', ch: '', ca: '', cScorers: '', rh: '', ra: '', rScorers: '' },
-        { id: 7, time: 'Dom 20/12 15:00', home: 'Venezia', away: 'Monza', vh: '1', va: '1', vScorers: '', ch: '', ca: '', cScorers: '', rh: '', ra: '', rScorers: '' },
-        { id: 8, time: 'Dom 20/12 15:00', home: 'Torino', away: 'Cagliari', vh: '3', va: '0', vScorers: '', ch: '', ca: '', cScorers: '', rh: '', ra: '', rScorers: '' },
-        { id: 9, time: 'Dom 20/12 18:00', home: 'Genoa', away: 'Udinese', vh: '1', va: '1', vScorers: '', ch: '', ca: '', cScorers: '', rh: '', ra: '', rScorers: '' },
-        { id: 10, time: 'Dom 20/12 20:45', home: 'Atalanta', away: 'Napoli', vh: '2', va: '0', vScorers: 'Krstovic, De Ketelaere', ch: '', ca: '', cScorers: '', rh: '', ra: '', rScorers: '' }
-      ],
-      albo: [
-        { day: 'G2', winner: 'Valerio', score: '18-16', prize: 'Serie TV' },
-        { day: 'G3', winner: 'Clarissa', score: '22-11', prize: 'Serie TV' },
-        { day: 'G4', winner: 'Clarissa', score: '11-7', prize: 'Cena a sorpresa' },
-        { day: 'G5', winner: 'Valerio', score: '8-6', prize: 'Colazione x2' },
-        { day: 'G6', winner: 'Clarissa', score: '5-1', prize: 'Cena a sorpresa' },
-        { day: 'G8', winner: 'Valerio', score: '16-15', prize: 'Serie TV' },
-        { day: 'G9', winner: 'Valerio', score: '12-11', prize: 'Telecomando' },
-        { day: 'G10', winner: 'Valerio', score: '11-10', prize: 'Pranzo a sorpresa' },
-        { day: 'G13', winner: 'Valerio', score: '12-10', prize: 'Una serata a sorpresa per due' },
-        { day: 'G14', winner: 'Clarissa', score: '5-3', prize: 'Film a sorpresa' },
-        { day: 'G15', winner: 'Valerio', score: '16-5', prize: 'Playlist (24h senza veto)' }
-      ],
+      md16: [],
+      albo: [],
       supercoppaPrize: '',
       supercoppa: {
         esito90: { v: '', c: '', r: '' },
@@ -529,8 +648,8 @@
     ];
 
     const DEFAULT_CFG = {
-      url: 'https://jnxwcjzmfnqkscmlwebk.supabase.co',
-      key: 'sb_publishable_6bMbgeG928oG7g8ylNyxFw_M9E8-hBq',
+      url: 'https://zpzoneiujrmffibwefwv.supabase.co',
+      key: 'sb_publishable_zTypyU2eXiXoZW25W3nL2Q_mttZniOI',
       room: 'derby-casa-2627',
       autosave: true
     };
@@ -1054,108 +1173,192 @@
 
     function renderAlbo() {
       const container = document.getElementById('albo-list');
-      container.innerHTML = appState.albo.map(item => {
+      container.replaceChildren();
+      appState.albo.slice().reverse().forEach((item, reverseIndex) => {
+        const index = appState.albo.length - 1 - reverseIndex;
         const pill = item.winner === 'Valerio'
           ? 'bg-valerio-50 text-valerio-700 border-valerio-100'
           : item.winner === 'Clarissa'
             ? 'bg-clarissa-50 text-clarissa-700 border-clarissa-100'
             : 'bg-slate-100 text-slate-700 border-slate-200';
-        return `
-          <div class="py-3 flex items-center justify-between gap-2">
-            <div class="min-w-0">
-              <div class="text-xs font-extrabold text-slate-900">${item.day} — <span class="font-semibold text-slate-600">${item.prize}</span></div>
-              <div class="text-[11px] text-slate-500">Risultato giornata: <strong class="text-slate-700">${item.score}</strong></div>
-            </div>
-            <span class="shrink-0 text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${pill}">${item.winner}</span>
-          </div>
-        `;
-      }).join('');
+        const row = document.createElement('div');
+        row.className = 'py-3 flex items-center justify-between gap-2';
+        const info = document.createElement('div');
+        info.className = 'min-w-0';
+        const title = document.createElement('div');
+        title.className = 'text-xs font-extrabold text-slate-900';
+        title.textContent = item.day + ' — ' + (item.prize || '—');
+        const score = document.createElement('div');
+        score.className = 'text-[11px] text-slate-500';
+        score.textContent = 'Valerio ' + (item.valerioPoints ?? '—') + ' pt · Clarissa ' + (item.clarissaPoints ?? '—') + ' pt';
+        info.append(title, score);
+        const actions = document.createElement('div');
+        actions.className = 'flex items-center gap-2 shrink-0';
+        const winner = document.createElement('span');
+        winner.className = 'text-[10px] font-bold px-2.5 py-1 rounded-full border ' + pill;
+        winner.textContent = item.winner;
+        const open = document.createElement('button');
+        open.type = 'button';
+        open.className = 'rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-[11px] font-semibold text-slate-700';
+        open.textContent = 'Schedina';
+        open.disabled = !Array.isArray(item.matches);
+        open.classList.toggle('opacity-40', open.disabled);
+        open.setAttribute('aria-label', 'Consulta schedina ' + item.day);
+        open.addEventListener('click', () => showArchivedDay(index));
+        actions.append(winner, open);
+        row.append(info, actions);
+        container.append(row);
+      });
+      const detail = document.getElementById('albo-detail');
+      if (detail) detail.classList.add('hidden');
     }
+
+    function showArchivedDay(index) {
+      const item = appState.albo[index];
+      if (!item || !Array.isArray(item.matches)) return;
+      const panel = document.getElementById('albo-detail');
+      const table = document.getElementById('albo-detail-table');
+      document.getElementById('albo-detail-title').textContent = item.day + ' · ' + item.winner;
+      document.getElementById('albo-detail-sub').textContent =
+        'Valerio ' + item.valerioPoints + ' pt · Clarissa ' + item.clarissaPoints + ' pt · Posta: ' + (item.prize || '—');
+      table.replaceChildren();
+      item.matches.forEach((match, i) => {
+        const card = document.createElement('article');
+        card.className = 'rounded-xl border border-slate-200 bg-white p-3 space-y-2';
+        const heading = document.createElement('div');
+        heading.className = 'flex items-center justify-between gap-2 text-xs font-bold text-slate-800';
+        const teams = document.createElement('span');
+        teams.textContent = (i + 1) + '. ' + match.home + ' – ' + match.away;
+        const real = document.createElement('span');
+        real.className = 'rounded-md bg-slate-900 px-2 py-1 text-white';
+        real.textContent = match.rh !== '' && match.ra !== '' ? match.rh + ' – ' + match.ra : 'n.g.';
+        heading.append(teams, real);
+        const details = document.createElement('div');
+        details.className = 'grid grid-cols-2 gap-2 text-[11px]';
+        [['Valerio','v'],['Clarissa','c']].forEach(([name,key]) => {
+          const cell = document.createElement('div');
+          cell.className = 'rounded-lg p-2 ' + (key === 'v' ? 'bg-valerio-50 text-valerio-700' : 'bg-clarissa-50 text-clarissa-700');
+          const prediction = document.createElement('div');
+          prediction.className = 'font-semibold';
+          prediction.textContent = name + ': ' + (match[key+'h'] ?? '—') + ' – ' + (match[key+'a'] ?? '—');
+          const points = document.createElement('div');
+          points.className = 'font-bold mt-1';
+          points.textContent = (match[key+'Points'] ?? '—') + ' pt';
+          cell.append(prediction, points);
+          const scorers = match[key+'Scorers'];
+          if (scorers) {
+            const names = document.createElement('div');
+            names.className = 'mt-1 text-slate-500';
+            names.textContent = 'Marcatori: ' + scorers;
+            cell.append(names);
+          }
+          details.append(cell);
+        });
+        card.append(heading, details);
+        if (match.rScorers || match.rOwnGoals) {
+          const scorers = document.createElement('p');
+          scorers.className = 'text-[10px] text-slate-500';
+          scorers.textContent = 'Marcatori reali: ' + (match.rScorers || '—') + (match.rOwnGoals ? ' · Autogol: ' + match.rOwnGoals : '');
+          card.append(scorers);
+        }
+        table.append(card);
+      });
+      panel.classList.remove('hidden');
+      panel.scrollIntoView({behavior:'smooth', block:'start'});
+    }
+    document.getElementById('albo-detail-close').addEventListener('click', () => {
+      document.getElementById('albo-detail').classList.add('hidden');
+    });
 
     function norm(s) {
       return (s || '').trim().toLowerCase();
     }
 
+    function normalizeScarto90(value) {
+      const n = Number(value);
+      if (value === '' || value === null || value === undefined || !Number.isFinite(n)) return '';
+      return n > 0 ? '1' : n < 0 ? '-1' : '0';
+    }
+
     function updateSupercoppaTotals() {
       let vPts = 0;
       let cPts = 0;
-      let anyReal = false;
-
+      let done = 0;
       SUPERCOPPA_ITEMS.forEach(item => {
         const row = appState.supercoppa[item.key] || { v: '', c: '', r: '' };
-        const r = norm(row.r);
-        if (r) {
-          anyReal = true;
-          if (norm(row.v) === r) vPts += 2;
-          if (norm(row.c) === r) cPts += 2;
+        const real = item.key === 'scarto90' ? normalizeScarto90(row.r) : norm(row.r);
+        const valerio = item.key === 'scarto90' ? normalizeScarto90(row.v) : norm(row.v);
+        const clarissa = item.key === 'scarto90' ? normalizeScarto90(row.c) : norm(row.c);
+        if (real) {
+          done++;
+          if (valerio === real) vPts += 2;
+          if (clarissa === real) cPts += 2;
         }
       });
-
-      document.getElementById('sc-v-total').textContent = `${vPts} pt`;
-      document.getElementById('sc-c-total').textContent = `${cPts} pt`;
-
+      document.getElementById('sc-v-total').textContent = vPts + ' pt';
+      document.getElementById('sc-c-total').textContent = cPts + ' pt';
       const banner = document.getElementById('sc-winner-banner');
-      if (!anyReal) {
-        banner.textContent = 'Compila gli esiti reali per calcolare il vincitore della Supercoppa';
-        banner.className = 'text-center text-xs font-bold text-slate-600 bg-slate-50 border border-slate-200 rounded-xl py-2 px-3';
-      } else if (vPts > cPts) {
-        banner.textContent = `Vince la Supercoppa: Valerio (${vPts} – ${cPts})`;
-        banner.className = 'text-center text-xs font-extrabold text-valerio-700 bg-valerio-50 border border-valerio-100 rounded-xl py-2 px-3';
-      } else if (cPts > vPts) {
-        banner.textContent = `Vince la Supercoppa: Clarissa (${cPts} – ${vPts})`;
-        banner.className = 'text-center text-xs font-extrabold text-clarissa-700 bg-clarissa-50 border border-clarissa-100 rounded-xl py-2 px-3';
-      } else {
-        banner.textContent = `Parità (${vPts} – ${cPts}) • Spareggio: 1° Esito finale, 2° Scarto gol al 90'`;
-        banner.className = 'text-center text-xs font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl py-2 px-3';
-      }
+      if (!done) banner.textContent = 'Inserisci i risultati reali per calcolare i punti.';
+      else if (done < 4) banner.textContent = 'Punteggio provvisorio · ' + done + ' risultati reali su 4.';
+      else if (vPts > cPts) banner.textContent = 'Valerio è in vantaggio · ' + vPts + ' – ' + cPts;
+      else if (cPts > vPts) banner.textContent = 'Clarissa è in vantaggio · ' + cPts + ' – ' + vPts;
+      else banner.textContent = 'Parità · ' + vPts + ' – ' + cPts + ' · Spareggio: esito finale, poi scarto al 90’.';
+      banner.className = 'text-center text-xs font-semibold rounded-xl py-3 px-3 ' +
+        (!done ? 'text-slate-600 bg-slate-50 border border-slate-200' :
+        done < 4 ? 'text-amber-800 bg-amber-50 border border-amber-200' :
+        vPts === cPts ? 'text-amber-800 bg-amber-50 border border-amber-200' :
+        'text-emerald-800 bg-emerald-50 border border-emerald-200');
     }
 
     function renderSupercoppa() {
       document.getElementById('sc-prize').value = appState.supercoppaPrize || '';
       const container = document.getElementById('sc-form');
-      container.innerHTML = SUPERCOPPA_ITEMS.map(item => {
-        const row = appState.supercoppa[item.key] || { v: '', c: '', r: '' };
-        return `
-          <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80 space-y-2.5">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-extrabold text-slate-900">${item.label}</span>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">2 pt</span>
-            </div>
-            <div class="grid grid-cols-3 gap-2">
-              <div>
-                <label class="block text-[10px] font-bold text-valerio-700 mb-1">Valerio</label>
-                <input data-sc="${item.key}" data-who="v" type="text" value="${row.v}" placeholder="${item.placeholder}"
-                  class="w-full text-xs bg-valerio-50/50 border border-valerio-100 rounded-xl px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-valerio-500" />
-              </div>
-              <div>
-                <label class="block text-[10px] font-bold text-clarissa-700 mb-1">Clarissa</label>
-                <input data-sc="${item.key}" data-who="c" type="text" value="${row.c}" placeholder="${item.placeholder}"
-                  class="w-full text-xs bg-clarissa-50/50 border border-clarissa-100 rounded-xl px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-clarissa-500" />
-              </div>
-              <div>
-                <label class="block text-[10px] font-bold text-slate-600 mb-1">Reale</label>
-                <input data-sc="${item.key}" data-who="r" type="text" value="${row.r}" placeholder="${item.placeholder}"
-                  class="w-full text-xs font-bold bg-slate-900 text-white placeholder:text-slate-400 rounded-xl px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500" />
-              </div>
-            </div>
-          </div>
-        `;
+      const labels = {
+        esito90: 'Esito dopo i 90 minuti',
+        scarto90: 'Differenza reti nei 90 minuti',
+        extra: 'Supplementari o rigori?',
+        winner: 'Chi alzerà il trofeo?'
+      };
+      const help = {
+        esito90: 'Chi sarà in vantaggio al termine dei tempi regolamentari?',
+        scarto90: 'Chi avrà segnato più gol nei 90 minuti? Scegli Inter, parità o Lazio.',
+        extra: 'La finale andrà oltre i 90 minuti?',
+        winner: 'Scegli la squadra che vincerà la finale.'
+      };
+      const options = {
+        esito90: [{v:'1',label:'Inter'},{v:'X',label:'Pareggio'},{v:'2',label:'Lazio'}],
+        scarto90: [{v:'1',label:'Inter +1'},{v:'0',label:'Parità'},{v:'-1',label:'Lazio +1'}],
+        extra: [{v:'Sì',label:'Sì'},{v:'No',label:'No'}],
+        winner: [{v:'Inter',label:'Inter'},{v:'Lazio',label:'Lazio'}]
+      };
+      container.innerHTML = SUPERCOPPA_ITEMS.map((item,index) => {
+        const row = appState.supercoppa[item.key] || {v:'',c:'',r:''};
+        const choices = options[item.key];
+        const rows = [['v','Valerio','sc-valerio'],['c','Clarissa','sc-clarissa'],['r','Risultato reale','sc-real']];
+        return '<article class="sc-question bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm">' +
+          '<div class="flex items-start justify-between gap-3 mb-2"><div><span class="sc-question-number">0'+(index+1)+'</span><h3 class="inline text-sm font-semibold text-slate-900 ml-2">'+labels[item.key]+'</h3><p class="text-[11px] text-slate-500 mt-1">'+help[item.key]+'</p></div><span class="sc-points">2 pt</span></div>' +
+          rows.map(([who,name,cls]) => '<div class="sc-row '+cls+'"><span class="sc-row-name">'+name+'</span><div class="sc-options '+(item.key==='scarto90'?'sc-options-numeric':'')+'">' +
+            choices.map(choice => {
+              const selected = item.key === 'scarto90'
+                ? normalizeScarto90(row[who]) === normalizeScarto90(choice.v)
+                : norm(row[who]) === norm(choice.v);
+              const aria = name + ': ' + (item.key==='esito90' ? choice.label : choice.label);
+              return '<button type="button" class="sc-choice'+(selected?' is-selected':'')+'" data-sc="'+item.key+'" data-who="'+who+'" data-value="'+choice.v+'" aria-pressed="'+selected+'" aria-label="'+aria+'">'+choice.label+'</button>';
+            }).join('') + '</div></div>').join('') +
+          '</article>';
       }).join('');
-
-      container.querySelectorAll('input').forEach(inp => {
-        inp.addEventListener('input', e => {
-          const key = e.target.dataset.sc;
-          const who = e.target.dataset.who;
-          if (!appState.supercoppa[key]) appState.supercoppa[key] = { v: '', c: '', r: '' };
-          appState.supercoppa[key][who] = e.target.value;
-          updateSupercoppaTotals();
+      container.querySelectorAll('[data-sc]').forEach(button => {
+        button.addEventListener('click', () => {
+          const key = button.dataset.sc;
+          const who = button.dataset.who;
+          if (!appState.supercoppa[key]) appState.supercoppa[key] = {v:'',c:'',r:''};
+          appState.supercoppa[key][who] = button.dataset.value;
+          renderSupercoppa();
           scheduleSave();
         });
       });
-
       updateSupercoppaTotals();
     }
-
 
     // ===== Blocco al fischio d'inizio, chiusura giornata, giornata successiva =====
     const SEASON_START_YEAR = 2026; // stagione 2026/27: da luglio = 2026, fino a giugno = 2027
@@ -1314,7 +1517,18 @@
       if (t.v > t.c) { winner = 'Valerio'; b.valerioWins += 1; }
       else if (t.c > t.v) { winner = 'Clarissa'; b.clarissaWins += 1; }
       const score = t.c > t.v ? `${t.c}-${t.v}` : `${t.v}-${t.c}`;
-      appState.albo.push({ day: 'G' + appState.md, winner, score, prize: (appState.md16Prize || '').trim() || '—' });
+      const archivedMatches = appState.md16.map(match => {
+        const copy = JSON.parse(JSON.stringify(match));
+        copy.vPoints = calcMatch(match.vh, match.va, match.vScorers, match.rh, match.ra, match.rScorers).total;
+        copy.cPoints = calcMatch(match.ch, match.ca, match.cScorers, match.rh, match.ra, match.rScorers).total;
+        return copy;
+      });
+      appState.albo.push({
+        day: 'G' + appState.md, winner, score,
+        valerioPoints: t.v, clarissaPoints: t.c,
+        prize: (appState.md16Prize || '').trim() || '—',
+        matches: archivedMatches
+      });
       const closed = appState.md;
       appState.md += 1;
       appState.md16 = [];
@@ -1425,24 +1639,60 @@
       });
     }
 
+    function renderSerieA() {
+      const list = $('seriea-fixtures');
+      list.replaceChildren();
+      $('seriea-title').textContent = appState.md + 'ª giornata';
+      const matches = Array.isArray(appState.md16) ? appState.md16 : [];
+      if (!matches.length) {
+        const empty = document.createElement('p');
+        empty.className = 'text-xs text-slate-500 bg-slate-50 rounded-xl p-3';
+        empty.textContent = 'Il calendario del turno non è ancora disponibile. Le partite compariranno qui quando verranno caricate.';
+        list.append(empty);
+        return;
+      }
+      matches.forEach(match => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-3';
+        const teams = document.createElement('span');
+        teams.className = 'text-xs font-semibold text-slate-800';
+        teams.textContent = match.home + ' – ' + match.away;
+        const time = document.createElement('span');
+        time.className = 'text-[11px] text-slate-500 whitespace-nowrap';
+        time.textContent = match.time || 'Orario da definire';
+        row.append(teams, time);
+        list.append(row);
+      });
+    }
+
     function renderAll() {
       renderDynamic();
       renderMd16();
       renderAlbo();
       renderSupercoppa();
+      renderSerieA();
       checkAutoClose();
+    }
+
+    function showCupView(view) {
+      const views = {hub:'cup-view-hub',supercoppa:'cup-view-supercoppa',italia:'cup-view-italia'};
+      Object.entries(views).forEach(([key,id]) => {
+        document.getElementById(id).classList.toggle('hidden', key !== view);
+      });
+      if (view === 'supercoppa') renderSupercoppa();
+      window.scrollTo({top:0,behavior:'smooth'});
     }
 
     function switchTab(tabId) {
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
       const target = document.getElementById('tab-' + tabId);
       if (target) target.classList.remove('hidden');
-
+      if (tabId === 'coppe') showCupView('hub');
       document.querySelectorAll('.nav-btn').forEach(btn => {
         const active = btn.dataset.tab === tabId;
         btn.classList.toggle('text-clarissa-700', active);
         btn.classList.toggle('bg-clarissa-50', active);
-        btn.classList.toggle('font-bold', active);
+        btn.classList.toggle('font-semibold', active);
         btn.classList.toggle('text-slate-500', !active);
         btn.classList.toggle('font-medium', !active);
       });

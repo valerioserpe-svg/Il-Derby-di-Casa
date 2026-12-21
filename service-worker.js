@@ -1,58 +1,52 @@
-const CACHE_NAME = "derby-casa-shell-v1";
-const APP_SHELL = [
-  "./",
-  "./index.html",
-  "./manifest.json",
-  "./icon-192.png",
-  "./icon-512.png",
-  "./apple-touch-icon.png"
-];
+'use strict';
 
-self.addEventListener("install", event => {
-  event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(APP_SHELL))
-      .then(() => self.skipWaiting())
-  );
+// Cambiare la versione a ogni rilascio del frontend. Il prefisso include
+// il percorso, per non cancellare cache di altre app sullo stesso dominio.
+const scope = self.registration.scope;
+const prefix = 'derby-casa:' + scope + ':';
+const cacheName = prefix + 'v13';
+const files = [
+  'index.html', 'style.css', 'config.js', 'rules.js', 'sync.js', 'app.js',
+  'manifest.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
+  'stadio.svg', 'stadio-prossimo-turno.svg', 'inter.woff2', 'barlow.woff2'
+].map(path => new URL(path, scope).href);
+
+self.addEventListener('install', event => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(cacheName);
+    await cache.addAll(files.map(url => new Request(url, { cache: 'reload' })));
+    await self.skipWaiting();
+  })());
 });
 
-self.addEventListener("activate", event => {
-  event.waitUntil(
-    caches.keys()
-      .then(keys => Promise.all(keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key))))
-      .then(() => self.clients.claim())
-  );
-});
-
-self.addEventListener("fetch", event => {
-  const request = event.request;
-  const url = new URL(request.url);
-
-  // Non intercetta API, autenticazione o richieste verso servizi esterni.
-  if (request.method !== "GET" || url.origin !== self.location.origin) return;
-
-  if (request.mode === "navigate") {
-    event.respondWith(
-      fetch(request)
-        .then(response => {
-          if (response.ok) {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then(cache => cache.put("./index.html", copy));
-          }
-          return response;
-        })
-        .catch(() => caches.match("./index.html"))
-    );
-    return;
-  }
-
-  event.respondWith(
-    caches.match(request).then(cached => cached || fetch(request).then(response => {
-      if (response.ok) {
-        const copy = response.clone();
-        caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    for (const key of await caches.keys()) {
+      if (key.startsWith(prefix) && key !== cacheName) await caches.delete(key);
+    }
+    // La v1 poteva contenere i pronostici nel vecchio HTML.
+    // Elimina solo le sue voci di questo percorso, non cache altrui.
+    const legacy = 'derby-casa-shell-v1';
+    if (await caches.has(legacy)) {
+      const cache = await caches.open(legacy);
+      for (const request of await cache.keys()) {
+        if (request.url === scope || files.includes(request.url)) await cache.delete(request);
       }
-      return response;
-    }))
-  );
+    }
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  if (request.method !== 'GET' || request.headers.has('authorization')) return;
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
+  if (request.mode === 'navigate') url.search = '';
+  const asset = url.href === scope ? files[0] : url.href;
+  if (!files.includes(asset)) return;
+  event.respondWith((async () => {
+    const cache = await caches.open(cacheName);
+    return (await cache.match(asset)) || fetch(request);
+  })());
 });
