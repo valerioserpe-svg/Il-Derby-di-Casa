@@ -137,7 +137,11 @@ Deno.serve(async (req: Request) => {
       if(!body.data || typeof body.data!=="object" || Array.isArray(body.data)) return reply({error:"Dati non validi"},400);
       const {data:current,error}=await db.from("derby_state").select("data,updated_at").eq("room_code",ROOM).maybeSingle();
       if(error) throw error;
-      if(!current?.data) return reply({error:"Stanza non inizializzata"},404);
+      if(!current?.data) {
+        const {error:insertError}=await db.from("derby_state").insert({room_code:ROOM,data:body.data,updated_at:new Date().toISOString()});
+        if(insertError) throw insertError;
+        return reply({success:true,created:true});
+      }
       const next=body.data;
       next.volante=current.data.volante??null;
       next.adminCorrections=Array.isArray(current.data.adminCorrections)?current.data.adminCorrections:[];
