@@ -709,7 +709,7 @@
         const stored = raw ? JSON.parse(raw) : {};
         // Migra la configurazione incorporata del vecchio progetto di test.
         // Non tocca lo stato locale: cambia soltanto URL, chiave e stanza cloud.
-        if (stored.url && stored.url.replace(/\\/+$/, '') === 'https://zpzoneiujrmffibwefwv.supabase.co') {
+        if (stored.url && stored.url.replace(/\/+$/, '') === 'https://zpzoneiujrmffibwefwv.supabase.co') {
           const migrated = { ...DEFAULT_CFG, autosave: stored.autosave !== false };
           localStorage.setItem(LOCAL_CFG_KEY, JSON.stringify(migrated));
           return migrated;
