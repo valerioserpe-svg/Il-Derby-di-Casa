@@ -21,6 +21,10 @@ jobs:
           node-version: 22
       - name: Check JavaScript syntax
         run: node --check app.js && node --check sync.js && node --check rules.js
+      - name: Check live inline frontend script
+        run: |
+          node -e "const fs=require('node:fs'); const html=fs.readFileSync('index.html','utf8'); const scripts=[...html.matchAll(/<script\\b(?![^>]*\\bsrc=)[^>]*>([\\s\\S]*?)<\\/script>/gi)]; if (!scripts.length) throw new Error('No inline scripts found in index.html'); fs.writeFileSync('/tmp/derby-index-inline.js', scripts[scripts.length-1][1]);"
+          node --check /tmp/derby-index-inline.js
       - name: Run regression tests
         run: node --test tests/*.test.cjs
       - uses: denoland/setup-deno@v2
