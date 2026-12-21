@@ -32,4 +32,4 @@ jobs:
       - name: Deploy derby-auth to test project
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-        run: supabase functions deploy derby-auth --project-ref zpzoneiujrmffibwefwv
+        run: supabase functions deploy derby-auth --yes --project-ref zpzoneiujrmffibwefwv
