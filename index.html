@@ -1360,7 +1360,7 @@
           sum.c += calcMatch(match.ch, match.ca, match.cScorers, match.rh, match.ra, match.rScorers).total;
           return sum;
         }, { v: 0, c: 0 });
-        score.textContent = 'Valerio ' + totals.v + ' pt · Clarissa ' + totals.c + ' pt';
+        score.textContent = 'Parziale · Valerio ' + totals.v + ' pt · Clarissa ' + totals.c + ' pt';
         info.append(title, score);
         const actions = document.createElement('div');
         actions.className = 'flex items-center gap-2 shrink-0';
@@ -1945,6 +1945,7 @@
         // Preflight Cloud: non usare dati locali potenzialmente non aggiornati per una rettifica amministrativa.
         const loaded = await pullFromCloud(false);
         if (!loaded) throw new Error('Non riesco a verificare lo stato sul Cloud. Nessuna rettifica eseguita.');
+        if (autosaveTimer || pushInFlight) throw new Error('È comparsa un’operazione di salvataggio durante il controllo. Nessuna rettifica eseguita; riprova tra qualche secondo.');
         const match = appState.md16.find(m =>
           String(m.id) === '1' &&
           String(m.home).trim().toLowerCase() === 'frosinone' &&
