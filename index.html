@@ -133,6 +133,72 @@
     .rules-score-row:nth-of-type(4):before{background:#1299d0}
     .rules-score-row:nth-of-type(5):before,.rules-score-row:nth-of-type(6):before{background:#64748b}
     @media(max-width:390px){.cup-crest{width:72px;height:72px;border-radius:18px}.sc-row{grid-template-columns:70px minmax(0,1fr);gap:6px}.sc-options{gap:4px}.sc-choice{font-size:10px;padding:7px 3px}.rules-score-row{gap:9px;padding:12px}.rules-score-value{flex-basis:52px;min-width:52px;min-height:42px;font-size:14px}.rules-score-title{font-size:12px}.rules-score-description{font-size:10.5px}}
+  
+    /* Derby visual refresh: editorial sport, light typography, calm surfaces */
+    :root {
+      color-scheme: light;
+      --derby-ink: #17324a;
+      --derby-muted: #687b8e;
+      --derby-line: #e4ebf1;
+      --derby-canvas: #f3f6f9;
+      --derby-blue: #2f719d;
+      --derby-teal: #328d80;
+    }
+    body { background: var(--derby-canvas) !important; color: var(--derby-ink); }
+    #app-shell { background: var(--derby-canvas) !important; }
+    #app-shell main { padding-top: 16px; padding-bottom: 22px; }
+    #app-shell header {
+      background: linear-gradient(112deg,#102b43 0%,#174b69 58%,#267b91 100%) !important;
+      box-shadow: 0 4px 18px rgba(17,45,67,.14);
+      border-bottom: 1px solid rgba(255,255,255,.13);
+    }
+    #app-shell header img { border-radius: 14px; box-shadow: 0 2px 8px rgba(5,25,40,.16); }
+    #app-shell .tab-panel > .bg-white,
+    #app-shell .tab-panel .bg-white.rounded-2xl,
+    #app-shell .tab-panel article {
+      border-color: var(--derby-line) !important;
+      box-shadow: 0 1px 2px rgba(19,47,70,.025), 0 7px 22px rgba(19,47,70,.045) !important;
+    }
+    #app-shell .tab-panel > .bg-white { border-radius: 21px !important; }
+    #app-shell .tab-panel h2 { color: #17324a; font-weight: 500 !important; }
+    #app-shell .tab-panel h3 { color: #526b80; font-weight: 500 !important; }
+    #app-shell .tab-panel p { letter-spacing: -.005em; }
+    #app-shell input, #app-shell select, #app-shell textarea {
+      background-color: #fbfcfd;
+      border-color: #dce5ed;
+      color: #20394f;
+      box-shadow: inset 0 1px 1px rgba(15,35,55,.025);
+    }
+    #app-shell input:focus, #app-shell select:focus, #app-shell textarea:focus {
+      outline: none;
+      border-color: #6da6c3;
+      box-shadow: 0 0 0 3px rgba(71,139,174,.13);
+    }
+    #app-shell .nav-btn {
+      min-height: 58px;
+      border-radius: 15px;
+      color: #718195;
+      font-weight: 400 !important;
+    }
+    #app-shell .nav-btn.bg-clarissa-50,
+    #app-shell .nav-btn.bg-valerio-50 {
+      color: #1d5e7d !important;
+      background: #eaf2f7 !important;
+      box-shadow: inset 0 0 0 1px #dce9f0;
+    }
+    #app-shell .nav-btn svg { opacity: .88; }
+    #app-shell button { transition: background-color .16s ease, border-color .16s ease, box-shadow .16s ease, transform .16s ease; }
+    #app-shell button:focus-visible { outline: 3px solid rgba(55,130,165,.35); outline-offset: 2px; }
+    #app-shell .rules-score-row { border-color: #e1e9ef; box-shadow: 0 2px 8px rgba(20,48,70,.035); }
+    #app-shell .rules-score-value { letter-spacing: -.02em; }
+    @media (max-width: 390px) {
+      #app-shell main { padding-left: 12px; padding-right: 12px; }
+      #app-shell header { padding-left: 12px; padding-right: 12px; }
+      #app-shell .nav-btn { min-height: 55px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #app-shell *, #app-shell *::before, #app-shell *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    }
   </style>
 </head>
 <body class="bg-slate-100 text-slate-900 min-h-screen flex flex-col">
