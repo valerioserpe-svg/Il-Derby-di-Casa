@@ -3,7 +3,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 const ROOM = "derby-casa-2627";
 const SESSION_SECONDS = 12 * 60 * 60;
 const CORS = {
-  "Access-Control-Allow-Origin": "https://valerioserpe-svg.github.io",
+  "Access-Control-Allow-Origin": "https://il-derby-di-casa-test.netlify.app",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
