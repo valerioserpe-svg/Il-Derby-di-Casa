@@ -185,6 +185,8 @@ const DerbyRules = (() => {
             !['home', 'away', 'time'].every(k => typeof m[k] === 'string')) fail();
         ids.add(m.id);
         for (const k of [...scoreKeys, 'vScorers', 'cScorers', 'rScorers', 'rOwnGoals']) {
+          // rOwnGoals è opzionale per mantenere identici gli stati storici.
+          if (k === 'rOwnGoals' && m[k] === undefined) continue;
           m[k] ??= '';
           if (number(m[k])) m[k] = String(m[k]);
           if (typeof m[k] !== 'string') fail();
