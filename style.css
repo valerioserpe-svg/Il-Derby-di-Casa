@@ -395,12 +395,31 @@ dialog .actions button {flex-grow:1}
 .feature-history p {font-size:.84rem;color:var(--muted);margin:0}
 @media(max-width:600px){.feature-form{grid-template-columns:1fr}.feature-heading{align-items:flex-start;flex-direction:column}}
 
-/* Restyling test: typography lighter and remove shirt symbols from the standings */
-h1,h2,.next h3,.duel strong,.scorepair strong,.records strong,.history-score {
-  font-family:Inter,system-ui,sans-serif;
-  font-weight:650;
-  letter-spacing:-.035em;
+/* Ripristino della gerarchia tipografica e delle icone della classifica */
+.duel .player {font-weight:750;letter-spacing:normal}
+
+/* Etichetta PRONOSTICO: pillola dimensionata sul testo, mai sovrapposta al titolo */
+.cup-question-head {align-items:flex-start}
+.cup-question-head>div {align-items:flex-start;gap:10px}
+.cup-step {
+  display:inline-flex;
+  flex:0 0 auto;
+  width:auto;
+  min-height:27px;
+  height:auto;
+  padding:5px 10px;
+  align-items:center;
+  justify-content:center;
+  border-radius:999px;
+  white-space:nowrap;
+  line-height:1.15;
+  letter-spacing:.02em;
 }
-.login .rivals {display:none}
-.duel .player svg {display:none}
-.duel .player {font-weight:650;letter-spacing:-.02em}
+.cup-question-head h3 {min-width:0;line-height:1.25}
+@media(max-width:540px) {
+  .cup-question-head {gap:8px}
+  .cup-question-head>div {gap:8px}
+  .cup-question-head h3 {font-size:.98rem}
+  .cup .triplet {grid-template-columns:1fr}
+  .cup-choice {grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}
+}
