@@ -21,6 +21,37 @@
     return el;
   }
 
+  let pendingPredictionChange = null;
+
+  function requestPredictionChange({ owner, field, current, next, apply }) {
+    text('prediction-confirm-owner', 'Stai modificando il pronostico di ' + owner + (field ? ' · ' + field : '') + '.');
+    text('prediction-confirm-current', current || 'Nessuna scelta');
+    text('prediction-confirm-next', next || 'Nessuna scelta');
+    pendingPredictionChange = apply;
+    const box = $('prediction-confirm');
+    box.classList.remove('hidden');
+    box.classList.add('flex');
+    $('prediction-confirm-cancel').focus();
+  }
+
+  function resolvePredictionChange(accept) {
+    const apply = pendingPredictionChange;
+    pendingPredictionChange = null;
+    const box = $('prediction-confirm');
+    box.classList.add('hidden');
+    box.classList.remove('flex');
+    if (accept && apply) apply();
+  }
+
+  $('prediction-confirm-cancel').onclick = () => resolvePredictionChange(false);
+  $('prediction-confirm-accept').onclick = () => resolvePredictionChange(true);
+  $('prediction-confirm').addEventListener('click', event => {
+    if (event.target === $('prediction-confirm')) resolvePredictionChange(false);
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && pendingPredictionChange) resolvePredictionChange(false);
+  });
+
   function notify(message) {
     if (modal.open) {
       text('modal-message', message);
@@ -321,36 +352,56 @@
     text('day-progress', state.md16.length ? t.done + ' risultati su ' + state.md16.length : 'Calendario da inserire');
   }
 
-  function editMatch(event) {
-    const input = event.target;
-    const key = input.dataset.field;
-    if (!key || (key === 'time') !== (event.type === 'change')) return;
-    const m = state.md16.find(item => item.id === Number(input.dataset.id));
-    if (!m) return;
-    if (R.predictionKeys.includes(key) && R.locked(m, now())) {
-      input.value = m[key];
-      applyLocks();
-      notify('Partita iniziata. Pronostici bloccati.');
-      return;
-    }
-    if (key === 'time' && R.kickoff(input.value) === null) {
-      input.value = m.time;
-      notify('Orario non valido. Usa gg/mm hh:mm, ora italiana.');
-      return;
-    }
-    if (R.scoreKeys.includes(key) && input.value && R.toInt(input.value) === null) {
-      input.value = m[key];
-      notify('Inserisci un numero intero da zero in su.');
-      return;
-    }
-    m[key] = input.value;
+  function commitMatchChange(input, match, key, value) {
+    match[key] = value;
+    input.value = value;
     updateDay();
     applyLocks();
     renderLiveActions();
     client.edit();
     if (['rh', 'ra', 'rScorers', 'rOwnGoals'].includes(key) || closeTick) armClose();
   }
-  $('matches-list').oninput = $('matches-list').onchange = editMatch;
+
+  function editMatch(event) {
+    const input = event.target;
+    const key = input.dataset.field;
+    if (!key) return;
+    const prediction = ['vh', 'va', 'vScorers', 'ch', 'ca', 'cScorers'].includes(key);
+    if (prediction && event.type !== 'change') return;
+    if (!prediction && (key === 'time') !== (event.type === 'change')) return;
+    const m = state.md16.find(item => item.id === Number(input.dataset.id));
+    if (!m) return;
+    const next = input.value;
+    const previous = m[key];
+    if (prediction && R.locked(m, now())) {
+      input.value = previous;
+      applyLocks();
+      notify('Partita iniziata. Pronostici bloccati.');
+      return;
+    }
+    if (key === 'time' && R.kickoff(next) === null) {
+      input.value = previous;
+      notify('Orario non valido. Usa gg/mm hh:mm, ora italiana.');
+      return;
+    }
+    if (R.scoreKeys.includes(key) && next && R.toInt(next) === null) {
+      input.value = previous;
+      notify('Inserisci un numero intero da zero in su.');
+      return;
+    }
+    if (next === previous) return;
+    if (prediction && previous !== '') {
+      input.value = previous;
+      const owner = names[key[0]];
+      const field = key.endsWith('Scorers') ? 'Marcatori' : 'Gol ' + (key.endsWith('h') ? m.home : m.away);
+      requestPredictionChange({
+        owner, field, current: previous, next,
+        apply: () => commitMatchChange(input, m, key, next)
+      });
+      return;
+    }
+    commitMatchChange(input, m, key, next);
+  }  $('matches-list').oninput = $('matches-list').onchange = editMatch;
 
   function stopClose() {
     clearInterval(closeTick);
@@ -474,7 +525,26 @@
         if (!match && value) input.add(new Option(value, value));
         input.value = match || value || '';
         input.onchange = () => {
-          state.supercoppa[key][who] = input.value;
+          const previous = state.supercoppa[key][who];
+          const next = input.value;
+          if (who !== 'r' && previous !== '' && next !== previous) {
+            input.value = previous;
+            requestPredictionChange({
+              owner: names[who],
+              field: cupLabels[key],
+              current: previous,
+              next,
+              apply: () => {
+                state.supercoppa[key][who] = next;
+                input.value = next;
+                updateCup();
+                client.edit();
+              }
+            });
+            return;
+          }
+          if (next === previous) return;
+          state.supercoppa[key][who] = next;
           updateCup();
           client.edit();
         };
