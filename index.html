@@ -96,7 +96,16 @@
     .sc-real .sc-choice.is-selected{border-color:#b98224;background:#fff4dc;color:#81530b}
     .sc-options-numeric{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
     .sc-options-numeric .sc-choice{padding:6px 2px}
-    @media(max-width:390px){.cup-crest{width:72px;height:72px;border-radius:18px}.sc-row{grid-template-columns:70px minmax(0,1fr);gap:6px}.sc-options{gap:4px}.sc-choice{font-size:10px;padding:7px 3px}}
+    /* Badge punteggio nella schermata Regole: larghezza stabile e valore sempre su una riga */
+    .rules-score-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 14px;border:1px solid #e2e8f0;border-radius:16px;background:linear-gradient(135deg,#fff 0%,#f8fafc 100%)}
+    .rules-score-copy{min-width:0;flex:1}
+    .rules-score-title{font-size:13px;font-weight:700;line-height:1.35;color:#0f172a}
+    .rules-score-description{margin-top:3px;font-size:11px;line-height:1.45;color:#64748b}
+    .rules-score-value{display:inline-flex;flex:0 0 58px;min-width:58px;min-height:44px;align-items:center;justify-content:center;padding:0 8px;border-radius:12px;font-size:16px;font-weight:800;line-height:1;letter-spacing:-.03em;white-space:nowrap;font-variant-numeric:tabular-nums;box-shadow:0 2px 5px rgba(15,23,42,.10)}
+    .rules-score-value--top{background:#159a50;color:#fff}
+    .rules-score-value--mid{background:#087fb8;color:#fff}
+    .rules-score-value--zero{background:#334155;color:#fff}
+    @media(max-width:390px){.cup-crest{width:72px;height:72px;border-radius:18px}.sc-row{grid-template-columns:70px minmax(0,1fr);gap:6px}.sc-options{gap:4px}.sc-choice{font-size:10px;padding:7px 3px}.rules-score-row{gap:9px;padding:12px}.rules-score-value{flex-basis:56px;min-width:56px;min-height:42px;font-size:15px}.rules-score-title{font-size:12px}.rules-score-description{font-size:10.5px}}
   </style>
 </head>
 <body class="bg-slate-100 text-slate-900 min-h-screen flex flex-col">
@@ -466,43 +475,44 @@
             <p class="text-xs text-slate-500">Il Derby di Casa — Serie A 2026/27</p>
           </div>
 
-          <div class="space-y-2">
+          <div class="space-y-2.5">
             <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Punteggio base per singola partita</h3>
             <p class="text-[11px] text-slate-500 leading-relaxed">Per ogni partita si assegna soltanto il punteggio base più alto raggiunto. I punti delle diverse partite si sommano.</p>
-            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
-              <div>
-                <div class="text-xs font-bold text-slate-900">Pareggio esatto</div>
-                <div class="text-[11px] text-slate-500">Risultato finale identico e con esito X</div>
+
+            <div class="rules-score-row">
+              <div class="rules-score-copy">
+                <div class="rules-score-title">Pareggio esatto</div>
+                <div class="rules-score-description">Risultato finale identico e con esito X</div>
               </div>
-              <span class="text-sm font-extrabold px-2.5 py-1 rounded-lg bg-valerio-500 text-white">6 pt</span>
+              <span class="rules-score-value rules-score-value--top">6 pt</span>
             </div>
-            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
-              <div>
-                <div class="text-xs font-bold text-slate-900">Vittoria con risultato esatto</div>
-                <div class="text-[11px] text-slate-500">Risultato finale identico e con esito 1 o 2</div>
+            <div class="rules-score-row">
+              <div class="rules-score-copy">
+                <div class="rules-score-title">Vittoria con risultato esatto</div>
+                <div class="rules-score-description">Risultato finale identico e con esito 1 o 2</div>
               </div>
-              <span class="text-sm font-extrabold px-2.5 py-1 rounded-lg bg-valerio-500 text-white">5 pt</span>
+              <span class="rules-score-value rules-score-value--top">5 pt</span>
             </div>
-            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
-              <div>
-                <div class="text-xs font-bold text-slate-900">Esito (1/X/2) + Differenza Reti</div>
-                <div class="text-[11px] text-slate-500">Segno corretto e stesso scarto gol (es. 2-0 su 3-1)</div>
+            <div class="rules-score-row">
+              <div class="rules-score-copy">
+                <div class="rules-score-title">Esito (1/X/2) + Differenza Reti</div>
+                <div class="rules-score-description">Segno corretto e stesso scarto gol (es. 2-0 su 3-1)</div>
               </div>
-              <span class="text-sm font-extrabold px-2.5 py-1 rounded-lg bg-clarissa-500 text-white">3 pt</span>
+              <span class="rules-score-value rules-score-value--mid">3 pt</span>
             </div>
-            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
-              <div>
-                <div class="text-xs font-bold text-slate-900">Solo Esito (1/X/2)</div>
-                <div class="text-[11px] text-slate-500">Segno della gara corretto senza scarto né risultato</div>
+            <div class="rules-score-row">
+              <div class="rules-score-copy">
+                <div class="rules-score-title">Solo Esito (1/X/2)</div>
+                <div class="rules-score-description">Segno della gara corretto senza scarto né risultato</div>
               </div>
-              <span class="text-sm font-extrabold px-2.5 py-1 rounded-lg bg-slate-700 text-white">1 pt</span>
+              <span class="rules-score-value rules-score-value--zero">1 pt</span>
             </div>
-            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
-              <div>
-                <div class="text-xs font-bold text-slate-900">Esito (1/X/2) errato</div>
-                <div class="text-[11px] text-slate-500">Nessun punto assegnato e nessuna penalità</div>
+            <div class="rules-score-row">
+              <div class="rules-score-copy">
+                <div class="rules-score-title">Esito (1/X/2) errato</div>
+                <div class="rules-score-description">Nessun punto assegnato e nessuna penalità</div>
               </div>
-              <span class="text-sm font-extrabold px-2.5 py-1 rounded-lg bg-slate-700 text-white">0 pt</span>
+              <span class="rules-score-value rules-score-value--zero">0 pt</span>
             </div>
           </div>
 
