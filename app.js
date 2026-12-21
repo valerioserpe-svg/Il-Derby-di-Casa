@@ -419,35 +419,48 @@
     $('sc-prize').value = state.supercoppaPrize;
     const list = $('sc-form');
     list.replaceChildren();
+    const teamOptions = ['Inter', 'SS Lazio'];
     for (const key of R.cupKeys) {
       const card = node('article', '', 'panel cup');
-      card.innerHTML = '<div class="line"><h3></h3><span class="badge">2 pt</span></div><div class="triplet"></div><p class="error" role="status"></p>';
+      card.innerHTML = '<div class="cup-question-head"><div><span class="cup-step"></span><h3></h3></div><span class="badge">2 punti</span></div><p class="cup-question-help"></p><div class="triplet"></div><p class="error" role="status"></p>';
+      card.querySelector('.cup-step').textContent = 'PRONOSTICO';
       card.querySelector('h3').textContent = cupLabels[key];
+      card.querySelector('.cup-question-help').textContent = ({
+        esito90: 'Chi sarà in vantaggio al termine dei 90 minuti?',
+        scarto90: 'Differenza reti Inter meno Lazio, al termine dei 90 minuti.',
+        extra: 'La finale arriverà ai supplementari o ai rigori?',
+        winner: 'Chi alzerà il trofeo?'
+      })[key];
+      const listOptions = {
+        esito90: ['1', 'X', '2'],
+        scarto90: Array.from({length: 21}, (_, i) => String(i - 10)),
+        extra: ['Sì', 'No'],
+        winner: teamOptions
+      }[key];
       for (const who of ['v', 'c', 'r']) {
-        const label = node('label', names[who], who);
-        const options = { esito90: ['1', 'X', '2'], extra: ['Sì', 'No'] }[key];
-        const input = document.createElement(options ? 'select' : 'input');
+        const label = node('label', '', 'cup-choice ' + who);
+        const tag = node('span', who === 'r' ? 'Risultato reale' : 'Pronostico ' + names[who], 'cup-choice-name');
+        const input = document.createElement('select');
         input.id = 'sc-' + key + '-' + who;
         input.dataset.sc = key;
         input.dataset.who = who;
-        input.setAttribute('aria-label', names[who] + ' · ' + cupLabels[key]);
+        input.setAttribute('aria-label', (who === 'r' ? 'Risultato reale' : 'Pronostico ' + names[who]) + ' · ' + cupLabels[key]);
         const value = state.supercoppa[key][who];
-        if (options) {
-          input.add(new Option('—', ''));
-          options.forEach(item => input.add(new Option(item, item)));
-          const match = options.find(item => R.cupValue(key, item) === R.cupValue(key, value));
-          if (!match && value) input.add(new Option(value, value));
-          input.value = match || value;
-        } else {
-          input.placeholder = key === 'winner' ? 'Squadra' : 'Es. +1';
-          input.value = value;
-        }
-        input.oninput = () => {
+        input.add(new Option('Seleziona…', ''));
+        listOptions.forEach(item => input.add(new Option(
+          key === 'scarto90' ? (Number(item) > 0 ? '+' + item : item === '0' ? '0 (pari)' : item) :
+          key === 'esito90' ? ({'1':'Inter','X':'Pareggio','2':'SS Lazio'}[item]) : item,
+          item
+        )));
+        const match = listOptions.find(item => R.cupValue(key, item) === R.cupValue(key, value));
+        if (!match && value) input.add(new Option(value, value));
+        input.value = match || value || '';
+        input.onchange = () => {
           state.supercoppa[key][who] = input.value;
           updateCup();
           client.edit();
         };
-        label.append(input);
+        label.append(tag, input);
         card.querySelector('.triplet').append(label);
       }
       list.append(card);
