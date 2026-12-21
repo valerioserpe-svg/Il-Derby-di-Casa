@@ -432,6 +432,7 @@
             <button type="button" onclick="saveStateNow()" class="text-[11px] font-bold text-white bg-clarissa-600 hover:bg-clarissa-700 px-3 py-1.5 rounded-xl transition active:scale-95 cursor-pointer">
               Salva
             </button>
+            <button id="admin-frosinone-fix" type="button" class="hidden rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-[11px] font-bold text-amber-900">Rettifica Frosinone-Lazio</button>
           </div>
 
           <div class="grid grid-cols-2 gap-2.5">
@@ -665,10 +666,25 @@
           </div>
         </div>
       </section>
+      <!-- Bacheca dei cinque badge: calcolo solo sui dati della giornata attiva -->
+      <section id="tab-badge" class="tab-panel hidden space-y-4">
+        <div class="rounded-2xl bg-gradient-to-br from-slate-950 via-slate-900 to-sky-950 p-5 text-white shadow-lg">
+          <span class="text-[10px] font-bold uppercase tracking-[.18em] text-amber-300">Hall of fame • 2026/27</span>
+          <h2 class="mt-1 text-2xl font-extrabold text-white">Bacheca dei Badge</h2>
+          <p class="mt-1 text-xs leading-relaxed text-slate-300">Cinque traguardi, una sola rivalità. I riconoscimenti si attivano solo quando i dati della giornata corrente permettono di verificarli.</p>
+          <div class="mt-4 flex items-center justify-between rounded-xl border border-white/10 bg-white/10 px-3 py-2">
+            <span class="text-xs font-semibold text-slate-200">Giornata in corso</span>
+            <strong id="badge-day" class="text-sm text-white">—</strong>
+          </div>
+        </div>
+        <div id="badge-board" class="grid grid-cols-1 gap-3" aria-live="polite"></div>
+        <p class="rounded-xl border border-slate-200 bg-slate-50 p-3 text-[11px] leading-relaxed text-slate-500">Nessun badge viene assegnato alle 12 giornate precedenti. Alcuni riconoscimenti resteranno in attesa finché non saranno disponibili dati verificabili: non vengono stimati né ricostruiti.</p>
+      </section>
+
     </main>
 
     <!-- Navigazione principale -->
-    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md md:max-w-2xl bg-white/95 backdrop-blur border-t border-slate-200 z-40 px-2 pt-1.5 nav-safe-pb grid grid-cols-6 gap-1">
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md md:max-w-2xl bg-white/95 backdrop-blur border-t border-slate-200 z-40 px-2 pt-1.5 nav-safe-pb grid grid-cols-7 gap-1">
       <button type="button" data-tab="home" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-clarissa-700 bg-clarissa-50 font-semibold transition cursor-pointer">
         <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9v11h13V9M9 20v-6h6v6"/></svg><span class="text-[10px] mt-1">Classifica</span>
       </button>
@@ -686,6 +702,9 @@
       </button>
       <button type="button" data-tab="regole" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:bg-slate-50 font-medium transition cursor-pointer">
         <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM15 3v5h4M9 12h7M9 16h7"/></svg><span class="text-[10px] mt-1">Regole</span>
+      </button>
+      <button type="button" data-tab="badge" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:bg-slate-50 font-medium transition cursor-pointer">
+        <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0V4ZM8 6H5v2a4 4 0 0 0 4 4m7-6h3v2a4 4 0 0 1-4 4m-3 0v5m-4 3h8m-7-3h6"/></svg><span class="text-[10px] mt-1">Badge</span>
       </button>
     </nav>
   </div>
@@ -1226,6 +1245,7 @@
       } else {
         gapEl.innerHTML = `<strong>Parità assoluta (${vTotal}–${cTotal})!</strong> • Vittorie di turno: ${winsLead()}.`;
       }
+      renderBadgeBoard();
     }
 
     function renderMd16() {
@@ -1323,6 +1343,41 @@
     function renderAlbo() {
       const container = document.getElementById('albo-list');
       container.replaceChildren();
+
+      // La giornata attiva è consultabile dall'Albo senza archiviarla o modificarla.
+      if (Number(appState.md) === 16 && Array.isArray(appState.md16) && appState.md16.length) {
+        const active = document.createElement('div');
+        active.className = 'py-3 flex items-center justify-between gap-2';
+        const info = document.createElement('div');
+        info.className = 'min-w-0';
+        const title = document.createElement('div');
+        title.className = 'text-xs font-extrabold text-slate-900';
+        title.textContent = 'G16 — Giornata attiva';
+        const score = document.createElement('div');
+        score.className = 'text-[11px] text-slate-500';
+        const totals = appState.md16.reduce((sum, match) => {
+          sum.v += calcMatch(match.vh, match.va, match.vScorers, match.rh, match.ra, match.rScorers).total;
+          sum.c += calcMatch(match.ch, match.ca, match.cScorers, match.rh, match.ra, match.rScorers).total;
+          return sum;
+        }, { v: 0, c: 0 });
+        score.textContent = 'Parziale · Valerio ' + totals.v + ' pt · Clarissa ' + totals.c + ' pt';
+        info.append(title, score);
+        const actions = document.createElement('div');
+        actions.className = 'flex items-center gap-2 shrink-0';
+        const status = document.createElement('span');
+        status.className = 'text-[10px] font-bold px-2.5 py-1 rounded-full border bg-sky-50 text-sky-800 border-sky-100';
+        status.textContent = 'Attiva';
+        const open = document.createElement('button');
+        open.type = 'button';
+        open.className = 'rounded-lg border border-sky-200 bg-white px-2.5 py-2 text-[11px] font-semibold text-sky-800';
+        open.textContent = 'Schedina';
+        open.setAttribute('aria-label', 'Consulta schedina G16, sola lettura');
+        open.addEventListener('click', showActiveDayReadOnly);
+        actions.append(status, open);
+        active.append(info, actions);
+        container.append(active);
+      }
+
       appState.albo.slice().reverse().forEach((item, reverseIndex) => {
         const index = appState.albo.length - 1 - reverseIndex;
         const pill = item.winner === 'Valerio'
@@ -1360,6 +1415,68 @@
       });
       const detail = document.getElementById('albo-detail');
       if (detail) detail.classList.add('hidden');
+    }
+
+    function showActiveDayReadOnly() {
+      if (Number(appState.md) !== 16 || !Array.isArray(appState.md16) || !appState.md16.length) return;
+      const panel = document.getElementById('albo-detail');
+      const table = document.getElementById('albo-detail-table');
+      let vTotal = 0;
+      let cTotal = 0;
+      document.getElementById('albo-detail-title').textContent = 'G16 · Giornata attiva';
+      document.getElementById('albo-detail-sub').textContent = 'Consultazione in sola lettura · Posta: ' + (appState.md16Prize || '—');
+      table.replaceChildren();
+      appState.md16.forEach((match, i) => {
+        const vr = calcMatch(match.vh, match.va, match.vScorers, match.rh, match.ra, match.rScorers);
+        const cr = calcMatch(match.ch, match.ca, match.cScorers, match.rh, match.ra, match.rScorers);
+        vTotal += vr.total;
+        cTotal += cr.total;
+        const card = document.createElement('article');
+        card.className = 'rounded-xl border border-slate-200 bg-white p-3 space-y-2';
+        const heading = document.createElement('div');
+        heading.className = 'flex items-center justify-between gap-2 text-xs font-bold text-slate-800';
+        const teams = document.createElement('span');
+        teams.textContent = (i + 1) + '. ' + match.home + ' – ' + match.away;
+        const real = document.createElement('span');
+        real.className = 'rounded-md bg-slate-900 px-2 py-1 text-white';
+        real.textContent = toInt(match.rh) !== null && toInt(match.ra) !== null ? match.rh + ' – ' + match.ra : 'Da giocare';
+        heading.append(teams, real);
+        const details = document.createElement('div');
+        details.className = 'grid grid-cols-2 gap-2 text-[11px]';
+        [['Valerio','v',vr],['Clarissa','c',cr]].forEach(([name,key,result]) => {
+          const cell = document.createElement('div');
+          cell.className = 'rounded-lg p-2 ' + (key === 'v' ? 'bg-valerio-50 text-valerio-700' : 'bg-clarissa-50 text-clarissa-700');
+          const prediction = document.createElement('div');
+          prediction.className = 'font-semibold';
+          prediction.textContent = name + ': ' + (match[key+'h'] ?? '—') + ' – ' + (match[key+'a'] ?? '—');
+          const points = document.createElement('div');
+          points.className = 'font-bold mt-1';
+          points.textContent = result.ready ? result.total + ' pt' + (result.bonus ? ' (+' + result.bonus + ' bonus)' : '') : 'Punti in attesa';
+          cell.append(prediction, points);
+          const scorers = match[key+'Scorers'];
+          if (scorers) {
+            const names = document.createElement('div');
+            names.className = 'mt-1 text-slate-500';
+            names.textContent = 'Marcatori pronosticati: ' + scorers;
+            cell.append(names);
+          }
+          details.append(cell);
+        });
+        card.append(heading, details);
+        if (match.rScorers || match.rOwnGoals) {
+          const scorers = document.createElement('p');
+          scorers.className = 'text-[10px] text-slate-500';
+          scorers.textContent = 'Marcatori reali: ' + (match.rScorers || '—') + (match.rOwnGoals ? ' · Autogol: ' + match.rOwnGoals : '');
+          card.append(scorers);
+        }
+        table.append(card);
+      });
+      const totals = document.createElement('div');
+      totals.className = 'rounded-xl border border-slate-200 bg-slate-100 p-3 text-xs font-bold text-slate-800';
+      totals.textContent = 'Totale parziale · Valerio ' + vTotal + ' pt · Clarissa ' + cTotal + ' pt';
+      table.append(totals);
+      panel.classList.remove('hidden');
+      panel.scrollIntoView({behavior:'smooth', block:'start'});
     }
 
     function showArchivedDay(index) {
@@ -1814,12 +1931,137 @@
       });
     }
 
+    async function correctFrosinoneLazioAdmin() {
+      const button = document.getElementById('admin-frosinone-fix');
+      const originalToken = sessionToken;
+      clearTimeout(autosaveTimer);
+      autosaveTimer = null;
+      if (pushInFlight) {
+        showToast('È in corso un salvataggio. Attendi qualche secondo e riprova.', 'err');
+        return;
+      }
+      if (button) button.disabled = true;
+      try {
+        // Preflight Cloud: non usare dati locali potenzialmente non aggiornati per una rettifica amministrativa.
+        const loaded = await pullFromCloud(false);
+        if (!loaded) throw new Error('Non riesco a verificare lo stato sul Cloud. Nessuna rettifica eseguita.');
+        if (autosaveTimer || pushInFlight) throw new Error('È comparsa un’operazione di salvataggio durante il controllo. Nessuna rettifica eseguita; riprova tra qualche secondo.');
+        const match = appState.md16.find(m =>
+          String(m.id) === '1' &&
+          String(m.home).trim().toLowerCase() === 'frosinone' &&
+          String(m.away).trim().toLowerCase() === 'lazio'
+        );
+        if (Number(appState.md) !== 16 || !match) {
+          throw new Error('La 16ª giornata o Frosinone-Lazio non sono disponibili sul Cloud.');
+        }
+        if (String(match.ch) !== '0' || String(match.ca) !== '1') {
+          throw new Error('Rettifica interrotta: sul Cloud il pronostico di Clarissa non è più 0-1. Nessun dato modificato.');
+        }
+        const code = window.prompt('Inserisci il codice amministratore. Il codice non verrà salvato.');
+        if (code === null || !code.trim()) return;
+        if (!window.confirm('Confermi la sola rettifica del pronostico di Clarissa: Frosinone-Lazio da 0-1 a 1-1? Nessun altro campo verrà modificato.')) return;
+
+        clearInterval(pollTimer);
+        const login = await callDerbyAuth('admin_login', { code: code.trim() });
+        if (typeof login.token !== 'string' || !login.token) throw new Error('Autenticazione amministratore non valida.');
+        sessionToken = login.token;
+        await callDerbyAuth('admin_correct', {
+          match_id: match.id,
+          participant: 'c',
+          patch: { ch: '1', ca: '1' },
+          reason: 'Ripristino del pronostico originale confermato: 1-1; sostituisce la modifica di prova 0-1.'
+        });
+        sessionToken = originalToken;
+        const refreshed = await pullFromCloud(false);
+        if (!refreshed) throw new Error('Rettifica inviata, ma aggiornamento locale non verificato. Non ripetere l’operazione: ricarica da Cloud.');
+        const verified = appState.md16.find(m => String(m.id) === '1' &&
+          String(m.home).trim().toLowerCase() === 'frosinone' &&
+          String(m.away).trim().toLowerCase() === 'lazio');
+        if (!verified || String(verified.ch) !== '1' || String(verified.ca) !== '1') {
+          throw new Error('La rettifica è stata inviata, ma non riesco a verificarla nel caricamento successivo. Non ripetere: controlla il Cloud.');
+        }
+        showToast('Rettifica verificata: Clarissa ora ha 1-1. Nessun altro pronostico è stato modificato.', 'ok');
+      } catch (error) {
+        sessionToken = originalToken;
+        showToast(error.message || 'Rettifica non riuscita.', 'err');
+      } finally {
+        sessionToken = originalToken;
+        if (button) button.disabled = false;
+        if (appStarted) startBackgroundSync();
+      }
+    }
+
+    function renderBadgeBoard() {
+      const board = $('badge-board');
+      const dayLabel = $('badge-day');
+      if (!board || !dayLabel) return;
+      dayLabel.textContent = appState.md + 'ª';
+      const matches = Array.isArray(appState.md16) ? appState.md16 : [];
+      const scoreReady = m => toInt(m.rh) !== null && toInt(m.ra) !== null;
+      const points = { v: 0, c: 0 };
+      const bonuses = { v: 0, c: 0 };
+      let exact = { v: false, c: false };
+      let allFinished = matches.length > 0;
+      matches.forEach(m => {
+        const vr = calcMatch(m.vh, m.va, m.vScorers, m.rh, m.ra, m.rScorers);
+        const cr = calcMatch(m.ch, m.ca, m.cScorers, m.rh, m.ra, m.rScorers);
+        if (!scoreReady(m)) allFinished = false;
+        if (vr.ready) { points.v += vr.total; bonuses.v += vr.bonus; if (vr.base === 5 || vr.base === 6) exact.v = true; }
+        if (cr.ready) { points.c += cr.total; bonuses.c += cr.bonus; if (cr.base === 5 || cr.base === 6) exact.c = true; }
+      });
+      const winner = allFinished && points.v !== points.c ? (points.v > points.c ? 'Valerio' : 'Clarissa') : '';
+      const signedLead = points.v - points.c;
+      const cards = [
+        { name: 'En Plein', icon: '🎯', desc: 'Centra almeno un risultato esatto nella giornata.', state: exact.v || exact.c ? 'Sbloccato' : matches.length ? 'In corso' : 'Bloccato', detail: exact.v || exact.c ? (exact.v && exact.c ? 'Valerio e Clarissa' : exact.v ? 'Valerio' : 'Clarissa') + ' hanno centrato un risultato esatto.' : 'Serve almeno un esito esatto: 5 punti per una vittoria o 6 per un pareggio.' },
+        { name: 'Re dei Marcatori', icon: '👑', desc: 'Guida i punti bonus marcatori verificati.', state: bonuses.v || bonuses.c ? 'In corso' : 'Bloccato', detail: 'Bonus verificabili nella giornata attiva: Valerio +' + bonuses.v + ' pt · Clarissa +' + bonuses.c + ' pt. Il totale stagionale non è ricostruibile dallo storico disponibile.' },
+        { name: 'Volante d’Oro', icon: '⚡', desc: 'Pronostica correttamente il segno 1X2 con il Volante.', state: 'Bloccato', detail: 'In attesa dei dati Volante: non sono presenti nello stato corrente consultato.' },
+        { name: 'Rimontone', icon: '📈', desc: 'Recupera almeno 10 punti sull’avversario.', state: Math.abs(signedLead) >= 10 && (points.v + points.c > 0) ? 'Sbloccato' : 'In corso', detail: Math.abs(signedLead) >= 10 && (points.v + points.c > 0) ? 'Parziale giornata: ' + (signedLead > 0 ? 'Valerio' : 'Clarissa') + ' avanti di ' + Math.abs(signedLead) + ' pt.' : 'Il parziale della giornata deve raggiungere un vantaggio di almeno 10 punti. Distacco attuale: ' + Math.abs(signedLead) + ' pt.' },
+        { name: 'Derby King', icon: '🏆', desc: 'Vinci la giornata corrente.', state: winner ? 'Sbloccato' : 'In corso', detail: winner ? 'Vincitore provvisorio della giornata: ' + winner + '.' : 'Si assegna quando tutti i risultati della giornata sono disponibili e il punteggio è verificabile.' }
+      ];
+      board.replaceChildren();
+      cards.forEach(card => {
+        const unlocked = card.state === 'Sbloccato';
+        const inProgress = card.state === 'In corso';
+        const article = document.createElement('article');
+        article.className = 'relative overflow-hidden rounded-2xl border p-4 shadow-sm ' + (unlocked ? 'border-amber-300 bg-gradient-to-br from-amber-50 via-yellow-50 to-white' : inProgress ? 'border-sky-200 bg-white' : 'border-slate-200 bg-slate-100/80');
+        const head = document.createElement('div');
+        head.className = 'flex items-start gap-3';
+        const emblem = document.createElement('div');
+        emblem.className = 'flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-2xl ' + (unlocked ? 'bg-gradient-to-br from-amber-200 to-yellow-500 shadow-inner' : inProgress ? 'bg-sky-50' : 'bg-slate-200 grayscale');
+        emblem.textContent = card.icon;
+        const body = document.createElement('div');
+        body.className = 'min-w-0 flex-1';
+        const title = document.createElement('h3');
+        title.className = 'text-sm font-extrabold ' + (unlocked ? 'text-amber-950' : 'text-slate-800');
+        title.textContent = card.name;
+        const desc = document.createElement('p');
+        desc.className = 'mt-0.5 text-[11px] text-slate-500';
+        desc.textContent = card.desc;
+        const status = document.createElement('span');
+        status.className = 'mt-2 inline-flex rounded-full px-2 py-1 text-[9px] font-extrabold uppercase tracking-wide ' + (unlocked ? 'bg-amber-200 text-amber-950' : inProgress ? 'bg-sky-100 text-sky-800' : 'bg-slate-200 text-slate-600');
+        status.textContent = card.state;
+        const detail = document.createElement('p');
+        detail.className = 'mt-2 text-[11px] leading-relaxed ' + (unlocked ? 'text-amber-900' : 'text-slate-600');
+        detail.textContent = card.detail;
+        body.append(title, desc, status, detail);
+        head.append(emblem, body);
+        article.append(head);
+        board.append(article);
+      });
+    }
+
     function renderAll() {
       renderDynamic();
       renderMd16();
       renderAlbo();
       renderSupercoppa();
       renderSerieA();
+      renderBadgeBoard();
+      const fixButton = document.getElementById('admin-frosinone-fix');
+      if (fixButton) {
+        const target = appState.md16.find(m => String(m.id) === '1' && String(m.home).trim().toLowerCase() === 'frosinone' && String(m.away).trim().toLowerCase() === 'lazio');
+        fixButton.classList.toggle('hidden', Number(appState.md) !== 16 || !target || String(target.ch) !== '0' || String(target.ca) !== '1');
+      }
       checkAutoClose();
     }
 
@@ -1868,6 +2110,8 @@
       document.querySelectorAll('.nav-btn').forEach(btn => {
         btn.addEventListener('click', () => switchTab(btn.dataset.tab));
       });
+
+      document.getElementById('admin-frosinone-fix').addEventListener('click', correctFrosinoneLazioAdmin);
 
       document.getElementById('md16-prize').addEventListener('input', e => {
         appState.md16Prize = e.target.value;
