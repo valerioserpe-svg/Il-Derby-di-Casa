@@ -14,9 +14,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: supabase/setup-cli@v1
+      - uses: supabase/setup-cli@v3
         with:
-          version: latest
+          version: v3.7.0
       - name: Configure test function secrets
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
@@ -26,10 +26,10 @@ jobs:
           test -n "$SUPABASE_ACCESS_TOKEN"
           test -n "$DERBY_ACCESS_CODE"
           test -n "$DERBY_SESSION_SECRET"
-          supabase secrets set --yes --project-ref zpzoneiujrmffibwefwv \
+          supabase secrets set --yes --remote zpzoneiujrmffibwefwv \
             DERBY_ACCESS_CODE="$DERBY_ACCESS_CODE" \
             DERBY_SESSION_SECRET="$DERBY_SESSION_SECRET"
       - name: Deploy derby-auth to test project
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-        run: supabase functions deploy derby-auth --yes --project-ref zpzoneiujrmffibwefwv
+        run: supabase functions deploy derby-auth --yes --remote zpzoneiujrmffibwefwv
