@@ -3,9 +3,11 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 const ROOM = "derby-casa-2627";
 const SESSION_SECONDS = 12 * 60 * 60;
 const PRODUCTION_ORIGIN = "https://il-derby-di-casa-test.netlify.app";
+const GITHUB_PAGES_ORIGIN = "https://valerioserpe-svg.github.io";
 const corsHeaders = (origin: string | null) => ({
-  // Consenti il sito stabile e solo le anteprime Netlify di questo progetto.
+  // Consenti Netlify e GitHub Pages per questa app.
   "Access-Control-Allow-Origin": origin === PRODUCTION_ORIGIN ||
+    origin === GITHUB_PAGES_ORIGIN ||
     (origin !== null && /^https:\/\/deploy-preview-\d+--il-derby-di-casa-test\.netlify\.app$/.test(origin))
       ? origin : PRODUCTION_ORIGIN,
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
