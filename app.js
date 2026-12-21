@@ -350,7 +350,7 @@
     deadline = Date.now() + 90000;
     $('close-banner').hidden = false;
     const tick = () => {
-      if (!client.active || !R.totals(state.md16).all) return stopClose();
+      if (!client.active || !R.totals(state.md16, state.volante, state.md).all) return stopClose();
       if (Date.now() >= deadline) return closeDay(true);
       text('close-banner-text', 'Controlla i marcatori. Chiusura automatica tra ' +
         Math.ceil((deadline - Date.now()) / 1000) + ' s.');
@@ -361,7 +361,7 @@
 
   function closeDay(auto) {
     if (!state?.md16.length) return;
-    const t = R.totals(state.md16);
+    const t = R.totals(state.md16, state.volante, state.md);
     if (auto && !t.all) return stopClose();
     const missing = state.md16.length - t.done;
     const warning = missing ? 'Mancano ' + missing + ' risultati. Le partite incomplete varranno zero. ' : '';
