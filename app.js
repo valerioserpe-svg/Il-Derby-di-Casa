@@ -333,7 +333,7 @@
     updateDay();
     applyLocks();
     client.edit();
-    if (['rh', 'ra', 'rScorers'].includes(key) || closeTick) armClose();
+    if (['rh', 'ra', 'rScorers', 'rOwnGoals'].includes(key) || closeTick) armClose();
   }
   $('matches-list').oninput = $('matches-list').onchange = editMatch;
 
