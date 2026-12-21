@@ -30,7 +30,11 @@ const DerbySync = (() => {
   function loadConfig() {
     try {
       const cfg = JSON.parse(storage.read('localStorage', CONFIG));
-      if (cfg) return configuration({ ...DEFAULT_CFG, ...cfg });
+      // Non riutilizzare la vecchia configurazione del progetto di test:
+      // le bozze restano conservate sotto la loro chiave originale.
+      if (cfg && cfg.url !== 'https://zpzoneiujrmffibwefwv.supabase.co') {
+        return configuration({ ...DEFAULT_CFG, ...cfg });
+      }
     } catch { /* Riparti dalla configurazione distribuita con l'app. */ }
     return { ...DEFAULT_CFG };
   }
@@ -188,12 +192,11 @@ const DerbySync = (() => {
       }
       const rawDraft = storage.read('localStorage', this.draftKey);
       if (!remote) {
-        if (rawDraft) throw new Error('Stanza vuota. La bozza è conservata su questo dispositivo.');
-        const seed = await this.events.loadSeed();
-        if (!seed) throw new Error('Stanza vuota. Nessun dato inviato.');
-        remote = R.validateState(seed);
-        if (await this.call('get') !== null) throw new Error('La stanza è cambiata. Accedi di nuovo.');
-        await this.call('save', { data: remote });
+        // Mai inizializzare automaticamente una stanza vuota in produzione:
+        // potrebbe essere un progetto/room errato mentre i dati originali
+        // sono ancora presenti altrove. Nessuna scrittura viene eseguita.
+        if (rawDraft) throw new Error('Archivio cloud vuoto. La bozza locale è conservata su questo dispositivo. Nessun dato è stato inviato.');
+        throw new Error('Archivio cloud vuoto. Per proteggere i dati esistenti, l’inizializzazione automatica è disattivata. Verifica progetto e stanza Supabase.');
       }
       this.base = remote;
       this.state = R.clone(remote);
