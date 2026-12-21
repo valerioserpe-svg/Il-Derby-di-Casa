@@ -245,7 +245,8 @@
             <textarea rows="1" data-field="${who}Scorers" class="scorers" placeholder="Marcatori"></textarea>
           </div>`).join('')}
         </div>
-        <label>Marcatori reali<input data-field="rScorers" class="scorers" placeholder="Nomi separati da virgola"></label>
+        <label>Marcatori reali (solo gol regolari)<input data-field="rScorers" class="scorers" placeholder="Nomi separati da virgola"></label>
+        <label>Autogol<input data-field="rOwnGoals" class="scorers" placeholder="Nome del giocatore · separa con virgole"></label>
         <p class="error" role="status"></p>`;
       const title = m.home + ' – ' + m.away;
       card.querySelector('h3').textContent = title;
@@ -292,11 +293,11 @@
       }
       const excess = ['v','c','r'].filter(who => {
         const h = R.toInt(m[who + 'h']), a = R.toInt(m[who + 'a']);
-        return h !== null && a !== null && R.scorers(m[who + 'Scorers']).length > h + a;
+        return h !== null && a !== null && (who === 'r' ? R.scorers(m.rScorers).length + R.scorers(m.rOwnGoals).length : R.scorers(m[who + 'Scorers']).length) > h + a;
       });
       const invalid = R.scoreKeys.some(k => m[k] && R.toInt(m[k]) === null);
       card.querySelector('.error').textContent = invalid ? 'Controlla i gol. Usa solo numeri interi da zero in su.' :
-        excess.length ? 'Nomi oltre il numero di gol ignorati (' + excess.map(w => names[w]).join(', ') + ').' : '';
+        excess.length ? 'Voci oltre il numero di gol ignorate (' + excess.map(w => names[w] || 'Risultato reale').join(', ') + ').' : '';
     }
     const t = R.totals(state.md16);
     text('live-v-total', t.v + ' pt');
