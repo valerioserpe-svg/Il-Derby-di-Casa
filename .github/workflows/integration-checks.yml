@@ -22,7 +22,7 @@ jobs:
       - name: Check JavaScript syntax
         run: node --check app.js && node --check sync.js && node --check rules.js
       - name: Run regression tests
-        run: node --test --test-isolation=none tests/*.test.cjs
+        run: node --test tests/*.test.cjs
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
