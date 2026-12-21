@@ -1,7 +1,8 @@
-// Solo chiave pubblicabile. Non inserire mai il codice condiviso o una chiave segreta.
+// Configurazione isolata per il progetto Supabase di test.
+// Non usare questa configurazione nella versione di produzione.
 const DEFAULT_CFG = {
-  url: 'https://jnxwcjzmfnqkscmlwebk.supabase.co',
-  key: 'sb_publishable_6bMbgeG928oG7g8ylNyxFw_M9E8-hBq',
+  url: 'https://zpzoneiujrmffibwefwv.supabase.co',
+  key: 'sb_publishable_zTypyU2eXiXoZW25W3nL2Q_mttZniOI',
   room: 'derby-casa-2627',
   autosave: true
 };
