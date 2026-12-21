@@ -2,14 +2,19 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 
 const ROOM = "derby-casa-2627";
 const SESSION_SECONDS = 12 * 60 * 60;
-const CORS = {
-  "Access-Control-Allow-Origin": "https://il-derby-di-casa-test.netlify.app",
+const PRODUCTION_ORIGIN = "https://il-derby-di-casa-test.netlify.app";
+const corsHeaders = (origin: string | null) => ({
+  // Consenti il sito stabile e solo le anteprime Netlify di questo progetto.
+  "Access-Control-Allow-Origin": origin === PRODUCTION_ORIGIN ||
+    (origin !== null && /^https:\/\/deploy-preview-\\d+--il-derby-di-casa-test\\.netlify\\.app$/.test(origin))
+      ? origin : PRODUCTION_ORIGIN,
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
+  "Vary": "Origin",
+});
 type Participant = "v" | "c";
 type Claims = { room: string; role: "player" | "admin"; participant: Participant | null; exp: number };
-const reply = (data: unknown, status = 200) => new Response(JSON.stringify(data), { status, headers: { ...CORS, "Content-Type": "application/json" } });
+const reply = (data: unknown, status = 200, origin: string | null = null) => new Response(JSON.stringify(data), { status, headers: { ...corsHeaders(origin), "Content-Type": "application/json" } });
 const b64 = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes)).replace(/=/g, "").replace(/\+/g, "-").replace(/\//g, "_");
 const unb64 = (s: string) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - s.length % 4) % 4)), c => c.charCodeAt(0));
 async function key(secret: string) { return crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign", "verify"]); }
@@ -59,91 +64,93 @@ function matchById(data: any, id: unknown) {
   return Array.isArray(data?.md16) ? data.md16.find((m:any)=>String(m.id)===String(id)) : null;
 }
 Deno.serve(async (req: Request) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers:CORS });
-  if (req.method !== "POST") return reply({ error:"Metodo non consentito" },405);
+  const origin = req.headers.get("Origin");
+  const respond = (data: unknown, status = 200) => reply(data, status, origin);
+  if (req.method === "OPTIONS") return new Response("ok", { headers:corsHeaders(origin) });
+  if (req.method !== "POST") return respond({ error:"Metodo non consentito" },405);
   try {
     const secret=Deno.env.get("DERBY_SESSION_SECRET"), url=Deno.env.get("SUPABASE_URL"), service=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-    if (!secret || !url || !service) return reply({error:"Configurazione server incompleta"},500);
+    if (!secret || !url || !service) return respond({error:"Configurazione server incompleta"},500);
     const body=await req.json();
     if (body.action==="login") {
       const expected=Deno.env.get("DERBY_ACCESS_CODE");
-      if (!expected) return reply({error:"Accesso condiviso non configurato"},503);
-      if (typeof body.code!=="string" || body.code!==expected) return reply({error:"Codice di accesso non valido"},401);
-      return reply({token:await sign(secret,"player",null),expires_in:SESSION_SECONDS});
+      if (!expected) return respond({error:"Accesso condiviso non configurato"},503);
+      if (typeof body.code!=="string" || body.code!==expected) return respond({error:"Codice di accesso non valido"},401);
+      return respond({token:await sign(secret,"player",null),expires_in:SESSION_SECONDS});
     }
     if (body.action==="participant_login") {
-      if (!participant(body.participant) || typeof body.code!=="string") return reply({error:"Credenziali non valide"},400);
+      if (!participant(body.participant) || typeof body.code!=="string") return respond({error:"Credenziali non valide"},400);
       const env=body.participant==="v" ? "DERBY_VALERIO_CODE" : "DERBY_CLARISSA_CODE";
       const expected=Deno.env.get(env);
-      if (!expected) return reply({error:"Accesso personale non configurato"},503);
-      if (body.code!==expected) return reply({error:"Codice personale non valido"},401);
-      return reply({token:await sign(secret,"player",body.participant),participant:body.participant,expires_in:SESSION_SECONDS});
+      if (!expected) return respond({error:"Accesso personale non configurato"},503);
+      if (body.code!==expected) return respond({error:"Codice personale non valido"},401);
+      return respond({token:await sign(secret,"player",body.participant),participant:body.participant,expires_in:SESSION_SECONDS});
     }
     if (body.action==="admin_login") {
       const expected=Deno.env.get("DERBY_ADMIN_CODE");
-      if (!expected) return reply({error:"Accesso amministratore non configurato"},503);
-      if (typeof body.code!=="string" || body.code!==expected) return reply({error:"Codice amministratore non valido"},401);
-      return reply({token:await sign(secret,"admin",null),role:"admin",expires_in:SESSION_SECONDS});
+      if (!expected) return respond({error:"Accesso amministratore non configurato"},503);
+      if (typeof body.code!=="string" || body.code!==expected) return respond({error:"Codice amministratore non valido"},401);
+      return respond({token:await sign(secret,"admin",null),role:"admin",expires_in:SESSION_SECONDS});
     }
     const auth=req.headers.get("Authorization")||"";
     const token=auth.startsWith("Bearer ")?auth.slice(7):"";
     const who=await claims(token,secret);
-    if (!who) return reply({error:"Sessione non valida o scaduta"},401);
-    if (body.room_code!==ROOM) return reply({error:"Room non autorizzata"},403);
+    if (!who) return respond({error:"Sessione non valida o scaduta"},401);
+    if (body.room_code!==ROOM) return respond({error:"Room non autorizzata"},403);
     const db=createClient(url,service,{auth:{persistSession:false}});
     if (body.action==="get") {
       const {data,error}=await db.from("derby_state").select("data,updated_at").eq("room_code",ROOM).maybeSingle();
       if(error) throw error;
-      return reply({data});
+      return respond({data});
     }
     if (body.action==="use_volante") {
-      if (!participant(who.participant) || body.participant!==who.participant || !validPick(body.pick)) return reply({error:"Autenticazione personale o segno non valido"},403);
+      if (!participant(who.participant) || body.participant!==who.participant || !validPick(body.pick)) return respond({error:"Autenticazione personale o segno non valido"},403);
       const {data:current,error}=await db.from("derby_state").select("data,updated_at").eq("room_code",ROOM).maybeSingle();
       if(error) throw error;
-      if(!current?.data) return reply({error:"Nessuna giornata attiva"},404);
+      if(!current?.data) return respond({error:"Nessuna giornata attiva"},404);
       const state=structuredClone(current.data), match=matchById(state,body.match_id);
-      if(!match) return reply({error:"Partita non trovata"},404);
+      if(!match) return respond({error:"Partita non trovata"},404);
       const start=kickoff(match.time);
-      if(start===null || Date.now()<start || (validScore(match.rh)&&validScore(match.ra))) return reply({error:"Il bonus è disponibile soltanto durante una partita iniziata e non terminata"},423);
+      if(start===null || Date.now()<start || (validScore(match.rh)&&validScore(match.ra))) return respond({error:"Il bonus è disponibile soltanto durante una partita iniziata e non terminata"},423);
       const volante=state.volante?.day===state.md ? state.volante : {day:state.md,uses:{v:[],c:[]}};
       for(const p of ["v","c"]) if(!Array.isArray(volante.uses[p])) volante.uses[p]=[];
       const uses=volante.uses[who.participant];
-      if(uses.length>=2 || uses.some((x:any)=>String(x.matchId)===String(match.id))) return reply({error:"Utilizzi esauriti o già usati su questa partita"},409);
+      if(uses.length>=2 || uses.some((x:any)=>String(x.matchId)===String(match.id))) return respond({error:"Utilizzi esauriti o già usati su questa partita"},409);
       const entry={id:crypto.randomUUID(),matchId:match.id,pick:body.pick,usedAt:new Date().toISOString(),participant:who.participant};
       uses.push(entry); state.volante=volante;
-      if(!await cas(db,current,state)) return reply({error:"Modifica simultanea: ricarica e riprova"},409);
-      return reply({success:true,entry,remaining:2-uses.length});
+      if(!await cas(db,current,state)) return respond({error:"Modifica simultanea: ricarica e riprova"},409);
+      return respond({success:true,entry,remaining:2-uses.length});
     }
     if (body.action==="admin_correct") {
-      if(who.role!=="admin") return reply({error:"Operazione riservata all'amministratore"},403);
-      if(!participant(body.participant) || !body.patch || typeof body.patch!=="object" || Array.isArray(body.patch) || typeof body.reason!=="string" || body.reason.trim().length<5 || body.reason.length>500) return reply({error:"Dati della correzione non validi"},400);
+      if(who.role!=="admin") return respond({error:"Operazione riservata all'amministratore"},403);
+      if(!participant(body.participant) || !body.patch || typeof body.patch!=="object" || Array.isArray(body.patch) || typeof body.reason!=="string" || body.reason.trim().length<5 || body.reason.length>500) return respond({error:"Dati della correzione non validi"},400);
       const prefix=body.participant, allowed=new Set([prefix+"h",prefix+"a",prefix+"Scorers"]), keys=Object.keys(body.patch);
-      if(!keys.length || keys.some(k=>!allowed.has(k))) return reply({error:"Campi della correzione non validi"},400);
-      for(const [k,v] of Object.entries(body.patch)) if(k.endsWith("Scorers") ? typeof v!=="string" || v.length>500 : v!=="" && (!Number.isInteger(Number(v)) || Number(v)<0 || Number(v)>30)) return reply({error:"Valore del pronostico non valido"},400);
+      if(!keys.length || keys.some(k=>!allowed.has(k))) return respond({error:"Campi della correzione non validi"},400);
+      for(const [k,v] of Object.entries(body.patch)) if(k.endsWith("Scorers") ? typeof v!=="string" || v.length>500 : v!=="" && (!Number.isInteger(Number(v)) || Number(v)<0 || Number(v)>30)) return respond({error:"Valore del pronostico non valido"},400);
       const {data:current,error}=await db.from("derby_state").select("data,updated_at").eq("room_code",ROOM).maybeSingle();
       if(error) throw error;
-      if(!current?.data) return reply({error:"Archivio non disponibile"},404);
+      if(!current?.data) return respond({error:"Archivio non disponibile"},404);
       const state=structuredClone(current.data), match=matchById(state,body.match_id);
-      if(!match) return reply({error:"Partita non presente nella giornata attiva"},404);
+      if(!match) return respond({error:"Partita non presente nella giornata attiva"},404);
       const previous:any={};
       for(const [k,v] of Object.entries(body.patch)){previous[k]=match[k]??"";match[k]=v;}
       const log=Array.isArray(state.adminCorrections)?state.adminCorrections:[];
       log.push({id:crypto.randomUUID(),day:state.md,matchId:match.id,participant:prefix,reason:body.reason.trim(),previous,next:body.patch,correctedAt:new Date().toISOString()});
       state.adminCorrections=log.slice(-500);
-      if(!await cas(db,current,state)) return reply({error:"Modifica simultanea: ricarica e riprova"},409);
-      return reply({success:true,correction:log[log.length-1]});
+      if(!await cas(db,current,state)) return respond({error:"Modifica simultanea: ricarica e riprova"},409);
+      return respond({success:true,correction:log[log.length-1]});
     }
     if (body.action==="save") {
       // Le sessioni individuali possono usare soltanto il bonus volante.
       // Solo la sessione condivisa già esistente può salvare l'intero stato.
-      if (who.role!=="player" || who.participant!==null) return reply({error:"Questa sessione non può modificare l'intera stanza"},403);
-      if(!body.data || typeof body.data!=="object" || Array.isArray(body.data)) return reply({error:"Dati non validi"},400);
+      if (who.role!=="player" || who.participant!==null) return respond({error:"Questa sessione non può modificare l'intera stanza"},403);
+      if(!body.data || typeof body.data!=="object" || Array.isArray(body.data)) return respond({error:"Dati non validi"},400);
       const {data:current,error}=await db.from("derby_state").select("data,updated_at").eq("room_code",ROOM).maybeSingle();
       if(error) throw error;
       if(!current?.data) {
         const {error:insertError}=await db.from("derby_state").insert({room_code:ROOM,data:body.data,updated_at:new Date().toISOString()});
         if(insertError) throw insertError;
-        return reply({success:true,created:true});
+        return respond({success:true,created:true});
       }
       const next=body.data;
       next.volante=current.data.volante??null;
@@ -155,15 +162,15 @@ Deno.serve(async (req: Request) => {
         const start=kickoff(m.time);
         if(start===null || Date.now()<start || (validScore(m.rh)&&validScore(m.ra))) continue;
         const n:any=byId.get(String(m.id));
-        if(!n) return reply({error:"Non puoi rimuovere una partita iniziata"},423);
-        for(const f of ["time","home","away","vh","va","vScorers","ch","ca","cScorers"]) if(!same(m[f],n[f])) return reply({error:"Pronostici bloccati dopo il calcio d'inizio"},423);
+        if(!n) return respond({error:"Non puoi rimuovere una partita iniziata"},423);
+        for(const f of ["time","home","away","vh","va","vScorers","ch","ca","cScorers"]) if(!same(m[f],n[f])) return respond({error:"Pronostici bloccati dopo il calcio d'inizio"},423);
       }
-      if(!await cas(db,current,next)) return reply({error:"Dati aggiornati dall'altro dispositivo. Ricarica e riprova."},409);
-      return reply({success:true});
+      if(!await cas(db,current,next)) return respond({error:"Dati aggiornati dall'altro dispositivo. Ricarica e riprova."},409);
+      return respond({success:true});
     }
-    return reply({error:"Azione non riconosciuta"},400);
+    return respond({error:"Azione non riconosciuta"},400);
   } catch(error) {
     console.error("derby-auth error",error);
-    return reply({error:"Errore interno del server"},500);
+    return respond({error:"Errore interno del server"},500);
   }
 });
