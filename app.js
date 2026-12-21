@@ -255,8 +255,10 @@
         input.id = card.id + '-' + key;
         input.dataset.id = m.id;
         input.value = m[key];
-        const description = key === 'time' ? 'Orario' : names[key[0]] + ' · ' +
-          (key.endsWith('Scorers') ? 'Marcatori' : 'Gol ' + (key[1] === 'h' ? m.home : m.away));
+        const description = key === 'time' ? 'Orario' :
+          key === 'rScorers' ? 'Risultato reale · marcatori dei gol regolari' :
+          key === 'rOwnGoals' ? 'Risultato reale · autogol' :
+          names[key[0]] + ' · ' + (key.endsWith('Scorers') ? 'Marcatori' : 'Gol ' + (key[1] === 'h' ? m.home : m.away));
         input.setAttribute('aria-label', description + ' · ' + title);
       }
       list.append(card);
