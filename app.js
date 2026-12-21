@@ -135,7 +135,7 @@
 
   function renderHome() {
     const { md, md16: matches, baseStandings: b, albo } = state;
-    const t = R.totals(matches);
+    const t = R.totals(matches, state.volante, state.md);
     const v = b.valerioPts + t.v, c = b.clarissaPts + t.c;
     const share = v + c ? Math.round(1000 * v / (v + c)) / 10 : 50;
     text('home-played-badge', b.playedDays + (b.playedDays === 1 ? ' giornata' : ' giornate'));
@@ -301,7 +301,7 @@
       card.querySelector('.error').textContent = invalid ? 'Controlla i gol. Usa solo numeri interi da zero in su.' :
         excess.length ? 'Voci oltre il numero di gol ignorate (' + excess.map(w => names[w] || 'Risultato reale').join(', ') + ').' : '';
     }
-    const t = R.totals(state.md16);
+    const t = R.totals(state.md16, state.volante, state.md);
     text('live-v-total', t.v + ' pt');
     text('live-c-total', t.c + ' pt');
     text('day-progress', state.md16.length ? t.done + ' risultati su ' + state.md16.length : 'Calendario da inserire');
@@ -345,7 +345,7 @@
 
   function armClose() {
     stopClose();
-    if (!R.totals(state.md16).all || client.blocked || $('open-sync-btn').dataset.mode === 'error') return;
+    if (!R.totals(state.md16, state.volante, state.md).all || client.blocked || $('open-sync-btn').dataset.mode === 'error') return;
     deadline = Date.now() + 90000;
     $('close-banner').hidden = false;
     const tick = () => {
@@ -487,6 +487,90 @@
       'Vince la Supercoppa ' + (v > c ? names.v : names.c) + '!');
   }
 
+  function renderLiveActions() {
+    const matches = state.md16 || [];
+    const live = matches.filter(m => R.locked(m, now()) && !R.finished(m));
+    const fill = (id, items, empty) => {
+      const select = $(id), previous = select.value;
+      select.replaceChildren();
+      for (const m of items) {
+        const option = document.createElement('option');
+        option.value = String(m.id);
+        option.textContent = m.home + ' – ' + m.away;
+        select.append(option);
+      }
+      if (items.some(m => String(m.id) === previous)) select.value = previous;
+      else if (!items.length) {
+        const option = document.createElement('option');
+        option.value = ''; option.textContent = empty; select.append(option);
+      }
+    };
+    fill('volante-match', live, 'Nessuna partita live disponibile');
+    fill('admin-match', matches, 'Nessuna partita nella giornata');
+    const volante = state.volante?.day === state.md ? state.volante : { uses: { v: [], c: [] } };
+    for (const who of ['v','c']) if (!Array.isArray(volante.uses?.[who])) volante.uses[who] = [];
+    const usedV = volante.uses.v.length, usedC = volante.uses.c.length;
+    text('volante-remaining', 'Valerio ' + (2-usedV) + '/2 · Clarissa ' + (2-usedC) + '/2');
+    const history = $('volante-history'); history.replaceChildren();
+    for (const who of ['v','c']) for (const entry of volante.uses[who]) {
+      const match = matches.find(m => String(m.id) === String(entry.matchId));
+      history.append(node('p', names[who] + ' · ' + (match ? match.home + ' – ' + match.away : 'Partita archiviata') +
+        ' · ' + entry.pick + ' · ' + new Date(entry.usedAt).toLocaleString('it-IT')));
+    }
+    const adminLog = $('admin-history'); adminLog.replaceChildren();
+    for (const item of (state.adminCorrections || []).slice(-5).reverse()) {
+      adminLog.append(node('p', 'G' + item.day + ' · ' + (item.participant === 'v' ? 'Valerio' : 'Clarissa') +
+        ' · ' + item.reason + ' · ' + new Date(item.correctedAt).toLocaleString('it-IT')));
+    }
+    $('volante-submit').disabled = live.length === 0;
+    $('admin-correct-submit').disabled = matches.length === 0;
+  }
+
+  $('volante-submit').onclick = async () => {
+    const who = $('volante-player').value, code = $('volante-code').value.trim();
+    const matchId = $('volante-match').value, pick = $('volante-pick').value;
+    if (!matchId) return notify('Non ci sono partite disponibili per il bonus.');
+    $('volante-submit').disabled = true;
+    try {
+      await client.participantLogin(who, code);
+      const result = await client.useVolante(who, matchId, pick);
+      $('volante-code').value = '';
+      await client.sync('reload');
+      renderLiveActions();
+      text('volante-status', 'Bonus registrato. Utilizzi residui: ' + result.remaining + ' su 2.');
+      notify('Pronostico Volante registrato.');
+    } catch (error) {
+      text('volante-status', error.message);
+      notify(error.message);
+    } finally { $('volante-submit').disabled = false; }
+  };
+
+  $('admin-correct-submit').onclick = async () => {
+    const code = $('admin-code').value.trim(), who = $('admin-player').value;
+    const matchId = $('admin-match').value, reason = $('admin-reason').value.trim();
+    if (!matchId) return notify('Seleziona una partita.');
+    const patch = {};
+    const home = $('admin-home').value.trim(), away = $('admin-away').value.trim();
+    const scorers = $('admin-scorers').value.trim();
+    if (home !== '') patch[who + 'h'] = home;
+    if (away !== '') patch[who + 'a'] = away;
+    if (scorers !== '') patch[who + 'Scorers'] = scorers;
+    if (!Object.keys(patch).length) return notify('Inserisci almeno un valore da correggere.');
+    $('admin-correct-submit').disabled = true;
+    try {
+      await client.adminLogin(code);
+      await client.adminCorrect(matchId, who, patch, reason);
+      $('admin-code').value = $('admin-home').value = $('admin-away').value = $('admin-scorers').value = $('admin-reason').value = '';
+      await client.sync('reload');
+      renderLiveActions();
+      text('admin-status', 'Correzione registrata e tracciata sul server.');
+      notify('Correzione amministrativa salvata.');
+    } catch (error) {
+      text('admin-status', error.message);
+      notify(error.message);
+    } finally { $('admin-correct-submit').disabled = false; }
+  };
+
   function renderAll(restore = false) {
     const active = restore && document.activeElement;
     const id = active?.id;
@@ -495,6 +579,7 @@
     renderCup();
     renderHome();
     renderHistory();
+    renderLiveActions();
     if (id && $(id) && !$(id).disabled && !modal.open) {
       $(id).focus({ preventScroll: true });
       if (selection) $(id).setSelectionRange(...selection);
