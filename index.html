@@ -85,18 +85,18 @@
     .cup-vs{font-size:21px;font-weight:700;letter-spacing:.08em;color:#e5bd68}
     .sc-question-number{display:inline-grid;place-items:center;width:25px;height:25px;border-radius:9px;background:#f3f6fa;color:#64748b;font-size:11px;font-weight:700;vertical-align:middle}
     .sc-points{flex:0 0 auto;padding:5px 9px;border-radius:99px;background:#fff4d8;color:#94620c;font-size:11px;font-weight:700}
-    .sc-row{display:grid;grid-template-columns:92px minmax(0,1fr);align-items:center;gap:9px;padding:10px 0;border-top:1px solid #edf1f5}
+    .sc-row{display:grid;grid-template-columns:minmax(76px,92px) minmax(0,1fr);align-items:center;gap:9px;padding:10px 0;border-top:1px solid #edf1f5}
     .sc-row-name{font-size:11px;font-weight:650;color:#53657a}
     .sc-valerio .sc-row-name{color:#15803d}.sc-clarissa .sc-row-name{color:#0369a1}.sc-real .sc-row-name{color:#344256}
-    .sc-options{display:flex;gap:5px;min-width:0}
-    .sc-choice{min-height:38px;min-width:0;flex:1;padding:7px 8px;border:1px solid #dce4ec;border-radius:10px;background:#f8fafc;color:#344256;font-size:11px;font-weight:600;line-height:1.15;white-space:nowrap}
+    .sc-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;min-width:0}
+    .sc-choice{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;min-width:0;padding:7px 5px;border:1px solid #dce4ec;border-radius:10px;background:#f8fafc;color:#344256;font-size:clamp(10px,2.7vw,12px);font-weight:600;line-height:1.2;white-space:normal;overflow-wrap:anywhere;text-align:center}
     .sc-choice.is-selected{border-color:#153b59;background:#153b59;color:#fff;box-shadow:0 2px 6px #153b5925}
     .sc-valerio .sc-choice.is-selected{border-color:#16834f;background:#e8f7ef;color:#11643f}
     .sc-clarissa .sc-choice.is-selected{border-color:#1676ad;background:#eaf5fc;color:#075985}
     .sc-real .sc-choice.is-selected{border-color:#b98224;background:#fff4dc;color:#81530b}
     .sc-options-numeric{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
     .sc-options-numeric .sc-choice{padding:6px 2px}
-    @media(max-width:390px){.cup-crest{width:72px;height:72px;border-radius:18px}.sc-row{grid-template-columns:78px minmax(0,1fr);gap:6px}.sc-choice{font-size:10px;padding:6px 4px}.sc-options{gap:4px}}
+    @media(max-width:390px){.cup-crest{width:72px;height:72px;border-radius:18px}.sc-row{grid-template-columns:70px minmax(0,1fr);gap:6px}.sc-options{gap:4px}.sc-choice{font-size:10px;padding:7px 3px}}
   </style>
 </head>
 <body class="bg-slate-100 text-slate-900 min-h-screen flex flex-col">
