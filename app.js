@@ -515,8 +515,12 @@
     const history = $('volante-history'); history.replaceChildren();
     for (const who of ['v','c']) for (const entry of volante.uses[who]) {
       const match = matches.find(m => String(m.id) === String(entry.matchId));
+      const points = match && R.finished(match)
+        ? R.volantePoints([match], { day: state.md, uses: { v: who === 'v' ? [entry] : [], c: who === 'c' ? [entry] : [] } }, state.md, who)
+        : null;
       history.append(node('p', names[who] + ' · ' + (match ? match.home + ' – ' + match.away : 'Partita archiviata') +
-        ' · ' + entry.pick + ' · ' + new Date(entry.usedAt).toLocaleString('it-IT')));
+        ' · ' + entry.pick + (points === null ? ' · in attesa del risultato' : ' · ' + points + ' pt') +
+        ' · ' + new Date(entry.usedAt).toLocaleString('it-IT')));
     }
     const adminLog = $('admin-history'); adminLog.replaceChildren();
     for (const item of (state.adminCorrections || []).slice(-5).reverse()) {
