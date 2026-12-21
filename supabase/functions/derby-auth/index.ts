@@ -65,6 +65,12 @@ Deno.serve(async (req: Request) => {
     const secret=Deno.env.get("DERBY_SESSION_SECRET"), url=Deno.env.get("SUPABASE_URL"), service=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
     if (!secret || !url || !service) return reply({error:"Configurazione server incompleta"},500);
     const body=await req.json();
+    if (body.action==="login") {
+      const expected=Deno.env.get("DERBY_ACCESS_CODE");
+      if (!expected) return reply({error:"Accesso condiviso non configurato"},503);
+      if (typeof body.code!=="string" || body.code!==expected) return reply({error:"Codice di accesso non valido"},401);
+      return reply({token:await sign(secret,"player",null),expires_in:SESSION_SECONDS});
+    }
     if (body.action==="participant_login") {
       if (!participant(body.participant) || typeof body.code!=="string") return reply({error:"Credenziali non valide"},400);
       const env=body.participant==="v" ? "DERBY_VALERIO_CODE" : "DERBY_CLARISSA_CODE";
