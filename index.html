@@ -1343,6 +1343,41 @@
     function renderAlbo() {
       const container = document.getElementById('albo-list');
       container.replaceChildren();
+
+      // La giornata attiva è consultabile dall'Albo senza archiviarla o modificarla.
+      if (Number(appState.md) === 16 && Array.isArray(appState.md16) && appState.md16.length) {
+        const active = document.createElement('div');
+        active.className = 'py-3 flex items-center justify-between gap-2';
+        const info = document.createElement('div');
+        info.className = 'min-w-0';
+        const title = document.createElement('div');
+        title.className = 'text-xs font-extrabold text-slate-900';
+        title.textContent = 'G16 — Giornata attiva';
+        const score = document.createElement('div');
+        score.className = 'text-[11px] text-slate-500';
+        const totals = appState.md16.reduce((sum, match) => {
+          sum.v += calcMatch(match.vh, match.va, match.vScorers, match.rh, match.ra, match.rScorers).total;
+          sum.c += calcMatch(match.ch, match.ca, match.cScorers, match.rh, match.ra, match.rScorers).total;
+          return sum;
+        }, { v: 0, c: 0 });
+        score.textContent = 'Valerio ' + totals.v + ' pt · Clarissa ' + totals.c + ' pt';
+        info.append(title, score);
+        const actions = document.createElement('div');
+        actions.className = 'flex items-center gap-2 shrink-0';
+        const status = document.createElement('span');
+        status.className = 'text-[10px] font-bold px-2.5 py-1 rounded-full border bg-sky-50 text-sky-800 border-sky-100';
+        status.textContent = 'Attiva';
+        const open = document.createElement('button');
+        open.type = 'button';
+        open.className = 'rounded-lg border border-sky-200 bg-white px-2.5 py-2 text-[11px] font-semibold text-sky-800';
+        open.textContent = 'Schedina';
+        open.setAttribute('aria-label', 'Consulta schedina G16, sola lettura');
+        open.addEventListener('click', showActiveDayReadOnly);
+        actions.append(status, open);
+        active.append(info, actions);
+        container.append(active);
+      }
+
       appState.albo.slice().reverse().forEach((item, reverseIndex) => {
         const index = appState.albo.length - 1 - reverseIndex;
         const pill = item.winner === 'Valerio'
@@ -1380,6 +1415,68 @@
       });
       const detail = document.getElementById('albo-detail');
       if (detail) detail.classList.add('hidden');
+    }
+
+    function showActiveDayReadOnly() {
+      if (Number(appState.md) !== 16 || !Array.isArray(appState.md16) || !appState.md16.length) return;
+      const panel = document.getElementById('albo-detail');
+      const table = document.getElementById('albo-detail-table');
+      let vTotal = 0;
+      let cTotal = 0;
+      document.getElementById('albo-detail-title').textContent = 'G16 · Giornata attiva';
+      document.getElementById('albo-detail-sub').textContent = 'Consultazione in sola lettura · Posta: ' + (appState.md16Prize || '—');
+      table.replaceChildren();
+      appState.md16.forEach((match, i) => {
+        const vr = calcMatch(match.vh, match.va, match.vScorers, match.rh, match.ra, match.rScorers);
+        const cr = calcMatch(match.ch, match.ca, match.cScorers, match.rh, match.ra, match.rScorers);
+        vTotal += vr.total;
+        cTotal += cr.total;
+        const card = document.createElement('article');
+        card.className = 'rounded-xl border border-slate-200 bg-white p-3 space-y-2';
+        const heading = document.createElement('div');
+        heading.className = 'flex items-center justify-between gap-2 text-xs font-bold text-slate-800';
+        const teams = document.createElement('span');
+        teams.textContent = (i + 1) + '. ' + match.home + ' – ' + match.away;
+        const real = document.createElement('span');
+        real.className = 'rounded-md bg-slate-900 px-2 py-1 text-white';
+        real.textContent = toInt(match.rh) !== null && toInt(match.ra) !== null ? match.rh + ' – ' + match.ra : 'Da giocare';
+        heading.append(teams, real);
+        const details = document.createElement('div');
+        details.className = 'grid grid-cols-2 gap-2 text-[11px]';
+        [['Valerio','v',vr],['Clarissa','c',cr]].forEach(([name,key,result]) => {
+          const cell = document.createElement('div');
+          cell.className = 'rounded-lg p-2 ' + (key === 'v' ? 'bg-valerio-50 text-valerio-700' : 'bg-clarissa-50 text-clarissa-700');
+          const prediction = document.createElement('div');
+          prediction.className = 'font-semibold';
+          prediction.textContent = name + ': ' + (match[key+'h'] ?? '—') + ' – ' + (match[key+'a'] ?? '—');
+          const points = document.createElement('div');
+          points.className = 'font-bold mt-1';
+          points.textContent = result.ready ? result.total + ' pt' + (result.bonus ? ' (+' + result.bonus + ' bonus)' : '') : 'Punti in attesa';
+          cell.append(prediction, points);
+          const scorers = match[key+'Scorers'];
+          if (scorers) {
+            const names = document.createElement('div');
+            names.className = 'mt-1 text-slate-500';
+            names.textContent = 'Marcatori pronosticati: ' + scorers;
+            cell.append(names);
+          }
+          details.append(cell);
+        });
+        card.append(heading, details);
+        if (match.rScorers || match.rOwnGoals) {
+          const scorers = document.createElement('p');
+          scorers.className = 'text-[10px] text-slate-500';
+          scorers.textContent = 'Marcatori reali: ' + (match.rScorers || '—') + (match.rOwnGoals ? ' · Autogol: ' + match.rOwnGoals : '');
+          card.append(scorers);
+        }
+        table.append(card);
+      });
+      const totals = document.createElement('div');
+      totals.className = 'rounded-xl border border-slate-200 bg-slate-100 p-3 text-xs font-bold text-slate-800';
+      totals.textContent = 'Totale parziale · Valerio ' + vTotal + ' pt · Clarissa ' + cTotal + ' pt';
+      table.append(totals);
+      panel.classList.remove('hidden');
+      panel.scrollIntoView({behavior:'smooth', block:'start'});
     }
 
     function showArchivedDay(index) {
@@ -1835,28 +1932,35 @@
     }
 
     async function correctFrosinoneLazioAdmin() {
-      const match = appState.md16.find(m =>
-        String(m.id) === '1' &&
-        String(m.home).trim().toLowerCase() === 'frosinone' &&
-        String(m.away).trim().toLowerCase() === 'lazio'
-      );
-      if (Number(appState.md) !== 16 || !match) {
-        showToast('La 16ª giornata o Frosinone-Lazio non sono disponibili.', 'err');
-        return;
-      }
-      if (String(match.ch) !== '0' || String(match.ca) !== '1') {
-        showToast('Rettifica interrotta: il pronostico non è più 0-1.', 'err');
-        return;
-      }
-      const code = window.prompt('Inserisci il codice amministratore. Il codice non verrà salvato.');
-      if (code === null || !code.trim()) return;
-      if (!window.confirm('Confermi la sola rettifica del pronostico di Clarissa: Frosinone-Lazio da 0-1 a 1-1? Nessun altro campo verrà modificato.')) return;
+      const button = document.getElementById('admin-frosinone-fix');
       const originalToken = sessionToken;
       clearTimeout(autosaveTimer);
       autosaveTimer = null;
-      const button = document.getElementById('admin-frosinone-fix');
+      if (pushInFlight) {
+        showToast('È in corso un salvataggio. Attendi qualche secondo e riprova.', 'err');
+        return;
+      }
       if (button) button.disabled = true;
       try {
+        // Preflight Cloud: non usare dati locali potenzialmente non aggiornati per una rettifica amministrativa.
+        const loaded = await pullFromCloud(false);
+        if (!loaded) throw new Error('Non riesco a verificare lo stato sul Cloud. Nessuna rettifica eseguita.');
+        const match = appState.md16.find(m =>
+          String(m.id) === '1' &&
+          String(m.home).trim().toLowerCase() === 'frosinone' &&
+          String(m.away).trim().toLowerCase() === 'lazio'
+        );
+        if (Number(appState.md) !== 16 || !match) {
+          throw new Error('La 16ª giornata o Frosinone-Lazio non sono disponibili sul Cloud.');
+        }
+        if (String(match.ch) !== '0' || String(match.ca) !== '1') {
+          throw new Error('Rettifica interrotta: sul Cloud il pronostico di Clarissa non è più 0-1. Nessun dato modificato.');
+        }
+        const code = window.prompt('Inserisci il codice amministratore. Il codice non verrà salvato.');
+        if (code === null || !code.trim()) return;
+        if (!window.confirm('Confermi la sola rettifica del pronostico di Clarissa: Frosinone-Lazio da 0-1 a 1-1? Nessun altro campo verrà modificato.')) return;
+
+        clearInterval(pollTimer);
         const login = await callDerbyAuth('admin_login', { code: code.trim() });
         if (typeof login.token !== 'string' || !login.token) throw new Error('Autenticazione amministratore non valida.');
         sessionToken = login.token;
@@ -1869,12 +1973,20 @@
         sessionToken = originalToken;
         const refreshed = await pullFromCloud(false);
         if (!refreshed) throw new Error('Rettifica inviata, ma aggiornamento locale non verificato. Non ripetere l’operazione: ricarica da Cloud.');
-        showToast('Rettifica registrata: Clarissa ora ha 1-1. Verifica il punteggio aggiornato.', 'ok');
+        const verified = appState.md16.find(m => String(m.id) === '1' &&
+          String(m.home).trim().toLowerCase() === 'frosinone' &&
+          String(m.away).trim().toLowerCase() === 'lazio');
+        if (!verified || String(verified.ch) !== '1' || String(verified.ca) !== '1') {
+          throw new Error('La rettifica è stata inviata, ma non riesco a verificarla nel caricamento successivo. Non ripetere: controlla il Cloud.');
+        }
+        showToast('Rettifica verificata: Clarissa ora ha 1-1. Nessun altro pronostico è stato modificato.', 'ok');
       } catch (error) {
         sessionToken = originalToken;
         showToast(error.message || 'Rettifica non riuscita.', 'err');
       } finally {
+        sessionToken = originalToken;
         if (button) button.disabled = false;
+        if (appStarted) startBackgroundSync();
       }
     }
 
