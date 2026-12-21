@@ -648,8 +648,8 @@
     ];
 
     const DEFAULT_CFG = {
-      url: 'https://zpzoneiujrmffibwefwv.supabase.co',
-      key: 'sb_publishable_zTypyU2eXiXoZW25W3nL2Q_mttZniOI',
+      url: 'https://jnxwcjzmfnqkscmlwebk.supabase.co',
+      key: 'sb_publishable_6bMbgeG928oG7g8ylNyxFw_M9E8-hBq',
       room: 'derby-casa-2627',
       autosave: true
     };
@@ -707,8 +707,14 @@
       try {
         const raw = localStorage.getItem(LOCAL_CFG_KEY);
         const stored = raw ? JSON.parse(raw) : {};
+        // Migra la configurazione incorporata del vecchio progetto di test.
+        // Non tocca lo stato locale: cambia soltanto URL, chiave e stanza cloud.
+        if (stored.url && stored.url.replace(/\/+$/, '') === 'https://zpzoneiujrmffibwefwv.supabase.co') {
+          const migrated = { ...DEFAULT_CFG, autosave: stored.autosave !== false };
+          localStorage.setItem(LOCAL_CFG_KEY, JSON.stringify(migrated));
+          return migrated;
+        }
         const cfg = Object.assign({}, DEFAULT_CFG, stored);
-        // Se sul telefono erano salvati valori vuoti, usa quelli predefiniti
         if (!cfg.url) cfg.url = DEFAULT_CFG.url;
         if (!cfg.key) cfg.key = DEFAULT_CFG.key;
         if (!cfg.room) cfg.room = DEFAULT_CFG.room;
@@ -910,9 +916,12 @@
           if (notify) showToast('Dati ricaricati da Cloud!', 'ok');
           else if (quiet && changed) showToast('Aggiornato da un altro telefono', 'info');
         } else {
-          const saved = await pushToCloud(true);
-          if (!saved) return false;
-          if (notify) showToast('Room creata e inizializzata su Cloud!', 'info');
+          // Un archivio vuoto non va mai inizializzato automaticamente:
+          // potrebbe indicare progetto o stanza errati. Nessun dato locale viene inviato.
+          setSyncStatus('error', 'Archivio non trovato',
+            'La stanza cloud è vuota o non è quella corretta. Nessun dato locale è stato inviato.');
+          if (notify) showToast('Archivio cloud vuoto: nessun dato inviato.', 'err');
+          return false;
         }
         return true;
       } catch (err) {
