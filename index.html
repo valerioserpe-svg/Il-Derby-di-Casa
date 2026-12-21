@@ -13,7 +13,7 @@
   <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <script>
     tailwind.config = {
       theme: {
@@ -47,10 +47,33 @@
 
     /* Test visual: tipografia più leggera e leggibile */
     body, button, input, textarea, select { font-family: 'Inter', sans-serif; }
-    h1,h2,h3 { font-weight: 600 !important; letter-spacing: -0.025em; }
+    h1,h2,h3 { font-weight: 500 !important; letter-spacing: -0.03em; }
     .font-extrabold { font-weight: 600 !important; }
-    .font-bold { font-weight: 600 !important; }
-    .font-semibold { font-weight: 500 !important; }
+    .font-bold { font-weight: 500 !important; }
+    .font-semibold { font-weight: 400 !important; }
+    body { font-weight: 400; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+    button, input, textarea, select { font-weight: 500; }
+    #app-shell { background: #f5f7fa; }
+    #app-shell main { scroll-behavior: smooth; }
+    #app-shell .tab-panel > .bg-white,
+    #app-shell .tab-panel article,
+    #app-shell .tab-panel .panel {
+      border-color: #e6ebf1;
+      box-shadow: 0 1px 2px rgba(15,35,55,.035), 0 8px 24px rgba(15,35,55,.035);
+    }
+    #app-shell .tab-panel > .bg-white { border-radius: 20px; }
+    #app-shell header { box-shadow: 0 1px 0 rgba(255,255,255,.12), 0 5px 18px rgba(10,30,50,.12); }
+    #app-shell .nav-btn { transition: color .18s ease, background .18s ease, transform .18s ease; }
+    #app-shell .nav-btn:active { transform: scale(.97); }
+    #app-shell input, #app-shell select, #app-shell textarea {
+      border-color: #dce4ec;
+      border-radius: 12px;
+      font-weight: 400;
+    }
+    #app-shell button { -webkit-tap-highlight-color: transparent; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    }
     body {
       font-family: 'Inter', sans-serif;
       -webkit-tap-highlight-color: transparent;
