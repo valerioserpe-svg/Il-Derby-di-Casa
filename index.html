@@ -191,18 +191,32 @@
 
       <section id="tab-supercoppa" class="tab" hidden>
         <div class="heading"><h2>Supercoppa italiana</h2><button class="primary save"><svg aria-hidden="true"><use href="#i-Save"/></svg> Salva</button></div>
-        <div class="panel day">
-          <div class="split">
-            <div class="scorepair">
-              <div class="v"><span class="player"><svg aria-hidden="true"><use href="#i-Shirt"/></svg> Valerio</span><strong id="sc-v-total"></strong></div>
-              <div class="c"><span class="player"><svg aria-hidden="true"><use href="#i-Shirt"/></svg> Clarissa</span><strong id="sc-c-total"></strong></div>
+        <article class="panel cup-fixture" aria-label="Finale Inter contro SS Lazio">
+          <div class="cup-fixture-kicker">FINALE · 22 DICEMBRE 2026</div>
+          <div class="cup-teams">
+            <div class="cup-team">
+              <img src="https://commons.wikimedia.org/wiki/Special:FilePath/FC_Internazionale_Milano_2021.svg" alt="Stemma FC Internazionale Milano" loading="lazy">
+              <strong>INTER</strong><span>Milano</span>
             </div>
-            <label>Posta in palio<input id="sc-prize" placeholder="Premio per la finale"></label>
+            <div class="cup-vs">VS</div>
+            <div class="cup-team">
+              <img src="https://commons.wikimedia.org/wiki/Special:FilePath/S.S._Lazio_logo.svg" alt="Stemma SS Lazio" loading="lazy">
+              <strong>SS LAZIO</strong><span>Roma</span>
+            </div>
+          </div>
+          <p class="cup-fixture-caption">Una finale, quattro pronostici, una sfida tutta da vivere.</p>
+        </article>
+        <div class="panel day cup-score-panel">
+          <div class="scorepair">
+            <div class="v"><span class="player">Valerio</span><strong id="sc-v-total"></strong></div>
+            <div class="c"><span class="player">Clarissa</span><strong id="sc-c-total"></strong></div>
           </div>
           <p id="sc-winner-banner" role="status"></p>
+          <label>Posta in palio<input id="sc-prize" placeholder="Premio per la finale"></label>
         </div>
-        <p class="note"><svg aria-hidden="true"><use href="#i-Star"/></svg> <span>Finale del 22 dicembre 2026. Quattro pronostici da 2 punti ciascuno, separati dalla classifica di Serie A.</span></p>
-        <div id="sc-form" class="grid"></div>
+        <p class="note"><svg aria-hidden="true"><use href="#i-Star"/></svg> <span>Quattro pronostici da 2 punti ciascuno. La Supercoppa resta separata dalla classifica di Serie A.</span></p>
+        <div id="sc-form" class="grid cup-grid"></div>
+        <p class="cup-attribution">Stemmi: Wikimedia Commons · <a href="https://commons.wikimedia.org/wiki/File:FC_Internazionale_Milano_2021.svg" target="_blank" rel="noopener">Inter</a> e <a href="https://commons.wikimedia.org/wiki/File:S.S._Lazio_logo.svg" target="_blank" rel="noopener">SS Lazio</a>. Loghi indicati come pubblico dominio per diritto d’autore; i marchi restano dei rispettivi titolari.</p>
       </section>
 
       <section id="tab-regole" class="tab narrow" hidden>
