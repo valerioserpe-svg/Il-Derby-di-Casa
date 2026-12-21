@@ -184,7 +184,7 @@ const DerbyRules = (() => {
         if (!isObject(m) || !number(m.id) || ids.has(m.id) ||
             !['home', 'away', 'time'].every(k => typeof m[k] === 'string')) fail();
         ids.add(m.id);
-        for (const k of [...scoreKeys, 'vScorers', 'cScorers', 'rScorers']) {
+        for (const k of [...scoreKeys, 'vScorers', 'cScorers', 'rScorers', 'rOwnGoals']) {
           m[k] ??= '';
           if (number(m[k])) m[k] = String(m[k]);
           if (typeof m[k] !== 'string') fail();
