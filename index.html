@@ -145,7 +145,7 @@
     }
     body { background: var(--derby-canvas) !important; color: var(--derby-ink); }
     #app-shell { background: var(--derby-canvas) !important; }
-    #app-shell main { padding-top: 16px; padding-bottom: 22px; }
+    #app-shell main { padding-top: 16px; padding-bottom: calc(9rem + env(safe-area-inset-bottom, 0px)); }
     #app-shell header {
       background: linear-gradient(112deg,#102b43 0%,#174b69 58%,#267b91 100%) !important;
       box-shadow: 0 4px 18px rgba(17,45,67,.14);
@@ -162,7 +162,9 @@
     #app-shell .tab-panel h2 { color: #17324a; font-weight: 500 !important; }
     /* Mantieni leggibili i titoli bianchi sulle superfici scure: la regola generica h2 non deve sovrascriverli. */
     #app-shell .tab-panel h2.text-white,
-    #app-shell .tab-panel h3.text-white { color: #fff !important; }
+    #app-shell .tab-panel h3.text-white,
+    #app-shell .cup-hub-hero h2,
+    #app-shell #tab-seriea > div:first-child h2 { color: #fff !important; }
     #app-shell .tab-panel h3 { color: #526b80; font-weight: 500 !important; }
     #app-shell .tab-panel p { letter-spacing: -.005em; }
     #app-shell input, #app-shell select, #app-shell textarea {
