@@ -432,6 +432,7 @@
             <button type="button" onclick="saveStateNow()" class="text-[11px] font-bold text-white bg-clarissa-600 hover:bg-clarissa-700 px-3 py-1.5 rounded-xl transition active:scale-95 cursor-pointer">
               Salva
             </button>
+            <button id="admin-frosinone-fix" type="button" class="hidden rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-[11px] font-bold text-amber-900">Rettifica Frosinone-Lazio</button>
           </div>
 
           <div class="grid grid-cols-2 gap-2.5">
@@ -1833,6 +1834,50 @@
       });
     }
 
+    async function correctFrosinoneLazioAdmin() {
+      const match = appState.md16.find(m =>
+        String(m.id) === '1' &&
+        String(m.home).trim().toLowerCase() === 'frosinone' &&
+        String(m.away).trim().toLowerCase() === 'lazio'
+      );
+      if (Number(appState.md) !== 16 || !match) {
+        showToast('La 16ª giornata o Frosinone-Lazio non sono disponibili.', 'err');
+        return;
+      }
+      if (String(match.ch) !== '0' || String(match.ca) !== '1') {
+        showToast('Rettifica interrotta: il pronostico non è più 0-1.', 'err');
+        return;
+      }
+      const code = window.prompt('Inserisci il codice amministratore. Il codice non verrà salvato.');
+      if (code === null || !code.trim()) return;
+      if (!window.confirm('Confermi la sola rettifica del pronostico di Clarissa: Frosinone-Lazio da 0-1 a 1-1? Nessun altro campo verrà modificato.')) return;
+      const originalToken = sessionToken;
+      clearTimeout(autosaveTimer);
+      autosaveTimer = null;
+      const button = document.getElementById('admin-frosinone-fix');
+      if (button) button.disabled = true;
+      try {
+        const login = await callDerbyAuth('admin_login', { code: code.trim() });
+        if (typeof login.token !== 'string' || !login.token) throw new Error('Autenticazione amministratore non valida.');
+        sessionToken = login.token;
+        await callDerbyAuth('admin_correct', {
+          match_id: match.id,
+          participant: 'c',
+          patch: { ch: '1', ca: '1' },
+          reason: 'Ripristino del pronostico originale confermato: 1-1; sostituisce la modifica di prova 0-1.'
+        });
+        sessionToken = originalToken;
+        const refreshed = await pullFromCloud(false);
+        if (!refreshed) throw new Error('Rettifica inviata, ma aggiornamento locale non verificato. Non ripetere l’operazione: ricarica da Cloud.');
+        showToast('Rettifica registrata: Clarissa ora ha 1-1. Verifica il punteggio aggiornato.', 'ok');
+      } catch (error) {
+        sessionToken = originalToken;
+        showToast(error.message || 'Rettifica non riuscita.', 'err');
+      } finally {
+        if (button) button.disabled = false;
+      }
+    }
+
     function renderBadgeBoard() {
       const board = $('badge-board');
       const dayLabel = $('badge-day');
@@ -1899,6 +1944,11 @@
       renderSupercoppa();
       renderSerieA();
       renderBadgeBoard();
+      const fixButton = document.getElementById('admin-frosinone-fix');
+      if (fixButton) {
+        const target = appState.md16.find(m => String(m.id) === '1' && String(m.home).trim().toLowerCase() === 'frosinone' && String(m.away).trim().toLowerCase() === 'lazio');
+        fixButton.classList.toggle('hidden', Number(appState.md) !== 16 || !target || String(target.ch) !== '0' || String(target.ca) !== '1');
+      }
       checkAutoClose();
     }
 
@@ -1947,6 +1997,8 @@
       document.querySelectorAll('.nav-btn').forEach(btn => {
         btn.addEventListener('click', () => switchTab(btn.dataset.tab));
       });
+
+      document.getElementById('admin-frosinone-fix').addEventListener('click', correctFrosinoneLazioAdmin);
 
       document.getElementById('md16-prize').addEventListener('input', e => {
         appState.md16Prize = e.target.value;
