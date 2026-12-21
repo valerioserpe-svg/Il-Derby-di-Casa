@@ -26,7 +26,7 @@ jobs:
           test -n "$SUPABASE_ACCESS_TOKEN"
           test -n "$DERBY_ACCESS_CODE"
           test -n "$DERBY_SESSION_SECRET"
-          supabase secrets set --project-ref zpzoneiujrmffibwefwv \
+          supabase secrets set --yes --project-ref zpzoneiujrmffibwefwv \
             DERBY_ACCESS_CODE="$DERBY_ACCESS_CODE" \
             DERBY_SESSION_SECRET="$DERBY_SESSION_SECRET"
       - name: Deploy derby-auth to test project
