@@ -394,3 +394,13 @@ dialog .actions button {flex-grow:1}
 .feature-history {display:grid;gap:7px;border-top:1px solid var(--line);padding-top:10px}
 .feature-history p {font-size:.84rem;color:var(--muted);margin:0}
 @media(max-width:600px){.feature-form{grid-template-columns:1fr}.feature-heading{align-items:flex-start;flex-direction:column}}
+
+/* Restyling test: typography lighter and remove shirt symbols from the standings */
+h1,h2,.next h3,.duel strong,.scorepair strong,.records strong,.history-score {
+  font-family:Inter,system-ui,sans-serif;
+  font-weight:650;
+  letter-spacing:-.035em;
+}
+.login .rivals {display:none}
+.duel .player svg {display:none}
+.duel .player {font-weight:650;letter-spacing:-.02em}
