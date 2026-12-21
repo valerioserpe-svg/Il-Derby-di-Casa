@@ -67,7 +67,7 @@ const DerbySync = (() => {
       if (!same(structure(base), structure(remote)) || !same(structure(base), structure(local))) throw conflict();
       field(base, local, remote, out, 'md16Prize');
       base.md16.forEach((m, i) => {
-        for (const k of [...R.predictionKeys, 'rh', 'ra', 'rScorers']) {
+        for (const k of [...R.predictionKeys, 'rh', 'ra', 'rScorers', 'rOwnGoals']) {
           field(m, local.md16[i], remote.md16[i], out.md16[i], k);
         }
       });
