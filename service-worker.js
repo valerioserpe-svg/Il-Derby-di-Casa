@@ -8,7 +8,7 @@ const cacheName = prefix + 'v2';
 const files = [
   'index.html', 'style.css', 'config.js', 'rules.js', 'sync.js', 'app.js',
   'manifest.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
-  'assets/stadio.svg', 'assets/inter.woff2', 'assets/barlow.woff2'
+  'stadio.svg', 'inter.woff2', 'barlow.woff2'
 ].map(path => new URL(path, scope).href);
 
 self.addEventListener('install', event => {
