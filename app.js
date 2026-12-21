@@ -332,6 +332,7 @@
     m[key] = input.value;
     updateDay();
     applyLocks();
+    renderLiveActions();
     client.edit();
     if (['rh', 'ra', 'rScorers', 'rOwnGoals'].includes(key) || closeTick) armClose();
   }
@@ -532,6 +533,7 @@
     if (!matchId) return notify('Non ci sono partite disponibili per il bonus.');
     $('volante-submit').disabled = true;
     try {
+      if (client.dirty && !(await client.sync('save'))) throw new Error('Prima sincronizza le modifiche locali e riprova.');
       await client.participantLogin(who, code);
       const result = await client.useVolante(who, matchId, pick);
       $('volante-code').value = '';
@@ -558,6 +560,7 @@
     if (!Object.keys(patch).length) return notify('Inserisci almeno un valore da correggere.');
     $('admin-correct-submit').disabled = true;
     try {
+      if (client.dirty && !(await client.sync('save'))) throw new Error('Prima sincronizza le modifiche locali e riprova.');
       await client.adminLogin(code);
       await client.adminCorrect(matchId, who, patch, reason);
       $('admin-code').value = $('admin-home').value = $('admin-away').value = $('admin-scorers').value = $('admin-reason').value = '';
