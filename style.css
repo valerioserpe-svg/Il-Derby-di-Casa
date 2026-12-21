@@ -1,4 +1,4 @@
-@font-face{font-family:Inter;src:url(inter.woff2.) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:Inter;src:url(inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:Barlow;src:url(barlow.woff2) format("woff2");font-weight:700;font-display:swap}
 :root {
   --ink:#0b2546; --muted:#526781; --blue:#095dbf; --line:#dae3ee; --paper:#f0f5fa;
