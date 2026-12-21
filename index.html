@@ -322,10 +322,14 @@
           </div>
 
           <div id="albo-list" class="divide-y divide-slate-100"></div>
+          <section id="albo-detail" class="hidden mt-3 rounded-2xl border border-slate-200 bg-slate-50 p-3 space-y-3" aria-live="polite">
+            <div class="flex items-center justify-between gap-2">
+              <div><h3 id="albo-detail-title" class="text-sm font-bold text-slate-900">Dettaglio giornata</h3><p id="albo-detail-sub" class="text-[11px] text-slate-500"></p></div>
+              <button id="albo-detail-close" type="button" class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600">Chiudi</button>
+            </div>
+            <div id="albo-detail-table" class="space-y-2"></div>
+          </section>
 
-          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 text-[11px] text-slate-600">
-            <strong>Nota:</strong> Le giornate <strong>11ª</strong> e <strong>12ª</strong> sono state saltate di comune accordo e non rientrano nel conteggio della classifica generale.
-          </div>
         </div>
       </section>
 
@@ -1140,23 +1144,102 @@
 
     function renderAlbo() {
       const container = document.getElementById('albo-list');
-      container.innerHTML = appState.albo.map(item => {
+      container.replaceChildren();
+      appState.albo.slice().reverse().forEach((item, reverseIndex) => {
+        const index = appState.albo.length - 1 - reverseIndex;
         const pill = item.winner === 'Valerio'
           ? 'bg-valerio-50 text-valerio-700 border-valerio-100'
           : item.winner === 'Clarissa'
             ? 'bg-clarissa-50 text-clarissa-700 border-clarissa-100'
             : 'bg-slate-100 text-slate-700 border-slate-200';
-        return `
-          <div class="py-3 flex items-center justify-between gap-2">
-            <div class="min-w-0">
-              <div class="text-xs font-extrabold text-slate-900">${item.day} — <span class="font-semibold text-slate-600">${item.prize}</span></div>
-              <div class="text-[11px] text-slate-500">Risultato giornata: <strong class="text-slate-700">${item.score}</strong></div>
-            </div>
-            <span class="shrink-0 text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${pill}">${item.winner}</span>
-          </div>
-        `;
-      }).join('');
+        const row = document.createElement('div');
+        row.className = 'py-3 flex items-center justify-between gap-2';
+        const info = document.createElement('div');
+        info.className = 'min-w-0';
+        const title = document.createElement('div');
+        title.className = 'text-xs font-extrabold text-slate-900';
+        title.textContent = item.day + ' — ' + (item.prize || '—');
+        const score = document.createElement('div');
+        score.className = 'text-[11px] text-slate-500';
+        score.textContent = 'Valerio ' + (item.valerioPoints ?? '—') + ' pt · Clarissa ' + (item.clarissaPoints ?? '—') + ' pt';
+        info.append(title, score);
+        const actions = document.createElement('div');
+        actions.className = 'flex items-center gap-2 shrink-0';
+        const winner = document.createElement('span');
+        winner.className = 'text-[10px] font-bold px-2.5 py-1 rounded-full border ' + pill;
+        winner.textContent = item.winner;
+        const open = document.createElement('button');
+        open.type = 'button';
+        open.className = 'rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-[11px] font-semibold text-slate-700';
+        open.textContent = 'Schedina';
+        open.disabled = !Array.isArray(item.matches);
+        open.classList.toggle('opacity-40', open.disabled);
+        open.setAttribute('aria-label', 'Consulta schedina ' + item.day);
+        open.addEventListener('click', () => showArchivedDay(index));
+        actions.append(winner, open);
+        row.append(info, actions);
+        container.append(row);
+      });
+      const detail = document.getElementById('albo-detail');
+      if (detail) detail.classList.add('hidden');
     }
+
+    function showArchivedDay(index) {
+      const item = appState.albo[index];
+      if (!item || !Array.isArray(item.matches)) return;
+      const panel = document.getElementById('albo-detail');
+      const table = document.getElementById('albo-detail-table');
+      document.getElementById('albo-detail-title').textContent = item.day + ' · ' + item.winner;
+      document.getElementById('albo-detail-sub').textContent =
+        'Valerio ' + item.valerioPoints + ' pt · Clarissa ' + item.clarissaPoints + ' pt · Posta: ' + (item.prize || '—');
+      table.replaceChildren();
+      item.matches.forEach((match, i) => {
+        const card = document.createElement('article');
+        card.className = 'rounded-xl border border-slate-200 bg-white p-3 space-y-2';
+        const heading = document.createElement('div');
+        heading.className = 'flex items-center justify-between gap-2 text-xs font-bold text-slate-800';
+        const teams = document.createElement('span');
+        teams.textContent = (i + 1) + '. ' + match.home + ' – ' + match.away;
+        const real = document.createElement('span');
+        real.className = 'rounded-md bg-slate-900 px-2 py-1 text-white';
+        real.textContent = match.rh !== '' && match.ra !== '' ? match.rh + ' – ' + match.ra : 'n.g.';
+        heading.append(teams, real);
+        const details = document.createElement('div');
+        details.className = 'grid grid-cols-2 gap-2 text-[11px]';
+        [['Valerio','v'],['Clarissa','c']].forEach(([name,key]) => {
+          const cell = document.createElement('div');
+          cell.className = 'rounded-lg p-2 ' + (key === 'v' ? 'bg-valerio-50 text-valerio-700' : 'bg-clarissa-50 text-clarissa-700');
+          const prediction = document.createElement('div');
+          prediction.className = 'font-semibold';
+          prediction.textContent = name + ': ' + (match[key+'h'] ?? '—') + ' – ' + (match[key+'a'] ?? '—');
+          const points = document.createElement('div');
+          points.className = 'font-bold mt-1';
+          points.textContent = (match[key+'Points'] ?? '—') + ' pt';
+          cell.append(prediction, points);
+          const scorers = match[key+'Scorers'];
+          if (scorers) {
+            const names = document.createElement('div');
+            names.className = 'mt-1 text-slate-500';
+            names.textContent = 'Marcatori: ' + scorers;
+            cell.append(names);
+          }
+          details.append(cell);
+        });
+        card.append(heading, details);
+        if (match.rScorers || match.rOwnGoals) {
+          const scorers = document.createElement('p');
+          scorers.className = 'text-[10px] text-slate-500';
+          scorers.textContent = 'Marcatori reali: ' + (match.rScorers || '—') + (match.rOwnGoals ? ' · Autogol: ' + match.rOwnGoals : '');
+          card.append(scorers);
+        }
+        table.append(card);
+      });
+      panel.classList.remove('hidden');
+      panel.scrollIntoView({behavior:'smooth', block:'start'});
+    }
+    document.getElementById('albo-detail-close').addEventListener('click', () => {
+      document.getElementById('albo-detail').classList.add('hidden');
+    });
 
     function norm(s) {
       return (s || '').trim().toLowerCase();
@@ -1395,7 +1478,18 @@
       if (t.v > t.c) { winner = 'Valerio'; b.valerioWins += 1; }
       else if (t.c > t.v) { winner = 'Clarissa'; b.clarissaWins += 1; }
       const score = t.c > t.v ? `${t.c}-${t.v}` : `${t.v}-${t.c}`;
-      appState.albo.push({ day: 'G' + appState.md, winner, score, prize: (appState.md16Prize || '').trim() || '—' });
+      const archivedMatches = appState.md16.map(match => {
+        const copy = JSON.parse(JSON.stringify(match));
+        copy.vPoints = calcMatch(match.vh, match.va, match.vScorers, match.rh, match.ra, match.rScorers).total;
+        copy.cPoints = calcMatch(match.ch, match.ca, match.cScorers, match.rh, match.ra, match.rScorers).total;
+        return copy;
+      });
+      appState.albo.push({
+        day: 'G' + appState.md, winner, score,
+        valerioPoints: t.v, clarissaPoints: t.c,
+        prize: (appState.md16Prize || '').trim() || '—',
+        matches: archivedMatches
+      });
       const closed = appState.md;
       appState.md += 1;
       appState.md16 = [];
