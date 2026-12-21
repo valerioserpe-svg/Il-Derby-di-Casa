@@ -381,3 +381,16 @@ dialog .actions button {flex-grow:1}
 
 /* Section heading for the Coppe e Sfide hub */
 .section-kicker {margin:3px 0 0;color:var(--muted);font-size:.82rem;font-weight:650;letter-spacing:.04em}
+
+
+/* Funzioni live e strumenti amministrativi */
+.feature-panel {display:grid;gap:14px;margin-top:18px;padding:clamp(16px,3vw,24px)}
+.feature-heading {display:flex;align-items:center;justify-content:space-between;gap:12px}
+.feature-heading h3 {font:700 1.65rem/1.1 Barlow,Impact,sans-serif;text-transform:uppercase}
+.eyebrow {color:var(--green);font-size:.72rem;font-weight:800;letter-spacing:.13em}
+.feature-form {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.feature-panel>p {color:var(--muted)}
+.feature-panel .note {margin:0}
+.feature-history {display:grid;gap:7px;border-top:1px solid var(--line);padding-top:10px}
+.feature-history p {font-size:.84rem;color:var(--muted);margin:0}
+@media(max-width:600px){.feature-form{grid-template-columns:1fr}.feature-heading{align-items:flex-start;flex-direction:column}}
