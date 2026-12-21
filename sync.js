@@ -231,6 +231,9 @@ const DerbySync = (() => {
       this.token = null;
       storage.write('sessionStorage', SESSION, null);
       storage.write('sessionStorage', SESSION + '_room', null);
+      storage.write('sessionStorage', 'derby_participant_v', null);
+      storage.write('sessionStorage', 'derby_participant_c', null);
+      storage.write('sessionStorage', 'derby_admin_session', null);
       this.base = this.state = null;
       this.dirty = this.blocked = this.busy = this.queued = false;
       this.durable = true;
