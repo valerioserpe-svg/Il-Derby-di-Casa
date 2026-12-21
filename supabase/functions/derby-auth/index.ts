@@ -134,6 +134,9 @@ Deno.serve(async (req: Request) => {
       return reply({success:true,correction:log[log.length-1]});
     }
     if (body.action==="save") {
+      // Le sessioni individuali possono usare soltanto il bonus volante.
+      // Solo la sessione condivisa già esistente può salvare l'intero stato.
+      if (who.role!=="player" || who.participant!==null) return reply({error:"Questa sessione non può modificare l'intera stanza"},403);
       if(!body.data || typeof body.data!=="object" || Array.isArray(body.data)) return reply({error:"Dati non validi"},400);
       const {data:current,error}=await db.from("derby_state").select("data,updated_at").eq("room_code",ROOM).maybeSingle();
       if(error) throw error;
