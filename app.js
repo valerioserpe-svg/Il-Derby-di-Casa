@@ -57,16 +57,30 @@
     },
     expire() { lock('Sessione scaduta. Inserisci di nuovo il codice.'); },
     async loadSeed() {
+      // In una stanza di test vuota crea uno stato iniziale pulito.
+      // Non importa né copia dati dell'archivio privato di produzione.
       $('access-code').value = '';
-      const dialog = $('seed-modal'), input = $('seed-file');
-      input.value = '';
-      dialog.returnValue = '';
-      dialog.showModal();
-      await new Promise(resolve => dialog.addEventListener('close', resolve, { once: true }));
-      if (dialog.returnValue !== 'import') return null;
-      try { return JSON.parse(await input.files[0].text()); }
-      catch { throw new Error('File JSON non leggibile. Nessun dato inviato.'); }
-      finally { input.value = ''; }
+      return {
+        md: 1,
+        md16: [],
+        md16Prize: '',
+        baseStandings: {
+          valerioPts: 0,
+          clarissaPts: 0,
+          valerioWins: 0,
+          clarissaWins: 0,
+          playedDays: 0
+        },
+        albo: [],
+        undo: null,
+        supercoppaPrize: '',
+        supercoppa: {
+          esito90: { v: '', c: '', r: '' },
+          scarto90: { v: '', c: '', r: '' },
+          extra: { v: '', c: '', r: '' },
+          winner: { v: '', c: '', r: '' }
+        }
+      };
     }
   });
 
