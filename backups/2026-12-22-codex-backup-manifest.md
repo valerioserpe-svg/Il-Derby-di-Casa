@@ -4,7 +4,7 @@ Questo manifest identifica lo snapshot del branch Codex. Non contiene secrets n√
 
 - Repository: `valerioserpe-svg/Il-Derby-di-Casa`
 - Branch: `integration/unificazione-codex`
-- Commit snapshot: `3997abb6691b06cac2fedf7b0fab47c77885fb3d`
+- Commit snapshot: `874c073a0be45455688390dec10dfa890472ece6`
 - Data: 2026-12-22
 - Snapshot: file tracciati GitHub elencati sotto; ogni SHA √® il blob SHA del file nella revisione snapshot.
 - `main` e il progetto Supabase di produzione non sono stati modificati da questa attivit√†.
@@ -23,7 +23,7 @@ Questo manifest identifica lo snapshot del branch Codex. Non contiene secrets n√
 | `service-worker.js` | `5c32e29d509b57d4f301feb4e0a57dea958b7db7` |
 | `supabase/functions/derby-auth/index.ts` | `6ddc757b63c6e1f6bd56fabe5bee379e8f96c5a3` |
 | `supabase/functions/derby-auth/README.md` | `b0e392ea82187469c6e5c2e49078bba501f5422c` |
-| `.github/workflows/integration-checks.yml` | `0ce0c1d80e7b0680e793205c487b873bfec766b9` |
+| `.github/workflows/integration-checks.yml` | `f7506a0a162c29e28fb1c9385f7f05aaf741532a` |
 | `.github/workflows/deploy-test-backend.yml` | `2ec367ef7de2977c7cf4b3a8494fd51e62b9a9a4` |
 
 ## Test inclusi
