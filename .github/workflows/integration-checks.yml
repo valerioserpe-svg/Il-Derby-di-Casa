@@ -45,3 +45,13 @@ jobs:
           deno-version: v2.x
       - name: Verifica tipi Edge Function
         run: deno check --no-lock supabase/functions/derby-auth/index.ts
+      - name: Crea archivio ZIP dei sorgenti tracciati
+        if: success()
+        run: git archive --format=zip --output=derby-backup-${{ github.sha }}.zip HEAD
+      - name: Pubblica backup ZIP
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: derby-backup-${{ github.sha }}
+          path: derby-backup-${{ github.sha }}.zip
+          retention-days: 14
