@@ -23,6 +23,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - name: Prepara Chromium per il test browser
+        run: |
+          npm install --no-save --no-package-lock playwright@1.62.1
+          npx playwright install --with-deps chromium
+      - name: Esegue smoke test browser Supercoppa
+        run: node tests/browser.cjs
       - name: Controlla la sintassi dei moduli principali
         run: node --check app.js && node --check sync.js && node --check rules.js
       - name: Controlla la sintassi di tutti gli script JavaScript
