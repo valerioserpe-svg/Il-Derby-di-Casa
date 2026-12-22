@@ -35,7 +35,7 @@ Questo manifest identifica lo snapshot del branch Codex. Non contiene secrets n√
 | `tests/volante.test.cjs` | `f748df8c4adc754dad4090bd59e6e8b192906af6` |
 | `tests/supercoppa.test.cjs` | `554a2c271523e859d235b73f88ca110f32714b38` |
 | `tests/frontend-integrity.test.cjs` | `d308a6e7b005fc7a9e34c7970e7d3e2b8e41dbee` |
-| `tests/browser.cjs` | `1af20f8e026316f38be680497e5ea7d9c9cf4847` |
+| `tests/browser.cjs` | `f248b618c825a072bc2812b5c4c552ff4ad72594` |
 
 ## Controlli
 
@@ -80,3 +80,5 @@ Questo manifest identifica lo snapshot del branch Codex. Non contiene secrets n√
 - Rifinitura popup: la conferma √® limitata ai pronostici dei partecipanti (`who === 'v'` o `who === 'c'`); le selezioni del risultato reale (`who === 'r'`) non vengono intercettate. Blob finale `index.html`: `54cb05d87a0077f8d6e9f2d0f5253fed1706bf54`; commit `a34526d1cc1cc730c62702d8b0418029a6ceff81`.
 
 - Test popup: `tests/browser.cjs` aggiornato (blob `1af20f8e026316f38be680497e5ea7d9c9cf4847`, commit `aa1638e9bfcba406f4830bda545c298fbc3de089`). Copre apertura e contenuto del dialogo, mancata applicazione prima della conferma, Annulla, Escape, focus trap Tab/Shift+Tab, ripristino focus, salvataggio dopo Conferma e assenza di conferma sulle selezioni del risultato reale.
+
+- Correzione harness browser: il test intercetta Tailwind CDN con uno stub; lo stub ora definisce esplicitamente `.hidden { display:none!important }`, cos√¨ la simulazione riproduce la utility usata dal dialogo per chiudersi. La CI #140 aveva segnalato un timeout nel controllo `state: hidden`: l'elemento aveva la classe `hidden`, ma lo stub non forniva lo stile che la rende effettivamente invisibile. Nessuna modifica al comportamento dell'applicazione.
