@@ -14,7 +14,7 @@ Questo manifest identifica lo snapshot del branch Codex. Non contiene secrets n√
 | File | Blob SHA |
 |---|---|
 | `README.md` | `8cbfbbcbae361bb7e8ac7298af96ec5a1cca10a3` |
-| `index.html` | `f3fa07e16f15ffcb506a4c95f9cab1b6cf4adea1` |
+| `index.html` | `2854697f83a0c49ec0394e06a17746384a04e099` |
 | `style.css` | `df7a15792a3d64d6c58d79bb35085d343ab1a955` |
 | `app.js` | `3cff62d8225cdeb4068fe448166ace35393fc71a` |
 | `rules.js` | `7d880c83e7320cf8180a03073d3be68161829893` |
@@ -58,3 +58,5 @@ Questo manifest identifica lo snapshot del branch Codex. Non contiene secrets n√
 - `service-worker.js`: cache aggiornata a v32; navigazioni network-first con fallback offline, asset statici cache-first.
 - La pulizia generale delle duplicazioni CSS e la gestione focus del dialogo restano da completare dopo l'ispezione del report e del codice effettivo.
 - Nessuna modifica a `main`, deploy o backend Supabase.
+
+- Aggiornamento successivo: `index.html` blob `2854697f83a0c49ec0394e06a17746384a04e099`; etichette navigazione 11px (10px fino a 360px), interlinea 1.2 e gestione wrapping.
