@@ -1,4 +1,4 @@
-# Il nome del file storico viene mantenuto per sostituire il workflow pericoloso.
+# Il nome storico del file viene mantenuto per sostituire il workflow di deploy.
 # Questo workflow non accede a Supabase, non legge segreti e non esegue deploy.
 name: Prova browser isolata
 
