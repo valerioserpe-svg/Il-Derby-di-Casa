@@ -4,7 +4,7 @@ Questo manifest identifica lo snapshot del branch Codex. Non contiene secrets n√
 
 - Repository: `valerioserpe-svg/Il-Derby-di-Casa`
 - Branch: `integration/unificazione-codex`
-- Commit snapshot: `d68c96fd3d076e0720ffa3db3f5adbe3c01710d8`
+- Commit snapshot: `78a9d8caa639e8b595a6cf1eebeb1d7a2f4dc45d`
 - Data: 2026-12-22
 - Snapshot: file tracciati GitHub elencati sotto; ogni SHA √® il blob SHA del file nella revisione snapshot.
 - `main` e il progetto Supabase di produzione non sono stati modificati da questa attivit√†.
@@ -35,7 +35,7 @@ Questo manifest identifica lo snapshot del branch Codex. Non contiene secrets n√
 | `tests/volante.test.cjs` | `f748df8c4adc754dad4090bd59e6e8b192906af6` |
 | `tests/supercoppa.test.cjs` | `554a2c271523e859d235b73f88ca110f32714b38` |
 | `tests/frontend-integrity.test.cjs` | `5643a6ef6fa8fea0f953381fe421965af9a3cfea` |
-| `tests/browser.cjs` | `0faad9cf8edcb3de868ce3a77515409cd6242ea7` |
+| `tests/browser.cjs` | `915061faf7a4f4af54eb53a8fdc84dca44f0c96d` |
 
 ## Controlli
 
