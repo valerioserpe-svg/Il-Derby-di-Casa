@@ -76,3 +76,5 @@ Questo manifest identifica lo snapshot del branch Codex. Non contiene secrets n√
 - `index.html` blob aggiornato: `f5349f7cff6e56ef5c03c953b4ecd39cd847a62f`. Commit implementazione: `86a5b3c262dbfd3bda987ebb6cdfbf45c8e78224`.
 - Ambito: conferma applicata alle selezioni Supercoppa (bottoni `data-sc`), non ai campi di testo/risultato della Schedina Serie A. Nessuna modifica a sincronizzazione, punteggi, Supabase o amministrazione.
 - Test browser e tastiera del popup non ancora eseguiti; il commit necessita di CI e verifica manuale.
+
+- Rifinitura popup: la conferma √® limitata ai pronostici dei partecipanti (`who === 'v'` o `who === 'c'`); le selezioni del risultato reale (`who === 'r'`) non vengono intercettate. Blob finale `index.html`: `54cb05d87a0077f8d6e9f2d0f5253fed1706bf54`; commit `a34526d1cc1cc730c62702d8b0418029a6ceff81`.
