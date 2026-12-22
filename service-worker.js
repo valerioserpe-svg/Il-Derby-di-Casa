@@ -4,7 +4,7 @@
 // il percorso, per non cancellare cache di altre app sullo stesso dominio.
 const scope = self.registration.scope;
 const prefix = 'derby-casa:' + scope + ':';
-const cacheName = prefix + 'v31';
+const cacheName = prefix + 'v32';
 const files = [
   'index.html', 'style.css', 'config.js', 'rules.js', 'sync.js', 'app.js',
   'manifest.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
@@ -47,6 +47,27 @@ self.addEventListener('fetch', event => {
   if (!files.includes(asset)) return;
   event.respondWith((async () => {
     const cache = await caches.open(cacheName);
-    return (await cache.match(asset)) || fetch(request);
+
+    // L'HTML di navigazione viene verificato prima in rete, così i rilasci
+    // arrivano senza richiedere la cancellazione manuale della cache.
+    if (request.mode === 'navigate') {
+      try {
+        const response = await fetch(request);
+        if (response && response.ok) await cache.put(files[0], response.clone());
+        return response;
+      } catch (error) {
+        const cachedPage = await cache.match(files[0]);
+        if (cachedPage) return cachedPage;
+        throw error;
+      }
+    }
+
+    // Gli asset statici restano cache-first; la cache viene aggiornata
+    // tramite il cambio versione e il successivo install del service worker.
+    const cachedAsset = await cache.match(asset);
+    if (cachedAsset) return cachedAsset;
+    const response = await fetch(request);
+    if (response && response.ok) await cache.put(asset, response.clone());
+    return response;
   })());
 });
