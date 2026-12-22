@@ -1699,6 +1699,8 @@
       appState.supercoppa[key][who] = value;
       closePredictionConfirm();
       renderSupercoppa();
+      const selector = `[data-sc="${key}"][data-who="${who}"][data-value="${value}"]`;
+      document.querySelector(selector)?.focus();
       scheduleSave();
     }
 
@@ -2268,6 +2270,36 @@
       document.getElementById('sc-prize').addEventListener('input', e => {
         appState.supercoppaPrize = e.target.value;
         scheduleSave();
+      });
+
+      const predictionDialog = document.getElementById('prediction-confirm');
+      document.getElementById('prediction-confirm-cancel').addEventListener('click', closePredictionConfirm);
+      document.getElementById('prediction-confirm-accept').addEventListener('click', confirmPredictionEdit);
+      predictionDialog.addEventListener('click', event => {
+        if (event.target === predictionDialog) closePredictionConfirm();
+      });
+      predictionDialog.addEventListener('keydown', event => {
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          closePredictionConfirm();
+          return;
+        }
+        if (event.key !== 'Tab') return;
+        const focusable = [...predictionDialog.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')]
+          .filter(el => !el.hidden && el.getClientRects().length);
+        if (!focusable.length) {
+          event.preventDefault();
+          return;
+        }
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && (document.activeElement === first || !predictionDialog.contains(document.activeElement))) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && (document.activeElement === last || !predictionDialog.contains(document.activeElement))) {
+          event.preventDefault();
+          first.focus();
+        }
       });
 
       const modal = document.getElementById('sync-modal');
