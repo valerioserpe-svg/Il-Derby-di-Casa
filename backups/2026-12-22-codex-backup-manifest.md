@@ -4,7 +4,7 @@ Questo manifest identifica lo snapshot del branch Codex. Non contiene secrets n√
 
 - Repository: `valerioserpe-svg/Il-Derby-di-Casa`
 - Branch: `integration/unificazione-codex`
-- Commit snapshot: `319743290edf012cb11fc6fc8f765b5b22f4a8b0`
+- Commit snapshot: `f1b9fff8e9a7b2a34a426796cbd4470e05743e6c`
 - Data: 2026-12-22
 - Snapshot: file tracciati GitHub elencati sotto; ogni SHA √® il blob SHA del file nella revisione snapshot.
 - `main` e il progetto Supabase di produzione non sono stati modificati da questa attivit√†.
@@ -14,13 +14,13 @@ Questo manifest identifica lo snapshot del branch Codex. Non contiene secrets n√
 | File | Blob SHA |
 |---|---|
 | `README.md` | `8cbfbbcbae361bb7e8ac7298af96ec5a1cca10a3` |
-| `index.html` | `52a844d8b060951e87f0c9c6eda74ae5ccc028eb` |
+| `index.html` | `f3fa07e16f15ffcb506a4c95f9cab1b6cf4adea1` |
 | `style.css` | `df7a15792a3d64d6c58d79bb35085d343ab1a955` |
 | `app.js` | `3cff62d8225cdeb4068fe448166ace35393fc71a` |
 | `rules.js` | `7d880c83e7320cf8180a03073d3be68161829893` |
 | `sync.js` | `c4b4053516e7885a501d7ea51cf472830d151be3` |
 | `config.js` | `967a472f439ee29b1fc6661f1fc83394b05625f1` |
-| `service-worker.js` | `5c32e29d509b57d4f301feb4e0a57dea958b7db7` |
+| `service-worker.js` | `8cc432ca22f7692534bed535004bce6ed8958549` |
 | `supabase/functions/derby-auth/index.ts` | `6ddc757b63c6e1f6bd56fabe5bee379e8f96c5a3` |
 | `supabase/functions/derby-auth/README.md` | `b0e392ea82187469c6e5c2e49078bba501f5422c` |
 | `.github/workflows/integration-checks.yml` | `f7506a0a162c29e28fb1c9385f7f05aaf741532a` |
@@ -49,3 +49,12 @@ Questo manifest identifica lo snapshot del branch Codex. Non contiene secrets n√
 ## Limiti del backup
 
 √à un manifest di ripristino verificabile, non un archivio ZIP autonomo. I file elencati vanno recuperati dal branch indicato alla revisione Git corrispondente. Non include file ignorati da Git, secrets, dati locali dei dispositivi o dati Supabase.
+
+
+## Aggiornamento backup ‚Äî interventi incrementali
+
+- Snapshot applicativo aggiornato al commit `f1b9fff8e9a7b2a34a426796cbd4470e05743e6c`.
+- `index.html`: gerarchia delle utility tipografiche ripristinata (font-bold 700, font-semibold 600); rimosse le sovrascritture globali iniziali che appiattivano i pesi.
+- `service-worker.js`: cache aggiornata a v32; navigazioni network-first con fallback offline, asset statici cache-first.
+- La pulizia generale delle duplicazioni CSS e la gestione focus del dialogo restano da completare dopo l'ispezione del report e del codice effettivo.
+- Nessuna modifica a `main`, deploy o backend Supabase.
