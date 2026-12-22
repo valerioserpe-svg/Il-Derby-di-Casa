@@ -1,46 +1,59 @@
-# Il-Derby-di-Casa
+# Il Derby di Casa
+
+## Branch di integrazione Codex
+
+Il lavoro di unificazione e consolidamento si svolge esclusivamente sul branch `integration/unificazione-codex`.
+
+- `main` resta la versione di riferimento e non deve ricevere commit diretti da questa attività.
+- Nessun deploy Supabase da questo branch.
+- Nessuna modifica al database o ai dati di produzione durante lo sviluppo.
+- Le modifiche vengono proposte tramite Pull Request e promosse solo dopo test automatici, verifica funzionale e collaudo sui dispositivi.
 
 ## Checklist obbligatoria prima di ogni merge su `main`
 
-Prima di approvare o unire una Pull Request, completare tutti e tre i controlli:
-
-1. **Cache PWA (solo se cambia il frontend).** Se la modifica interessa `index.html`, CSS, JavaScript frontend, manifest, icone o altri asset serviti dalla PWA, incrementare `cacheName` in `service-worker.js` (ad esempio da `v19` a `v20`). Non incrementare la cache per modifiche esclusivamente documentali o backend che non cambiano gli asset frontend.
-2. **Controlli automatici.** Eseguire gli stessi controlli della workflow `.github/workflows/integration-checks.yml`:
+1. **Cache PWA (solo se cambia il frontend).** Se la modifica interessa `index.html`, CSS, JavaScript frontend, manifest, icone o altri asset serviti dalla PWA, incrementare `cacheName` in `service-worker.js`. Non incrementare la cache per modifiche esclusivamente documentali o backend che non cambiano gli asset frontend.
+2. **Controlli automatici.** Eseguire:
    ```bash
-   node --check app.js
-   node --check sync.js
-   node --check rules.js
-   node --test tests/*.test.cjs
+   find . -type f \( -name '*.js' -o -name '*.cjs' \) -not -path './.git/*' -print0 | xargs -0 -r -n1 node --check
+   node --test --test-isolation=none tests/*.test.cjs
    deno check --no-lock supabase/functions/derby-auth/index.ts
    ```
-   La Pull Request non va unita se uno dei controlli fallisce. Se una modifica non riguarda la Edge Function, il controllo Deno resta comunque parte della verifica completa.
-3. **Collaudo sui due iPhone.** Dopo il deploy GitHub Pages, verificare su entrambi i dispositivi che la PWA si aggiorni e che le schermate/funzioni interessate funzionino. Per modifiche alla sincronizzazione, verificare anche uno scambio di modifica in entrambe le direzioni. Non cancellare dati locali o intervenire su Supabase per risolvere un problema di cache senza prima averne individuato la causa.
+   La Pull Request non va unita se uno dei controlli fallisce.
+3. **Collaudo sui due iPhone.** Dopo il deploy della sola versione frontend approvata, verificare aggiornamento PWA, accesso, schermate e funzioni interessate. Per modifiche alla sincronizzazione, verificare lo scambio di modifiche in entrambe le direzioni. Non cancellare dati locali o intervenire su Supabase per risolvere problemi di cache senza averne individuato la causa.
 
-**Regola di sicurezza:** non unire modifiche che coinvolgono dati, autenticazione o sincronizzazione senza test mirati e senza preservare lo stato esistente. Annotare nella Pull Request l'esito dei tre controlli.
+## Funzionalità già presenti nel ramo
 
----
+- Punteggio pronostici, bonus marcatori e gestione separata degli autogol.
+- Pronostico Volante con due utilizzi per partecipante e giornata, +1 punto se il segno 1X2 finale è corretto.
+- Registrazione server-side degli utilizzi e dei timestamp del Pronostico Volante.
+- Correzioni amministrative con valore precedente, nuovo valore, motivazione e timestamp.
+- Conservazione lato server dei registri Volante e correzioni durante i normali salvataggi.
+- Gestione delle bozze locali e merge prudente delle modifiche indipendenti.
+- Protezioni di sessione e controllo delle modifiche concorrenti.
 
-## Branch di integrazione
+## API-Football: requisiti per l'integrazione
 
-Questa versione è in lavorazione sul branch `integrazione-restyling-dicembre-2026`. Non è la versione pubblicata.
+L'integrazione API-Football non è ancora presente come modulo completo nel codice di questo branch. Prima di abilitarla devono essere implementati e testati:
 
-### Funzionalità collegate
-- Autogol separati dai marcatori regolari.
-- Pronostico Volante con due utilizzi per partecipante e giornata; +1 punto se il segno 1X2 finale è corretto.
-- Registrazione lato server di utilizzi e timestamp.
-- Correzioni amministrative con valore precedente, nuovo valore, motivo e timestamp.
-- Conservazione lato server dei registri volante e correzioni durante i normali salvataggi.
-- Sezione Coppe e Sfide.
+- intervallo minimo di 10 minuti tra aggiornamenti;
+- tetto globale di 80 richieste al giorno;
+- cache condivisa lato server, valida per tutti i dispositivi;
+- chiave API conservata esclusivamente nei secrets server;
+- gestione di errori, rate limit e indisponibilità senza interrompere l'app;
+- test automatici per concorrenza, cache, reset giornaliero e limite globale.
 
-### Configurazione Supabase ancora necessaria
-Aggiungere i secrets personali e amministrativi descritti in `supabase/functions/derby-auth/README.md`. Non committare valori di secrets e non distribuirli nel frontend.
+I limiti devono essere applicati lato server e non soltanto dal browser. La cache condivisa richiede uno storage persistente condiviso e una scrittura atomica/serializzata: non è sufficiente usare localStorage o una cache per dispositivo.
 
-### Test automatici
-La workflow `.github/workflows/integration-checks.yml` controlla sintassi JavaScript, test di regressione e tipo della Edge Function.
+## Sicurezza e rilascio Supabase
 
-### Limiti prima del rilascio
-- La Edge Function non è stata distribuita.
-- Nessun dato del progetto Supabase live è stato modificato.
-- I test end-to-end con due accessi reali e i test su iPhone/desktop sono ancora da eseguire.
-- Le correzioni amministrative attualmente riguardano la giornata attiva; le giornate storiche restano immutabili.
-- La nuova UI richiede una verifica browser completa prima di essere promossa a `main`.
+La Edge Function in questo branch è materiale di integrazione e non deve essere distribuita sulla funzione attiva prima di:
+- revisione del contratto API e delle migrazioni SQL;
+- verifica su un progetto/copia di test;
+- test di accesso condiviso, ruoli, sessioni e concorrenza;
+- approvazione esplicita del rilascio.
+
+Non committare secrets, codici di accesso o chiavi private. Non usare il workflow GitHub per distribuire automaticamente la Edge Function sul progetto Supabase di produzione.
+
+## Backup
+
+Il backup di riferimento deve identificare branch, commit e SHA dei file. Viene mantenuto un manifest aggiornato nella cartella `backups/`. Per un ripristino, recuperare i file dalla revisione indicata nel manifest, non da `main`.
