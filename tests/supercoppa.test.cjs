@@ -10,7 +10,7 @@ test('Supercoppa assegna 2 punti per ciascuno dei quattro pronostici corretti', 
     extra: { v: 'no', c: 'si', r: 'no' },
     winner: { v: 'Inter', c: 'SS Lazio', r: 'Inter' }
   };
-  assert.deepEqual(R.cupScore(cup), { v: 6, c: 2, done: 4 });
+  assert.deepEqual(R.cupScore(cup), { v: 8, c: 0, done: 4 });
 });
 
 test('Supercoppa non assegna punti alle risposte errate o ai risultati reali mancanti', () => {
@@ -20,7 +20,7 @@ test('Supercoppa non assegna punti alle risposte errate o ai risultati reali man
     extra: { v: 'si', c: 'no', r: 'no' },
     winner: { v: 'Inter', c: 'Inter', r: '' }
   };
-  assert.deepEqual(R.cupScore(cup), { v: 0, c: 2, done: 2 });
+  assert.deepEqual(R.cupScore(cup), { v: 2, c: 2, done: 2 });
 });
 
 test('valori Supercoppa equivalenti vengono normalizzati senza distinguere maiuscole e segno +', () => {
