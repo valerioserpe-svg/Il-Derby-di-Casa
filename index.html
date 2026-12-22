@@ -45,12 +45,9 @@
       background: #092343 url('./stadio.svg') center / 100% 100% no-repeat;
     }
 
-    /* Test visual: tipografia più leggera e leggibile */
+    /* Tipografia di base: i pesi delle utility e dei componenti sono definiti
+       dalle regole specifiche più sotto, senza appiattire la gerarchia globale. */
     body, button, input, textarea, select { font-family: 'Inter', sans-serif; }
-    h1,h2,h3 { font-weight: 500 !important; letter-spacing: -0.03em; }
-    .font-extrabold { font-weight: 600 !important; }
-    .font-bold { font-weight: 500 !important; }
-    .font-semibold { font-weight: 400 !important; }
     body { font-weight: 400; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
     button, input, textarea, select { font-weight: 500; }
     #app-shell { background: #f5f7fa; }
@@ -284,11 +281,11 @@
     }
     #app-shell .font-bold {
       font-family: 'Inter', sans-serif;
-      font-weight: 500 !important;
+      font-weight: 700 !important;
     }
     #app-shell .font-semibold {
       font-family: 'Inter', sans-serif;
-      font-weight: 500 !important;
+      font-weight: 600 !important;
     }
     #app-shell .tabular-nums,
     #app-shell #home-v-points, #app-shell #home-c-points,
