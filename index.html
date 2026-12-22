@@ -168,6 +168,13 @@
     #app-shell .cup-hub-hero h2,
     #app-shell #tab-seriea > div:first-child h2 { color: #fff !important; }
     #app-shell .tab-panel h3 { color: #526b80; font-weight: 500 !important; }
+    /* Contrasto: titoli e testi descrittivi restano bianchi nei pannelli blu. */
+    #app-shell .tab-panel .cup-hub-hero :is(h2,h3,p),
+    #app-shell .tab-panel .cup-match-hero :is(h2,h3,p),
+    #app-shell .tab-panel .cup-italia-hero :is(h2,h3,p),
+    #app-shell .tab-panel .home-stadium-card :is(h2,h3,p) {
+      color: #fff !important;
+    }
     #app-shell .tab-panel p { letter-spacing: -.005em; }
     #app-shell input, #app-shell select, #app-shell textarea {
       background-color: #fbfcfd;
