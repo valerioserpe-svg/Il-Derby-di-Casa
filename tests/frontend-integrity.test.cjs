@@ -44,9 +44,9 @@ test('la schermata Supercoppa contiene i quattro pronostici e i riepiloghi dei p
 
 test('i workflow GitHub non distribuiscono Edge Function o secrets Supabase', () => {
   const workflows = path.join(root, '.github', 'workflows');
-  for (const file of fs.readdirSync(workflows).filter(name => /\\.ya?ml$/i.test(name))) {
+  for (const file of fs.readdirSync(workflows).filter(name => /\.ya?ml$/i.test(name))) {
     const source = fs.readFileSync(path.join(workflows, file), 'utf8');
-    assert.doesNotMatch(source, /supabase\\s+(functions\\s+deploy|secrets\\s+set)/i, 'Deploy Supabase non consentito nel workflow: ' + file);
+    assert.doesNotMatch(source, /supabase\s+(functions\s+deploy|secrets\s+set)/i, 'Deploy Supabase non consentito nel workflow: ' + file);
   }
 });
 
