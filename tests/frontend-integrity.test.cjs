@@ -1,0 +1,36 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const root = path.resolve(__dirname, '..');
+const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const worker = fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8');
+
+test('gli script JavaScript incorporati in index.html sono sintatticamente validi', () => {
+  const scripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)]
+    .filter(match => !/\\bsrc\\s*=/.test(match[1]))
+    .map(match => match[2])
+    .filter(source => source.trim());
+  assert.ok(scripts.length > 0, 'Nessuno script inline trovato');
+  scripts.forEach((source, index) => {
+    assert.doesNotThrow(() => new vm.Script(source, { filename: 'index.html:inline-script-' + index }));
+  });
+});
+
+test('tutti gli asset locali precache dichiarati dal service worker esistono', () => {
+  const match = /const files = \\[([\\s\\S]*?)\\]\\.map\\(/.exec(worker);
+  assert.ok(match, 'Elenco asset PWA non trovato');
+  const files = [...match[1].matchAll(/'([^']+)'/g)].map(item => item[1]);
+  assert.ok(files.includes('index.html'));
+  assert.ok(files.includes('service-worker.js') === false, 'Il service worker non deve precache sé stesso');
+  for (const file of files) {
+    assert.ok(fs.existsSync(path.join(root, file)), 'Asset PWA mancante: ' + file);
+  }
+});
+
+test('il service worker usa una versione cache esplicita e aggiornata', () => {
+  assert.match(worker, /const cacheName = prefix \+ 'v\\d+';/);
+});
