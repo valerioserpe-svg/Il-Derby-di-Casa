@@ -57,6 +57,7 @@ async function main() {
   };
 
   let savedState = null;
+  let saveCount = 0;
   let resolveSave;
   const saveSeen = new Promise(resolve => { resolveSave = resolve; });
   const browser = await chromium.launch({ headless: true });
@@ -67,7 +68,7 @@ async function main() {
 
   try {
     await page.route('https://cdn.tailwindcss.com', route =>
-      route.fulfill({ status: 200, contentType: 'application/javascript', body: 'window.tailwind = window.tailwind || {};' }));
+      route.fulfill({ status: 200, contentType: 'application/javascript', body: 'document.head.insertAdjacentHTML("beforeend", "<style>.hidden{display:none!important}</style>"); window.tailwind = window.tailwind || {};' }));
     await page.route('https://media.api-sports.io/**', route => route.abort());
     await page.route('**/functions/v1/derby-auth', async route => {
       const body = route.request().postDataJSON();
@@ -79,6 +80,7 @@ async function main() {
         });
       }
       if (body.action === 'save') {
+        saveCount += 1;
         savedState = body.data;
         resolveSave(savedState);
         return route.fulfill({
@@ -122,8 +124,66 @@ async function main() {
     ]);
     clearTimeout(timeout);
     assert.equal(result.supercoppa.esito90.v, '1', 'Il pronostico deve essere inviato al salvataggio cloud');
+
+    const alternative = page.locator('button[data-sc="esito90"][data-who="v"][data-value="2"]');
+    const cancel = page.locator('#prediction-confirm-cancel');
+    const accept = page.locator('#prediction-confirm-accept');
+    const dialog = page.locator('#prediction-confirm');
+    const savesAfterInitialChoice = saveCount;
+
+    // Una modifica successiva deve chiedere conferma e non cambiare subito lo stato.
+    await alternative.click();
+    await dialog.waitFor({ state: 'visible' });
+    assert.equal(await page.locator('#prediction-confirm-current').textContent(), 'Inter');
+    assert.equal(await page.locator('#prediction-confirm-next').textContent(), 'Lazio');
+    assert.equal(await choice.getAttribute('aria-pressed'), 'true');
+    assert.equal(await alternative.getAttribute('aria-pressed'), 'false');
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'prediction-confirm-cancel');
+
+    // Annulla non deve cambiare lo stato né salvare.
+    await cancel.click();
+    await dialog.waitFor({ state: 'hidden' });
+    assert.equal(await choice.getAttribute('aria-pressed'), 'true');
+    assert.equal(saveCount, savesAfterInitialChoice);
+    assert.equal(await page.evaluate(() => document.activeElement.matches('[data-sc="esito90"][data-who="v"][data-value="2"]')), true);
+
+    // Escape e ciclo del focus da tastiera.
+    await alternative.click();
+    await dialog.waitFor({ state: 'visible' });
+    await page.keyboard.press('Shift+Tab');
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'prediction-confirm-accept');
+    await page.keyboard.press('Tab');
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'prediction-confirm-cancel');
+    await page.keyboard.press('Escape');
+    await dialog.waitFor({ state: 'hidden' });
+    assert.equal(await choice.getAttribute('aria-pressed'), 'true');
+
+    // Conferma applica il nuovo valore e invia il salvataggio.
+    await alternative.click();
+    await dialog.waitFor({ state: 'visible' });
+    await accept.click();
+    await dialog.waitFor({ state: 'hidden' });
+    await page.waitForFunction(() => {
+      const selected = document.querySelector('button[data-sc="esito90"][data-who="v"][data-value="2"]');
+      return selected && selected.getAttribute('aria-pressed') === 'true';
+    });
+    const deadline = Date.now() + 5000;
+    while (saveCount <= savesAfterInitialChoice && Date.now() < deadline) {
+      await new Promise(resolve => setTimeout(resolve, 25));
+    }
+    assert.ok(saveCount > savesAfterInitialChoice, 'Conferma deve inviare un nuovo salvataggio');
+    assert.equal(savedState.supercoppa.esito90.v, '2');
+    assert.equal(await page.evaluate(() => document.activeElement.matches('[data-sc="esito90"][data-who="v"][data-value="2"]')), true);
+
+    // Il risultato reale non deve aprire il popup, neppure quando viene modificato.
+    const realResult = page.locator('button[data-sc="esito90"][data-who="r"][data-value="1"]');
+    await realResult.click();
+    assert.equal(await dialog.isVisible(), false);
+    await page.locator('button[data-sc="esito90"][data-who="r"][data-value="2"]').click();
+    assert.equal(await dialog.isVisible(), false);
+
     assert.deepEqual(pageErrors, [], 'La pagina non deve generare errori JavaScript');
-    process.stdout.write('Browser smoke test superato: accesso, apertura Supercoppa, quattro pronostici e salvataggio mock.\n');
+    process.stdout.write('Browser test superato: accesso, Supercoppa, salvataggio, conferma modifica, Annulla, Escape, focus trap e risultato reale.\\n');
   } finally {
     await browser.close();
     await new Promise(resolve => server.close(resolve));

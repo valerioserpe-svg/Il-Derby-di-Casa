@@ -45,12 +45,9 @@
       background: #092343 url('./stadio.svg') center / 100% 100% no-repeat;
     }
 
-    /* Test visual: tipografia più leggera e leggibile */
+    /* Tipografia di base: i pesi delle utility e dei componenti sono definiti
+       dalle regole specifiche più sotto, senza appiattire la gerarchia globale. */
     body, button, input, textarea, select { font-family: 'Inter', sans-serif; }
-    h1,h2,h3 { font-weight: 500 !important; letter-spacing: -0.03em; }
-    .font-extrabold { font-weight: 600 !important; }
-    .font-bold { font-weight: 500 !important; }
-    .font-semibold { font-weight: 400 !important; }
     body { font-weight: 400; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
     button, input, textarea, select { font-weight: 500; }
     #app-shell { background: #f5f7fa; }
@@ -168,6 +165,13 @@
     #app-shell .cup-hub-hero h2,
     #app-shell #tab-seriea > div:first-child h2 { color: #fff !important; }
     #app-shell .tab-panel h3 { color: #526b80; font-weight: 500 !important; }
+    /* Contrasto: titoli e testi descrittivi restano bianchi nei pannelli blu. */
+    #app-shell .tab-panel .cup-hub-hero :is(h2,h3,p),
+    #app-shell .tab-panel .cup-match-hero :is(h2,h3,p),
+    #app-shell .tab-panel .cup-italia-hero :is(h2,h3,p),
+    #app-shell .tab-panel .home-stadium-card :is(h2,h3,p) {
+      color: #fff !important;
+    }
     #app-shell .tab-panel p { letter-spacing: -.005em; }
     #app-shell input, #app-shell select, #app-shell textarea {
       background-color: #fbfcfd;
@@ -213,11 +217,15 @@
     #app-shell .nav-btn > span {
       display: block;
       max-width: 100%;
-      font-size: 9px;
-      line-height: 1.15;
-      letter-spacing: -.015em;
+      font-size: 11px;
+      line-height: 1.2;
+      letter-spacing: -.02em;
       text-align: center;
       white-space: normal;
+      overflow-wrap: anywhere;
+    }
+    @media (max-width: 360px) {
+      #app-shell .nav-btn > span { font-size: 10px; }
     }
     #app-shell .nav-albo-icon {
       width: 27px;
@@ -277,11 +285,11 @@
     }
     #app-shell .font-bold {
       font-family: 'Inter', sans-serif;
-      font-weight: 500 !important;
+      font-weight: 700 !important;
     }
     #app-shell .font-semibold {
       font-family: 'Inter', sans-serif;
-      font-weight: 500 !important;
+      font-weight: 600 !important;
     }
     #app-shell .tabular-nums,
     #app-shell #home-v-points, #app-shell #home-c-points,
@@ -1644,6 +1652,58 @@
         'text-emerald-800 bg-emerald-50 border border-emerald-200');
     }
 
+    function choicesLabelForPrediction(key, value) {
+      const labels = {
+        esito90: { '1': 'Inter', X: 'Pareggio', '2': 'Lazio' },
+        scarto90: { '1': 'Inter +1', '0': 'Parità', '-1': 'Lazio +1' },
+        extra: { Sì: 'Sì', No: 'No' },
+        winner: { Inter: 'Inter', Lazio: 'Lazio' }
+      };
+      return labels[key]?.[String(value)] ?? String(value || 'Nessuna scelta');
+    }
+
+    // Conferma accessibile per la modifica di un pronostico Supercoppa già inserito.
+    let pendingPredictionEdit = null;
+    let predictionConfirmReturnFocus = null;
+
+    function closePredictionConfirm() {
+      const dialog = document.getElementById('prediction-confirm');
+      if (!dialog || dialog.classList.contains('hidden')) return;
+      dialog.classList.add('hidden');
+      dialog.classList.remove('flex');
+      pendingPredictionEdit = null;
+      const target = predictionConfirmReturnFocus;
+      predictionConfirmReturnFocus = null;
+      if (target && target.isConnected) target.focus();
+    }
+
+    function openPredictionConfirm({ key, who, current, next, nextLabel, trigger }) {
+      const dialog = document.getElementById('prediction-confirm');
+      if (!dialog) return false;
+      pendingPredictionEdit = { key, who, value: next };
+      predictionConfirmReturnFocus = trigger;
+      document.getElementById('prediction-confirm-owner').textContent =
+        who === 'v' ? 'Pronostico di Valerio' : 'Pronostico di Clarissa';
+      document.getElementById('prediction-confirm-current').textContent = current;
+      document.getElementById('prediction-confirm-next').textContent = nextLabel;
+      dialog.classList.remove('hidden');
+      dialog.classList.add('flex');
+      document.getElementById('prediction-confirm-cancel').focus();
+      return true;
+    }
+
+    function confirmPredictionEdit() {
+      if (!pendingPredictionEdit) return;
+      const { key, who, value } = pendingPredictionEdit;
+      if (!appState.supercoppa[key]) appState.supercoppa[key] = { v: '', c: '', r: '' };
+      appState.supercoppa[key][who] = value;
+      closePredictionConfirm();
+      renderSupercoppa();
+      const selector = `[data-sc="${key}"][data-who="${who}"][data-value="${value}"]`;
+      document.querySelector(selector)?.focus();
+      scheduleSave();
+    }
+
     function renderSupercoppa() {
       document.getElementById('sc-prize').value = appState.supercoppaPrize || '';
       const container = document.getElementById('sc-form');
@@ -1686,7 +1746,18 @@
           const key = button.dataset.sc;
           const who = button.dataset.who;
           if (!appState.supercoppa[key]) appState.supercoppa[key] = {v:'',c:'',r:''};
-          appState.supercoppa[key][who] = button.dataset.value;
+          const current = appState.supercoppa[key][who] ?? '';
+          const next = button.dataset.value;
+          if (current === next) return;
+          const currentLabel = choicesLabelForPrediction(key, current);
+          const nextLabel = choicesLabelForPrediction(key, next);
+          if (current !== '' && (who === 'v' || who === 'c')) {
+            openPredictionConfirm({
+              key, who, current: currentLabel, next, nextLabel, trigger: button
+            });
+            return;
+          }
+          appState.supercoppa[key][who] = next;
           renderSupercoppa();
           scheduleSave();
         });
@@ -1800,8 +1871,17 @@
       const hhmm = t => ((/(\d{1,2}[:.]\d{2})/.exec(t || '')) || [, ''])[1].replace('.', ':');
       if (sorted.length) {
         $('home-next-time').textContent = formatKickoffLabel(sorted[0].time);
-        const parts = sorted.slice(0, 2).map(m => `<strong class="text-white">${m.home} – ${m.away}</strong> (${hhmm(m.time)})`);
-        $('home-next-desc').innerHTML = `Si parte con ${parts.join(' e ')}.`;
+        const desc = $('home-next-desc');
+        desc.replaceChildren();
+        desc.append('Si parte con ');
+        sorted.slice(0, 2).forEach((m, index) => {
+          const strong = document.createElement('strong');
+          strong.className = 'text-white';
+          strong.textContent = `${m.home} – ${m.away}`;
+          desc.append(strong, ` (${hhmm(m.time)})`);
+          if (index === 0 && sorted.length > 1) desc.append(' e ');
+        });
+        desc.append('.');
       } else {
         $('home-next-time').textContent = 'Da definire';
         $('home-next-desc').textContent = 'Partite non ancora inserite: aggiungile dalla Schedina.';
@@ -2156,7 +2236,7 @@
         btn.classList.toggle('text-slate-500', !active);
         btn.classList.toggle('font-medium', !active);
       });
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: 'auto' });
     }
 
     function copyTextFallback(text) {
@@ -2190,6 +2270,36 @@
       document.getElementById('sc-prize').addEventListener('input', e => {
         appState.supercoppaPrize = e.target.value;
         scheduleSave();
+      });
+
+      const predictionDialog = document.getElementById('prediction-confirm');
+      document.getElementById('prediction-confirm-cancel').addEventListener('click', closePredictionConfirm);
+      document.getElementById('prediction-confirm-accept').addEventListener('click', confirmPredictionEdit);
+      predictionDialog.addEventListener('click', event => {
+        if (event.target === predictionDialog) closePredictionConfirm();
+      });
+      predictionDialog.addEventListener('keydown', event => {
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          closePredictionConfirm();
+          return;
+        }
+        if (event.key !== 'Tab') return;
+        const focusable = [...predictionDialog.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')]
+          .filter(el => !el.hidden && el.getClientRects().length);
+        if (!focusable.length) {
+          event.preventDefault();
+          return;
+        }
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && (document.activeElement === first || !predictionDialog.contains(document.activeElement))) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && (document.activeElement === last || !predictionDialog.contains(document.activeElement))) {
+          event.preventDefault();
+          first.focus();
+        }
       });
 
       const modal = document.getElementById('sync-modal');
