@@ -34,7 +34,7 @@ Questo manifest identifica lo snapshot del branch Codex. Non contiene secrets n√
 | `tests/own-goals.test.cjs` | `1ce45d0f8f98d68abe125d621ff185dd2b86334e` |
 | `tests/volante.test.cjs` | `f748df8c4adc754dad4090bd59e6e8b192906af6` |
 | `tests/supercoppa.test.cjs` | `554a2c271523e859d235b73f88ca110f32714b38` |
-| `tests/frontend-integrity.test.cjs` | `5643a6ef6fa8fea0f953381fe421965af9a3` |
+| `tests/frontend-integrity.test.cjs` | `5643a6ef6fa8fea0f953381fe421965af9a3cfea` |
 | `tests/browser.cjs` | `0faad9cf8edcb3de868ce3a77515409cd6242ea7` |
 
 ## Controlli
