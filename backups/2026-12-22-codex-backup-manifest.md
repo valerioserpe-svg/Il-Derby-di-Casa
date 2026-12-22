@@ -60,3 +60,9 @@ Questo manifest identifica lo snapshot del branch Codex. Non contiene secrets n√
 - Nessuna modifica a `main`, deploy o backend Supabase.
 
 - Aggiornamento successivo: `index.html` blob `2854697f83a0c49ec0394e06a17746384a04e099`; etichette navigazione 11px (10px fino a 360px), interlinea 1.2 e gestione wrapping.
+
+- Aggiornamento successivo: `index.html` blob `c7a5c4e40b64841ff61268e39968ca97bc3c7241` (commit `ccb395d1bd721e112840f36ef3f76ac84188b05f`).
+- Navigazione: entrambe le chiamate `window.scrollTo` usano ora `behavior: 'auto'` per uniformare il cambio scheda senza animazione.
+- Sicurezza DOM: in `renderDynamic()` i nomi delle squadre sono inseriti tramite `document.createElement()` e `textContent`, non pi√π interpolati in `innerHTML`. Il calendario e il testo circostante mantengono la struttura prevista.
+- Verifica riferimenti: `index.html` non contiene riferimenti a `app.js`, `sync.js` o `rules.js`; non sono stati eliminati o modificati. La loro eventuale attivazione resta fuori da questo intervento.
+- I test con input HTML ostile, dispositivi iPhone, rete instabile e concorrenza multi-dispositivo restano da eseguire; nessun esito di test runtime viene dichiarato.
