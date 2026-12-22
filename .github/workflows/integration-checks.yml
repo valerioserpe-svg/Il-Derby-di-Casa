@@ -14,7 +14,7 @@ permissions:
   contents: read
 
 jobs:
-  checks:
+  frontend-and-rules:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -23,10 +23,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: Controlla la sintassi JavaScript
+      - name: Controlla la sintassi dei moduli principali
+        run: node --check app.js && node --check sync.js && node --check rules.js
+      - name: Controlla la sintassi di tutti gli script JavaScript
         run: |
           find . -type f \( -name '*.js' -o -name '*.cjs' \) -not -path './.git/*' -print0 | xargs -0 -r -n1 node --check
-      - name: Esegui test automatici
+      - name: Estrae e controlla lo script frontend pubblicato
+        run: |
+          node -e "const fs=require('node:fs'); const html=fs.readFileSync('index.html','utf8'); const scripts=[...html.matchAll(/<script\\b(?![^>]*\\bsrc=)[^>]*>([\\s\\S]*?)<\\/script>/gi)]; if (!scripts.length) throw new Error('No inline scripts found in index.html'); fs.writeFileSync('/tmp/derby-index-inline.js', scripts[scripts.length-1][1]);"
+          node --check /tmp/derby-index-inline.js
+      - name: Esegue tutti i test automatici
         run: node --test --test-isolation=none tests/*.test.cjs
       - uses: denoland/setup-deno@v2
         with:
