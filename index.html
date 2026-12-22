@@ -1751,8 +1751,8 @@
       button.disabled = true;
       button.textContent = 'Chiusura in corso…';
       try {
-        await callDerbyAuth('close_competition', { competition: 'supercoppa' });
-        appState.supercoppa.closedAt = new Date().toISOString();
+        const closure = await callDerbyAuth('close_competition', { competition: 'supercoppa' });
+        appState.supercoppa.closedAt = closure.closedAt;
         appState.supercoppa.champion = 'Lazio';
         saveLocalState();
         closeCompetitionArmed = false;
