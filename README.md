@@ -16,6 +16,7 @@ Il lavoro di unificazione e consolidamento si svolge esclusivamente sul branch `
    ```bash
    find . -type f \( -name '*.js' -o -name '*.cjs' \) -not -path './.git/*' -print0 | xargs -0 -r -n1 node --check
    node --test --test-isolation=none tests/*.test.cjs
+   node tests/browser.cjs # dopo aver installato Playwright e Chromium
    deno check --no-lock supabase/functions/derby-auth/index.ts
    ```
    La Pull Request non va unita se uno dei controlli fallisce.
