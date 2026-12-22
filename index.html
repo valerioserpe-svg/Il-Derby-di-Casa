@@ -248,6 +248,8 @@
     #app-shell .rules-score-row { border-color: #e1e9ef; box-shadow: 0 2px 8px rgba(20,48,70,.035); }
     #app-shell .rules-score-value { letter-spacing: -.02em; }
     #app-shell input, #app-shell select, #app-shell textarea { font-size: 16px; }
+    /* Safari iOS: evita lo zoom automatico anche nel campo del codice di accesso, fuori da #app-shell. */
+    #login-screen input, #login-screen select, #login-screen textarea { font-size: 16px; }
     @media (max-width: 390px) {
       #app-shell main { padding-left: 12px; padding-right: 12px; }
       #app-shell header { padding-left: 12px; padding-right: 12px; }
