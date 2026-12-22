@@ -1751,7 +1751,7 @@
           if (current === next) return;
           const currentLabel = choicesLabelForPrediction(key, current);
           const nextLabel = choicesLabelForPrediction(key, next);
-          if (current !== '') {
+          if (current !== '' && (who === 'v' || who === 'c')) {
             openPredictionConfirm({
               key, who, current: currentLabel, next, nextLabel, trigger: button
             });
