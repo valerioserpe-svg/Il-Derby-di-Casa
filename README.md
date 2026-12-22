@@ -21,7 +21,13 @@ Il lavoro di unificazione e consolidamento si svolge esclusivamente sul branch `
    La Pull Request non va unita se uno dei controlli fallisce.
 3. **Collaudo sui due iPhone.** Dopo il deploy della sola versione frontend approvata, verificare aggiornamento PWA, accesso, schermate e funzioni interessate. Per modifiche alla sincronizzazione, verificare lo scambio di modifiche in entrambe le direzioni. Non cancellare dati locali o intervenire su Supabase per risolvere problemi di cache senza averne individuato la causa.
 
-## Funzionalità già presenti nel ramo
+## Stato effettivo del frontend e dei moduli Codex
+
+**Il frontend attualmente servito da `index.html` usa ancora il suo script JavaScript incorporato.** `app.js`, `sync.js` e `rules.js` sono moduli Codex presenti nel repository, ma `index.html` non li carica ancora. Le funzionalità implementate in quei moduli non devono quindi essere considerate già disponibili nell'interfaccia pubblicata. In particolare, l'implementazione server-side del Pronostico Volante e delle correzioni amministrative richiede ancora l'allineamento del frontend e test end-to-end prima del rilascio.
+
+La schermata Supercoppa attualmente presente nel frontend incorporato contiene quattro pronostici (esito 90', scarto 90', supplementari/rigori e vincitore), ciascuno da 2 punti. I test Codex coprono il calcolo dei punteggi e verificano la presenza dei componenti UI, ma non sostituiscono il collaudo reale su iPhone.
+
+## Funzionalità presenti nei moduli Codex non ancora collegate all'interfaccia pubblicata
 
 - Punteggio pronostici, bonus marcatori e gestione separata degli autogol.
 - Pronostico Volante con due utilizzi per partecipante e giornata, +1 punto se il segno 1X2 finale è corretto.
