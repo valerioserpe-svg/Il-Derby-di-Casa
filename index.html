@@ -217,11 +217,15 @@
     #app-shell .nav-btn > span {
       display: block;
       max-width: 100%;
-      font-size: 9px;
-      line-height: 1.15;
-      letter-spacing: -.015em;
+      font-size: 11px;
+      line-height: 1.2;
+      letter-spacing: -.02em;
       text-align: center;
       white-space: normal;
+      overflow-wrap: anywhere;
+    }
+    @media (max-width: 360px) {
+      #app-shell .nav-btn > span { font-size: 10px; }
     }
     #app-shell .nav-albo-icon {
       width: 27px;
