@@ -31,6 +31,17 @@ test('tutti gli asset locali precache dichiarati dal service worker esistono', (
   }
 });
 
+test('la schermata Supercoppa contiene i quattro pronostici e i riepiloghi dei punti', () => {
+  for (const id of ['cup-view-supercoppa', 'sc-form', 'sc-v-total', 'sc-c-total', 'sc-winner-banner']) {
+    assert.match(html, new RegExp('id="' + id + '"'));
+  }
+  assert.match(html, /function renderSupercoppa\\s*\\(/);
+  assert.match(html, /function updateSupercoppaTotals\\s*\\(/);
+  for (const key of ['esito90', 'scarto90', 'extra', 'winner']) {
+    assert.match(html, new RegExp("key: '" + key + "'"));
+  }
+});
+
 test('il service worker usa una versione cache esplicita', () => {
   assert.match(worker, /const cacheName = prefix \+ 'v\d+';/);
 });
