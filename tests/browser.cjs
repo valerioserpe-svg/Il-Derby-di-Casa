@@ -20,12 +20,11 @@ const mime = {
 async function main() {
   const server = http.createServer((req, res) => {
     const pathname = decodeURIComponent(new URL(req.url, 'http://127.0.0.1').pathname);
-    const file = path.resolve(root, '.' + pathname);
-    if (!file.startsWith(root + path.sep) && file !== path.join(root, 'index.html')) {
+    const target = pathname === '/' ? path.join(root, 'index.html') : path.resolve(root, '.' + pathname);
+    if (!target.startsWith(root + path.sep)) {
       res.writeHead(403).end();
       return;
     }
-    const target = pathname === '/' ? path.join(root, 'index.html') : file;
     if (!fs.existsSync(target) || !fs.statSync(target).isFile()) {
       res.writeHead(404).end('Not found');
       return;
@@ -61,12 +60,13 @@ async function main() {
   let resolveSave;
   const saveSeen = new Promise(resolve => { resolveSave = resolve; });
   const browser = await chromium.launch({ headless: true });
-  const page = await browser.newPage({ serviceWorkers: 'block' });
+  const context = await browser.newContext({ serviceWorkers: 'block' });
+  const page = await context.newPage();
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
 
   try {
-    await page.route('https://cdn.tailwindcss.com/**', route =>
+    await page.route('https://cdn.tailwindcss.com', route =>
       route.fulfill({ status: 200, contentType: 'application/javascript', body: '' }));
     await page.route('https://media.api-sports.io/**', route => route.abort());
     await page.route('**/functions/v1/derby-auth', async route => {
@@ -115,10 +115,12 @@ async function main() {
     await choice.click();
     assert.equal(await choice.getAttribute('aria-pressed'), 'true', 'La scelta deve risultare selezionata');
 
+    let timeout;
     const result = await Promise.race([
       saveSeen,
-      new Promise((_, reject) => setTimeout(() => reject(new Error('Salvataggio mock non ricevuto entro 5 secondi')), 5000))
+      new Promise((_, reject) => { timeout = setTimeout(() => reject(new Error('Salvataggio mock non ricevuto entro 5 secondi')), 5000); })
     ]);
+    clearTimeout(timeout);
     assert.equal(result.supercoppa.esito90.v, '1', 'Il pronostico deve essere inviato al salvataggio cloud');
     assert.deepEqual(pageErrors, [], 'La pagina non deve generare errori JavaScript');
     process.stdout.write('Browser smoke test superato: accesso, apertura Supercoppa, quattro pronostici e salvataggio mock.\n');
