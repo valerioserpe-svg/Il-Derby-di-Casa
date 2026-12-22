@@ -1,35 +1,26 @@
-name: Deploy production backend
+# Il nome storico del file viene mantenuto per sostituire il workflow di deploy.
+# Questo workflow non accede a Supabase, non legge segreti e non esegue deploy.
+name: Prova browser isolata
 
 on:
-  push:
-    branches:
-      - main
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  deploy-production:
+  browser:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: supabase/setup-cli@v3
         with:
-          version: v3.7.0
-      - name: Configure production function secrets
-        env:
-          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-          DERBY_ACCESS_CODE: ${{ secrets.DERBY_TEST_ACCESS_CODE }}
-          DERBY_SESSION_SECRET: ${{ secrets.DERBY_TEST_SESSION_SECRET }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Prepara Chromium
         run: |
-          test -n "$SUPABASE_ACCESS_TOKEN"
-          test -n "$DERBY_ACCESS_CODE"
-          test -n "$DERBY_SESSION_SECRET"
-          supabase secrets set --yes --remote=jnxwcjzmfnqkscmlwebk \
-            DERBY_ACCESS_CODE="$DERBY_ACCESS_CODE" \
-            DERBY_SESSION_SECRET="$DERBY_SESSION_SECRET"
-      - name: Deploy derby-auth to original project
-        env:
-          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-        run: supabase functions deploy derby-auth --yes --remote=jnxwcjzmfnqkscmlwebk
+          npm install --no-save --no-package-lock playwright@1.62.1
+          npx playwright install chromium
+      - name: Esegui prova browser con servizi simulati
+        run: node tests/browser.cjs
