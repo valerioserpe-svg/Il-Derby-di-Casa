@@ -178,11 +178,50 @@
       border-color: #6da6c3;
       box-shadow: 0 0 0 3px rgba(71,139,174,.13);
     }
+    /* Identità navigazione Derby: barra chiara, icone uniformi e selezione verde acqua. */
+    #app-shell nav.derby-nav {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 3px;
+      padding: 7px 6px calc(7px + env(safe-area-inset-bottom, 0px));
+      border: 1px solid rgba(210,224,231,.95);
+      border-bottom: 0;
+      border-radius: 19px 19px 0 0;
+      background: rgba(255,255,255,.97);
+      box-shadow: 0 -5px 22px rgba(20,48,70,.09);
+    }
     #app-shell .nav-btn {
-      min-height: 58px;
+      min-width: 0;
+      min-height: 59px;
+      padding: 6px 1px;
+      gap: 2px;
       border-radius: 15px;
-      color: #718195;
+      color: #738395;
       font-weight: 400 !important;
+      background: transparent;
+    }
+    #app-shell .nav-btn.bg-clarissa-50,
+    #app-shell .nav-btn.bg-valerio-50 {
+      color: #176d61 !important;
+      background: #e7f5ef !important;
+      box-shadow: inset 0 0 0 1px #d8eee5;
+      font-weight: 650 !important;
+    }
+    #app-shell .nav-icon { width: 23px; height: 23px; opacity: .9; flex: 0 0 auto; }
+    #app-shell .nav-btn > span {
+      display: block;
+      max-width: 100%;
+      font-size: 9px;
+      line-height: 1.15;
+      letter-spacing: -.015em;
+      text-align: center;
+      white-space: normal;
+    }
+    #app-shell .nav-albo-icon {
+      width: 27px;
+      height: 27px;
+      object-fit: contain;
+      opacity: 1;
     }
     #app-shell .nav-btn.bg-clarissa-50,
     #app-shell .nav-btn.bg-valerio-50 {
@@ -689,7 +728,7 @@
     </main>
 
     <!-- Navigazione principale -->
-    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md md:max-w-2xl bg-white/95 backdrop-blur border-t border-slate-200 z-40 px-2 pt-1.5 nav-safe-pb grid grid-cols-7 gap-1">
+    <nav class="derby-nav fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md md:max-w-2xl backdrop-blur z-40 nav-safe-pb">
       <button type="button" data-tab="home" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-clarissa-700 bg-clarissa-50 font-semibold transition cursor-pointer">
         <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9v11h13V9M9 20v-6h6v6"/></svg><span class="text-[10px] mt-1">Classifica</span>
       </button>
@@ -697,7 +736,7 @@
         <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h11a2 2 0 0 1 2 2v14H8a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Z"/><path d="M8 4a3 3 0 0 0-3 3v10M10 9h7M10 13h7M10 17h4"/></svg><span class="text-[10px] mt-1">Schedina</span>
       </button>
       <button type="button" data-tab="albo" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:bg-slate-50 font-medium transition cursor-pointer">
-        <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/></svg><span class="text-[10px] mt-1">Albo d'Oro</span>
+        <img class="nav-icon nav-albo-icon" src="albo-trophy.svg" alt="" aria-hidden="true" /><span class="text-[10px] mt-1">Albo d'Oro</span>
       </button>
       <button type="button" data-tab="coppe" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:bg-slate-50 font-medium transition cursor-pointer">
         <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v4a4 4 0 0 1-8 0V4Z"/><path d="M8 6H5v2a4 4 0 0 0 4 4M16 6h3v2a4 4 0 0 1-4 4M12 12v5m-4 3h8m-7-3h6"/></svg><span class="text-[10px] mt-1">Coppe e Sfide</span>
