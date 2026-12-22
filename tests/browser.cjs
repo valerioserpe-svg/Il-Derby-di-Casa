@@ -68,7 +68,7 @@ async function main() {
 
   try {
     await page.route('https://cdn.tailwindcss.com', route =>
-      route.fulfill({ status: 200, contentType: 'application/javascript', body: 'window.tailwind = window.tailwind || {};' }));
+      route.fulfill({ status: 200, contentType: 'application/javascript', body: 'document.head.insertAdjacentHTML("beforeend", "<style>.hidden{display:none!important}</style>"); window.tailwind = window.tailwind || {};' }));
     await page.route('https://media.api-sports.io/**', route => route.abort());
     await page.route('**/functions/v1/derby-auth', async route => {
       const body = route.request().postDataJSON();
