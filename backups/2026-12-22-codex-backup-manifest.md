@@ -66,3 +66,8 @@ Questo manifest identifica lo snapshot del branch Codex. Non contiene secrets n�
 - Sicurezza DOM: in `renderDynamic()` i nomi delle squadre sono inseriti tramite `document.createElement()` e `textContent`, non più interpolati in `innerHTML`. Il calendario e il testo circostante mantengono la struttura prevista.
 - Verifica riferimenti: `index.html` non contiene riferimenti a `app.js`, `sync.js` o `rules.js`; non sono stati eliminati o modificati. La loro eventuale attivazione resta fuori da questo intervento.
 - I test con input HTML ostile, dispositivi iPhone, rete instabile e concorrenza multi-dispositivo restano da eseguire; nessun esito di test runtime viene dichiarato.
+
+- Revisione precache: `service-worker.js` aggiornato a cache v33, blob `a3b14785bf87369bae519c5e51e2c429dd062dbb` (commit `ad0f242ba6fc754ed962ff7d1f9787dcab9d3f2f`). Rimossi dalla lista precache `style.css`, `config.js`, `rules.js`, `sync.js` e `app.js`: nel tree del repository non ci sono altre pagine HTML e l'HTML distribuito non li importa né li carica; `sync.js` importa `rules.js`, ma nessuno dei due è agganciato al runtime HTML. I file restano nel repository.
+- Tailwind CDN: non sostituito in questo intervento. Il repository non contiene una toolchain di build Tailwind (nessun `package.json`, `tailwind.config.js` o `postcss.config.js`); la migrazione richiede predisporre e verificare la compilazione, senza alterare la UI.
+- Supabase: `config.js` e credenziali lasciati invariati come richiesto. La chiave pubblicabile non è stata copiata nel manifest.
+- Test browser/offline e verifica visiva della migrazione Tailwind non eseguiti in questo intervento.
