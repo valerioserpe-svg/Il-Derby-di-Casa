@@ -309,6 +309,21 @@
       letter-spacing: .045em;
     }
   </style>
+  <!-- Sentry: error monitoring for the production browser app -->
+  <script src="https://browser.sentry-cdn.com/8.47.0/bundle.min.js" crossorigin="anonymous"></script>
+  <script>
+    if (window.Sentry) {
+      window.Sentry.init({
+        dsn: 'https://47ce02ce571bb528ccaae1a839de278f@o4512645627707392.ingest.de.sentry.io/4512646078398544',
+        environment: 'production',
+        sendDefaultPii: false,
+        tracesSampleRate: 0,
+        replaysSessionSampleRate: 0,
+        replaysOnErrorSampleRate: 0,
+        maxBreadcrumbs: 30
+      });
+    }
+  </script>
 </head>
 <body class="bg-slate-100 text-slate-900 min-h-screen flex flex-col">
 
