@@ -1186,9 +1186,15 @@
     function startAuthenticatedApp() {
       if (appStarted) return;
       appStarted = true;
+      // iOS Safari può conservare focus/scroll del form di accesso quando
+      // la schermata viene nascosta: rilascia il focus prima di mostrare la PWA.
+      if (document.activeElement instanceof HTMLElement) {
+        document.activeElement.blur();
+      }
       document.getElementById('login-screen').classList.add('hidden');
       document.getElementById('app-shell').classList.remove('hidden');
       setLoginMessage('');
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
       renderAll();
       startBackgroundSync();
     }
