@@ -162,6 +162,8 @@
     #app-shell .tab-panel h2 { color: #17324a; font-weight: 500 !important; }
     /* Mantieni leggibili i titoli bianchi sulle superfici scure: la regola generica h2 non deve sovrascriverli. */
     #app-shell .tab-panel h2.text-white,
+    #app-shell #home-next-title { color: #fff !important; }
+    #app-shell #home-next-title,
     #app-shell .tab-panel h3.text-white,
     #app-shell .cup-hub-hero h2,
     #app-shell #tab-seriea > div:first-child h2 { color: #fff !important; }
@@ -248,6 +250,8 @@
     #app-shell .rules-score-row { border-color: #e1e9ef; box-shadow: 0 2px 8px rgba(20,48,70,.035); }
     #app-shell .rules-score-value { letter-spacing: -.02em; }
     #app-shell input, #app-shell select, #app-shell textarea { font-size: 16px; }
+    /* Safari iOS: evita lo zoom automatico anche nel campo del codice di accesso, fuori da #app-shell. */
+    #login-screen input, #login-screen select, #login-screen textarea { font-size: 16px; }
     @media (max-width: 390px) {
       #app-shell main { padding-left: 12px; padding-right: 12px; }
       #app-shell header { padding-left: 12px; padding-right: 12px; }
