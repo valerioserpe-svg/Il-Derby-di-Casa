@@ -23,6 +23,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - name: Prepara Chromium per il test browser
+        run: |
+          npm install --no-save --no-package-lock playwright@1.62.1
+          npx playwright install --with-deps chromium
+      - name: Esegue smoke test browser Supercoppa
+        run: node tests/browser.cjs
       - name: Controlla la sintassi dei moduli principali
         run: node --check app.js && node --check sync.js && node --check rules.js
       - name: Controlla la sintassi di tutti gli script JavaScript
@@ -39,3 +45,13 @@ jobs:
           deno-version: v2.x
       - name: Verifica tipi Edge Function
         run: deno check --no-lock supabase/functions/derby-auth/index.ts
+      - name: Crea archivio ZIP dei sorgenti tracciati
+        if: success()
+        run: git archive --format=zip --output=derby-backup-${{ github.sha }}.zip HEAD
+      - name: Pubblica backup ZIP
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: derby-backup-${{ github.sha }}
+          path: derby-backup-${{ github.sha }}.zip
+          retention-days: 14
