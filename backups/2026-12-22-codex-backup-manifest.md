@@ -4,33 +4,46 @@ Questo manifest identifica lo snapshot del branch Codex. Non contiene secrets n�
 
 - Repository: `valerioserpe-svg/Il-Derby-di-Casa`
 - Branch: `integration/unificazione-codex`
+- Commit snapshot: `93a1a21e27de5e5361ce2d39809cfe02e36e22dc`
 - Data: 2026-12-22
-- Snapshot: file tracciati GitHub elencati sotto; ogni SHA è il blob SHA del file nella revisione esaminata durante la preparazione del backup.
+- Snapshot: file tracciati GitHub elencati sotto; ogni SHA è il blob SHA del file nella revisione snapshot.
 - `main` e il progetto Supabase di produzione non sono stati modificati da questa attività.
 
-| `README.md` (allineato al branch Codex) | `675376c43b3e5b1291bd8a6ca5b7b92626b4418d` |
-
-## File applicativi verificati
+## File applicativi
 
 | File | Blob SHA |
 |---|---|
-| `index.html` | `b594863e86aa7c3f8906d17b2e1cdd4995af0573` |
+| `README.md` | `16cf2cc4abf369ea3957155cc9d1c3d992dcaaef` |
+| `index.html` | `52a844d8b060951e87f0c9c6eda74ae5ccc028eb` |
 | `style.css` | `df7a15792a3d64d6c58d79bb35085d343ab1a955` |
 | `app.js` | `3cff62d8225cdeb4068fe448166ace35393fc71a` |
 | `rules.js` | `7d880c83e7320cf8180a03073d3be68161829893` |
 | `sync.js` | `c4b4053516e7885a501d7ea51cf472830d151be3` |
 | `config.js` | `967a472f439ee29b1fc6661f1fc83394b05625f1` |
-| `service-worker.js` | `957849ca88024a079b37801853235d31bb6be9e1` |
+| `service-worker.js` | `5c32e29d509b57d4f301feb4e0a57dea958b7db7` |
 | `supabase/functions/derby-auth/index.ts` | `6ddc757b63c6e1f6bd56fabe5bee379e8f96c5a3` |
 | `supabase/functions/derby-auth/README.md` | `b0e392ea82187469c6e5c2e49078bba501f5422c` |
-| `.github/workflows/integration-checks.yml` | `a5abea5295df9fe3e41c0a417eed40c8935cd1d9` |
+| `.github/workflows/integration-checks.yml` | `4d2123661c029ee807f49484ed79e92b047c9f45` |
+| `.github/workflows/deploy-test-backend.yml` | `2ec367ef7de2977c7cf4b3a8494fd51e62b9a9a4` |
 
-## Test presenti nello snapshot
+## Test inclusi
 
-- `tests/day-close-volante.test.cjs`
-- `tests/own-goals.test.cjs`
-- `tests/volante.test.cjs`
+| Test | Blob SHA |
+|---|---|
+| `tests/day-close-volante.test.cjs` | `66181c590f686c7cde7fe52abec8ce872e7e2c3b` |
+| `tests/own-goals.test.cjs` | `1ce45d0f8f98d68abe125d621ff185dd2b86334e` |
+| `tests/volante.test.cjs` | `f748df8c4adc754dad4090bd59e6e8b192906af6` |
+| `tests/supercoppa.test.cjs` | `554a2c271523e859d235b73f88ca110f32714b38` |
+| `tests/frontend-integrity.test.cjs` | `6c0cb2b5c2fe739597410d390b8c53f6d3a915b3` |
 
-## Nota sul contenuto
+## Controlli
+
+- Sintassi di tutti i file JS/CJS.
+- Sintassi degli script inline pubblicati in `index.html`.
+- Verifica presenza degli asset PWA precache.
+- Test di punteggio Supercoppa, autogol, Pronostico Volante e chiusura giornata.
+- Type-check della Edge Function con Deno.
+
+## Limiti del backup
 
 È un manifest di ripristino verificabile, non un archivio ZIP autonomo. I file elencati vanno recuperati dal branch indicato alla revisione Git corrispondente. Non include file ignorati da Git, secrets, dati locali dei dispositivi o dati Supabase.
