@@ -71,3 +71,8 @@ Questo manifest identifica lo snapshot del branch Codex. Non contiene secrets n�
 - Tailwind CDN: non sostituito in questo intervento. Il repository non contiene una toolchain di build Tailwind (nessun `package.json`, `tailwind.config.js` o `postcss.config.js`); la migrazione richiede predisporre e verificare la compilazione, senza alterare la UI.
 - Supabase: `config.js` e credenziali lasciati invariati come richiesto. La chiave pubblicabile non è stata copiata nel manifest.
 - Test browser/offline e verifica visiva della migrazione Tailwind non eseguiti in questo intervento.
+
+- Popup conferma pronostico: collegato il dialogo preesistente alle modifiche delle selezioni Supercoppa già valorizzate. Prima scelta senza conferma; modifica successiva mostra valore attuale e nuovo valore. Annulla/Escape/overlay chiudono senza cambiare lo stato; Conferma applica il nuovo valore e invoca il normale `scheduleSave()`. Aggiunta gestione focus iniziale, ciclo Tab/Shift+Tab e ripristino focus (anche sul pulsante ricreato dopo conferma).
+- `index.html` blob aggiornato: `f5349f7cff6e56ef5c03c953b4ecd39cd847a62f`. Commit implementazione: `86a5b3c262dbfd3bda987ebb6cdfbf45c8e78224`.
+- Ambito: conferma applicata alle selezioni Supercoppa (bottoni `data-sc`), non ai campi di testo/risultato della Schedina Serie A. Nessuna modifica a sincronizzazione, punteggi, Supabase o amministrazione.
+- Test browser e tastiera del popup non ancora eseguiti; il commit necessita di CI e verifica manuale.
