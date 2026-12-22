@@ -1808,8 +1808,17 @@
       const hhmm = t => ((/(\d{1,2}[:.]\d{2})/.exec(t || '')) || [, ''])[1].replace('.', ':');
       if (sorted.length) {
         $('home-next-time').textContent = formatKickoffLabel(sorted[0].time);
-        const parts = sorted.slice(0, 2).map(m => `<strong class="text-white">${m.home} – ${m.away}</strong> (${hhmm(m.time)})`);
-        $('home-next-desc').innerHTML = `Si parte con ${parts.join(' e ')}.`;
+        const desc = $('home-next-desc');
+        desc.replaceChildren();
+        desc.append('Si parte con ');
+        sorted.slice(0, 2).forEach((m, index) => {
+          const strong = document.createElement('strong');
+          strong.className = 'text-white';
+          strong.textContent = `${m.home} – ${m.away}`;
+          desc.append(strong, ` (${hhmm(m.time)})`);
+          if (index === 0 && sorted.length > 1) desc.append(' e ');
+        });
+        desc.append('.');
       } else {
         $('home-next-time').textContent = 'Da definire';
         $('home-next-desc').textContent = 'Partite non ancora inserite: aggiungile dalla Schedina.';
@@ -2164,7 +2173,7 @@
         btn.classList.toggle('text-slate-500', !active);
         btn.classList.toggle('font-medium', !active);
       });
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: 'auto' });
     }
 
     function copyTextFallback(text) {
