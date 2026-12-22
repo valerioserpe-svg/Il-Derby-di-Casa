@@ -1,0 +1,134 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const http = require('node:http');
+const path = require('node:path');
+const { chromium } = require('playwright');
+
+const root = path.resolve(__dirname, '..');
+const mime = {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.woff2': 'font/woff2'
+};
+
+async function main() {
+  const server = http.createServer((req, res) => {
+    const pathname = decodeURIComponent(new URL(req.url, 'http://127.0.0.1').pathname);
+    const file = path.resolve(root, '.' + pathname);
+    if (!file.startsWith(root + path.sep) && file !== path.join(root, 'index.html')) {
+      res.writeHead(403).end();
+      return;
+    }
+    const target = pathname === '/' ? path.join(root, 'index.html') : file;
+    if (!fs.existsSync(target) || !fs.statSync(target).isFile()) {
+      res.writeHead(404).end('Not found');
+      return;
+    }
+    res.writeHead(200, {
+      'Content-Type': mime[path.extname(target)] || 'application/octet-stream',
+      'Cache-Control': 'no-store'
+    });
+    fs.createReadStream(target).pipe(res);
+  });
+
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const address = server.address();
+  const state = {
+    md: 16,
+    md16: [],
+    md16Prize: '',
+    baseStandings: {
+      valerioPts: 0, clarissaPts: 0, valerioWins: 0, clarissaWins: 0, playedDays: 0
+    },
+    albo: [],
+    undo: null,
+    supercoppaPrize: '',
+    supercoppa: {
+      esito90: { v: '', c: '', r: '' },
+      scarto90: { v: '', c: '', r: '' },
+      extra: { v: '', c: '', r: '' },
+      winner: { v: '', c: '', r: '' }
+    }
+  };
+
+  let savedState = null;
+  let resolveSave;
+  const saveSeen = new Promise(resolve => { resolveSave = resolve; });
+  const browser = await chromium.launch({ headless: true });
+  const page = await browser.newPage({ serviceWorkers: 'block' });
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+
+  try {
+    await page.route('https://cdn.tailwindcss.com/**', route =>
+      route.fulfill({ status: 200, contentType: 'application/javascript', body: '' }));
+    await page.route('https://media.api-sports.io/**', route => route.abort());
+    await page.route('**/functions/v1/derby-auth', async route => {
+      const body = route.request().postDataJSON();
+      if (body.action === 'get') {
+        return route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ data: { data: state, updated_at: new Date().toISOString() } })
+        });
+      }
+      if (body.action === 'save') {
+        savedState = body.data;
+        resolveSave(savedState);
+        return route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ success: true })
+        });
+      }
+      if (body.action === 'login') {
+        return route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ token: 'browser-test-token', expires_in: 43200 })
+        });
+      }
+      return route.fulfill({
+        status: 400,
+        contentType: 'application/json',
+        body: JSON.stringify({ error: 'Unexpected test action: ' + body.action })
+      });
+    });
+
+    await page.addInitScript(() => {
+      sessionStorage.setItem('derby_di_casa_session_v1', 'browser-test-token');
+    });
+    await page.goto('http://127.0.0.1:' + address.port + '/', { waitUntil: 'domcontentloaded' });
+    await page.locator('#app-shell:not(.hidden)').waitFor({ timeout: 10000 });
+
+    await page.locator("button[onclick*=\"showCupView('supercoppa')\"]").first().click();
+    await page.locator('#cup-view-supercoppa:not(.hidden)').waitFor();
+    assert.equal(await page.locator('#sc-form article').count(), 4, 'La schermata deve mostrare i quattro pronostici');
+
+    const choice = page.locator('button[data-sc="esito90"][data-who="v"][data-value="1"]');
+    await choice.click();
+    assert.equal(await choice.getAttribute('aria-pressed'), 'true', 'La scelta deve risultare selezionata');
+
+    const result = await Promise.race([
+      saveSeen,
+      new Promise((_, reject) => setTimeout(() => reject(new Error('Salvataggio mock non ricevuto entro 5 secondi')), 5000))
+    ]);
+    assert.equal(result.supercoppa.esito90.v, '1', 'Il pronostico deve essere inviato al salvataggio cloud');
+    assert.deepEqual(pageErrors, [], 'La pagina non deve generare errori JavaScript');
+    process.stdout.write('Browser smoke test superato: accesso, apertura Supercoppa, quattro pronostici e salvataggio mock.\n');
+  } finally {
+    await browser.close();
+    await new Promise(resolve => server.close(resolve));
+  }
+}
+
+main().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});
