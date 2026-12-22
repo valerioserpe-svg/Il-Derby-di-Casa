@@ -181,7 +181,7 @@
     /* Identità navigazione Derby: barra chiara, icone uniformi e selezione verde acqua. */
     #app-shell nav.derby-nav {
       display: grid;
-      grid-template-columns: repeat(7, minmax(0, 1fr));
+      grid-template-columns: repeat(6, minmax(0, 1fr));
       gap: 3px;
       padding: 7px 6px calc(7px + env(safe-area-inset-bottom, 0px));
       border: 1px solid rgba(210,224,231,.95);
@@ -650,6 +650,15 @@
             <h2 class="text-base font-extrabold text-slate-900">Regolamento Definitivo</h2>
             <p class="text-xs text-slate-500">Il Derby di Casa — Serie A 2026/27</p>
           </div>
+          <button type="button" onclick="switchTab('badge')" class="w-full flex items-center justify-between gap-3 rounded-xl border border-amber-200 bg-gradient-to-r from-amber-50 to-white px-3.5 py-3 text-left shadow-sm active:scale-[.99] transition">
+            <span class="flex items-center gap-3 min-w-0">
+              <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700">
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0V4ZM8 6H5v2a4 4 0 0 0 4 4m7-6h3v2a4 4 0 0 1-4 4m-3 0v5m-4 3h8m-7-3h6"/></svg>
+              </span>
+              <span class="min-w-0"><strong class="block text-sm text-slate-800">Bacheca dei Badge</strong><span class="block text-[11px] text-slate-500">I cinque traguardi del Derby</span></span>
+            </span>
+            <svg class="h-5 w-5 shrink-0 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
 
           <div class="space-y-2.5">
             <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Punteggio base per singola partita</h3>
@@ -712,6 +721,7 @@
       </section>
       <!-- Bacheca dei cinque badge: calcolo solo sui dati della giornata attiva -->
       <section id="tab-badge" class="tab-panel hidden space-y-4">
+        <button type="button" onclick="switchTab('regole')" class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 shadow-sm"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg> Torna al Regolamento</button>
         <div class="rounded-2xl bg-gradient-to-br from-slate-950 via-slate-900 to-sky-950 p-5 text-white shadow-lg">
           <span class="text-[10px] font-bold uppercase tracking-[.18em] text-amber-300">Hall of fame • 2026/27</span>
           <h2 class="mt-1 text-2xl font-extrabold text-white">Bacheca dei Badge</h2>
@@ -736,7 +746,7 @@
         <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h11a2 2 0 0 1 2 2v14H8a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Z"/><path d="M8 4a3 3 0 0 0-3 3v10M10 9h7M10 13h7M10 17h4"/></svg><span class="text-[10px] mt-1">Schedina</span>
       </button>
       <button type="button" data-tab="albo" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:bg-slate-50 font-medium transition cursor-pointer">
-        <img class="nav-icon nav-albo-icon" src="albo-trophy.svg" alt="" aria-hidden="true" /><span class="text-[10px] mt-1">Albo d'Oro</span>
+        <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/></svg><span class="text-[10px] mt-1">Albo d'Oro</span>
       </button>
       <button type="button" data-tab="coppe" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:bg-slate-50 font-medium transition cursor-pointer">
         <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v4a4 4 0 0 1-8 0V4Z"/><path d="M8 6H5v2a4 4 0 0 0 4 4M16 6h3v2a4 4 0 0 1-4 4M12 12v5m-4 3h8m-7-3h6"/></svg><span class="text-[10px] mt-1">Coppe e Sfide</span>
@@ -746,9 +756,6 @@
       </button>
       <button type="button" data-tab="regole" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:bg-slate-50 font-medium transition cursor-pointer">
         <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM15 3v5h4M9 12h7M9 16h7"/></svg><span class="text-[10px] mt-1">Regole</span>
-      </button>
-      <button type="button" data-tab="badge" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:bg-slate-50 font-medium transition cursor-pointer">
-        <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0V4ZM8 6H5v2a4 4 0 0 0 4 4m7-6h3v2a4 4 0 0 1-4 4m-3 0v5m-4 3h8m-7-3h6"/></svg><span class="text-[10px] mt-1">Badge</span>
       </button>
     </nav>
   </div>
@@ -2123,8 +2130,9 @@
       const target = document.getElementById('tab-' + tabId);
       if (target) target.classList.remove('hidden');
       if (tabId === 'coppe') showCupView('hub');
+      const activeNavTab = tabId === 'badge' ? 'regole' : tabId;
       document.querySelectorAll('.nav-btn').forEach(btn => {
-        const active = btn.dataset.tab === tabId;
+        const active = btn.dataset.tab === activeNavTab;
         btn.classList.toggle('text-clarissa-700', active);
         btn.classList.toggle('bg-clarissa-50', active);
         btn.classList.toggle('font-semibold', active);
