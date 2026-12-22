@@ -1,12 +1,14 @@
-name: Integration checks
+name: Controlli di integrazione
 
 on:
   push:
     branches:
-      - integrazione-restyling-dicembre-2026
+      - main
+      - integration/unificazione-codex
   pull_request:
     branches:
       - main
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -16,45 +18,24 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
-      - name: Check JavaScript syntax
+          node-version: 24
+      - name: Controlla la sintassi dei moduli principali
         run: node --check app.js && node --check sync.js && node --check rules.js
-      - name: Check live inline frontend script
+      - name: Controlla la sintassi di tutti gli script JavaScript
+        run: |
+          find . -type f \( -name '*.js' -o -name '*.cjs' \) -not -path './.git/*' -print0 | xargs -0 -r -n1 node --check
+      - name: Estrae e controlla lo script frontend pubblicato
         run: |
           node -e "const fs=require('node:fs'); const html=fs.readFileSync('index.html','utf8'); const scripts=[...html.matchAll(/<script\\b(?![^>]*\\bsrc=)[^>]*>([\\s\\S]*?)<\\/script>/gi)]; if (!scripts.length) throw new Error('No inline scripts found in index.html'); fs.writeFileSync('/tmp/derby-index-inline.js', scripts[scripts.length-1][1]);"
           node --check /tmp/derby-index-inline.js
-      - name: Run regression tests
-        run: node --test tests/*.test.cjs
+      - name: Esegue tutti i test automatici
+        run: node --test --test-isolation=none tests/*.test.cjs
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
-      - name: Check Supabase Edge Function
+      - name: Verifica tipi Edge Function
         run: deno check --no-lock supabase/functions/derby-auth/index.ts
-
-  deploy-test-backend:
-    if: github.event_name == 'push'
-    needs: frontend-and-rules
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: supabase/setup-cli@v3
-        with:
-          version: v3.7.0
-      - name: Configure test function secrets
-        env:
-          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-          DERBY_ACCESS_CODE: ${{ secrets.DERBY_TEST_ACCESS_CODE }}
-          DERBY_SESSION_SECRET: ${{ secrets.DERBY_TEST_SESSION_SECRET }}
-        run: |
-          test -n "$SUPABASE_ACCESS_TOKEN"
-          test -n "$DERBY_ACCESS_CODE"
-          test -n "$DERBY_SESSION_SECRET"
-          supabase secrets set --yes --remote=zpzoneiujrmffibwefwv \
-            DERBY_ACCESS_CODE="$DERBY_ACCESS_CODE" \
-            DERBY_SESSION_SECRET="$DERBY_SESSION_SECRET"
-      - name: Deploy derby-auth to test project
-        env:
-          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-        run: supabase functions deploy derby-auth --yes --remote=zpzoneiujrmffibwefwv
