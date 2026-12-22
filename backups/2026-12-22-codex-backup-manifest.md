@@ -8,6 +8,8 @@ Questo manifest identifica lo snapshot del branch Codex. Non contiene secrets n�
 - Snapshot: file tracciati GitHub elencati sotto; ogni SHA è il blob SHA del file nella revisione esaminata durante la preparazione del backup.
 - `main` e il progetto Supabase di produzione non sono stati modificati da questa attività.
 
+| `README.md` (allineato al branch Codex) | `675376c43b3e5b1291bd8a6ca5b7b92626b4418d` |
+
 ## File applicativi verificati
 
 | File | Blob SHA |
