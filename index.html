@@ -1652,6 +1652,56 @@
         'text-emerald-800 bg-emerald-50 border border-emerald-200');
     }
 
+    function choicesLabelForPrediction(key, value) {
+      const labels = {
+        esito90: { '1': 'Inter', X: 'Pareggio', '2': 'Lazio' },
+        scarto90: { '1': 'Inter +1', '0': 'Parità', '-1': 'Lazio +1' },
+        extra: { Sì: 'Sì', No: 'No' },
+        winner: { Inter: 'Inter', Lazio: 'Lazio' }
+      };
+      return labels[key]?.[String(value)] ?? String(value || 'Nessuna scelta');
+    }
+
+    // Conferma accessibile per la modifica di un pronostico Supercoppa già inserito.
+    let pendingPredictionEdit = null;
+    let predictionConfirmReturnFocus = null;
+
+    function closePredictionConfirm() {
+      const dialog = document.getElementById('prediction-confirm');
+      if (!dialog || dialog.classList.contains('hidden')) return;
+      dialog.classList.add('hidden');
+      dialog.classList.remove('flex');
+      pendingPredictionEdit = null;
+      const target = predictionConfirmReturnFocus;
+      predictionConfirmReturnFocus = null;
+      if (target && target.isConnected) target.focus();
+    }
+
+    function openPredictionConfirm({ key, who, current, next, nextLabel, trigger }) {
+      const dialog = document.getElementById('prediction-confirm');
+      if (!dialog) return false;
+      pendingPredictionEdit = { key, who, value: next };
+      predictionConfirmReturnFocus = trigger;
+      document.getElementById('prediction-confirm-owner').textContent =
+        who === 'v' ? 'Pronostico di Valerio' : 'Pronostico di Clarissa';
+      document.getElementById('prediction-confirm-current').textContent = current;
+      document.getElementById('prediction-confirm-next').textContent = nextLabel;
+      dialog.classList.remove('hidden');
+      dialog.classList.add('flex');
+      document.getElementById('prediction-confirm-cancel').focus();
+      return true;
+    }
+
+    function confirmPredictionEdit() {
+      if (!pendingPredictionEdit) return;
+      const { key, who, value } = pendingPredictionEdit;
+      if (!appState.supercoppa[key]) appState.supercoppa[key] = { v: '', c: '', r: '' };
+      appState.supercoppa[key][who] = value;
+      closePredictionConfirm();
+      renderSupercoppa();
+      scheduleSave();
+    }
+
     function renderSupercoppa() {
       document.getElementById('sc-prize').value = appState.supercoppaPrize || '';
       const container = document.getElementById('sc-form');
@@ -1694,7 +1744,18 @@
           const key = button.dataset.sc;
           const who = button.dataset.who;
           if (!appState.supercoppa[key]) appState.supercoppa[key] = {v:'',c:'',r:''};
-          appState.supercoppa[key][who] = button.dataset.value;
+          const current = appState.supercoppa[key][who] ?? '';
+          const next = button.dataset.value;
+          if (current === next) return;
+          const currentLabel = choicesLabelForPrediction(key, current);
+          const nextLabel = choicesLabelForPrediction(key, next);
+          if (current !== '') {
+            openPredictionConfirm({
+              key, who, current: currentLabel, next, nextLabel, trigger: button
+            });
+            return;
+          }
+          appState.supercoppa[key][who] = next;
           renderSupercoppa();
           scheduleSave();
         });
