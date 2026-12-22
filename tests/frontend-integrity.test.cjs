@@ -35,8 +35,8 @@ test('la schermata Supercoppa contiene i quattro pronostici e i riepiloghi dei p
   for (const id of ['cup-view-supercoppa', 'sc-form', 'sc-v-total', 'sc-c-total', 'sc-winner-banner']) {
     assert.match(html, new RegExp('id="' + id + '"'));
   }
-  assert.match(html, /function renderSupercoppa\\s*\\(/);
-  assert.match(html, /function updateSupercoppaTotals\\s*\\(/);
+  assert.match(html, /function renderSupercoppa\s*\(/);
+  assert.match(html, /function updateSupercoppaTotals\s*\(/);
   for (const key of ['esito90', 'scarto90', 'extra', 'winner']) {
     assert.match(html, new RegExp("key: '" + key + "'"));
   }
