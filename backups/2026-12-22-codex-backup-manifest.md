@@ -4,7 +4,7 @@ Questo manifest identifica lo snapshot del branch Codex. Non contiene secrets n√
 
 - Repository: `valerioserpe-svg/Il-Derby-di-Casa`
 - Branch: `integration/unificazione-codex`
-- Commit snapshot: `996448e132e2d21f372ae6760c4510a80db211c9`
+- Commit snapshot: `d68c96fd3d076e0720ffa3db3f5adbe3c01710d8`
 - Data: 2026-12-22
 - Snapshot: file tracciati GitHub elencati sotto; ogni SHA √® il blob SHA del file nella revisione snapshot.
 - `main` e il progetto Supabase di produzione non sono stati modificati da questa attivit√†.
@@ -13,7 +13,7 @@ Questo manifest identifica lo snapshot del branch Codex. Non contiene secrets n√
 
 | File | Blob SHA |
 |---|---|
-| `README.md` | `16cf2cc4abf369ea3957155cc9d1c3d992dcaaef` |
+| `README.md` | `8cbfbbcbae361bb7e8ac7298af96ec5a1cca10a3` |
 | `index.html` | `52a844d8b060951e87f0c9c6eda74ae5ccc028eb` |
 | `style.css` | `df7a15792a3d64d6c58d79bb35085d343ab1a955` |
 | `app.js` | `3cff62d8225cdeb4068fe448166ace35393fc71a` |
@@ -23,7 +23,7 @@ Questo manifest identifica lo snapshot del branch Codex. Non contiene secrets n√
 | `service-worker.js` | `5c32e29d509b57d4f301feb4e0a57dea958b7db7` |
 | `supabase/functions/derby-auth/index.ts` | `6ddc757b63c6e1f6bd56fabe5bee379e8f96c5a3` |
 | `supabase/functions/derby-auth/README.md` | `b0e392ea82187469c6e5c2e49078bba501f5422c` |
-| `.github/workflows/integration-checks.yml` | `4d2123661c029ee807f49484ed79e92b047c9f45` |
+| `.github/workflows/integration-checks.yml` | `0ce0c1d80e7b0680e793205c487b873bfec766b9` |
 | `.github/workflows/deploy-test-backend.yml` | `2ec367ef7de2977c7cf4b3a8494fd51e62b9a9a4` |
 
 ## Test inclusi
@@ -34,12 +34,14 @@ Questo manifest identifica lo snapshot del branch Codex. Non contiene secrets n√
 | `tests/own-goals.test.cjs` | `1ce45d0f8f98d68abe125d621ff185dd2b86334e` |
 | `tests/volante.test.cjs` | `f748df8c4adc754dad4090bd59e6e8b192906af6` |
 | `tests/supercoppa.test.cjs` | `554a2c271523e859d235b73f88ca110f32714b38` |
-| `tests/frontend-integrity.test.cjs` | `5643a6ef6fa8fea0f953381fe421965af9a3cfea` |
+| `tests/frontend-integrity.test.cjs` | `5643a6ef6fa8fea0f953381fe421965af9a3` |
+| `tests/browser.cjs` | `0faad9cf8edcb3de868ce3a77515409cd6242ea7` |
 
 ## Controlli
 
 - Sintassi di tutti i file JS/CJS.
 - Sintassi degli script inline pubblicati in `index.html`.
+- Smoke test browser Playwright isolato con backend Supabase simulato: accesso, apertura Supercoppa, quattro pronostici e salvataggio.
 - Verifica presenza degli asset PWA precache.
 - Test di punteggio Supercoppa, autogol, Pronostico Volante e chiusura giornata.
 - Type-check della Edge Function con Deno.
