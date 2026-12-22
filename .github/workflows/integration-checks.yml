@@ -25,9 +25,7 @@ jobs:
           node-version: 24
       - name: Controlla la sintassi JavaScript
         run: |
-          for f in *.js strumenti/*.cjs tests/*.cjs; do
-            node --check "$f" || exit 1
-          done
+          find . -type f \( -name '*.js' -o -name '*.cjs' \) -not -path './.git/*' -print0 | xargs -0 -r -n1 node --check
       - name: Esegui test automatici
         run: node --test --test-isolation=none tests/*.test.cjs
       - uses: denoland/setup-deno@v2
