@@ -89,15 +89,6 @@
       68% { opacity: .42; }
       100% { opacity: 0; transform: scale(1.12) rotate(18deg); }
     }
-    /* Lo stadio accompagna ogni schermata celebrativa, non soltanto la Supercoppa. */
-    #champion-welcome {
-      min-height: 100vh;
-      min-height: 100dvh;
-      padding-top: max(1.75rem, env(safe-area-inset-top));
-      padding-bottom: max(1.75rem, env(safe-area-inset-bottom));
-      -webkit-text-size-adjust: 100%;
-    }
-    body { -webkit-text-size-adjust: 100%; }
     @media (prefers-reduced-motion: reduce) { #champion-welcome * { animation: none !important; transition: none !important; } }
 
     /* Sfondo stadio della schermata di accesso */
@@ -1182,13 +1173,15 @@
         document.getElementById('historic-clarissa-points').textContent = clarissaPts + ' pt';
         document.getElementById('historic-valerio-wins').textContent = valerioWins + ' giornate vinte';
         document.getElementById('historic-clarissa-wins').textContent = clarissaWins + ' giornate vinte';
+        const cloudOnlyValerio = Math.max(0, valerioPts - summary.valerioPoints);
+        const cloudOnlyClarissa = Math.max(0, clarissaPts - summary.clarissaPoints);
         document.getElementById('historic-valerio-breakdown').textContent =
-          'PDF ' + summary.valerioPoints + ' pt · Cloud +' + (valerioPts - summary.valerioPoints) + ' pt';
+          'Storico PDF ' + summary.valerioPoints + ' pt · incremento Cloud netto ' + (cloudOnlyValerio ? '+' : '') + cloudOnlyValerio + ' pt';
         document.getElementById('historic-clarissa-breakdown').textContent =
-          'PDF ' + summary.clarissaPoints + ' pt · Cloud +' + (clarissaPts - summary.clarissaPoints) + ' pt';
+          'Storico PDF ' + summary.clarissaPoints + ' pt · incremento Cloud netto ' + (cloudOnlyClarissa ? '+' : '') + cloudOnlyClarissa + ' pt';
         document.getElementById('historic-albo-meta').textContent =
-          'Archivio PDF conservato · ' + summary.playedDays + ' giornate PDF · ' +
-          Number(standings.playedDays || 0) + ' giornate chiuse nel Cloud · giornate ' +
+          'Storico PDF: ' + summary.playedDays + ' giornate · Classifica Cloud: ' +
+          Number(standings.playedDays || 0) + ' giornate chiuse (G16 già inclusa) · giornate ' +
           summary.excludedDays.join('ª e ') + 'ª escluse di comune accordo.';
       };
       appRoot.addEventListener('derby:state', event => {
