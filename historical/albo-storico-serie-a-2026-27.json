@@ -1,7 +1,10 @@
 {
   "season": "2026/2027",
-  "source": "Il_Derby_di_Casa_-_Riepilogo_Punteggi__Aggiornato_15ª_Giornata_.pdf",
-  "sourcePages": 6,
+  "source": {
+    "filename": "Il_Derby_di_Casa_-_Riepilogo_Punteggi__Aggiornato_15ª_Giornata_.pdf",
+    "pages": 6,
+    "scope": "Trascrizione storica fedele al PDF; valori e punteggi non ricalcolati."
+  },
   "summary": {
     "playedDays": 11,
     "excludedDays": [
@@ -14,5 +17,6 @@
     "clarissaWins": 4,
     "prizesAssigned": 11
   },
+  "pointsRules": "Pareggio Esatto 6 pt; Risultato Esatto (Vittoria) 5 pt; Esito 1X2 + Scarto Gol esatto 3 pt; Solo Segno 1X2 1 pt; Marcatore concordato con segno 1X2 esatto +2 pt; vecchi bonus Gol/NoGol non applicati.",
   "days": []
 }
