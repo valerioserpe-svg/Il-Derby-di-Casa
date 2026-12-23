@@ -148,6 +148,39 @@ const DerbySync = (() => {
       return result;
     }
 
+    async footballFixtures(from, to) {
+      if (!this.active || !this.token) throw new Error('Sessione non attiva. Accedi di nuovo.');
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 15000);
+      let response, raw;
+      try {
+        response = await fetch(this.cfg.url + '/functions/v1/football-data', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            apikey: this.cfg.key,
+            Authorization: 'Bearer ' + this.token
+          },
+          redirect: 'error',
+          signal: controller.signal,
+          body: JSON.stringify({ action: 'fixtures', from, to })
+        });
+        raw = await response.text();
+      } catch {
+        throw new Error('Servizio risultati non raggiungibile. Le modifiche locali non sono state toccate.');
+      } finally {
+        clearTimeout(timeout);
+      }
+      let result;
+      try { result = JSON.parse(raw); } catch { /* risposta non JSON */ }
+      if (!response.ok || result?.error) {
+        const message = result?.error || 'Errore del servizio risultati (' + response.status + ').';
+        throw Object.assign(new Error(message), { status: response.status, retryAfter: result?.retry_after_seconds });
+      }
+      if (!Array.isArray(result?.data?.results)) throw new Error('Risposta API-Football non valida.');
+      return result;
+    }
+
     async participantLogin(participant, code) {
       if (!['v', 'c'].includes(participant) || !code) throw new Error('Seleziona il partecipante e inserisci il codice personale.');
       const result = await this.call('participant_login', { participant, code });
