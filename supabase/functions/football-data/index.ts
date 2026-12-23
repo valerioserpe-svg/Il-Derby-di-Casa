@@ -37,6 +37,7 @@ async function validSession(token: string, secret: string): Promise<boolean> {
     return false;
   }
 }
+export const __test = { validSession, isValidDateRange };
 function apiErrorMessage(errors: unknown) {
   if (!errors || (typeof errors === "object" && Object.keys(errors as Record<string, unknown>).length === 0)) return "";
   return "Il provider ha restituito un errore.";
