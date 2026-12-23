@@ -125,7 +125,7 @@ Deno.serve(async (req: Request) => {
       if (cached?.payload) return respond({ data: cached.payload, cache: { hit: true, stale: true, fetched_at: cached.fetched_at }, provider_error: providerResponse.status });
       return respond({ error: "API-Football non disponibile.", provider_status: providerResponse.status }, 502);
     }
-    const providerBody = await providerResponse.json();
+    const providerBody = providerResponse.status === 204 ? { response: [], errors: {} } : await providerResponse.json();
     const providerMessage = apiErrorMessage(providerBody.errors);
     if (providerMessage) {
       if (cached?.payload) return respond({ data: cached.payload, cache: { hit: true, stale: true, fetched_at: cached.fetched_at }, provider_error: true });
