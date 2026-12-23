@@ -166,6 +166,7 @@ async function main() {
     }
     assert.equal(savedState.md16[0].rh, '2', 'Il risultato ufficiale deve essere salvato nel Cloud');
     assert.equal(savedState.md16[0].ra, '1', 'Il risultato ufficiale deve essere salvato nel Cloud');
+    await page.waitForFunction(() => document.getElementById('football-refresh-status')?.textContent.includes('1 risultato aggiornato'));
     assert.match(await page.locator('#football-refresh-status').textContent(), /1 risultato aggiornato/);
     } catch (error) {
       const diagnostic = {
