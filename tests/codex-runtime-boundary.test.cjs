@@ -1,0 +1,48 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const DerbyRules = require('../rules.js');
+
+const root = path.resolve(__dirname, '..');
+const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const worker = fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8');
+
+test('il runtime corrente carica il modulo Codex rules prima di usarlo', () => {
+  const moduleTag = html.indexOf('<script src="./rules.js"></script>');
+  const call = html.indexOf('DerbyRules.legacyCalcMatch(');
+  assert.ok(moduleTag >= 0, 'rules.js deve essere caricato come asset locale');
+  assert.ok(call > moduleTag, 'il runtime deve chiamare il modulo dopo il caricamento');
+  assert.match(worker, /'rules\.js'/);
+  assert.match(worker, /const cacheName = prefix \+ 'v38';/);
+});
+
+test('l’adapter Codex mantiene il punteggio storico esatto e per differenza reti', () => {
+  assert.deepEqual(DerbyRules.legacyCalcMatch('2', '1', '', '2', '1', ''), {
+    base: 5, bonus: 0, total: 5, ready: true
+  });
+  assert.deepEqual(DerbyRules.legacyCalcMatch('3', '1', '', '2', '0', ''), {
+    base: 3, bonus: 0, total: 3, ready: true
+  });
+  assert.deepEqual(DerbyRules.legacyCalcMatch('1', '0', '', '0', '1', ''), {
+    base: 0, bonus: 0, total: 0, ready: true
+  });
+});
+
+test('l’adapter conserva il matching parziale dei marcatori del runtime precedente', () => {
+  const result = DerbyRules.legacyCalcMatch('2', '1', 'Rossi,ross', '2', '1', 'Rossi');
+  assert.equal(result.base, 5);
+  assert.equal(result.bonus, 4);
+  assert.equal(result.total, 9);
+  // La regola Codex rigorosa è intenzionalmente distinta: non viene ancora
+  // attivata sullo storico finché non è approvato il cambio di criterio.
+  assert.equal(DerbyRules.calcMatch('2', '1', 'Rossi,ross', '2', '1', 'Rossi').bonus, 2);
+});
+
+test('punteggi incompleti non producono punti', () => {
+  assert.deepEqual(DerbyRules.legacyCalcMatch('', '1', '', '2', '1', ''), {
+    base: 0, bonus: 0, total: 0, ready: false
+  });
+});
