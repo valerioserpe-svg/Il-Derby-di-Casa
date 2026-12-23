@@ -447,7 +447,9 @@
     const match = /^(\d{1,2})\/(\d{1,2})/.exec(String(value || ''));
     if (!match) return null;
     const day = Number(match[1]), month = Number(match[2]);
-    const year = month >= 7 ? 2026 : 2027;
+    const currentYear = new Date().getFullYear();
+    const firstHalf = new Date().getMonth() < 6;
+    const year = month >= 7 ? (firstHalf ? currentYear - 1 : currentYear) : (firstHalf ? currentYear : currentYear + 1);
     const parsed = new Date(Date.UTC(year, month - 1, day));
     if (parsed.getUTCFullYear() !== year || parsed.getUTCMonth() !== month - 1 || parsed.getUTCDate() !== day) return null;
     return year + '-' + String(month).padStart(2, '0') + '-' + String(day).padStart(2, '0');
