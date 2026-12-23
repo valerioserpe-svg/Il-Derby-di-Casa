@@ -36,5 +36,5 @@ Deno.test("validates single-day and bounded seven-day fixture ranges", () => {
   assertEquals(isValidDateRange("2026-12-23", "2026-12-29"), true);
   assertEquals(isValidDateRange("2026-12-23", "2026-12-30"), false);
   assertEquals(isValidDateRange("2026-12-24", "2026-12-23"), false);
-  assertEquals(isValidDateRange("2026-02-29", "2026-02-29"), false);
+  assertEquals(isValidDateRange("2026-02-29", "2026-03-01"), false);
 });
