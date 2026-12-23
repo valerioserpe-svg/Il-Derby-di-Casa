@@ -217,10 +217,16 @@
   function renderHome() {
     const { md, md16: matches, baseStandings: b, albo } = state;
     const t = R.totals(matches, state.volante, state.md);
-    const v = b.valerioPts + t.v, c = b.clarissaPts + t.c;
+    // baseStandings contiene tutte le giornate già chiuse (G16 inclusa).
+    // Si sommano soltanto i punti della giornata ancora aperta, una sola volta.
+    const v = Number(b.valerioPts || 0) + (t.all ? 0 : t.v);
+    const c = Number(b.clarissaPts || 0) + (t.all ? 0 : t.c);
+    const playedDays = Number(b.playedDays || 0);
+    const winsV = Number(b.valerioWins || 0);
+    const winsC = Number(b.clarissaWins || 0);
     const share = v + c ? Math.round(1000 * v / (v + c)) / 10 : 50;
-    text('home-played-badge', b.playedDays + (b.playedDays === 1 ? ' giornata' : ' giornate'));
-    for (const [key, total, wins, pct] of [['v', v, b.valerioWins, share], ['c', c, b.clarissaWins, 100 - share]]) {
+    text('home-played-badge', playedDays + (playedDays === 1 ? ' giornata' : ' giornate'));
+    for (const [key, total, wins, pct] of [['v', v, winsV, share], ['c', c, winsC, 100 - share]]) {
       text('home-' + key + '-points', total);
       text('home-' + key + '-wins', wins + (wins === 1 ? ' vittoria' : ' vittorie'));
       text('home-' + key + '-pct', pct.toFixed(1).replace('.', ',') + '%');
