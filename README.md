@@ -47,7 +47,17 @@ La schermata Supercoppa attualmente presente nel frontend incorporato contiene q
 - Gestione delle bozze locali e merge prudente delle modifiche indipendenti.
 - Protezioni di sessione e controllo delle modifiche concorrenti.
 
-## API-Football: requisiti per l'integrazione
+## API-Football: backend integrato nel branch di sviluppo
+
+- Edge Function `football-data` con verifica HMAC della sessione Derby.
+- Chiave provider letta esclusivamente da `API_FOOTBALL_KEY`.
+- Serie A league 135, stagione 2026, fuso Europe/Rome.
+- Cache Postgres condivisa di 10 minuti; cooldown globale 10 minuti e tetto 80 richieste UTC/giorno.
+- Importazione frontend limitata ai risultati conclusi; i pronostici non sono modificati.
+- Backend ancora da distribuire e collaudare sul progetto Supabase di test. Non c'è stato deploy in produzione.
+
+## API-Football: requisiti per il rilascio
+
 
 L'integrazione API-Football non è ancora presente come modulo completo nel codice di questo branch. Prima di abilitarla devono essere implementati e testati:
 
