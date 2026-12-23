@@ -15,7 +15,7 @@ const corsHeaders = (origin: string | null) => ({
 });
 const reply = (data: unknown, status = 200, origin: string | null = null, extra: Record<string, string> = {}) =>
   new Response(JSON.stringify(data), { status, headers: { ...corsHeaders(origin), "Content-Type": "application/json", ...extra } });
-const b64 = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes)).replace(/=/g, "").replace(/\\+/g, "-").replace(/\\//g, "_");
+const b64 = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes)).replaceAll("=", "").replaceAll("+", "-").replaceAll("/", "_");
 const unb64 = (value: string) => Uint8Array.from(
   atob(value.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - value.length % 4) % 4)),
   c => c.charCodeAt(0),
