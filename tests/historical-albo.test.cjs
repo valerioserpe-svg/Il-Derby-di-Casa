@@ -108,3 +108,9 @@ test('la giornata G16 è già inclusa nel totale Cloud e non viene aggiunta di n
   assert.match(html, /historic-albo-live-days/);
   assert.match(html, /const renderTotals = state =>/);
 });
+
+test('tutte le undici giornate del PDF restano consultabili anche se i totali sono Cloud', () => {
+  assert.match(html, /archive\.days\.forEach\(day=>\{/);
+  assert.match(html, /historic-albo-list/);
+  assert.equal(archive.days.length, 11);
+});
