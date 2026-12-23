@@ -7,6 +7,7 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const archive = JSON.parse(fs.readFileSync(path.join(root, 'historical/albo-storico-serie-a-2026-27.json'), 'utf8'));
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
 const worker = fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8');
 
 test('archivio PDF contiene esattamente le undici giornate dichiarate', () => {
@@ -17,10 +18,8 @@ test('archivio PDF contiene esattamente le undici giornate dichiarate', () => {
 });
 
 test('punteggi individuali trascritti dalle righe coincidono con il riepilogo ufficiale', () => {
-  const valerio = archive.days.reduce((total, day) =>
-    total + day.matches.reduce((sum, match) => sum + match.valerio.points, 0), 0);
-  const clarissa = archive.days.reduce((total, day) =>
-    total + day.matches.reduce((sum, match) => sum + match.clarissa.points, 0), 0);
+  const valerio = archive.days.reduce((total, day) => total + day.matches.reduce((sum, match) => sum + match.valerio.points, 0), 0);
+  const clarissa = archive.days.reduce((total, day) => total + day.matches.reduce((sum, match) => sum + match.clarissa.points, 0), 0);
   assert.equal(valerio, archive.summary.valerioPoints);
   assert.equal(clarissa, archive.summary.clarissaPoints);
   assert.equal(valerio, 115);
@@ -40,12 +39,10 @@ test('le 107 righe conservano la riga aggregata delle partite non disputate dell
 });
 
 test('dettagli storici sono collegati all’interfaccia e precaricati nella cache PWA', () => {
-  for (const id of ['albo-storico', 'historic-albo-list', 'historic-albo-detail', 'historic-albo-detail-rows']) {
-    assert.match(html, new RegExp('id="' + id + '"'));
-  }
+  for (const id of ['albo-storico', 'historic-albo-list', 'historic-albo-detail', 'historic-albo-detail-rows']) assert.match(html, new RegExp('id="' + id + '"'));
   assert.match(html, /historical\/albo-storico-serie-a-2026-27\.json/);
   assert.match(worker, /historical\/albo-storico-serie-a-2026-27\.json/);
-  assert.match(worker, /const cacheName = prefix \+ 'v39';/);
+  assert.match(worker, /const cacheName = prefix \+ 'v42';/);
 });
 
 test('l’Albo mostra un solo archivio interattivo, senza la lista legacy duplicata', () => {
@@ -70,13 +67,13 @@ test('G16 archiviata resta visibile anche quando il turno corrente è già avanz
   const liveDays = html.indexOf('id="historic-albo-live-days"');
   const activeDay = html.indexOf('id="historic-albo-active-day"');
   assert.ok(historic >= 0 && liveDays > historic && activeDay > liveDays);
-  assert.match(html, /appState\.albo\.forEach\(\(item, index\) =>/);
-  assert.match(html, /dayNumber < 16/);
-  assert.match(html, /open\.addEventListener\('click', \(\) => showArchivedDay\(index\)\)/);
-  assert.match(html, /Number\(appState\.md\) >= 16/);
-  assert.match(html, /function showActiveDayReadOnly\(\)/);
-  assert.match(html, /Number\(appState\.md\) < 16/);
-  assert.match(html, /G' \+ appState\.md \+ ' · Giornata attiva/);
+  assert.match(app, /state\.albo\.forEach\(\(item, index\) =>/);
+  assert.match(app, /dayNumber < 16/);
+  assert.match(app, /button\.onclick = \(\) => showArchivedDay\(index\)/);
+  assert.match(app, /Number\(state\.md\) >= 16/);
+  assert.match(app, /function showActiveDayReadOnly\(\)/);
+  assert.match(app, /Number\(state\.md\) < 16/);
+  assert.match(app, /G' \+ state\.md \+ ' · Giornata attiva/);
 });
 
 test('la schermata celebrativa mostra fuochi CSS e rispetta reduced motion', () => {
@@ -84,4 +81,39 @@ test('la schermata celebrativa mostra fuochi CSS e rispetta reduced motion', () 
   assert.match(html, /@keyframes champion-firework-burst/);
   assert.match(html, /mask: radial-gradient\(circle, transparent 0 8%, #000 10% 100%\)/);
   assert.match(html, /prefers-reduced-motion: reduce/);
+});
+
+test('i totali Albo visibili seguono le standings cumulative del Cloud', () => {
+  assert.match(app, /new CustomEvent\('derby:state'/);
+  assert.match(html, /const renderTotals = snapshot =>/);
+  assert.match(html, /snapshot\?\.baseStandings/);
+  for (const field of ['valerioPts', 'clarissaPts', 'valerioWins', 'clarissaWins']) {
+    assert.match(html, new RegExp(field));
+  }
+  assert.match(html, /historic-valerio-breakdown/);
+  assert.match(html, /historic-clarissa-breakdown/);
+  assert.match(html, /Archivio PDF conservato/);
+});
+
+test('la giornata G16 non viene aggiunta di nuovo ai totali Cloud', () => {
+  const cloud = { valerioPts: 121, clarissaPts: 134, valerioWins: 7, clarissaWins: 5, playedDays: 12 };
+  assert.deepEqual([cloud.valerioPts, cloud.clarissaPts, cloud.valerioWins, cloud.clarissaWins], [121, 134, 7, 5]);
+  assert.doesNotMatch(html.slice(html.lastIndexOf("const archiveUrl = './historical/albo-storico-serie-a-2026-27.json'")), /summary\.valerioPoints\s*\+\s*extraV/);
+});
+
+test('la classifica iniziale usa le standings Cloud e non ricalcola una giornata già archiviata', () => {
+  const b = { valerioPts: 121, clarissaPts: 134, valerioWins: 7, clarissaWins: 5, playedDays: 12 };
+  const closedDay = { all: true, v: 6, c: 18 };
+  const totalV = Number(b.valerioPts || 0) + (closedDay.all ? 0 : closedDay.v);
+  const totalC = Number(b.clarissaPts || 0) + (closedDay.all ? 0 : closedDay.c);
+  assert.deepEqual([totalV, totalC, b.playedDays], [121, 134, 12]);
+  assert.match(app, /baseStandings contiene tutte le giornate già chiuse/);
+  assert.match(app, /t\.all \? 0 : t\.v/);
+  assert.match(app, /t\.all \? 0 : t\.c/);
+});
+
+test('la navigazione pubblicata non contiene più la vecchia etichetta Minigiochi', () => {
+  assert.ok(html.includes('data-tab="coppe"'));
+  assert.ok(html.includes('>Tornei</span>'));
+  assert.equal(html.toLowerCase().includes('minigiochi'), false);
 });

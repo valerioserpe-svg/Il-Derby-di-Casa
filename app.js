@@ -10,6 +10,7 @@
   const hour = new Intl.DateTimeFormat('it-IT', { timeZone: 'Europe/Rome', hour: '2-digit', minute: '2-digit' });
   const now = () => client.demoTime ?? Date.now();
   let state, toastTimer, closeTick, deadline;
+  let closeCompetitionArmed = false, closeCompetitionTimer = null;
   const modal = $('sync-modal');
 
   // Nei frammenti HTML entrano solo costanti. Dati del server e campi liberi
@@ -27,7 +28,7 @@
     text('prediction-confirm-owner', 'Stai modificando il pronostico di ' + owner + (field ? ' · ' + field : '') + '.');
     text('prediction-confirm-current', current || 'Nessuna scelta');
     text('prediction-confirm-next', next || 'Nessuna scelta');
-    pendingPredictionChange = apply;
+    pendingPredictionChange = { apply, focusTarget: document.activeElement };
     const box = $('prediction-confirm');
     box.classList.remove('hidden');
     box.classList.add('flex');
@@ -35,12 +36,17 @@
   }
 
   function resolvePredictionChange(accept) {
-    const apply = pendingPredictionChange;
+    const pending = pendingPredictionChange;
     pendingPredictionChange = null;
     const box = $('prediction-confirm');
     box.classList.add('hidden');
     box.classList.remove('flex');
-    if (accept && apply) apply();
+    if (accept && pending?.apply) {
+      pending.apply();
+      pending.focusTarget?.focus({ preventScroll: true });
+    } else {
+      pending?.focusTarget?.focus({ preventScroll: true });
+    }
   }
 
   $('prediction-confirm-cancel').onclick = () => resolvePredictionChange(false);
@@ -49,7 +55,23 @@
     if (event.target === $('prediction-confirm')) resolvePredictionChange(false);
   });
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && pendingPredictionChange) resolvePredictionChange(false);
+    if (!pendingPredictionChange) return;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      resolvePredictionChange(false);
+      return;
+    }
+    if (event.key === 'Tab') {
+      const cancel = $('prediction-confirm-cancel');
+      const accept = $('prediction-confirm-accept');
+      if (event.shiftKey && document.activeElement === cancel) {
+        event.preventDefault();
+        accept.focus();
+      } else if (!event.shiftKey && document.activeElement === accept) {
+        event.preventDefault();
+        cancel.focus();
+      }
+    }
   });
 
   function notify(message) {
@@ -57,10 +79,15 @@
       text('modal-message', message);
       return;
     }
-    text('toast', message);
-    $('toast').hidden = false;
+    text('toast-text', message);
+    const toast = $('toast');
+    toast.classList.remove('opacity-0');
+    toast.classList.add('opacity-100');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { $('toast').hidden = true; }, 3000);
+    toastTimer = setTimeout(() => {
+      toast.classList.remove('opacity-100');
+      toast.classList.add('opacity-0');
+    }, 3000);
   }
 
   function status(mode, message) {
@@ -83,6 +110,7 @@
       if (remote) {
         stopClose();
         renderAll(true);
+        showChampionWelcomeIfNeeded();
         notify('Dati aggiornati dall’altro dispositivo.');
       }
     },
@@ -121,7 +149,9 @@
     state = null;
     modal.close();
     $('app-shell').hidden = true;
+    $('app-shell').classList.add('hidden');
     $('login-screen').hidden = false;
+    $('login-screen').classList.remove('hidden');
     $('toast').hidden = true;
     for (const id of ['albo-list', 'fixtures', 'matches-list', 'sc-form']) $(id).replaceChildren();
     for (const id of ['access-code', 'md16-prize', 'sc-prize', 'new-md-text', 'sb-key']) $(id).value = '';
@@ -147,7 +177,10 @@
       $('access-code').value = '';
       showCode(false);
       $('login-screen').hidden = true;
+      $('login-screen').classList.add('hidden');
       $('app-shell').hidden = false;
+      $('app-shell').classList.remove('hidden');
+      showChampionWelcomeIfNeeded();
       if (client.dirty) notify('Bozza locale recuperata.');
     } catch (error) {
       lock(error.status === 401 && code === undefined ? 'Sessione scaduta. Accedi di nuovo.' : error.message);
@@ -164,15 +197,18 @@
   };
 
   function switchTab(tab) {
-    all('.tab').forEach(section => { section.hidden = section.id !== 'tab-' + tab; });
+    all('.tab-panel').forEach(section => { section.classList.toggle('hidden', section.id !== 'tab-' + tab); });
     all('[data-tab]').forEach(button => {
       if (button.dataset.tab === tab) button.setAttribute('aria-current', 'page');
       else button.removeAttribute('aria-current');
     });
     if (tab === 'home') renderHome();
     if (tab === 'schedina') applyLocks();
+    if (tab === 'coppe') showCupView('hub');
+    if (tab === 'badge') renderBadgeBoard();
     window.scrollTo(0, 0);
   }
+  window.switchTab = switchTab;
 
   all('[data-tab],[data-go]').forEach(button => {
     button.onclick = () => switchTab(button.dataset.tab || button.dataset.go);
@@ -181,10 +217,16 @@
   function renderHome() {
     const { md, md16: matches, baseStandings: b, albo } = state;
     const t = R.totals(matches, state.volante, state.md);
-    const v = b.valerioPts + t.v, c = b.clarissaPts + t.c;
+    // baseStandings contiene tutte le giornate già chiuse (G16 inclusa).
+    // Si sommano soltanto i punti della giornata ancora aperta, una sola volta.
+    const v = Number(b.valerioPts || 0) + (t.all ? 0 : t.v);
+    const c = Number(b.clarissaPts || 0) + (t.all ? 0 : t.c);
+    const playedDays = Number(b.playedDays || 0);
+    const winsV = Number(b.valerioWins || 0);
+    const winsC = Number(b.clarissaWins || 0);
     const share = v + c ? Math.round(1000 * v / (v + c)) / 10 : 50;
-    text('home-played-badge', b.playedDays + (b.playedDays === 1 ? ' giornata' : ' giornate'));
-    for (const [key, total, wins, pct] of [['v', v, b.valerioWins, share], ['c', c, b.clarissaWins, 100 - share]]) {
+    text('home-played-badge', playedDays + (playedDays === 1 ? ' giornata' : ' giornate'));
+    for (const [key, total, wins, pct] of [['v', v, winsV, share], ['c', c, winsC, 100 - share]]) {
       text('home-' + key + '-points', total);
       text('home-' + key + '-wins', wins + (wins === 1 ? ' vittoria' : ' vittorie'));
       text('home-' + key + '-pct', pct.toFixed(1).replace('.', ',') + '%');
@@ -247,6 +289,100 @@
       row.append(node('span', item.day), info, node('span', item.score.replace('-', ' – '), 'history-score'));
       list.append(row);
     }
+
+    const activeDay = $('historic-albo-active-day');
+    const hasActiveDay = Number(state.md) >= 16 && Array.isArray(state.md16) && state.md16.length > 0;
+    activeDay.classList.toggle('hidden', !hasActiveDay);
+    activeDay.classList.toggle('flex', hasActiveDay);
+    if (hasActiveDay) {
+      const title = activeDay.querySelector('.min-w-0 > div:first-child');
+      const subtitle = activeDay.querySelector('.min-w-0 > div:nth-child(2)');
+      if (title) title.textContent = 'G' + state.md + ' · Giornata attiva';
+      if (subtitle) subtitle.textContent = 'Consultazione in sola lettura · dati aggiornati dalla giornata attiva';
+      $('historic-albo-active-day-open').setAttribute('aria-label', 'Apri la schedina della ' + state.md + 'ª giornata');
+    }
+
+    const liveDays = $('historic-albo-live-days');
+    liveDays.replaceChildren();
+    state.albo.forEach((item, index) => {
+      const dayNumber = Number((String(item.day || '').match(/\d+/) || [])[0]);
+      if (!Number.isFinite(dayNumber) || dayNumber < 16) return;
+      const row = node('div', '', 'py-3 flex items-center justify-between gap-3');
+      const info = node('div', '', 'min-w-0');
+      info.append(
+        node('b', item.day + ' · ' + (item.prize || '—'), 'block text-xs font-extrabold text-slate-900'),
+        node('small', 'Valerio ' + (item.valerioPoints ?? '—') + ' pt · Clarissa ' + (item.clarissaPoints ?? '—') + ' pt')
+      );
+      const actions = node('div', '', 'flex items-center gap-2 shrink-0');
+      const winner = node('span', item.winner || '—', 'text-[10px] font-bold rounded-full px-2.5 py-1 border');
+      const button = node('button', 'Dettagli', 'rounded-lg border border-sky-200 bg-white px-3 py-2 text-[11px] font-semibold text-sky-800');
+      button.type = 'button';
+      button.disabled = !Array.isArray(item.matches) || !item.matches.length;
+      button.setAttribute('aria-label', 'Apri i dettagli della ' + item.day);
+      button.onclick = () => showArchivedDay(index);
+      actions.append(winner, button);
+      row.append(info, actions);
+      liveDays.append(row);
+    });
+  }
+
+  function appendReadOnlyMatch(table, match, index, archived = false) {
+    const card = node('article', '', 'rounded-xl border border-slate-200 bg-white p-3 space-y-2');
+    const heading = node('div', '', 'flex items-center justify-between gap-2 text-xs font-bold text-slate-800');
+    heading.append(node('span', (index + 1) + '. ' + match.home + ' – ' + match.away));
+    heading.append(node('span', match.rh !== '' && match.rh != null && match.ra !== '' && match.ra != null ?
+      match.rh + ' – ' + match.ra : 'Da giocare', 'rounded-md bg-slate-900 px-2 py-1 text-white'));
+    const details = node('div', '', 'grid grid-cols-2 gap-2 text-[11px]');
+    for (const [label, key] of [['Valerio', 'v'], ['Clarissa', 'c']]) {
+      const cell = node('div', '', 'rounded-lg p-2 ' + (key === 'v' ? 'bg-valerio-50 text-valerio-700' : 'bg-clarissa-50 text-clarissa-700'));
+      cell.append(node('div', label + ': ' + (match[key + 'h'] ?? '—') + ' – ' + (match[key + 'a'] ?? '—'), 'font-semibold'));
+      let points = 'Punti in attesa';
+      if (archived) points = (match[key + 'Points'] ?? '—') + ' pt';
+      else {
+        const result = R.legacyCalcMatch(match[key + 'h'], match[key + 'a'], match[key + 'Scorers'], match.rh, match.ra, match.rScorers);
+        if (result.ready) points = result.total + ' pt' + (result.bonus ? ' (+' + result.bonus + ' bonus)' : '');
+      }
+      cell.append(node('div', points, 'font-bold mt-1'));
+      if (match[key + 'Scorers']) cell.append(node('div', 'Marcatori: ' + match[key + 'Scorers'], 'mt-1 text-slate-500'));
+      details.append(cell);
+    }
+    card.append(heading, details);
+    if (match.rScorers || match.rOwnGoals) {
+      card.append(node('p', 'Marcatori reali: ' + (match.rScorers || '—') +
+        (match.rOwnGoals ? ' · Autogol: ' + match.rOwnGoals : ''), 'text-[10px] text-slate-500'));
+    }
+    table.append(card);
+  }
+
+  function showArchivedDay(index) {
+    const item = state.albo[index];
+    if (!item || !Array.isArray(item.matches)) return;
+    text('albo-detail-title', item.day + ' · ' + (item.winner || 'Giornata archiviata'));
+    text('albo-detail-sub', 'Valerio ' + (item.valerioPoints ?? '—') + ' pt · Clarissa ' +
+      (item.clarissaPoints ?? '—') + ' pt · Posta: ' + (item.prize || '—'));
+    const table = $('albo-detail-table');
+    table.replaceChildren();
+    item.matches.forEach((match, i) => appendReadOnlyMatch(table, match, i, true));
+    $('albo-detail').classList.remove('hidden');
+    $('albo-detail').scrollIntoView({ behavior: 'auto', block: 'start' });
+  }
+
+  function showActiveDayReadOnly() {
+    if (Number(state.md) < 16 || !Array.isArray(state.md16) || !state.md16.length) return;
+    text('albo-detail-title', 'G' + state.md + ' · Giornata attiva');
+    text('albo-detail-sub', 'Consultazione in sola lettura · Posta: ' + (state.md16Prize || '—'));
+    const table = $('albo-detail-table');
+    table.replaceChildren();
+    let v = 0, c = 0;
+    state.md16.forEach((match, i) => {
+      appendReadOnlyMatch(table, match, i, false);
+      v += R.legacyCalcMatch(match.vh, match.va, match.vScorers, match.rh, match.ra, match.rScorers).total;
+      c += R.legacyCalcMatch(match.ch, match.ca, match.cScorers, match.rh, match.ra, match.rScorers).total;
+    });
+    table.append(node('div', 'Totale parziale · Valerio ' + v + ' pt · Clarissa ' + c + ' pt',
+      'rounded-xl border border-slate-200 bg-slate-100 p-3 text-xs font-bold text-slate-800'));
+    $('albo-detail').classList.remove('hidden');
+    $('albo-detail').scrollIntoView({ behavior: 'auto', block: 'start' });
   }
 
   function goalInputs(who) {
@@ -264,6 +400,7 @@
     $('undo-close-btn').hidden = !state.undo;
     $('close-md-btn').hidden = !matches.length;
     $('new-md-form').hidden = !!matches.length;
+    $('football-refresh-btn').hidden = !matches.length;
     if ($('new-md-text').dataset.day !== String(state.md)) {
       $('new-md-text').dataset.day = state.md;
       $('new-md-text').value = '';
@@ -310,6 +447,113 @@
     }
     updateDay();
     applyLocks();
+  }
+
+  function footballDateFromKickoff(value) {
+    const match = /^(\d{1,2})\/(\d{1,2})/.exec(String(value || ''));
+    if (!match) return null;
+    const day = Number(match[1]), month = Number(match[2]);
+    const currentYear = new Date().getFullYear();
+    const firstHalf = new Date().getMonth() < 6;
+    const year = month >= 7 ? (firstHalf ? currentYear - 1 : currentYear) : (firstHalf ? currentYear : currentYear + 1);
+    const parsed = new Date(Date.UTC(year, month - 1, day));
+    if (parsed.getUTCFullYear() !== year || parsed.getUTCMonth() !== month - 1 || parsed.getUTCDate() !== day) return null;
+    return year + '-' + String(month).padStart(2, '0') + '-' + String(day).padStart(2, '0');
+  }
+
+  function footballTeamKey(value) {
+    const clean = String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase().replace(/[^a-z0-9]/g, '');
+    const aliases = {
+      internazionale: 'inter', intermilan: 'inter',
+      acmilan: 'milan',
+      hellasverona: 'verona',
+      juventusfc: 'juventus',
+      sslazio: 'lazio',
+      asroma: 'roma',
+      sscnapoli: 'napoli',
+      uslecce: 'lecce',
+      udinesecalcio: 'udinese',
+      atalantabc: 'atalanta',
+      bolognafc1909: 'bologna',
+      parmacalcio1913: 'parma',
+      torinofc: 'torino',
+      genoacfc: 'genoa',
+      acffiorentina: 'fiorentina',
+      cagliaricalcio: 'cagliari',
+      como1907: 'como',
+      sassuolocalcio: 'sassuolo',
+      pisc: 'pisa',
+      uscremonese: 'cremonese'
+    };
+    return aliases[clean] || clean;
+  }
+
+  async function refreshFootballResults() {
+    const button = $('football-refresh-btn');
+    const statusId = 'football-refresh-status';
+    if (!state?.md16?.length) return;
+    if (client.busy) {
+      text(statusId, 'Attendi il completamento della sincronizzazione Cloud.');
+      return;
+    }
+    const dates = state.md16.map(match => footballDateFromKickoff(match.time)).filter(Boolean).sort();
+    if (!dates.length) {
+      text(statusId, 'Inserisci prima gli orari delle partite per collegare i risultati ufficiali.');
+      return;
+    }
+    const from = dates[0], to = dates[dates.length - 1];
+    const span = (Date.parse(to + 'T00:00:00Z') - Date.parse(from + 'T00:00:00Z')) / 86400000;
+    if (span > 6) {
+      text(statusId, 'Le date della giornata superano sette giorni. Controlla il calendario.');
+      return;
+    }
+    button.disabled = true;
+    text(statusId, 'Consultazione API-Football…');
+    try {
+      const response = await client.footballFixtures(from, to);
+      const fixtures = response.data.results;
+      const finished = new Set(['FT', 'AET', 'PEN']);
+      const byMatch = new Map();
+      for (const fixture of fixtures) {
+        const date = String(fixture.date || '').slice(0, 10);
+        if (!finished.has(fixture.status?.short) || !date ||
+            !Number.isInteger(fixture.goals?.home) || !Number.isInteger(fixture.goals?.away)) continue;
+        const key = date + '|' + footballTeamKey(fixture.home?.name) + '|' + footballTeamKey(fixture.away?.name);
+        byMatch.set(key, fixture);
+      }
+      let matched = 0, updated = 0;
+      for (const match of state.md16) {
+        const date = footballDateFromKickoff(match.time);
+        if (!date) continue;
+        const key = date + '|' + footballTeamKey(match.home) + '|' + footballTeamKey(match.away);
+        const fixture = byMatch.get(key);
+        if (!fixture) continue;
+        matched++;
+        const home = String(fixture.goals.home), away = String(fixture.goals.away);
+        if (String(match.rh ?? '') !== home || String(match.ra ?? '') !== away) {
+          match.rh = home;
+          match.ra = away;
+          updated++;
+        }
+      }
+      if (updated) {
+        renderDay();
+        client.edit();
+        if (!await client.sync('save')) throw new Error('Risultati acquisiti, ma il salvataggio Cloud non è ancora confermato.');
+      }
+      const cacheNote = response.cache?.stale ? ' · cache condivisa non aggiornata' : '';
+      const message = updated
+        ? updated + (updated === 1 ? ' risultato aggiornato e salvato sul Cloud' : ' risultati aggiornati e salvati sul Cloud') + cacheNote + '.'
+        : matched
+          ? 'I risultati ufficiali delle partite concluse sono già aggiornati' + cacheNote + '.'
+          : 'Nessuna partita conclusa corrispondente alle squadre e alle date della giornata.';
+      text(statusId, message);
+    } catch (error) {
+      text(statusId, error.message || 'Aggiornamento risultati non riuscito.');
+    } finally {
+      button.disabled = false;
+    }
   }
 
   function applyLocks() {
@@ -484,6 +728,12 @@
     extra: 'Supplementari o rigori', winner: 'Vincitore del trofeo'
   };
 
+  function cupDisplayValue(key, value) {
+    if (key === 'esito90') return ({ '1': 'Inter', X: 'Pareggio', '2': 'Lazio' })[value] || value;
+    if (key === 'scarto90' && Number(value) > 0) return '+' + value;
+    return value;
+  }
+
   function renderCup() {
     $('sc-prize').value = state.supercoppaPrize;
     const list = $('sc-form');
@@ -532,8 +782,8 @@
             requestPredictionChange({
               owner: names[who],
               field: cupLabels[key],
-              current: previous,
-              next,
+              current: cupDisplayValue(key, previous),
+              next: cupDisplayValue(key, next),
               apply: () => {
                 state.supercoppa[key][who] = next;
                 input.value = next;
@@ -558,18 +808,174 @@
 
   function updateCup() {
     const { v, c, done } = R.cupScore(state.supercoppa);
+    const closed = Boolean(state.supercoppa?.closedAt);
     for (const key of R.cupKeys) {
       const row = state.supercoppa[key];
       const invalid = Object.values(row).some(value => value && !R.cupValue(key, value));
       $('sc-' + key + '-r').closest('.cup').querySelector('.error').textContent =
         invalid ? 'Controlla i valori inseriti.' : '';
     }
+    all('#sc-form select').forEach(select => { select.disabled = closed; });
+    $('sc-prize').disabled = closed;
+    $('sc-closed-banner').classList.toggle('hidden', !closed);
+    $('sc-close-btn').hidden = closed;
     text('sc-v-total', v + ' pt');
     text('sc-c-total', c + ' pt');
-    text('sc-winner-banner', done === 0 ? 'Inserisci gli esiti reali per calcolare i punti.' :
+    text('sc-winner-banner', closed ? 'Competizione chiusa · Risultati definitivi.' :
+      done === 0 ? 'Inserisci gli esiti reali per calcolare i punti.' :
       done < 4 ? 'Punteggio provvisorio · ' + done + ' esiti su 4' :
       v === c ? 'Parità. Spareggio prima sull’esito finale, poi sullo scarto al 90°.' :
       'Vince la Supercoppa ' + (v > c ? names.v : names.c) + '!');
+  }
+
+  function renderSerieA() {
+    const list = $('seriea-fixtures');
+    list.replaceChildren();
+    text('seriea-title', state.md + 'ª giornata');
+    if (!state.md16.length) {
+      list.append(node('p', 'Il calendario del turno non è ancora disponibile.', 'text-xs text-slate-500 bg-slate-50 rounded-xl p-3'));
+      return;
+    }
+    for (const match of state.md16) {
+      const row = node('div', '', 'flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-3');
+      row.append(node('span', match.home + ' – ' + match.away, 'text-xs font-semibold text-slate-800'));
+      row.append(node('span', match.time || 'Orario da definire', 'text-[11px] text-slate-500 whitespace-nowrap'));
+      list.append(row);
+    }
+  }
+
+  function renderBadgeBoard() {
+    const board = $('badge-board');
+    const dayLabel = $('badge-day');
+    if (!board || !dayLabel) return;
+    dayLabel.textContent = state.md + 'ª';
+    const matches = Array.isArray(state.md16) ? state.md16 : [];
+    const totals = R.totals(matches, state.volante, state.md);
+    let exactV = false, exactC = false, bonusV = 0, bonusC = 0, allFinished = matches.length > 0;
+    for (const match of matches) {
+      const v = R.legacyCalcMatch(match.vh, match.va, match.vScorers, match.rh, match.ra, match.rScorers);
+      const c = R.legacyCalcMatch(match.ch, match.ca, match.cScorers, match.rh, match.ra, match.rScorers);
+      exactV ||= v.base === 5 || v.base === 6;
+      exactC ||= c.base === 5 || c.base === 6;
+      bonusV += v.bonus;
+      bonusC += c.bonus;
+      if (!R.finished(match)) allFinished = false;
+    }
+    const volanteV = R.volantePoints(matches, state.volante, state.md, 'v');
+    const volanteC = R.volantePoints(matches, state.volante, state.md, 'c');
+    const lead = totals.v - totals.c;
+    const winner = allFinished && lead !== 0 ? (lead > 0 ? names.v : names.c) : '';
+    const cards = [
+      {name:'En Plein',icon:'🎯',desc:'Centra almeno un risultato esatto nella giornata.',unlocked:exactV||exactC,detail:exactV||exactC?'Risultato esatto centrato da '+(exactV&&exactC?'entrambi':exactV?names.v:names.c)+'.':'Serve almeno un esito esatto.'},
+      {name:'Re dei Marcatori',icon:'👑',desc:'Guida i punti bonus marcatori verificati.',unlocked:bonusV+bonusC>0,detail:'Bonus marcatori · Valerio +'+bonusV+' pt · Clarissa +'+bonusC+' pt.'},
+      {name:'Volante d’Oro',icon:'⚡',desc:'Pronostica correttamente il segno 1X2 con il Volante.',unlocked:volanteV+volanteC>0,detail:'Punti Volante · Valerio +'+volanteV+' pt · Clarissa +'+volanteC+' pt.'},
+      {name:'Rimontone',icon:'📈',desc:'Recupera almeno 10 punti sull’avversario.',unlocked:Math.abs(lead)>=10&&(totals.v+totals.c)>0,detail:'Distacco parziale: '+Math.abs(lead)+' pt.'},
+      {name:'Derby King',icon:'🏆',desc:'Vinci la giornata corrente.',unlocked:!!winner,detail:winner?'Vincitore provvisorio: '+winner+'.':'Si assegna quando tutti i risultati sono disponibili.'}
+    ];
+    board.replaceChildren();
+    for (const card of cards) {
+      const article=node('article','','relative overflow-hidden rounded-2xl border p-4 shadow-sm '+(card.unlocked?'border-amber-300 bg-gradient-to-br from-amber-50 via-yellow-50 to-white':'border-slate-200 bg-slate-100/80'));
+      const head=node('div','','flex items-start gap-3');
+      head.append(node('div',card.icon,'flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-slate-200 text-2xl'));
+      const body=node('div','','min-w-0 flex-1');
+      body.append(node('h3',card.name,'text-sm font-extrabold text-slate-800'));
+      body.append(node('p',card.desc,'mt-0.5 text-[11px] text-slate-500'));
+      body.append(node('span',card.unlocked?'Sbloccato':'Bloccato','mt-2 inline-flex rounded-full px-2 py-1 text-[9px] font-extrabold uppercase tracking-wide '+(card.unlocked?'bg-amber-200 text-amber-950':'bg-slate-200 text-slate-600')));
+      body.append(node('p',card.detail,'mt-2 text-[11px] leading-relaxed text-slate-600'));
+      head.append(body);article.append(head);board.append(article);
+    }
+  }
+
+  function resolveChampionWelcome() {
+    const cup = state.supercoppa || {};
+    const verifiedLazio = cup.winner?.r === 'Lazio' && cup.esito90?.r === '2' &&
+      cup.scarto90?.r === '-1' && cup.extra?.r === 'No';
+    const cupChampion = cup.champion || (verifiedLazio ? 'Lazio' : null);
+    if (cupChampion) return {
+      key:'supercoppa',label:'SUPERCOPPA · 2026',competition:'Supercoppa Italiana',
+      champion:String(cupChampion).toUpperCase(),
+      subtitle:cupChampion==='Lazio'?'Vincitrice · Inter 1–2 Lazio':'Vincitore della Supercoppa',
+      date:cup.closedAt?'22 dicembre 2026':'Titolo assegnato · 22 dicembre 2026',
+      message:cup.closedAt?'Una vittoria da ricordare. La coppa entra nella storia del Derby di Casa.':'La Lazio è la vincitrice della Supercoppa. Entra nel Derby per festeggiare il titolo.'
+    };
+    const playedDays=Number(state.baseStandings?.playedDays||0);
+    if(playedDays>=19){
+      const v=Number(state.baseStandings.valerioPts||0),c=Number(state.baseStandings.clarissaPts||0);
+      if(v!==c){const champion=v>c?names.v:names.c;return {
+        key:'andata',label:'CAMPIONI · GIRONE D’ANDATA',
+        competition:'Serie A · Campione del girone d’andata',
+        champion:champion.toUpperCase(),
+        subtitle:'Campione del girone d’andata · '+Math.max(v,c)+' punti',
+        date:'Stagione 2026/27',
+        message:'Il primo traguardo della stagione è stato conquistato. Il Derby di Casa celebra il suo campione.'
+      };}
+    }
+    return null;
+  }
+
+  function showChampionWelcomeIfNeeded() {
+    const award=resolveChampionWelcome(),overlay=$('champion-welcome');
+    if(!overlay||!award)return;
+    const key='derby-champion-welcome-seen:'+award.key+':'+award.champion;
+    if(sessionStorage.getItem(key)==='1')return;
+    const crest=$('champion-welcome-crest');
+    if(crest){const cup=award.key==='supercoppa';crest.src=cup?'https://media.api-sports.io/football/teams/487.png':'./icon-192.png';crest.alt=cup?'Stemma della S.S. Lazio':'Logo Il Derby di Casa';}
+    $('champion-welcome-label').textContent=award.label;
+    $('champion-welcome-competition').textContent=award.competition;
+    $('champion-welcome-title').textContent=award.champion;
+    $('champion-welcome-subtitle').textContent=award.subtitle;
+    $('champion-welcome-date').textContent=award.date;
+    $('champion-welcome-message').textContent=award.message;
+    overlay.dataset.award=award.key;
+    overlay.classList.remove('hidden');
+    $('champion-welcome-enter').focus({preventScroll:true});
+  }
+
+  function showCupView(view) {
+    const views={hub:'cup-view-hub',supercoppa:'cup-view-supercoppa',italia:'cup-view-italia'};
+    Object.entries(views).forEach(([key,id])=>$(id).classList.toggle('hidden',key!==view));
+    if(view==='supercoppa')renderCup();
+    window.scrollTo({top:0,behavior:'auto'});
+  }
+  window.showCupView=showCupView;
+
+  async function saveStateNow() {
+    if(await client.sync('save'))notify('Dati salvati.');
+  }
+  window.saveStateNow=saveStateNow;
+
+  async function closeSupercoppa() {
+    const button=$('sc-close-btn');
+    if(state.supercoppa?.closedAt)return;
+    if(!closeCompetitionArmed){
+      closeCompetitionArmed=true;
+      button.textContent='Conferma chiusura definitiva';
+      button.classList.add('bg-amber-200');
+      clearTimeout(closeCompetitionTimer);
+      closeCompetitionTimer=setTimeout(()=>{
+        closeCompetitionArmed=false;
+        if(!state.supercoppa?.closedAt){button.textContent='Chiudi competizione';button.classList.remove('bg-amber-200');}
+      },5000);
+      return;
+    }
+    closeCompetitionArmed=false;
+    clearTimeout(closeCompetitionTimer);
+    button.disabled=true;button.textContent='Chiusura in corso…';
+    try{
+      if(client.dirty && !(await client.sync('save')))throw new Error('Prima salva le modifiche locali.');
+      const closure=await client.closeCompetition();
+      if(!closure?.success||!closure.closedAt)throw new Error('Il server non ha confermato la chiusura.');
+      const loaded=await client.sync('reload');
+      if(!loaded||!state.supercoppa?.closedAt)throw new Error('Chiusura ricevuta, ma non verificata rileggendo il Cloud.');
+      renderCup();
+      notify(closure.alreadyClosed?'Supercoppa già chiusa: stato Cloud verificato.':'Supercoppa chiusa: pronostici bloccati.'); 
+    }catch(error){
+      if(error.status===409){await client.sync('reload');}
+      notify(error.message||'Chiusura non riuscita. Riprova.');
+    }finally{
+      button.disabled=false;
+      if(!state.supercoppa?.closedAt){button.textContent='Chiudi competizione';button.classList.remove('bg-amber-200');}
+    }
   }
 
   function renderLiveActions() {
@@ -670,7 +1076,12 @@
     renderCup();
     renderHome();
     renderHistory();
+    renderSerieA();
+    renderBadgeBoard();
     renderLiveActions();
+    $('app-shell').dispatchEvent(new CustomEvent('derby:state', {
+      detail: { baseStandings: { ...state.baseStandings } }
+    }));
     if (id && $(id) && !$(id).disabled && !modal.open) {
       $(id).focus({ preventScroll: true });
       if (selection) $(id).setSelectionRange(...selection);
@@ -687,6 +1098,19 @@
     modal.showModal();
   };
   $('close-sync-btn').onclick = () => modal.close();
+  $('sc-close-btn').onclick = closeSupercoppa;
+  $('football-refresh-btn').onclick = refreshFootballResults;
+  $('historic-albo-active-day-open').onclick = showActiveDayReadOnly;
+  $('albo-detail-close').onclick = () => $('albo-detail').classList.add('hidden');
+  $('champion-welcome-enter').onclick = () => {
+    const overlay = $('champion-welcome');
+    const award = overlay.dataset.award || 'champion';
+    const champion = $('champion-welcome-title').textContent;
+    sessionStorage.setItem('derby-champion-welcome-seen:' + award + ':' + champion, '1');
+    overlay.classList.add('hidden');
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    $('app-shell').querySelector('main')?.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  };
   $('settings').onsubmit = event => {
     event.preventDefault();
     try {

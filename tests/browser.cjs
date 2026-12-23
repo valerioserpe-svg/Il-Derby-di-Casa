@@ -41,14 +41,15 @@ async function main() {
   const state = {
     md: 16,
     md16: [{
-      home: 'Lazio', away: 'Roma',
+      id: 1,
+      home: 'Lazio', away: 'Roma', time: '01/01 19:45',
       vh: '2', va: '1', vScorers: '',
       ch: '1', ca: '1', cScorers: '',
-      rh: '2', ra: '1', rScorers: '', rOwnGoals: ''
+      rh: '0', ra: '0', rScorers: '', rOwnGoals: ''
     }],
     md16Prize: '',
     baseStandings: {
-      valerioPts: 0, clarissaPts: 0, valerioWins: 0, clarissaWins: 0, playedDays: 0
+      valerioPts: 121, clarissaPts: 134, valerioWins: 7, clarissaWins: 5, playedDays: 12
     },
     albo: [],
     undo: null,
@@ -76,6 +77,30 @@ async function main() {
   try {
     await page.route('https://cdn.tailwindcss.com', route =>
       route.fulfill({ status: 200, contentType: 'application/javascript', body: 'document.head.insertAdjacentHTML("beforeend", "<style>.hidden{display:none!important}</style>"); window.tailwind = window.tailwind || {};' }));
+    await page.route('**/functions/v1/football-data', async route => {
+      const body = route.request().postDataJSON();
+      assert.equal(body.action, 'fixtures');
+      assert.equal(body.from, '2027-01-01');
+      assert.equal(body.to, '2027-01-01');
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          data: {
+            date: '2027-01-01',
+            results: [{
+              id: 7001,
+              date: '2027-01-01T19:45:00+01:00',
+              status: { short: 'FT', long: 'Match Finished' },
+              home: { name: 'Lazio' },
+              away: { name: 'Roma' },
+              goals: { home: 2, away: 1 }
+            }]
+          },
+          cache: { hit: false, stale: false }
+        })
+      });
+    });
     await page.route('https://media.api-sports.io/**', route => route.abort());
     await page.route('**/functions/v1/derby-auth', async route => {
       const body = route.request().postDataJSON();
@@ -95,7 +120,8 @@ async function main() {
       if (body.action === 'save') {
         saveCount += 1;
         savedState = body.data;
-        resolveSave(savedState);
+        Object.assign(state, body.data);
+        if (body.data?.supercoppa?.esito90?.v === '1') resolveSave(savedState);
         return route.fulfill({
           status: 200,
           contentType: 'application/json',
@@ -120,15 +146,51 @@ async function main() {
       sessionStorage.setItem('derby_di_casa_session_v1', 'browser-test-token');
     });
     await page.goto('http://127.0.0.1:' + address.port + '/', { waitUntil: 'domcontentloaded' });
-    await page.locator('#app-shell:not(.hidden)').waitFor({ timeout: 10000 });
+    try {
+      await page.locator('#app-shell:not(.hidden)').waitFor({ timeout: 10000 });
+    await page.waitForFunction(() =>
+      document.getElementById('home-v-points')?.textContent === '121' &&
+      document.getElementById('home-c-points')?.textContent === '134' &&
+      document.getElementById('historic-valerio-points')?.textContent === '121 pt' &&
+      document.getElementById('historic-clarissa-points')?.textContent === '134 pt'
+    );
+    assert.equal(await page.locator('#home-v-wins').textContent(), '7 vittorie');
+    assert.equal(await page.locator('#home-c-wins').textContent(), '5 vittorie');
+    assert.equal(await page.locator('#home-played-badge').textContent(), '12 giornate');
+    assert.equal(await page.locator('#historic-valerio-wins').textContent(), '7 giornate vinte');
+    assert.equal(await page.locator('#historic-clarissa-wins').textContent(), '5 giornate vinte');
+
+    await page.locator('#football-refresh-btn').click();
+    await page.waitForFunction(() =>
+      document.getElementById('m-1-rh')?.value === '2' &&
+      document.getElementById('m-1-ra')?.value === '1'
+    );
+    const footballDeadline = Date.now() + 5000;
+    while ((!savedState || savedState.md16?.[0]?.rh !== '2') && Date.now() < footballDeadline) {
+      await new Promise(resolve => setTimeout(resolve, 25));
+    }
+    assert.equal(savedState.md16[0].rh, '2', 'Il risultato ufficiale deve essere salvato nel Cloud');
+    assert.equal(savedState.md16[0].ra, '1', 'Il risultato ufficiale deve essere salvato nel Cloud');
+    await page.waitForFunction(() => document.getElementById('football-refresh-status')?.textContent.includes('1 risultato aggiornato'));
+    assert.match(await page.locator('#football-refresh-status').textContent(), /1 risultato aggiornato/);
+    } catch (error) {
+      const diagnostic = {
+        pageErrors,
+        loginMessage: await page.locator('#login-message').textContent().catch(() => null),
+        syncStatus: await page.locator('#sync-badge-text').textContent().catch(() => null),
+        appShellClass: await page.locator('#app-shell').getAttribute('class').catch(() => null),
+        appShellHidden: await page.locator('#app-shell').getAttribute('hidden').catch(() => null)
+      };
+      throw new Error('Bootstrap modulare non avviato: ' + JSON.stringify(diagnostic) + ' · ' + error.message);
+    }
 
     await page.locator("button[onclick*=\"showCupView('supercoppa')\"]").first().click();
     await page.locator('#cup-view-supercoppa:not(.hidden)').waitFor();
     assert.equal(await page.locator('#sc-form article').count(), 4, 'La schermata deve mostrare i quattro pronostici');
 
-    const choice = page.locator('button[data-sc="esito90"][data-who="v"][data-value="1"]');
-    await choice.click();
-    assert.equal(await choice.getAttribute('aria-pressed'), 'true', 'La scelta deve risultare selezionata');
+    const choice = page.locator('#sc-esito90-v');
+    await choice.selectOption('1');
+    assert.equal(await choice.inputValue(), '1', 'La scelta deve risultare selezionata');
 
     let timeout;
     const result = await Promise.race([
@@ -138,30 +200,32 @@ async function main() {
     clearTimeout(timeout);
     assert.equal(result.supercoppa.esito90.v, '1', 'Il pronostico deve essere inviato al salvataggio cloud');
 
-    const alternative = page.locator('button[data-sc="esito90"][data-who="v"][data-value="2"]');
+    const alternative = page.locator('#sc-esito90-v');
     const cancel = page.locator('#prediction-confirm-cancel');
     const accept = page.locator('#prediction-confirm-accept');
     const dialog = page.locator('#prediction-confirm');
     const savesAfterInitialChoice = saveCount;
 
     // Una modifica successiva deve chiedere conferma e non cambiare subito lo stato.
-    await alternative.click();
+    await alternative.focus();
+    await alternative.selectOption('2');
     await dialog.waitFor({ state: 'visible' });
     assert.equal(await page.locator('#prediction-confirm-current').textContent(), 'Inter');
     assert.equal(await page.locator('#prediction-confirm-next').textContent(), 'Lazio');
-    assert.equal(await choice.getAttribute('aria-pressed'), 'true');
-    assert.equal(await alternative.getAttribute('aria-pressed'), 'false');
+    assert.equal(await choice.inputValue(), '1');
+    assert.equal(await alternative.inputValue(), '1');
     assert.equal(await page.evaluate(() => document.activeElement.id), 'prediction-confirm-cancel');
 
     // Annulla non deve cambiare lo stato né salvare.
     await cancel.click();
     await dialog.waitFor({ state: 'hidden' });
-    assert.equal(await choice.getAttribute('aria-pressed'), 'true');
+    assert.equal(await choice.inputValue(), '1');
     assert.equal(saveCount, savesAfterInitialChoice);
-    assert.equal(await page.evaluate(() => document.activeElement.matches('[data-sc="esito90"][data-who="v"][data-value="2"]')), true);
+    assert.equal(await page.evaluate(() => document.activeElement.id === 'sc-esito90-v'), true);
 
     // Escape e ciclo del focus da tastiera.
-    await alternative.click();
+    await alternative.focus();
+    await alternative.selectOption('2');
     await dialog.waitFor({ state: 'visible' });
     await page.keyboard.press('Shift+Tab');
     assert.equal(await page.evaluate(() => document.activeElement.id), 'prediction-confirm-accept');
@@ -169,16 +233,17 @@ async function main() {
     assert.equal(await page.evaluate(() => document.activeElement.id), 'prediction-confirm-cancel');
     await page.keyboard.press('Escape');
     await dialog.waitFor({ state: 'hidden' });
-    assert.equal(await choice.getAttribute('aria-pressed'), 'true');
+    assert.equal(await choice.inputValue(), '1');
 
     // Conferma applica il nuovo valore e invia il salvataggio.
-    await alternative.click();
+    await alternative.focus();
+    await alternative.selectOption('2');
     await dialog.waitFor({ state: 'visible' });
     await accept.click();
     await dialog.waitFor({ state: 'hidden' });
     await page.waitForFunction(() => {
-      const selected = document.querySelector('button[data-sc="esito90"][data-who="v"][data-value="2"]');
-      return selected && selected.getAttribute('aria-pressed') === 'true';
+      const selected = document.querySelector('#sc-esito90-v');
+      return selected && selected.value === '2';
     });
     const deadline = Date.now() + 5000;
     while (saveCount <= savesAfterInitialChoice && Date.now() < deadline) {
@@ -186,13 +251,13 @@ async function main() {
     }
     assert.ok(saveCount > savesAfterInitialChoice, 'Conferma deve inviare un nuovo salvataggio');
     assert.equal(savedState.supercoppa.esito90.v, '2');
-    assert.equal(await page.evaluate(() => document.activeElement.matches('[data-sc="esito90"][data-who="v"][data-value="2"]')), true);
+    assert.equal(await page.evaluate(() => document.activeElement.id === 'sc-esito90-v'), true);
 
     // Il risultato reale non deve aprire il popup, neppure quando viene modificato.
-    const realResult = page.locator('button[data-sc="esito90"][data-who="r"][data-value="1"]');
-    await realResult.click();
+    const realResult = page.locator('#sc-esito90-r');
+    await realResult.selectOption('1');
     assert.equal(await dialog.isVisible(), false);
-    await page.locator('button[data-sc="esito90"][data-who="r"][data-value="2"]').click();
+    await realResult.selectOption('2');
     assert.equal(await dialog.isVisible(), false);
 
     // La chiusura richiede un secondo tocco, poi blocca i pronostici.
@@ -202,7 +267,7 @@ async function main() {
     await closeButton.click();
     await page.locator('#sc-closed-banner').waitFor({ state: 'visible' });
     assert.equal(await page.locator('#sc-close-btn').isVisible(), false);
-    assert.equal(await page.locator('button[data-sc="esito90"][data-who="v"][data-value="1"]').isDisabled(), true);
+    assert.equal(await page.locator('#sc-esito90-v').isDisabled(), true);
     assert.equal(await page.locator('#sc-prize').isDisabled(), true);
     assert.equal(await page.locator('#sc-closed-banner').textContent(), '🔒 Supercoppa chiusa · Pronostici bloccati definitivamente.');
 
@@ -265,7 +330,7 @@ async function main() {
     assert.match(await page.locator('#albo-detail-title').textContent(), /G16 · Clarissa/);
     assert.equal(await page.locator('#albo-detail-table article').count(), 1);
     assert.match(await page.locator('#albo-detail-table').textContent(), /Lazio/);
-    assert.equal((await page.locator('button[data-tab="coppe"]').textContent()).trim(), 'Minigiochi');
+    assert.equal((await page.locator('button[data-tab="coppe"]').textContent()).trim(), 'Tornei');
 
     assert.deepEqual(pageErrors, [], 'La pagina non deve generare errori JavaScript');
     process.stdout.write('Browser test superato: accesso, Supercoppa, salvataggio, conferma modifica, Annulla, Escape, focus trap e risultato reale.\\n');
