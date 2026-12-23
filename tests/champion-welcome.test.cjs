@@ -35,7 +35,7 @@ test('welcome screen uses the Derby logo, can be dismissed, and is session-scope
 });
 
 test('PWA cache is updated for the champion welcome screen', () => {
-  assert.match(worker, /const cacheName = prefix \+ 'v40';/);
+  assert.match(worker, /const cacheName = prefix \+ 'v41';/);
   assert.match(html, /champion-stadium/);
   assert.match(worker, /champion-stadium/);
 });
