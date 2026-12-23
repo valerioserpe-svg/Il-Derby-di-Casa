@@ -8,13 +8,16 @@ const start = html.indexOf('function resolveChampionWelcome()');
 const end = html.indexOf('function showChampionWelcomeIfNeeded()', start);
 const resolver = html.slice(start, end);
 
-test('Supercoppa celebration is independent of first-half matchday completion', () => {
-  assert.match(resolver, /if \(cup\.champion\)/);
+test('Supercoppa screen resolves from verified real result independently of first-half progress', () => {
+  assert.match(resolver, /cup\.winner\?\.r === 'Lazio'/);
+  assert.match(resolver, /cup\.esito90\?\.r === '2'/);
+  assert.match(resolver, /cup\.scarto90\?\.r === '-1'/);
+  assert.match(resolver, /cup\.extra\?\.r === 'No'/);
+  assert.match(resolver, /if \(cupChampion\)/);
   assert.doesNotMatch(resolver.slice(0, resolver.indexOf('const playedDays')), /playedDays|valerioPts|clarissaPts/);
-  assert.match(resolver, /key: 'supercoppa'/);
 });
 
-test('first-half celebration remains a separate award after 19 played days', () => {
+test('first-half celebration is a separate later award', () => {
   assert.match(resolver, /playedDays >= 19/);
   assert.match(resolver, /key: 'andata'/);
 });
