@@ -10,13 +10,15 @@ const root = path.resolve(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const worker = fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8');
 
-test('il runtime corrente carica il modulo Codex rules prima di usarlo', () => {
-  const moduleTag = html.indexOf('<script src="./rules.js"></script>');
-  const call = html.indexOf('DerbyRules.legacyCalcMatch(');
-  assert.ok(moduleTag >= 0, 'rules.js deve essere caricato come asset locale');
-  assert.ok(call > moduleTag, 'il runtime deve chiamare il modulo dopo il caricamento');
+test('il runtime modulare carica rules prima di app.js e ne usa l adapter', () => {
+  const scripts = [...html.matchAll(/<script[^>]*src="([^"]+)"/g)].map(match => match[1]);
+  const rulesIndex = scripts.indexOf('./rules.js');
+  const appIndex = scripts.indexOf('./app.js');
+  assert.ok(rulesIndex >= 0, 'rules.js deve essere caricato come asset locale');
+  assert.ok(appIndex > rulesIndex, 'app.js deve partire dopo rules.js');
+  assert.match(fs.readFileSync(path.join(root, 'app.js'), 'utf8'), /const R = DerbyRules/);
   assert.match(worker, /'rules\.js'/);
-  assert.match(worker, /const cacheName = prefix \+ 'v39';/);
+  assert.match(worker, /const cacheName = prefix \+ 'v40';/);
 });
 
 test('l’adapter Codex mantiene il punteggio storico esatto e per differenza reti', () => {
