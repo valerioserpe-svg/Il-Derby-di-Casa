@@ -47,7 +47,7 @@ test('dettagli storici sono collegati all’interfaccia e precaricati nella cach
   }
   assert.match(html, /historical\/albo-storico-serie-a-2026-27\.json/);
   assert.match(worker, /historical\/albo-storico-serie-a-2026-27\.json/);
-  assert.match(worker, /const cacheName = prefix \+ 'v39';/);
+  assert.match(worker, /const cacheName = prefix \+ 'v40';/);
 });
 
 test('l’Albo mostra un solo archivio interattivo, senza la lista legacy duplicata', () => {
@@ -56,7 +56,7 @@ test('l’Albo mostra un solo archivio interattivo, senza la lista legacy duplic
   assert.ok(legacy > 0 && historic > legacy);
   const legacyPanelStart = html.lastIndexOf('<div hidden class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">', legacy);
   assert.ok(legacyPanelStart >= 0, 'la lista legacy deve restare nascosta');
-  assert.match(html, /button\.addEventListener\('click', \(\) => renderDayDetail\(day, button\)\)/);
+  assert.match(html, /button\\.addEventListener\\('click',\\(\\)=>renderDayDetail\\(day,button\\)\\)/);
   assert.match(html, /id="historic-albo-list"/);
 });
 
@@ -98,7 +98,7 @@ test('i totali Albo visibili provengono dal Cloud e non vengono sovrascritti dal
   assert.match(html, /historic-valerio-breakdown/);
   assert.match(html, /historic-clarissa-breakdown/);
   assert.match(html, /derby:state/);
-  assert.match(html, /PDF storico conservato/);
+  assert.match(html, /Archivio PDF conservato/);
   assert.doesNotMatch(html.slice(html.lastIndexOf("const archiveUrl = './historical/albo-storico-serie-a-2026-27.json'")), /summary\.valerioPoints\s*\+\s*extraV/);
 });
 
