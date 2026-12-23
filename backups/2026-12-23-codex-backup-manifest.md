@@ -6,7 +6,7 @@ Manifest di ripristino dei sorgenti Git del progetto Il Derby di Casa. Non conti
 
 - Repository: `valerioserpe-svg/Il-Derby-di-Casa`
 - Branch: `integration/unificazione-codex`
-- Commit sorgente fotografato: `0e9d80f6e983c12866d5eef9139c71b8bfe985b8`
+- Commit sorgente fotografato: `6253bbbccdf1ee1c4674ce68eddb371a33bfc3ea`
 - Data: 2026-12-23
 - Service worker: cache `v38`
 - Il manifest viene aggiornato con un commit documentale successivo; gli SHA seguenti appartengono al commit sorgente fotografato.
@@ -48,15 +48,15 @@ Manifest di ripristino dei sorgenti Git del progetto Il Derby di Casa. Non conti
 | `sync.js` | `c4b4053516e7885a501d7ea51cf472830d151be3` |
 | `tests/browser.cjs` | `10f243a341806076ddef96bdf5095abe67a7a4c8` |
 | `tests/champion-welcome-refresh.test.cjs` | `2100435095cb0e2741f94bb06b4b12b58bf04631` |
-| `tests/champion-welcome.test.cjs` | `056a54f13ded9d63827ad334a8990156c7dcf893` |
+| `tests/champion-welcome.test.cjs` | `ca3f39e57cdc463086717fea2a065dedf07bb763` |
 | `tests/codex-runtime-boundary.test.cjs` | `95fd08fea0e68e763333200d5d4eccfd0ca3a115` |
 | `tests/day-close-volante.test.cjs` | `66181c590f686c7cde7fe52abec8ce872e7e2c3b` |
 | `tests/frontend-integrity.test.cjs` | `d308a6e7b005fc7a9e34c7970e7d3e2b8e41dbee` |
-| `tests/historical-albo.test.cjs` | `524c615dbc6f2314b3d09bdbb5fa8e5beb908b7f` |
+| `tests/historical-albo.test.cjs` | `87c2f9ee2149316481c75a1199ca3308344d80bc` |
 | `tests/lazio-champion-crest-and-close-button.test.cjs` | `a234d758a5f6c0f59ab0dcc35e368c49c8fbaf5c` |
 | `tests/own-goals.test.cjs` | `1ce45d0f8f98d68abe125d621ff185dd2b86334e` |
-| `tests/supercoppa-close-flow.test.cjs` | `c62804da030a1cdabaf52b59e86b264bf1d178bd` |
-| `tests/supercoppa-tricolour-ios.test.cjs` | `2adb504d7afab25a0a3fe33fa2dc934e9113f82d` |
+| `tests/supercoppa-close-flow.test.cjs` | `8a3ee44713ecb3f71d2e25b547461d69ccbb756d` |
+| `tests/supercoppa-tricolour-ios.test.cjs` | `240371544410db20d58c5f79e052171c3459470f` |
 | `tests/supercoppa-welcome-independent.test.cjs` | `02f163bde869dc544dfde43c4021f27798fb3f61` |
 | `tests/supercoppa.test.cjs` | `554a2c271523e859d235b73f88ca110f32714b38` |
 | `tests/volante.test.cjs` | `f748df8c4adc754dad4090bd59e6e8b192906af6` |
@@ -74,7 +74,7 @@ Manifest di ripristino dei sorgenti Git del progetto Il Derby di Casa. Non conti
 ## Stato dei controlli e servizi
 
 - PR #45 resta aperta verso `main`; il workflow frontend/rules della PR è SUCCESS. Supabase Preview è SKIPPED perché disabilitato nelle impostazioni di integrazione.
-- Il workflow sul commit Codex `0e9d80f6e983c12866d5eef9139c71b8bfe985b8` è stato avviato; il risultato finale va verificato nel run collegato prima di considerare il checkpoint validato.
+- Il workflow sul commit Codex `6253bbbccdf1ee1c4674ce68eddb371a33bfc3ea` è in esecuzione; il risultato finale va verificato nel run collegato prima di considerare il checkpoint validato.
 - Supabase produzione e test risultano entrambi `ACTIVE_HEALTHY`; tabella `public.derby_state` con RLS attivo. Gli advisor security, performance e health di produzione non hanno restituito lint.
 - Nessuna query di scrittura, migrazione o deploy Supabase eseguiti.
 - Sentry: nessun issue irrisolto restituito negli ultimi 7 giorni.
