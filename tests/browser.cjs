@@ -42,7 +42,7 @@ async function main() {
     md: 16,
     md16: [{
       id: 1,
-      home: 'Lazio', away: 'Roma',
+      home: 'Lazio', away: 'Roma', time: '',
       vh: '2', va: '1', vScorers: '',
       ch: '1', ca: '1', cScorers: '',
       rh: '2', ra: '1', rScorers: '', rOwnGoals: ''
