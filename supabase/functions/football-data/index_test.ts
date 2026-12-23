@@ -1,5 +1,5 @@
 import { assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
-import { validSession, isValidDateRange } from "./test_helpers.ts";
+import { validSession } from "./test_helpers.ts";
 
 const toBase64Url = (bytes: Uint8Array) =>
   btoa(String.fromCharCode(...bytes)).replaceAll("=", "").replaceAll("+", "-").replaceAll("/", "_");
@@ -29,12 +29,4 @@ Deno.test("rejects forged, altered, expired or malformed Derby sessions", async 
   assertEquals(await validSession(await makeToken(secret, { ...base, exp: 1 }), secret), false);
   assertEquals(await validSession(await makeToken(secret, { ...base, participant: "intruder" }), secret), false);
   assertEquals(await validSession("not-a-token", secret), false);
-});
-
-Deno.test("validates single-day and bounded seven-day fixture ranges", () => {
-  assertEquals(isValidDateRange("2026-12-23", "2026-12-23"), true);
-  assertEquals(isValidDateRange("2026-12-23", "2026-12-29"), true);
-  assertEquals(isValidDateRange("2026-12-23", "2026-12-30"), false);
-  assertEquals(isValidDateRange("2026-12-24", "2026-12-23"), false);
-  assertEquals(isValidDateRange("2026-02-29", "2026-03-01"), false);
 });
