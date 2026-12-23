@@ -960,7 +960,8 @@
     </div>
   </div>
 
-  <script>
+  <script src="./rules.js"></script>
+<script>
     const LOCAL_STATE_KEY = 'derby_di_casa_test_state_v1';
     const LOCAL_CFG_KEY = 'derby_di_casa_test_sb_cfg_v1';
 
@@ -1450,33 +1451,7 @@
     }
 
     function calcMatch(phStr, paStr, pScorersStr, rhStr, raStr, rScorersStr) {
-      const ph = toInt(phStr), pa = toInt(paStr);
-      const rh = toInt(rhStr), ra = toInt(raStr);
-      if (ph === null || pa === null || rh === null || ra === null) {
-        return { base: 0, bonus: 0, total: 0, ready: false };
-      }
-      const pOut = getOutcome(ph, pa);
-      const rOut = getOutcome(rh, ra);
-
-      let base = 0;
-      let bonus = 0;
-
-      // Fasce alternative per singola partita: pareggio esatto 6; vittoria esatta 5.
-      if (ph === rh && pa === ra) base = (rOut === 'X' ? 6 : 5);
-      else if (pOut === rOut && (ph - pa) === (rh - ra)) base = 3;
-      else if (pOut === rOut) base = 1;
-
-      if (pOut === rOut) {
-        const pList = parseScorers(pScorersStr);
-        const rList = parseScorers(rScorersStr);
-        const matched = new Set();
-        pList.forEach(p => {
-          if (rList.some(r => r === p || r.includes(p) || p.includes(r))) matched.add(p);
-        });
-        bonus = matched.size * 2;
-      }
-
-      return { base, bonus, total: base + bonus, ready: true };
+      return DerbyRules.legacyCalcMatch(phStr, paStr, pScorersStr, rhStr, raStr, rScorersStr);
     }
 
     function updateStandingsAndMd16Totals() {
