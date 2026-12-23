@@ -8,7 +8,8 @@ const cacheName = prefix + 'v34';
 const files = [
   'index.html',
   'manifest.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
-  'stadio.svg', 'stadio-prossimo-turno.svg', 'albo-trophy.svg', 'inter.woff2', 'barlow.woff2'
+  'stadio.svg', 'stadio-prossimo-turno.svg', 'albo-trophy.svg', 'inter.woff2', 'barlow.woff2',
+  'historical/albo-storico-serie-a-2026-27.json'
 ].map(path => new URL(path, scope).href);
 
 self.addEventListener('install', event => {

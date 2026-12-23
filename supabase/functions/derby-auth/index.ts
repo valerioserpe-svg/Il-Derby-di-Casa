@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { canCloseSupercoppa } from "./competition.ts";
 
 const ROOM = "derby-casa-2627";
 const SESSION_SECONDS = 12 * 60 * 60;
@@ -142,6 +143,23 @@ Deno.serve(async (req: Request) => {
       if(!await cas(db,current,state)) return respond({error:"Modifica simultanea: ricarica e riprova"},409);
       return respond({success:true,correction:log[log.length-1]});
     }
+    if (body.action==="close_competition") {
+      if (who.role!=="player" || who.participant!==null || body.competition!=="supercoppa") return respond({error:"Operazione non autorizzata"},403);
+      const {data:current,error}=await db.from("derby_state").select("data,updated_at").eq("room_code",ROOM).maybeSingle();
+      if(error) throw error;
+      if(!current?.data) return respond({error:"Archivio non disponibile"},404);
+      const state=structuredClone(current.data);
+      const cup=state.supercoppa;
+      if(!cup || typeof cup!=="object") return respond({error:"Dati Supercoppa non disponibili"},409);
+      if(cup.closedAt) return respond({success:true,alreadyClosed:true,closedAt:cup.closedAt,champion:cup.champion||"Lazio"});
+      if (!canCloseSupercoppa(cup)) {
+        return respond({error:"Prima della chiusura verifica e salva tutti e quattro i risultati reali: Inter 1–2 Lazio."},409);
+      }
+      cup.closedAt=new Date().toISOString();
+      cup.champion="Lazio";
+      if(!await cas(db,current,state)) return respond({error:"Dati aggiornati dall'altro dispositivo. Ricarica e riprova."},409);
+      return respond({success:true,closedAt:cup.closedAt,champion:"Lazio"});
+    }
     if (body.action==="save") {
       // Le sessioni individuali possono usare soltanto il bonus volante.
       // Solo la sessione condivisa già esistente può salvare l'intero stato.
@@ -155,6 +173,14 @@ Deno.serve(async (req: Request) => {
         return respond({success:true,created:true});
       }
       const next=body.data;
+      // Una competizione chiusa è immutabile anche per il salvataggio completo della stanza.
+      if (current.data.supercoppa?.closedAt) {
+        if (!same(current.data.supercoppa, next.supercoppa) || !same(current.data.supercoppaPrize, next.supercoppaPrize)) {
+          return respond({error:"Supercoppa chiusa: risultati e pronostici non sono più modificabili."},423);
+        }
+        next.supercoppa=structuredClone(current.data.supercoppa);
+        next.supercoppaPrize=current.data.supercoppaPrize;
+      }
       next.volante=current.data.volante??null;
       next.adminCorrections=Array.isArray(current.data.adminCorrections)?current.data.adminCorrections:[];
       const old=Array.isArray(current.data.md16)?current.data.md16:[];

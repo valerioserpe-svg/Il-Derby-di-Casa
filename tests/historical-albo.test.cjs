@@ -1,0 +1,56 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.resolve(__dirname, '..');
+const archive = JSON.parse(fs.readFileSync(path.join(root, 'historical/albo-storico-serie-a-2026-27.json'), 'utf8'));
+const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const worker = fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8');
+
+test('archivio PDF contiene esattamente le undici giornate dichiarate', () => {
+  assert.deepEqual(archive.days.map(day => day.day), [2, 3, 4, 5, 6, 8, 9, 10, 13, 14, 15]);
+  assert.equal(archive.summary.playedDays, 11);
+  assert.deepEqual(archive.summary.excludedDays, [11, 12]);
+  assert.equal(archive.summary.prizesAssigned, 11);
+});
+
+test('punteggi individuali trascritti dalle righe coincidono con il riepilogo ufficiale', () => {
+  const valerio = archive.days.reduce((total, day) =>
+    total + day.matches.reduce((sum, match) => sum + match.valerio.points, 0), 0);
+  const clarissa = archive.days.reduce((total, day) =>
+    total + day.matches.reduce((sum, match) => sum + match.clarissa.points, 0), 0);
+  assert.equal(valerio, archive.summary.valerioPoints);
+  assert.equal(clarissa, archive.summary.clarissaPoints);
+  assert.equal(valerio, 115);
+  assert.equal(clarissa, 116);
+  assert.equal(archive.summary.valerioWins, 7);
+  assert.equal(archive.summary.clarissaWins, 4);
+});
+
+test('le 107 righe conservano la riga aggregata delle partite non disputate della 6ª', () => {
+  const matches = archive.days.reduce((total, day) => total + day.matches.length, 0);
+  assert.equal(matches, 107);
+  const day6 = archive.days.find(day => day.day === 6);
+  assert.equal(day6.matches[0].number, '1–3');
+  assert.equal(day6.matches[0].match, 'Genoa-Fio, Int-Par, Nap-Fro');
+  assert.equal(day6.matches[0].nonPlayed, true);
+  assert.equal(day6.matches[0].finalScore, 'n.g.');
+});
+
+test('dettagli storici sono collegati all’interfaccia e precaricati nella cache PWA', () => {
+  for (const id of ['albo-storico', 'historic-albo-list', 'historic-albo-detail', 'historic-albo-detail-rows']) {
+    assert.match(html, new RegExp('id="' + id + '"'));
+  }
+  assert.match(html, /historical\/albo-storico-serie-a-2026-27\.json/);
+  assert.match(worker, /historical\/albo-storico-serie-a-2026-27\.json/);
+  assert.match(worker, /const cacheName = prefix \+ 'v34';/);
+});
+
+test('archivio statico non entra nello stato cloud e non sostituisce l’albo corrente', () => {
+  assert.match(html, /id="albo-list"/);
+  assert.match(html, /id="historic-albo-list"/);
+  const historyCode = html.slice(html.lastIndexOf("const archiveUrl = './historical/albo-storico-serie-a-2026-27.json'"));
+  assert.doesNotMatch(historyCode, /callDerbyAuth|scheduleSave|appState\.albo/);
+});
