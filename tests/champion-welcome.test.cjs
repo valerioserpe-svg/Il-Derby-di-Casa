@@ -6,10 +6,14 @@ const path = require('node:path');
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const worker = fs.readFileSync(path.join(__dirname, '..', 'service-worker.js'), 'utf8');
 
-test('post-login welcome resolves a closed Supercoppa winner from cloud state', () => {
+test('post-login welcome resolves Supercoppa champion independently of formal closure', () => {
   assert.match(html, /id="champion-welcome"/);
   assert.match(html, /function resolveChampionWelcome\(\)/);
-  assert.match(html, /cup\.closedAt && cup\.champion/);
+  assert.match(html, /cup\.winner\?\.r === 'Lazio'/);
+  assert.match(html, /cup\.esito90\?\.r === '2'/);
+  assert.match(html, /cup\.scarto90\?\.r === '-1'/);
+  assert.match(html, /cup\.extra\?\.r === 'No'/);
+  assert.match(html, /if \(cupChampion\)/);
   assert.match(html, /Supercoppa Italiana/);
   assert.match(html, /showChampionWelcomeIfNeeded\(\)/);
 });
