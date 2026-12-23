@@ -20,7 +20,7 @@ const unb64 = (value: string) => Uint8Array.from(
   atob(value.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - value.length % 4) % 4)),
   c => c.charCodeAt(0),
 );
-import { validSession, isValidDateRange } from "./test_helpers.ts";
+import { validSession } from "./test_helpers.ts";
 function apiErrorMessage(errors: unknown) {
   if (!errors || (typeof errors === "object" && Object.keys(errors as Record<string, unknown>).length === 0)) return "";
   return "Il provider ha restituito un errore.";
