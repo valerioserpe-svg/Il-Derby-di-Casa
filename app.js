@@ -394,6 +394,7 @@
     $('undo-close-btn').hidden = !state.undo;
     $('close-md-btn').hidden = !matches.length;
     $('new-md-form').hidden = !!matches.length;
+    $('football-refresh-btn').hidden = !matches.length;
     if ($('new-md-text').dataset.day !== String(state.md)) {
       $('new-md-text').dataset.day = state.md;
       $('new-md-text').value = '';
@@ -440,6 +441,113 @@
     }
     updateDay();
     applyLocks();
+  }
+
+  function footballDateFromKickoff(value) {
+    const match = /^(\d{1,2})\/(\d{1,2})/.exec(String(value || ''));
+    if (!match) return null;
+    const day = Number(match[1]), month = Number(match[2]);
+    const currentYear = new Date().getFullYear();
+    const firstHalf = new Date().getMonth() < 6;
+    const year = month >= 7 ? (firstHalf ? currentYear - 1 : currentYear) : (firstHalf ? currentYear : currentYear + 1);
+    const parsed = new Date(Date.UTC(year, month - 1, day));
+    if (parsed.getUTCFullYear() !== year || parsed.getUTCMonth() !== month - 1 || parsed.getUTCDate() !== day) return null;
+    return year + '-' + String(month).padStart(2, '0') + '-' + String(day).padStart(2, '0');
+  }
+
+  function footballTeamKey(value) {
+    const clean = String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase().replace(/[^a-z0-9]/g, '');
+    const aliases = {
+      internazionale: 'inter', intermilan: 'inter',
+      acmilan: 'milan',
+      hellasverona: 'verona',
+      juventusfc: 'juventus',
+      sslazio: 'lazio',
+      asroma: 'roma',
+      sscnapoli: 'napoli',
+      uslecce: 'lecce',
+      udinesecalcio: 'udinese',
+      atalantabc: 'atalanta',
+      bolognafc1909: 'bologna',
+      parmacalcio1913: 'parma',
+      torinofc: 'torino',
+      genoacfc: 'genoa',
+      acffiorentina: 'fiorentina',
+      cagliaricalcio: 'cagliari',
+      como1907: 'como',
+      sassuolocalcio: 'sassuolo',
+      pisc: 'pisa',
+      uscremonese: 'cremonese'
+    };
+    return aliases[clean] || clean;
+  }
+
+  async function refreshFootballResults() {
+    const button = $('football-refresh-btn');
+    const statusId = 'football-refresh-status';
+    if (!state?.md16?.length) return;
+    if (client.busy) {
+      text(statusId, 'Attendi il completamento della sincronizzazione Cloud.');
+      return;
+    }
+    const dates = state.md16.map(match => footballDateFromKickoff(match.time)).filter(Boolean).sort();
+    if (!dates.length) {
+      text(statusId, 'Inserisci prima gli orari delle partite per collegare i risultati ufficiali.');
+      return;
+    }
+    const from = dates[0], to = dates[dates.length - 1];
+    const span = (Date.parse(to + 'T00:00:00Z') - Date.parse(from + 'T00:00:00Z')) / 86400000;
+    if (span > 6) {
+      text(statusId, 'Le date della giornata superano sette giorni. Controlla il calendario.');
+      return;
+    }
+    button.disabled = true;
+    text(statusId, 'Consultazione API-Football…');
+    try {
+      const response = await client.footballFixtures(from, to);
+      const fixtures = response.data.results;
+      const finished = new Set(['FT', 'AET', 'PEN']);
+      const byMatch = new Map();
+      for (const fixture of fixtures) {
+        const date = String(fixture.date || '').slice(0, 10);
+        if (!finished.has(fixture.status?.short) || !date ||
+            !Number.isInteger(fixture.goals?.home) || !Number.isInteger(fixture.goals?.away)) continue;
+        const key = date + '|' + footballTeamKey(fixture.home?.name) + '|' + footballTeamKey(fixture.away?.name);
+        byMatch.set(key, fixture);
+      }
+      let matched = 0, updated = 0;
+      for (const match of state.md16) {
+        const date = footballDateFromKickoff(match.time);
+        if (!date) continue;
+        const key = date + '|' + footballTeamKey(match.home) + '|' + footballTeamKey(match.away);
+        const fixture = byMatch.get(key);
+        if (!fixture) continue;
+        matched++;
+        const home = String(fixture.goals.home), away = String(fixture.goals.away);
+        if (String(match.rh ?? '') !== home || String(match.ra ?? '') !== away) {
+          match.rh = home;
+          match.ra = away;
+          updated++;
+        }
+      }
+      if (updated) {
+        renderDay();
+        client.edit();
+        if (!await client.sync('save')) throw new Error('Risultati acquisiti, ma il salvataggio Cloud non è ancora confermato.');
+      }
+      const cacheNote = response.cache?.stale ? ' · cache condivisa non aggiornata' : '';
+      const message = updated
+        ? updated + (updated === 1 ? ' risultato aggiornato e salvato sul Cloud' : ' risultati aggiornati e salvati sul Cloud') + cacheNote + '.'
+        : matched
+          ? 'I risultati ufficiali delle partite concluse sono già aggiornati' + cacheNote + '.'
+          : 'Nessuna partita conclusa corrispondente alle squadre e alle date della giornata.';
+      text(statusId, message);
+    } catch (error) {
+      text(statusId, error.message || 'Aggiornamento risultati non riuscito.');
+    } finally {
+      button.disabled = false;
+    }
   }
 
   function applyLocks() {
@@ -985,6 +1093,7 @@
   };
   $('close-sync-btn').onclick = () => modal.close();
   $('sc-close-btn').onclick = closeSupercoppa;
+  $('football-refresh-btn').onclick = refreshFootballResults;
   $('historic-albo-active-day-open').onclick = showActiveDayReadOnly;
   $('albo-detail-close').onclick = () => $('albo-detail').classList.add('hidden');
   $('champion-welcome-enter').onclick = () => {
