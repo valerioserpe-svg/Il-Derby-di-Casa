@@ -45,7 +45,7 @@ test('dettagli storici sono collegati all’interfaccia e precaricati nella cach
   }
   assert.match(html, /historical\/albo-storico-serie-a-2026-27\.json/);
   assert.match(worker, /historical\/albo-storico-serie-a-2026-27\.json/);
-  assert.match(worker, /const cacheName = prefix \+ 'v38';/);
+  assert.match(worker, /const cacheName = prefix \+ 'v39';/);
 });
 
 test('l’Albo mostra un solo archivio interattivo, senza la lista legacy duplicata', () => {
@@ -65,17 +65,18 @@ test('archivio statico non entra nello stato cloud e non sostituisce l’albo co
   assert.doesNotMatch(historyCode, /callDerbyAuth|scheduleSave|appState\.albo/);
 });
 
-test('G16 resta consultabile dall’unico Albo visibile anche dopo aver nascosto la lista legacy', () => {
+test('G16 archiviata resta visibile anche quando il turno corrente è già avanzato', () => {
   const historic = html.indexOf('id="albo-storico"');
-  const g16 = html.indexOf('id="historic-albo-active-day"');
-  const activeDetail = html.indexOf('id="albo-detail"');
-  assert.ok(historic >= 0 && g16 > historic && activeDetail > g16);
-  assert.match(html, /id="historic-albo-active-day-open"/);
-  assert.match(html, /addEventListener\('click', showActiveDayReadOnly\)/);
-  assert.match(html, /activeDayRow\.classList\.toggle\('hidden', !hasActiveDay\)/);
-  assert.match(html, /activeDayRow\.classList\.toggle\('flex', hasActiveDay\)/);
+  const liveDays = html.indexOf('id="historic-albo-live-days"');
+  const activeDay = html.indexOf('id="historic-albo-active-day"');
+  assert.ok(historic >= 0 && liveDays > historic && activeDay > liveDays);
+  assert.match(html, /appState\.albo\.forEach\(\(item, index\) =>/);
+  assert.match(html, /dayNumber < 16/);
+  assert.match(html, /open\.addEventListener\('click', \(\) => showArchivedDay\(index\)\)/);
+  assert.match(html, /Number\(appState\.md\) >= 16/);
   assert.match(html, /function showActiveDayReadOnly\(\)/);
-  assert.match(html, /Consultazione in sola lettura/);
+  assert.match(html, /Number\(appState\.md\) < 16/);
+  assert.match(html, /G' \+ appState\.md \+ ' · Giornata attiva/);
 });
 
 test('la schermata celebrativa mostra fuochi CSS e rispetta reduced motion', () => {
