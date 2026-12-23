@@ -34,6 +34,12 @@ test('welcome screen uses the Derby logo, can be dismissed, and is session-scope
   assert.doesNotMatch(app, /Special:FilePath\/Supporters_of_SS_Lazio/);
 });
 
+test('champion welcome respects iPhone safe areas and dynamic viewport', () => {
+  assert.match(html, /#champion-welcome\s*\{[\s\S]*?min-height:\s*100dvh/);
+  assert.match(html, /env\(safe-area-inset-top\)/);
+  assert.match(html, /env\(safe-area-inset-bottom\)/);
+});
+
 test('PWA cache is updated for the champion welcome screen', () => {
   assert.match(worker, /const cacheName = prefix \+ 'v42';/);
   assert.match(html, /champion-stadium/);
