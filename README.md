@@ -27,7 +27,7 @@ Il lavoro di unificazione e consolidamento si svolge esclusivamente sul branch `
 - `rules.js` è ora caricato dal frontend corrente come modulo condiviso.
 - Il calcolo punteggi usato dal runtime inline passa attraverso `DerbyRules.legacyCalcMatch`, un adapter che conserva deliberatamente il comportamento storico dei marcatori (incluso il matching parziale) per non cambiare i punti esistenti durante la migrazione.
 - `DerbyRules.calcMatch` resta la regola Codex più rigorosa e distinta; il passaggio a questa regola richiede approvazione del criterio di marcatori e test di confronto con i risultati storici.
-- Il service worker precarica `rules.js` e passa a cache v38.
+- Il service worker precarica `rules.js` e passa a cache v39, includendo lo stadio celebrativo.
 - `app.js` e `sync.js` non sono ancora caricati: la loro UI richiede elementi assenti dal markup attuale. Non attivarli finché non viene completata la migrazione dei relativi pannelli/controlli.
 - La configurazione `config.js` resta separata e non viene caricata dal runtime attuale.
 
