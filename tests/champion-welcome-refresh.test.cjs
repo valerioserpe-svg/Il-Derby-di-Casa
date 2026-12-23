@@ -3,10 +3,10 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const app = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
 
 test('champion welcome is re-evaluated after authoritative cloud state updates', () => {
-  const apply = html.slice(html.indexOf('function applyRemoteState'), html.indexOf('function setLoginMessage'));
-  assert.match(apply, /if \(appStarted\) showChampionWelcomeIfNeeded\(\)/);
-  assert.match(apply, /renderAll\(\);[\s\S]*showChampionWelcomeIfNeeded\(\)/);
+  const change = app.slice(app.indexOf('change(next, remote)'), app.indexOf('expire()'));
+  assert.match(change, /if \(remote\)/);
+  assert.match(change, /renderAll\(true\);[\s\S]*showChampionWelcomeIfNeeded\(\)/);
 });

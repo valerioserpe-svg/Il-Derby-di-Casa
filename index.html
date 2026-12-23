@@ -10,6 +10,7 @@
   <title>Il Derby di Casa — Serie A 2026/27</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="./style.css">
   <!-- Tipografia: Barlow per i titoli, Inter per testi e dati -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -385,6 +386,10 @@
   </script>
 </head>
 <body class="bg-slate-100 text-slate-900 min-h-screen flex flex-col">
+  <svg class="icons" aria-hidden="true" focusable="false">
+    <symbol id="i-Eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-EyeOff" viewBox="0 0 24 24"><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c6.5 0 10 7 10 7a15 15 0 0 1-3.2 4.1M6.2 6.2C3.5 8 2 12 2 12s3.5 7 10 7a10.7 10.7 0 0 0 4-.8"/></symbol>
+  </svg>
 
   <!-- Toast notification bar (replaces alert/confirm) -->
   <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[60] pointer-events-none opacity-0 transition-all duration-300 max-w-[92vw]">
@@ -424,13 +429,18 @@
       </div>
       <div class="space-y-1.5">
         <label for="access-code" class="block text-xs font-bold text-slate-700">Codice di accesso</label>
-        <input id="access-code" type="password" autocomplete="current-password" required
-          class="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-clarissa-500"
-          placeholder="Codice condiviso" />
+        <div class="flex items-center gap-2">
+          <input id="access-code" type="password" autocomplete="current-password" required
+            class="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-clarissa-500"
+            placeholder="Codice condiviso" />
+          <button id="show-code" type="button" class="shrink-0 rounded-xl border border-slate-200 bg-slate-50 p-3 text-slate-600" aria-label="Mostra codice">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-Eye"></use></svg>
+          </button>
+        </div>
       </div>
       <p id="login-message" class="hidden text-xs font-semibold text-rose-600" role="alert"></p>
       <button id="login-submit" type="submit" class="w-full rounded-xl bg-clarissa-600 px-4 py-3 text-sm font-bold text-white hover:bg-clarissa-700 active:scale-[0.99] transition">
-        Entra nel Derby
+        <span>Entra nel Derby</span>
       </button>
     </form>
   </div>
@@ -578,9 +588,13 @@
           <div class="bg-white rounded-2xl p-3 border border-slate-200/80 text-center">
             <div class="text-[10px] font-bold uppercase text-slate-400">Supercoppa</div>
             <div class="text-sm font-extrabold text-amber-600 mt-0.5">22 Dic</div>
-            <div class="text-[10px] text-slate-500">Finale 2026</div>
+            <div id="cup-summary" class="text-[10px] text-slate-500">Finale 2026</div>
           </div>
         </div>
+        <section class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm space-y-2" aria-labelledby="fixtures-title">
+          <h3 id="fixtures-title" class="text-xs font-bold uppercase tracking-wide text-slate-500">Partite in evidenza</h3>
+          <div id="fixtures" class="space-y-2" aria-live="polite"></div>
+        </section>
       </section>
 
       <!-- Tab 2: Schedina (16ª Giornata) -->
@@ -620,7 +634,81 @@
           </div>
         </div>
 
+        <p id="day-progress" class="text-xs text-slate-500" role="status" aria-live="polite">Calendario da inserire</p>
+        <div id="new-md-form" class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">Inserisci le partite della giornata</h3>
+            <p class="mt-1 text-[11px] text-slate-500">Una partita per riga: Giorno gg/mm hh:mm | Casa - Ospite</p>
+          </div>
+          <textarea id="new-md-text" rows="5" aria-label="Partite della nuova giornata" placeholder="Ven 25/12 18:30 | Milan - Como&#10;Sab 26/12 15:00 | Roma - Juventus" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2"></textarea>
+          <p id="new-md-error" class="text-xs text-rose-700" role="alert"></p>
+          <button id="new-md-btn" type="button" class="w-full rounded-xl bg-clarissa-600 px-3 py-2.5 text-xs font-bold text-white">Aggiungi partite</button>
+        </div>
         <div id="matches-list" class="space-y-3"></div>
+
+        <section class="rounded-2xl border border-sky-200 bg-white p-4 shadow-sm space-y-3" aria-labelledby="volante-title">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-sky-700">Bonus speciale</span>
+            <h3 id="volante-title" class="text-base font-extrabold text-slate-900">Pronostico Volante</h3>
+            <p class="text-xs text-slate-500">Massimo due utilizzi a partecipante per giornata. +1 punto se indovini il segno 1X2.</p>
+          </div>
+          <p id="volante-remaining" class="rounded-lg bg-sky-50 px-3 py-2 text-xs font-semibold text-sky-800" role="status">Valerio 2/2 · Clarissa 2/2</p>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="text-xs font-semibold text-slate-700">Partecipante
+              <select id="volante-player" class="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 p-2 text-sm"><option value="v">Valerio</option><option value="c">Clarissa</option></select>
+            </label>
+            <label class="text-xs font-semibold text-slate-700">Codice personale
+              <input id="volante-code" type="password" autocomplete="off" class="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 p-2 text-sm" />
+            </label>
+          </div>
+          <label class="block text-xs font-semibold text-slate-700">Partita live
+            <select id="volante-match" class="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 p-2 text-sm"><option value="">Nessuna partita live disponibile</option></select>
+          </label>
+          <label class="block text-xs font-semibold text-slate-700">Pronostico
+            <select id="volante-pick" class="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 p-2 text-sm"><option value="1">1 · Vittoria casa</option><option value="X">X · Pareggio</option><option value="2">2 · Vittoria trasferta</option></select>
+          </label>
+          <button id="volante-submit" type="button" class="w-full rounded-xl bg-sky-800 px-3 py-3 text-xs font-bold text-white" disabled>Registra Pronostico Volante</button>
+          <p id="volante-status" class="text-xs text-slate-600" role="status" aria-live="polite"></p>
+          <div class="border-t border-slate-100 pt-2">
+            <h4 class="text-xs font-bold text-slate-700">Storico utilizzi</h4>
+            <div id="volante-history" class="mt-2 space-y-1 text-xs text-slate-500"></div>
+          </div>
+        </section>
+
+        <details class="rounded-2xl border border-amber-200 bg-amber-50 p-4">
+          <summary class="text-sm font-bold text-amber-900">Strumenti amministrativi · Rettifica pronostici</summary>
+          <div class="mt-3 space-y-3">
+            <label class="block text-xs font-semibold text-slate-700">Codice amministratore
+              <input id="admin-code" type="password" autocomplete="off" class="mt-1 w-full rounded-lg border border-slate-200 bg-white p-2 text-sm" />
+            </label>
+            <label class="block text-xs font-semibold text-slate-700">Partecipante
+              <select id="admin-player" class="mt-1 w-full rounded-lg border border-slate-200 bg-white p-2 text-sm"><option value="v">Valerio</option><option value="c">Clarissa</option></select>
+            </label>
+            <label class="block text-xs font-semibold text-slate-700">Partita
+              <select id="admin-match" class="mt-1 w-full rounded-lg border border-slate-200 bg-white p-2 text-sm"><option value="">Nessuna partita nella giornata</option></select>
+            </label>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="text-xs font-semibold text-slate-700">Gol casa
+                <input id="admin-home" inputmode="numeric" class="mt-1 w-full rounded-lg border border-slate-200 bg-white p-2 text-sm" />
+              </label>
+              <label class="text-xs font-semibold text-slate-700">Gol trasferta
+                <input id="admin-away" inputmode="numeric" class="mt-1 w-full rounded-lg border border-slate-200 bg-white p-2 text-sm" />
+              </label>
+            </div>
+            <label class="block text-xs font-semibold text-slate-700">Marcatori
+              <input id="admin-scorers" class="mt-1 w-full rounded-lg border border-slate-200 bg-white p-2 text-sm" />
+            </label>
+            <label class="block text-xs font-semibold text-slate-700">Motivo obbligatorio della rettifica
+              <textarea id="admin-reason" rows="2" class="mt-1 w-full rounded-lg border border-slate-200 bg-white p-2 text-sm"></textarea>
+            </label>
+            <button id="admin-correct-submit" type="button" class="w-full rounded-xl bg-amber-800 px-3 py-3 text-xs font-bold text-white" disabled>Registra rettifica</button>
+            <p id="admin-status" class="text-xs text-slate-700" role="status" aria-live="polite"></p>
+            <div class="border-t border-amber-200 pt-2">
+              <h4 class="text-xs font-bold text-amber-900">Registro delle ultime rettifiche</h4>
+              <div id="admin-history" class="mt-2 space-y-1 text-xs text-slate-600"></div>
+            </div>
+          </div>
+        </details>
       </section>
 
       <!-- Tab Serie A: riepilogo del turno attivo -->
@@ -665,14 +753,16 @@
         </div>
         <div class="grid grid-cols-2 gap-2">
           <div class="rounded-xl border border-valerio-100 bg-valerio-50 p-3">
-            <span class="block text-[10px] font-semibold text-valerio-700">Valerio</span>
+            <span class="block text-[10px] font-semibold text-valerio-700">Valerio · totale</span>
             <strong id="historic-valerio-points" class="text-xl font-extrabold text-valerio-700">115 pt</strong>
             <span id="historic-valerio-wins" class="block text-[10px] text-valerio-700">7 giornate vinte</span>
+            <span id="historic-valerio-breakdown" class="mt-1 block text-[9px] text-valerio-600">PDF 115 pt · totale Cloud in aggiornamento</span>
           </div>
           <div class="rounded-xl border border-clarissa-100 bg-clarissa-50 p-3">
-            <span class="block text-[10px] font-semibold text-clarissa-700">Clarissa</span>
+            <span class="block text-[10px] font-semibold text-clarissa-700">Clarissa · totale</span>
             <strong id="historic-clarissa-points" class="text-xl font-extrabold text-clarissa-700">116 pt</strong>
             <span id="historic-clarissa-wins" class="block text-[10px] text-clarissa-700">4 giornate vinte</span>
+            <span id="historic-clarissa-breakdown" class="mt-1 block text-[9px] text-clarissa-600">PDF 116 pt · totale Cloud in aggiornamento</span>
           </div>
         </div>
         <p id="historic-albo-meta" class="text-[11px] text-slate-500">11 giornate disputate · 11 premi assegnati · 11ª e 12ª escluse di comune accordo.</p>
@@ -946,11 +1036,11 @@
   </div>
 
   <!-- Supabase Sync Modal -->
-  <div id="sync-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4">
-    <div class="w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto p-5 space-y-4">
+  <dialog id="sync-modal" aria-labelledby="sync-modal-title" class="fixed inset-0 z-50 m-0 max-h-none max-w-none border-0 bg-transparent p-0 backdrop:bg-slate-900/60">
+    <div class="mx-auto my-0 sm:my-8 w-full max-w-md rounded-t-3xl sm:rounded-3xl bg-white shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto p-5 space-y-4">
       <div class="flex items-center justify-between">
         <div>
-          <h3 class="text-base font-extrabold text-slate-900">Impostazioni Sync Supabase</h3>
+          <h3 id="sync-modal-title" class="text-base font-extrabold text-slate-900">Impostazioni Sync Supabase</h3>
           <p class="text-[11px] text-slate-500">Sincronizzazione in tempo reale tra i due telefoni</p>
         </div>
         <button id="close-sync-btn" type="button" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 font-bold cursor-pointer">✕</button>
@@ -960,8 +1050,13 @@
         <span id="modal-status-text">Modalità: Offline / Locale (localStorage)</span>
         <span id="modal-last-sync" class="text-[10px] text-slate-500 shrink-0"></span>
       </div>
+      <p id="sync-warning" hidden class="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800" role="alert"></p>
+      <p id="modal-message" class="text-xs text-slate-600" role="status" aria-live="polite"></p>
 
-      <div class="space-y-3">
+      <form id="settings" class="space-y-3">
+        <details open>
+          <summary class="text-xs font-bold text-slate-700">Configurazione connessione</summary>
+          <div class="mt-3 space-y-3">
         <div>
           <label for="sb-url" class="block text-[11px] font-bold text-slate-700 mb-1">SUPABASE_URL</label>
           <input id="sb-url" type="url" placeholder="https://xxxxxx.supabase.co"
@@ -987,14 +1082,17 @@
         </label>
       </div>
 
-      <div class="grid grid-cols-2 gap-2">
-        <button id="sb-connect-btn" type="button" class="bg-clarissa-600 hover:bg-clarissa-700 text-white font-bold text-xs py-2.5 rounded-xl transition active:scale-95 cursor-pointer">
-          Salva & Connetti
-        </button>
-        <div class="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2.5 text-[10px] leading-relaxed text-slate-500 col-span-2">
-          La configurazione e i permessi del database sono gestiti in modo protetto su Supabase.
+          <div class="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2.5 text-[10px] leading-relaxed text-slate-500">
+            La configurazione e i permessi del database sono gestiti in modo protetto su Supabase.
+          </div>
+          <button id="sb-connect-btn" type="submit" class="w-full bg-clarissa-600 hover:bg-clarissa-700 text-white font-bold text-xs py-2.5 rounded-xl transition active:scale-95 cursor-pointer">Salva impostazioni</button>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="export" type="button" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700">Esporta backup JSON</button>
+            <button id="logout" type="button" class="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-800">Esci dalla sessione</button>
+          </div>
         </div>
-      </div>
+        </details>
+      </form>
 
       <div class="grid grid-cols-2 gap-2 pt-1 border-t border-slate-100">
         <button id="sb-push-btn" type="button" class="bg-valerio-50 hover:bg-valerio-100 text-valerio-700 border border-valerio-100 font-bold text-xs py-2.5 rounded-xl transition active:scale-95 cursor-pointer">
@@ -1005,1742 +1103,21 @@
         </button>
       </div>
     </div>
-  </div>
+  </dialog>
 
+  <script src="./config.js"></script>
   <script src="./rules.js"></script>
-<script>
-    const LOCAL_STATE_KEY = 'derby_di_casa_test_state_v1';
-    const LOCAL_CFG_KEY = 'derby_di_casa_test_sb_cfg_v1';
-
-
-    // Default initial state: Clarissa leads 116-115 across 11 played matchdays, Valerio 7-4 wins, MD15 won by Valerio 16-5 (Playlist 24h no veto)
-    const DEFAULT_STATE = {
-      baseStandings: {
-        valerioPts: 0,
-        clarissaPts: 0,
-        valerioWins: 0,
-        clarissaWins: 0,
-        playedDays: 0
-      },
-      md: 1,
-      undo: null,
-      md16Prize: '',
-      md16: [],
-      albo: [],
-      supercoppaPrize: '',
-      supercoppa: {
-        esito90: { v: '', c: '', r: '' },
-        scarto90: { v: '', c: '', r: '' },
-        extra: { v: '', c: '', r: '' },
-        winner: { v: '', c: '', r: '' },
-        closedAt: null,
-        champion: ''
-      }
-    };
-
-    const SUPERCOPPA_ITEMS = [
-      { key: 'esito90', label: "1. Esito dopo i 90' (1 / X / 2)", placeholder: '1, X o 2' },
-      { key: 'scarto90', label: "2. Scarto gol nei 90'", placeholder: 'Es. +1, +2, 0' },
-      { key: 'extra', label: '3. Supplementari / Rigori (Sì / No)', placeholder: 'Sì o No' },
-      { key: 'winner', label: '4. Vincitore finale del trofeo', placeholder: 'Squadra vincitrice' }
-    ];
-
-    const DEFAULT_CFG = {
-      url: 'https://jnxwcjzmfnqkscmlwebk.supabase.co',
-      key: 'sb_publishable_6bMbgeG928oG7g8ylNyxFw_M9E8-hBq',
-      room: 'derby-casa-2627',
-      autosave: true
-    };
-
-    let appState = loadLocalState();
-    let sbConfig = loadLocalConfig();
-    const SESSION_STORAGE_KEY = 'derby_di_casa_session_v1';
-    let sessionToken = sessionStorage.getItem(SESSION_STORAGE_KEY) || '';
-    let appStarted = false;
-    let autosaveTimer = null;
-    let isApplyingRemote = false;
-
-    let toastTimer = null;
-    function showToast(msg, tone = 'dark') {
-      const toast = document.getElementById('toast');
-      const inner = document.getElementById('toast-inner');
-      const text = document.getElementById('toast-text');
-      const tones = {
-        dark: 'bg-slate-900 text-white',
-        ok: 'bg-valerio-600 text-white',
-        info: 'bg-clarissa-600 text-white',
-        err: 'bg-rose-600 text-white'
-      };
-      inner.className = `px-4 py-2.5 rounded-2xl shadow-lg text-xs font-bold flex items-center gap-2 ${tones[tone] || tones.dark}`;
-      text.textContent = msg;
-      toast.classList.remove('opacity-0');
-      toast.classList.add('opacity-100');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toast.classList.remove('opacity-100');
-        toast.classList.add('opacity-0');
-      }, 2400);
-    }
-
-    function loadLocalState() {
-      try {
-        const raw = localStorage.getItem(LOCAL_STATE_KEY);
-        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
-        const parsed = JSON.parse(raw);
-        return Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), parsed);
-      } catch (e) {
-        return JSON.parse(JSON.stringify(DEFAULT_STATE));
-      }
-    }
-
-    function saveLocalState() {
-      try {
-        localStorage.setItem(LOCAL_STATE_KEY, JSON.stringify(appState));
-      } catch (e) {
-        console.warn('localStorage save failed', e);
-      }
-    }
-
-    function loadLocalConfig() {
-      try {
-        const raw = localStorage.getItem(LOCAL_CFG_KEY);
-        const stored = raw ? JSON.parse(raw) : {};
-        // Migra la configurazione incorporata del vecchio progetto di test.
-        // Non tocca lo stato locale: cambia soltanto URL, chiave e stanza cloud.
-        if (stored.url && stored.url.replace(/\/+$/, '') === 'https://zpzoneiujrmffibwefwv.supabase.co') {
-          const migrated = { ...DEFAULT_CFG, autosave: stored.autosave !== false };
-          localStorage.setItem(LOCAL_CFG_KEY, JSON.stringify(migrated));
-          return migrated;
-        }
-        const cfg = Object.assign({}, DEFAULT_CFG, stored);
-        if (!cfg.url) cfg.url = DEFAULT_CFG.url;
-        if (!cfg.key) cfg.key = DEFAULT_CFG.key;
-        if (!cfg.room) cfg.room = DEFAULT_CFG.room;
-        return cfg;
-      } catch (e) {
-        return Object.assign({}, DEFAULT_CFG);
-      }
-    }
-
-    function saveLocalConfig() {
-      try {
-        localStorage.setItem(LOCAL_CFG_KEY, JSON.stringify(sbConfig));
-      } catch (e) {
-        console.warn('config save failed', e);
-      }
-    }
-
-    function setSyncStatus(mode, label, detail = '') {
-      const dot = document.getElementById('sync-dot');
-      const badge = document.getElementById('sync-badge-text');
-      const modalText = document.getElementById('modal-status-text');
-      const lastEl = document.getElementById('modal-last-sync');
-
-      const colors = {
-        offline: 'bg-amber-300',
-        connecting: 'bg-sky-200 animate-pulse',
-        connected: 'bg-emerald-300',
-        syncing: 'bg-white animate-pulse',
-        error: 'bg-rose-400'
-      };
-      dot.className = `w-2 h-2 rounded-full ${colors[mode] || colors.offline}`;
-      badge.textContent = label;
-      modalText.textContent = detail || `Stato: ${label}`;
-      if (mode === 'connected') {
-        const now = new Date();
-        lastEl.textContent = now.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
-      }
-    }
-
-    let pushInFlight = false;
-    let pollTimer = null;
-    let backgroundSyncStarted = false;
-
-    function mergeWithDefaults(d) {
-      return Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), d);
-    }
-
-    // Applica lo stato remoto SOLO se è diverso da quello locale,
-    // mantenendo il campo che si sta compilando (niente tastiera che si chiude).
-    function applyRemoteState(data) {
-      const next = mergeWithDefaults(data);
-      if (JSON.stringify(next) === JSON.stringify(appState)) return false;
-
-      const ae = document.activeElement;
-      let sel = null;
-      if (ae && ae.tagName === 'INPUT' && (ae.dataset.field || ae.dataset.sc)) {
-        sel = { id: ae.dataset.id, field: ae.dataset.field, sc: ae.dataset.sc, who: ae.dataset.who, s: null, e: null };
-        try { sel.s = ae.selectionStart; sel.e = ae.selectionEnd; } catch (_) {}
-      }
-
-      isApplyingRemote = true;
-      appState = next;
-      saveLocalState();
-      renderAll();
-      isApplyingRemote = false;
-      // Una competizione può essere chiusa da un altro dispositivo mentre l'app è aperta.
-      // Valuta di nuovo l'interstitial dopo ogni aggiornamento autorevole dal Cloud.
-      if (appStarted) showChampionWelcomeIfNeeded();
-
-      if (sel) {
-        const q = sel.field
-          ? `[data-id="${sel.id}"][data-field="${sel.field}"]`
-          : `[data-sc="${sel.sc}"][data-who="${sel.who}"]`;
-        const el = document.querySelector(q);
-        if (el) {
-          el.focus();
-          try { if (sel.s !== null) el.setSelectionRange(sel.s, sel.e); } catch (_) {}
-        }
-      }
-      return true;
-    }
-
-    function setLoginMessage(message, isError = true) {
-      const el = document.getElementById('login-message');
-      if (!el) return;
-      el.textContent = message || '';
-      el.classList.toggle('hidden', !message);
-      el.classList.toggle('text-rose-600', isError);
-      el.classList.toggle('text-slate-500', !isError);
-    }
-
-    function lockApp(message = 'La sessione è scaduta. Inserisci nuovamente il codice.') {
-      sessionToken = '';
-      sessionStorage.removeItem(SESSION_STORAGE_KEY);
-      appStarted = false;
-      clearTimeout(autosaveTimer);
-      autosaveTimer = null;
-      clearInterval(pollTimer);
-      const shell = document.getElementById('app-shell');
-      const login = document.getElementById('login-screen');
-      if (shell) shell.classList.add('hidden');
-      if (login) login.classList.remove('hidden');
-      setLoginMessage(message);
-      const input = document.getElementById('access-code');
-      if (input) input.value = '';
-    }
-
-    async function callDerbyAuth(action, payload = {}) {
-      if (!sbConfig.url || !sbConfig.key) {
-        throw new Error('Configurazione Supabase mancante.');
-      }
-
-      const endpoint = `${sbConfig.url.replace(/\/+$/, '')}/functions/v1/derby-auth`;
-      const headers = {
-        'Content-Type': 'application/json',
-        'apikey': sbConfig.key
-      };
-      if (action !== 'login' && sessionToken) {
-        headers.Authorization = `Bearer ${sessionToken}`;
-      }
-
-      const response = await fetch(endpoint, {
-        method: 'POST',
-        headers,
-        body: JSON.stringify({
-          action,
-          room_code: (sbConfig.room || 'derby-casa-2627').trim(),
-          ...payload
-        })
-      });
-
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        const error = new Error(result.error || `Errore server (${response.status})`);
-        error.status = response.status;
-        if (response.status === 401 && action !== 'login') {
-          lockApp('La sessione è scaduta o non è valida. Inserisci nuovamente il codice.');
-        }
-        throw error;
-      }
-      return result;
-    }
-
-    async function initSupabase(showFeedback = false) {
-      if (!sessionToken) return false;
-      try {
-        setSyncStatus('connecting', 'Cloud...', 'Verifico la sessione e carico i dati...');
-        const ok = await pullFromCloud(false);
-        if (!ok) return false;
-        const roomCode = (sbConfig.room || 'derby-casa-2627').trim();
-        setSyncStatus('connected', 'Cloud', `Connesso • Room: ${roomCode}`);
-        if (showFeedback) showToast('Accesso e connessione completati!', 'ok');
-        return true;
-      } catch (err) {
-        console.error(err);
-        setSyncStatus('error', 'Errore', 'Connessione protetta non disponibile');
-        return false;
-      }
-    }
-
-    async function pushToCloud(silent = false) {
-      saveLocalState();
-      if (!sessionToken) {
-        if (!silent) showToast('Accedi per salvare su Cloud', 'dark');
-        return false;
-      }
-      pushInFlight = true;
-      try {
-        const roomCode = (sbConfig.room || 'derby-casa-2627').trim();
-        setSyncStatus('syncing', 'Salvo...', `Invio dati • Room: ${roomCode}`);
-        await callDerbyAuth('save', { data: appState });
-        setSyncStatus('connected', 'Cloud', `Connesso • Room: ${roomCode}`);
-        if (!silent) showToast('Salvato su Cloud!', 'ok');
-        return true;
-      } catch (err) {
-        console.error(err);
-        setSyncStatus('error', 'Errore', 'Impossibile salvare su Cloud');
-        if (!silent) showToast(err.message || 'Errore salvataggio Cloud', 'err');
-        if (err.status === 423 || err.status === 409) setTimeout(() => pullFromCloud(false), 150);
-        return false;
-      } finally {
-        pushInFlight = false;
-      }
-    }
-
-    // Lettura protetta: nessuna query diretta alla tabella dal browser.
-    async function pullFromCloud(notify = true, quiet = false) {
-      if (!sessionToken) {
-        if (notify) showToast('Accedi prima di caricare i dati', 'dark');
-        return false;
-      }
-      if (quiet && (autosaveTimer || pushInFlight)) return true;
-      try {
-        const roomCode = (sbConfig.room || 'derby-casa-2627').trim();
-        if (!quiet) setSyncStatus('syncing', 'Carico...', `Lettura dati • Room: ${roomCode}`);
-        const result = await callDerbyAuth('get');
-        if (autosaveTimer || pushInFlight) return true;
-
-        if (result.data && result.data.data) {
-          const changed = applyRemoteState(result.data.data);
-          setSyncStatus('connected', 'Cloud', `Connesso • Room: ${roomCode}`);
-          if (notify) showToast('Dati ricaricati da Cloud!', 'ok');
-          else if (quiet && changed) showToast('Aggiornato da un altro telefono', 'info');
-        } else {
-          // Un archivio vuoto non va mai inizializzato automaticamente:
-          // potrebbe indicare progetto o stanza errati. Nessun dato locale viene inviato.
-          setSyncStatus('error', 'Archivio non trovato',
-            'La stanza cloud è vuota o non è quella corretta. Nessun dato locale è stato inviato.');
-          if (notify) showToast('Archivio cloud vuoto: nessun dato inviato.', 'err');
-          return false;
-        }
-        return true;
-      } catch (err) {
-        console.error(err);
-        if (!quiet) {
-          setSyncStatus('error', 'Errore', 'Errore lettura dal Cloud');
-          if (notify) showToast(err.message || 'Impossibile leggere dal Cloud', 'err');
-        }
-        return false;
-      }
-    }
-
-    // Polling protetto ogni 8 secondi: sostituisce la vecchia sottoscrizione Realtime.
-    function startBackgroundSync() {
-      const refresh = () => {
-        if (document.visibilityState !== 'visible' || !sessionToken || !appStarted) return;
-        pullFromCloud(false, true);
-      };
-      if (!backgroundSyncStarted) {
-        document.addEventListener('visibilitychange', refresh);
-        window.addEventListener('online', refresh);
-        window.addEventListener('focus', refresh);
-        backgroundSyncStarted = true;
-      }
-      clearInterval(pollTimer);
-      pollTimer = setInterval(() => {
-        if (document.visibilityState === 'visible' && sessionToken && appStarted) {
-          pullFromCloud(false, true);
-        }
-      }, 8000);
-    }
-
-    function startAuthenticatedApp() {
-      if (appStarted) return;
-      appStarted = true;
-      // iOS Safari può conservare focus/scroll del form di accesso quando
-      // la schermata viene nascosta: rilascia il focus prima di mostrare la PWA.
-      if (document.activeElement instanceof HTMLElement) {
-        document.activeElement.blur();
-      }
-      document.getElementById('login-screen').classList.add('hidden');
-      document.getElementById('app-shell').classList.remove('hidden');
-      setLoginMessage('');
-      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-      renderAll();
-      showChampionWelcomeIfNeeded();
-      startBackgroundSync();
-    }
-
-    function resolveChampionWelcome() {
-      const cup = appState.supercoppa || {};
-      // The awarded cup winner is independent from the first-half league title.
-      const realOutcome = cup.esito90?.r === '2';
-      const realMargin = cup.scarto90?.r === '-1';
-      const noExtraTime = cup.extra?.r === 'No';
-      const verifiedLazio = cup.winner?.r === 'Lazio' && realOutcome && realMargin && noExtraTime;
-      const cupChampion = cup.champion || (verifiedLazio ? 'Lazio' : null);
-      if (cupChampion) {
-        return {
-          key: 'supercoppa',
-          label: 'SUPERCOPPA · 2026',
-          competition: 'Supercoppa Italiana',
-          champion: String(cupChampion).toUpperCase(),
-          subtitle: cupChampion === 'Lazio' ? 'Vincitrice · Inter 1–2 Lazio' : 'Vincitore della Supercoppa',
-          date: cup.closedAt ? '22 dicembre 2026' : 'Titolo assegnato · 22 dicembre 2026',
-          message: cup.closedAt
-            ? 'Una vittoria da ricordare. La coppa entra nella storia del Derby di Casa.'
-            : 'La Lazio è la vincitrice della Supercoppa. Entra nel Derby per festeggiare il titolo.'
-        };
-      }
-      // Il campione d'andata è una seconda celebrazione indipendente, assegnata solo a 19 giornate concluse.
-      const playedDays = Number(appState.baseStandings?.playedDays || 0);
-      if (playedDays >= 19) {
-        const valerio = Number(appState.baseStandings?.valerioPts || 0);
-        const clarissa = Number(appState.baseStandings?.clarissaPts || 0);
-        if (valerio !== clarissa) {
-          const champion = valerio > clarissa ? 'Valerio' : 'Clarissa';
-          return {
-            key: 'andata',
-            label: 'CAMPIONI · GIRONE D’ANDATA',
-            competition: 'Serie A · Campione del girone d’andata',
-            champion: champion.toUpperCase(),
-            subtitle: 'Campione del girone d’andata · ' + (valerio > clarissa ? valerio : clarissa) + ' punti',
-            date: 'Stagione 2026/27',
-            message: 'Il primo traguardo della stagione è stato conquistato. Il Derby di Casa celebra il suo campione.'
-          };
-        }
-      }
-      return null;
-    }
-
-    function showChampionWelcomeIfNeeded() {
-      const award = resolveChampionWelcome();
-      const overlay = document.getElementById('champion-welcome');
-      if (!overlay || !award) return;
-      const seenKey = 'derby-champion-welcome-seen:' + award.key + ':' + award.champion;
-      if (sessionStorage.getItem(seenKey) === '1') return;
-      const crest = document.getElementById('champion-welcome-crest');
-      if (crest) {
-        const isSupercoppa = award.key === 'supercoppa';
-        crest.src = isSupercoppa ? 'https://media.api-sports.io/football/teams/487.png' : './icon-192.png';
-        crest.alt = isSupercoppa ? 'Stemma della S.S. Lazio' : 'Logo Il Derby di Casa';
-      }
-      document.getElementById('champion-welcome-label').textContent = award.label;
-      document.getElementById('champion-welcome-competition').textContent = award.competition;
-      document.getElementById('champion-welcome-title').textContent = award.champion;
-      document.getElementById('champion-welcome-subtitle').textContent = award.subtitle;
-      document.getElementById('champion-welcome-date').textContent = award.date;
-      document.getElementById('champion-welcome-message').textContent = award.message;
-      overlay.dataset.award = award.key;
-      overlay.classList.remove('hidden');
-      document.getElementById('champion-welcome-enter').focus({ preventScroll: true });
-    }
-
-    document.getElementById('champion-welcome-enter').addEventListener('click', () => {
-      const overlay = document.getElementById('champion-welcome');
-      const award = overlay.dataset.award || 'champion';
-      const champion = document.getElementById('champion-welcome-title').textContent;
-      sessionStorage.setItem('derby-champion-welcome-seen:' + award + ':' + champion, '1');
-      overlay.classList.add('hidden');
-      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-      document.querySelector('#app-shell main')?.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-    });
-
-    async function bootApp() {
-      const loginScreen = document.getElementById('login-screen');
-      loginScreen.classList.remove('hidden');
-      if (!sessionToken) {
-        setLoginMessage('');
-        return;
-      }
-      setLoginMessage('Verifica della sessione in corso...', false);
-      const valid = await initSupabase(false);
-      if (valid) {
-        startAuthenticatedApp();
-      } else if (sessionToken) {
-        // Un errore di rete non equivale a una sessione valida: resta sulla schermata di accesso.
-        setLoginMessage('Non riesco a verificare la sessione. Controlla la connessione e accedi di nuovo.');
-      }
-    }
-
-    function scheduleSave() {
-      saveLocalState();
-      if (isApplyingRemote) return;
-      if (!sbConfig.autosave || !sessionToken) return;
-      clearTimeout(autosaveTimer);
-      autosaveTimer = setTimeout(() => {
-        autosaveTimer = null;
-        pushToCloud(true);
-      }, 800);
-    }
-
-    function saveStateNow() {
-      pushToCloud(false);
-    }
-
-    // Scoring rules: 5 pt exact score, 3 pt outcome + goal difference, 1 pt 1X2 sign, +2 pt per correct scorer tied to match outcome 1/X/2
-    function toInt(v) {
-      if (v === '' || v === null || v === undefined) return null;
-      const n = parseInt(v, 10);
-      return Number.isNaN(n) || n < 0 ? null : n;
-    }
-
-    function getOutcome(h, a) {
-      if (h > a) return '1';
-      if (h < a) return '2';
-      return 'X';
-    }
-
-    function parseScorers(str) {
-      if (!str || !str.trim()) return [];
-      return str.split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
-    }
-
-    function calcMatch(phStr, paStr, pScorersStr, rhStr, raStr, rScorersStr) {
-      return DerbyRules.legacyCalcMatch(phStr, paStr, pScorersStr, rhStr, raStr, rScorersStr);
-    }
-
-    function updateStandingsAndMd16Totals() {
-      let vMd16 = 0;
-      let cMd16 = 0;
-      let anyFinished = false;
-
-      appState.md16.forEach(m => {
-        const vr = calcMatch(m.vh, m.va, m.vScorers, m.rh, m.ra, m.rScorers);
-        const cr = calcMatch(m.ch, m.ca, m.cScorers, m.rh, m.ra, m.rScorers);
-        if (vr.ready || cr.ready) anyFinished = true;
-        vMd16 += vr.total;
-        cMd16 += cr.total;
-
-        const vEl = document.getElementById(`m-${m.id}-vpts`);
-        const cEl = document.getElementById(`m-${m.id}-cpts`);
-        if (vEl) vEl.textContent = vr.ready ? `${vr.total} pt${vr.bonus ? ` (+${vr.bonus})` : ''}` : '—';
-        if (cEl) cEl.textContent = cr.ready ? `${cr.total} pt${cr.bonus ? ` (+${cr.bonus})` : ''}` : '—';
-      });
-
-      document.getElementById('live-v-total').textContent = `${vMd16} pt`;
-      document.getElementById('live-c-total').textContent = `${cMd16} pt`;
-
-      const vTotal = appState.baseStandings.valerioPts + (anyFinished ? vMd16 : 0);
-      const cTotal = appState.baseStandings.clarissaPts + (anyFinished ? cMd16 : 0);
-      const sum = Math.max(1, vTotal + cTotal);
-      const vPct = ((vTotal / sum) * 100).toFixed(1);
-      const cPct = ((cTotal / sum) * 100).toFixed(1);
-
-      document.getElementById('home-v-points').textContent = vTotal;
-      document.getElementById('home-c-points').textContent = cTotal;
-      document.getElementById('home-v-pct').textContent = `Valerio ${vPct}% (${vTotal} pt)`;
-      document.getElementById('home-c-pct').textContent = `Clarissa ${cPct}% (${cTotal} pt)`;
-      document.getElementById('home-v-bar').style.width = `${vPct}%`;
-      document.getElementById('home-c-bar').style.width = `${cPct}%`;
-
-      const gapEl = document.getElementById('home-gap-text');
-      if (cTotal > vTotal) {
-        gapEl.innerHTML = `In testa: <strong class="text-clarissa-700">Clarissa +${cTotal - vTotal} pt</strong> • Vittorie di turno: ${winsLead()}.`;
-      } else if (vTotal > cTotal) {
-        gapEl.innerHTML = `In testa: <strong class="text-valerio-700">Valerio +${vTotal - cTotal} pt</strong> • Vittorie di turno: ${winsLead()}.`;
-      } else {
-        gapEl.innerHTML = `<strong>Parità assoluta (${vTotal}–${cTotal})!</strong> • Vittorie di turno: ${winsLead()}.`;
-      }
-      renderBadgeBoard();
-    }
-
-    function renderMd16() {
-      document.getElementById('md16-prize').value = appState.md16Prize || '';
-      const container = document.getElementById('matches-list');
-      if (!appState.md16.length) {
-        renderNewMatchdayForm(container);
-        updateStandingsAndMd16Totals();
-        return;
-      }
-      container.innerHTML = appState.md16.map(m => `
-        <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80 space-y-2.5">
-          <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-2">
-            <div class="min-w-0">
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <input data-id="${m.id}" data-field="time" type="text" value="${m.time}" aria-label="Orario partita"
-                  class="text-[10px] font-bold text-slate-400 uppercase bg-transparent w-[7.5rem] focus:outline-none focus:text-slate-700 border-b border-dashed border-transparent focus:border-slate-300" />
-                <span id="m-${m.id}-badge" class="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-500"></span>
-              </div>
-              <div class="text-sm font-extrabold text-slate-900 truncate">${m.id}. ${m.home} – ${m.away}</div>
-            </div>
-            <div class="flex items-center gap-1 shrink-0 bg-slate-900 rounded-xl px-2 py-1">
-              <input data-id="${m.id}" data-field="rh" type="number" min="0" inputmode="numeric" value="${m.rh}" placeholder="-"
-                class="w-7 text-center text-xs font-extrabold bg-transparent text-white placeholder:text-slate-400 focus:outline-none" />
-              <span class="text-slate-400 text-xs font-bold">:</span>
-              <input data-id="${m.id}" data-field="ra" type="number" min="0" inputmode="numeric" value="${m.ra}" placeholder="-"
-                class="w-7 text-center text-xs font-extrabold bg-transparent text-white placeholder:text-slate-400 focus:outline-none" />
-            </div>
-          </div>
-
-          <div class="grid grid-cols-2 gap-2">
-            <div class="rounded-xl bg-valerio-50/80 border border-valerio-100 p-2 space-y-1.5">
-              <div class="flex items-center justify-between">
-                <span class="text-[10px] font-bold uppercase text-valerio-700">Valerio</span>
-                <span id="m-${m.id}-vpts" class="text-[11px] font-extrabold text-valerio-700">—</span>
-              </div>
-              <div class="flex items-center justify-center gap-1 bg-white border border-valerio-100 rounded-lg py-1">
-                <input data-id="${m.id}" data-field="vh" type="number" min="0" inputmode="numeric" value="${m.vh}" placeholder="-"
-                  class="w-8 text-center text-xs font-bold text-slate-900 focus:outline-none" />
-                <span class="text-slate-400 text-xs font-bold">-</span>
-                <input data-id="${m.id}" data-field="va" type="number" min="0" inputmode="numeric" value="${m.va}" placeholder="-"
-                  class="w-8 text-center text-xs font-bold text-slate-900 focus:outline-none" />
-              </div>
-              <input data-id="${m.id}" data-field="vScorers" type="text" value="${m.vScorers}" placeholder="Marcatori..."
-                class="w-full text-[11px] bg-white border border-valerio-100 rounded-lg py-1 px-2 focus:outline-none focus:ring-2 focus:ring-valerio-500" />
-            </div>
-
-            <div class="rounded-xl bg-clarissa-50/80 border border-clarissa-100 p-2 space-y-1.5">
-              <div class="flex items-center justify-between">
-                <span class="text-[10px] font-bold uppercase text-clarissa-700">Clarissa</span>
-                <span id="m-${m.id}-cpts" class="text-[11px] font-extrabold text-clarissa-700">—</span>
-              </div>
-              <div class="flex items-center justify-center gap-1 bg-white border border-clarissa-100 rounded-lg py-1">
-                <input data-id="${m.id}" data-field="ch" type="number" min="0" inputmode="numeric" value="${m.ch}" placeholder="-"
-                  class="w-8 text-center text-xs font-bold text-slate-900 focus:outline-none" />
-                <span class="text-slate-400 text-xs font-bold">-</span>
-                <input data-id="${m.id}" data-field="ca" type="number" min="0" inputmode="numeric" value="${m.ca}" placeholder="-"
-                  class="w-8 text-center text-xs font-bold text-slate-900 focus:outline-none" />
-              </div>
-              <input data-id="${m.id}" data-field="cScorers" type="text" value="${m.cScorers}" placeholder="Marcatori..."
-                class="w-full text-[11px] bg-white border border-clarissa-100 rounded-lg py-1 px-2 focus:outline-none focus:ring-2 focus:ring-clarissa-500" />
-            </div>
-          </div>
-
-          <div class="flex items-center gap-2">
-            <span class="text-[10px] font-bold text-slate-500 whitespace-nowrap">Marcatori reali:</span>
-            <input data-id="${m.id}" data-field="rScorers" type="text" value="${m.rScorers}" placeholder="Separati da virgola..."
-              class="flex-1 text-[11px] bg-slate-50 border border-slate-200 rounded-lg py-1 px-2 focus:outline-none focus:ring-2 focus:ring-slate-400" />
-          </div>
-        </div>
-      `).join('');
-
-      container.querySelectorAll('input').forEach(inp => {
-        inp.addEventListener('input', e => {
-          const id = parseInt(e.target.dataset.id, 10);
-          const field = e.target.dataset.field;
-          const m = appState.md16.find(x => x.id === id);
-          if (m) {
-            m[field] = e.target.value;
-            updateStandingsAndMd16Totals();
-            applyLocks();
-            if (field === 'rh' || field === 'ra' || field === 'rScorers') {
-              closeSnoozed = false;
-              checkAutoClose();
-            }
-            scheduleSave();
-          }
-        });
-      });
-
-      applyLocks();
-      updateStandingsAndMd16Totals();
-    }
-
-    function renderAlbo() {
-      const container = document.getElementById('albo-list');
-      container.replaceChildren();
-      const activeDayRow = document.getElementById('historic-albo-active-day');
-      if (activeDayRow) {
-        const hasActiveDay = Number(appState.md) >= 16 && Array.isArray(appState.md16) && appState.md16.length > 0;
-        activeDayRow.classList.toggle('hidden', !hasActiveDay);
-        activeDayRow.classList.toggle('flex', hasActiveDay);
-        if (hasActiveDay) {
-          const activeInfo = activeDayRow.querySelector('.min-w-0');
-          const activeTitle = activeInfo?.children[0];
-          const activeDescription = activeInfo?.children[1];
-          if (activeTitle) activeTitle.textContent = 'G' + appState.md + ' · Giornata attiva';
-          if (activeDescription) activeDescription.textContent = 'Consultazione in sola lettura · dati aggiornati dalla giornata attiva';
-        }
-      }
-
-      // Le giornate chiuse dalla 16ª in poi arrivano dallo stato condiviso e restano consultabili
-      // anche quando il turno corrente è già avanzato. Non vengono ricalcolate né riscritte.
-      const liveDays = document.getElementById('historic-albo-live-days');
-      if (liveDays) {
-        liveDays.replaceChildren();
-        appState.albo.forEach((item, index) => {
-          const dayNumber = Number((String(item.day || '').match(/\d+/) || [])[0]);
-          if (!Number.isFinite(dayNumber) || dayNumber < 16) return;
-          const row = document.createElement('div');
-          row.className = 'py-3 flex items-center justify-between gap-3';
-          const info = document.createElement('div');
-          info.className = 'min-w-0';
-          const title = document.createElement('div');
-          title.className = 'text-xs font-extrabold text-slate-900';
-          title.textContent = item.day + ' · ' + (item.prize || '—');
-          const score = document.createElement('div');
-          score.className = 'mt-1 text-[11px] text-slate-500';
-          score.textContent = 'Valerio ' + (item.valerioPoints ?? '—') + ' pt · Clarissa ' + (item.clarissaPoints ?? '—') + ' pt';
-          info.append(title, score);
-          const actions = document.createElement('div');
-          actions.className = 'flex items-center gap-2 shrink-0';
-          const winner = document.createElement('span');
-          winner.className = 'text-[10px] font-bold px-2.5 py-1 rounded-full border ' +
-            (item.winner === 'Valerio' ? 'bg-valerio-50 text-valerio-700 border-valerio-100' :
-              item.winner === 'Clarissa' ? 'bg-clarissa-50 text-clarissa-700 border-clarissa-100' :
-                'bg-slate-100 text-slate-700 border-slate-200');
-          winner.textContent = item.winner || '—';
-          const open = document.createElement('button');
-          open.type = 'button';
-          open.className = 'rounded-lg border border-sky-200 bg-white px-3 py-2 text-[11px] font-semibold text-sky-800';
-          open.textContent = 'Dettagli';
-          open.disabled = !Array.isArray(item.matches) || item.matches.length === 0;
-          open.classList.toggle('opacity-40', open.disabled);
-          open.setAttribute('aria-label', 'Apri i dettagli della ' + item.day);
-          open.addEventListener('click', () => showArchivedDay(index));
-          actions.append(winner, open);
-          row.append(info, actions);
-          liveDays.append(row);
-        });
-      }
-
-      // La giornata attiva è consultabile dall'Albo senza archiviarla o modificarla.
-      if (Number(appState.md) >= 16 && Array.isArray(appState.md16) && appState.md16.length) {
-        const active = document.createElement('div');
-        active.className = 'py-3 flex items-center justify-between gap-2';
-        const info = document.createElement('div');
-        info.className = 'min-w-0';
-        const title = document.createElement('div');
-        title.className = 'text-xs font-extrabold text-slate-900';
-        title.textContent = 'G' + appState.md + ' — Giornata attiva';
-        const score = document.createElement('div');
-        score.className = 'text-[11px] text-slate-500';
-        const totals = appState.md16.reduce((sum, match) => {
-          sum.v += calcMatch(match.vh, match.va, match.vScorers, match.rh, match.ra, match.rScorers).total;
-          sum.c += calcMatch(match.ch, match.ca, match.cScorers, match.rh, match.ra, match.rScorers).total;
-          return sum;
-        }, { v: 0, c: 0 });
-        score.textContent = 'Parziale · Valerio ' + totals.v + ' pt · Clarissa ' + totals.c + ' pt';
-        info.append(title, score);
-        const actions = document.createElement('div');
-        actions.className = 'flex items-center gap-2 shrink-0';
-        const status = document.createElement('span');
-        status.className = 'text-[10px] font-bold px-2.5 py-1 rounded-full border bg-sky-50 text-sky-800 border-sky-100';
-        status.textContent = 'Attiva';
-        const open = document.createElement('button');
-        open.type = 'button';
-        open.className = 'rounded-lg border border-sky-200 bg-white px-2.5 py-2 text-[11px] font-semibold text-sky-800';
-        open.textContent = 'Schedina';
-        open.setAttribute('aria-label', 'Consulta schedina G16, sola lettura');
-        open.addEventListener('click', showActiveDayReadOnly);
-        actions.append(status, open);
-        active.append(info, actions);
-        container.append(active);
-      }
-
-      appState.albo.slice().reverse().forEach((item, reverseIndex) => {
-        const index = appState.albo.length - 1 - reverseIndex;
-        const pill = item.winner === 'Valerio'
-          ? 'bg-valerio-50 text-valerio-700 border-valerio-100'
-          : item.winner === 'Clarissa'
-            ? 'bg-clarissa-50 text-clarissa-700 border-clarissa-100'
-            : 'bg-slate-100 text-slate-700 border-slate-200';
-        const row = document.createElement('div');
-        row.className = 'py-3 flex items-center justify-between gap-2';
-        const info = document.createElement('div');
-        info.className = 'min-w-0';
-        const title = document.createElement('div');
-        title.className = 'text-xs font-extrabold text-slate-900';
-        title.textContent = item.day + ' — ' + (item.prize || '—');
-        const score = document.createElement('div');
-        score.className = 'text-[11px] text-slate-500';
-        score.textContent = 'Valerio ' + (item.valerioPoints ?? '—') + ' pt · Clarissa ' + (item.clarissaPoints ?? '—') + ' pt';
-        info.append(title, score);
-        const actions = document.createElement('div');
-        actions.className = 'flex items-center gap-2 shrink-0';
-        const winner = document.createElement('span');
-        winner.className = 'text-[10px] font-bold px-2.5 py-1 rounded-full border ' + pill;
-        winner.textContent = item.winner;
-        const open = document.createElement('button');
-        open.type = 'button';
-        open.className = 'rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-[11px] font-semibold text-slate-700';
-        open.textContent = 'Schedina';
-        open.disabled = !Array.isArray(item.matches) || item.matches.length === 0;
-        open.classList.toggle('opacity-40', open.disabled);
-        open.setAttribute('aria-label', 'Consulta schedina ' + item.day);
-        open.addEventListener('click', () => showArchivedDay(index));
-        actions.append(winner, open);
-        row.append(info, actions);
-        container.append(row);
-      });
-      const detail = document.getElementById('albo-detail');
-      if (detail) detail.classList.add('hidden');
-    }
-
-    function showActiveDayReadOnly() {
-      if (Number(appState.md) < 16 || !Array.isArray(appState.md16) || !appState.md16.length) return;
-      const panel = document.getElementById('albo-detail');
-      const table = document.getElementById('albo-detail-table');
-      let vTotal = 0;
-      let cTotal = 0;
-      document.getElementById('albo-detail-title').textContent = 'G' + appState.md + ' · Giornata attiva';
-      document.getElementById('albo-detail-sub').textContent = 'Consultazione in sola lettura · Posta: ' + (appState.md16Prize || '—');
-      table.replaceChildren();
-      appState.md16.forEach((match, i) => {
-        const vr = calcMatch(match.vh, match.va, match.vScorers, match.rh, match.ra, match.rScorers);
-        const cr = calcMatch(match.ch, match.ca, match.cScorers, match.rh, match.ra, match.rScorers);
-        vTotal += vr.total;
-        cTotal += cr.total;
-        const card = document.createElement('article');
-        card.className = 'rounded-xl border border-slate-200 bg-white p-3 space-y-2';
-        const heading = document.createElement('div');
-        heading.className = 'flex items-center justify-between gap-2 text-xs font-bold text-slate-800';
-        const teams = document.createElement('span');
-        teams.textContent = (i + 1) + '. ' + match.home + ' – ' + match.away;
-        const real = document.createElement('span');
-        real.className = 'rounded-md bg-slate-900 px-2 py-1 text-white';
-        real.textContent = toInt(match.rh) !== null && toInt(match.ra) !== null ? match.rh + ' – ' + match.ra : 'Da giocare';
-        heading.append(teams, real);
-        const details = document.createElement('div');
-        details.className = 'grid grid-cols-2 gap-2 text-[11px]';
-        [['Valerio','v',vr],['Clarissa','c',cr]].forEach(([name,key,result]) => {
-          const cell = document.createElement('div');
-          cell.className = 'rounded-lg p-2 ' + (key === 'v' ? 'bg-valerio-50 text-valerio-700' : 'bg-clarissa-50 text-clarissa-700');
-          const prediction = document.createElement('div');
-          prediction.className = 'font-semibold';
-          prediction.textContent = name + ': ' + (match[key+'h'] ?? '—') + ' – ' + (match[key+'a'] ?? '—');
-          const points = document.createElement('div');
-          points.className = 'font-bold mt-1';
-          points.textContent = result.ready ? result.total + ' pt' + (result.bonus ? ' (+' + result.bonus + ' bonus)' : '') : 'Punti in attesa';
-          cell.append(prediction, points);
-          const scorers = match[key+'Scorers'];
-          if (scorers) {
-            const names = document.createElement('div');
-            names.className = 'mt-1 text-slate-500';
-            names.textContent = 'Marcatori pronosticati: ' + scorers;
-            cell.append(names);
-          }
-          details.append(cell);
-        });
-        card.append(heading, details);
-        if (match.rScorers || match.rOwnGoals) {
-          const scorers = document.createElement('p');
-          scorers.className = 'text-[10px] text-slate-500';
-          scorers.textContent = 'Marcatori reali: ' + (match.rScorers || '—') + (match.rOwnGoals ? ' · Autogol: ' + match.rOwnGoals : '');
-          card.append(scorers);
-        }
-        table.append(card);
-      });
-      const totals = document.createElement('div');
-      totals.className = 'rounded-xl border border-slate-200 bg-slate-100 p-3 text-xs font-bold text-slate-800';
-      totals.textContent = 'Totale parziale · Valerio ' + vTotal + ' pt · Clarissa ' + cTotal + ' pt';
-      table.append(totals);
-      panel.classList.remove('hidden');
-      panel.scrollIntoView({behavior:'auto', block:'start'});
-    }
-
-    function showArchivedDay(index) {
-      const item = appState.albo[index];
-      if (!item || !Array.isArray(item.matches)) return;
-      const panel = document.getElementById('albo-detail');
-      const table = document.getElementById('albo-detail-table');
-      document.getElementById('albo-detail-title').textContent = item.day + ' · ' + item.winner;
-      document.getElementById('albo-detail-sub').textContent =
-        'Valerio ' + item.valerioPoints + ' pt · Clarissa ' + item.clarissaPoints + ' pt · Posta: ' + (item.prize || '—');
-      table.replaceChildren();
-      item.matches.forEach((match, i) => {
-        const card = document.createElement('article');
-        card.className = 'rounded-xl border border-slate-200 bg-white p-3 space-y-2';
-        const heading = document.createElement('div');
-        heading.className = 'flex items-center justify-between gap-2 text-xs font-bold text-slate-800';
-        const teams = document.createElement('span');
-        teams.textContent = (i + 1) + '. ' + match.home + ' – ' + match.away;
-        const real = document.createElement('span');
-        real.className = 'rounded-md bg-slate-900 px-2 py-1 text-white';
-        real.textContent = match.rh !== '' && match.ra !== '' ? match.rh + ' – ' + match.ra : 'n.g.';
-        heading.append(teams, real);
-        const details = document.createElement('div');
-        details.className = 'grid grid-cols-2 gap-2 text-[11px]';
-        [['Valerio','v'],['Clarissa','c']].forEach(([name,key]) => {
-          const cell = document.createElement('div');
-          cell.className = 'rounded-lg p-2 ' + (key === 'v' ? 'bg-valerio-50 text-valerio-700' : 'bg-clarissa-50 text-clarissa-700');
-          const prediction = document.createElement('div');
-          prediction.className = 'font-semibold';
-          prediction.textContent = name + ': ' + (match[key+'h'] ?? '—') + ' – ' + (match[key+'a'] ?? '—');
-          const points = document.createElement('div');
-          points.className = 'font-bold mt-1';
-          points.textContent = (match[key+'Points'] ?? '—') + ' pt';
-          cell.append(prediction, points);
-          const scorers = match[key+'Scorers'];
-          if (scorers) {
-            const names = document.createElement('div');
-            names.className = 'mt-1 text-slate-500';
-            names.textContent = 'Marcatori: ' + scorers;
-            cell.append(names);
-          }
-          details.append(cell);
-        });
-        card.append(heading, details);
-        if (match.rScorers || match.rOwnGoals) {
-          const scorers = document.createElement('p');
-          scorers.className = 'text-[10px] text-slate-500';
-          scorers.textContent = 'Marcatori reali: ' + (match.rScorers || '—') + (match.rOwnGoals ? ' · Autogol: ' + match.rOwnGoals : '');
-          card.append(scorers);
-        }
-        table.append(card);
-      });
-      panel.classList.remove('hidden');
-      panel.scrollIntoView({behavior:'auto', block:'start'});
-    }
-    document.getElementById('albo-detail-close').addEventListener('click', () => {
-      document.getElementById('albo-detail').classList.add('hidden');
-    });
-    document.getElementById('historic-albo-active-day-open').addEventListener('click', showActiveDayReadOnly);
-
-    function norm(s) {
-      return (s || '').trim().toLowerCase();
-    }
-
-    function normalizeScarto90(value) {
-      const n = Number(value);
-      if (value === '' || value === null || value === undefined || !Number.isFinite(n)) return '';
-      return n > 0 ? '1' : n < 0 ? '-1' : '0';
-    }
-
-    function updateSupercoppaTotals() {
-      let vPts = 0;
-      let cPts = 0;
-      let done = 0;
-      SUPERCOPPA_ITEMS.forEach(item => {
-        const row = appState.supercoppa[item.key] || { v: '', c: '', r: '' };
-        const real = item.key === 'scarto90' ? normalizeScarto90(row.r) : norm(row.r);
-        const valerio = item.key === 'scarto90' ? normalizeScarto90(row.v) : norm(row.v);
-        const clarissa = item.key === 'scarto90' ? normalizeScarto90(row.c) : norm(row.c);
-        if (real) {
-          done++;
-          if (valerio === real) vPts += 2;
-          if (clarissa === real) cPts += 2;
-        }
-      });
-      document.getElementById('sc-v-total').textContent = vPts + ' pt';
-      document.getElementById('sc-c-total').textContent = cPts + ' pt';
-      const banner = document.getElementById('sc-winner-banner');
-      if (!done) banner.textContent = 'Inserisci i risultati reali per calcolare i punti.';
-      else if (done < 4) banner.textContent = 'Punteggio provvisorio · ' + done + ' risultati reali su 4.';
-      else if (vPts > cPts) banner.textContent = 'Valerio è in vantaggio · ' + vPts + ' – ' + cPts;
-      else if (cPts > vPts) banner.textContent = 'Clarissa è in vantaggio · ' + cPts + ' – ' + vPts;
-      else banner.textContent = 'Parità · ' + vPts + ' – ' + cPts + ' · Spareggio: esito finale, poi scarto al 90’.';
-      banner.className = 'text-center text-xs font-semibold rounded-xl py-3 px-3 ' +
-        (!done ? 'text-slate-600 bg-slate-50 border border-slate-200' :
-        done < 4 ? 'text-amber-800 bg-amber-50 border border-amber-200' :
-        vPts === cPts ? 'text-amber-800 bg-amber-50 border border-amber-200' :
-        'text-emerald-800 bg-emerald-50 border border-emerald-200');
-    }
-
-    function choicesLabelForPrediction(key, value) {
-      const labels = {
-        esito90: { '1': 'Inter', X: 'Pareggio', '2': 'Lazio' },
-        scarto90: { '1': 'Inter +1', '0': 'Parità', '-1': 'Lazio +1' },
-        extra: { Sì: 'Sì', No: 'No' },
-        winner: { Inter: 'Inter', Lazio: 'Lazio' }
-      };
-      return labels[key]?.[String(value)] ?? String(value || 'Nessuna scelta');
-    }
-
-    // Conferma accessibile per la modifica di un pronostico Supercoppa già inserito.
-    let pendingPredictionEdit = null;
-    let predictionConfirmReturnFocus = null;
-
-    function closePredictionConfirm() {
-      const dialog = document.getElementById('prediction-confirm');
-      if (!dialog || dialog.classList.contains('hidden')) return;
-      dialog.classList.add('hidden');
-      dialog.classList.remove('flex');
-      pendingPredictionEdit = null;
-      const target = predictionConfirmReturnFocus;
-      predictionConfirmReturnFocus = null;
-      if (target && target.isConnected) target.focus();
-    }
-
-    function openPredictionConfirm({ key, who, current, next, nextLabel, trigger }) {
-      const dialog = document.getElementById('prediction-confirm');
-      if (!dialog) return false;
-      pendingPredictionEdit = { key, who, value: next };
-      predictionConfirmReturnFocus = trigger;
-      document.getElementById('prediction-confirm-owner').textContent =
-        who === 'v' ? 'Pronostico di Valerio' : 'Pronostico di Clarissa';
-      document.getElementById('prediction-confirm-current').textContent = current;
-      document.getElementById('prediction-confirm-next').textContent = nextLabel;
-      dialog.classList.remove('hidden');
-      dialog.classList.add('flex');
-      document.getElementById('prediction-confirm-cancel').focus();
-      return true;
-    }
-
-    function confirmPredictionEdit() {
-      if (!pendingPredictionEdit) return;
-      const { key, who, value } = pendingPredictionEdit;
-      if (!appState.supercoppa[key]) appState.supercoppa[key] = { v: '', c: '', r: '' };
-      appState.supercoppa[key][who] = value;
-      closePredictionConfirm();
-      renderSupercoppa();
-      const selector = `[data-sc="${key}"][data-who="${who}"][data-value="${value}"]`;
-      document.querySelector(selector)?.focus();
-      scheduleSave();
-    }
-
-    let closeCompetitionArmed = false;
-    async function closeSupercoppa() {
-      const button = document.getElementById('sc-close-btn');
-      if (appState.supercoppa?.closedAt) return;
-      if (!closeCompetitionArmed) {
-        closeCompetitionArmed = true;
-        button.textContent = 'Conferma chiusura definitiva';
-        button.classList.add('bg-amber-200');
-        setTimeout(() => {
-          if (!appState.supercoppa?.closedAt && closeCompetitionArmed) {
-            closeCompetitionArmed = false;
-            button.textContent = 'Chiudi competizione';
-            button.classList.remove('bg-amber-200');
-          }
-        }, 5000);
-        return;
-      }
-      button.disabled = true;
-      button.textContent = 'Chiusura in corso…';
-      try {
-        const closure = await callDerbyAuth('close_competition', { competition: 'supercoppa' });
-        if (!closure?.success || !closure.closedAt) throw new Error('Il server non ha confermato la chiusura. Ricarica dal Cloud e riprova.');
-        // Il backend è la fonte autorevole: chiusura locale solo dopo la conferma HTTP.
-        const loaded = await pullFromCloud(false);
-        if (!loaded || !appState.supercoppa?.closedAt) {
-          throw new Error('Chiusura ricevuta, ma non riesco a verificarla rileggendo il Cloud. Ricarica la pagina prima di riprovare.');
-        }
-        closeCompetitionArmed = false;
-        renderSupercoppa();
-        showToast(closure.alreadyClosed ? 'Supercoppa già chiusa: stato Cloud verificato.' : 'Supercoppa chiusa: pronostici bloccati.', 'ok');
-      } catch (error) {
-        closeCompetitionArmed = false;
-        const expected = 'Prima della chiusura verifica e salva tutti e quattro i risultati reali: Inter 1–2 Lazio.';
-        if (error.status === 409) {
-          const loaded = await pullFromCloud(false);
-          const current = appState.supercoppa || {};
-          const values = ['esito90','scarto90','extra','winner'].map(key => {
-            const row = current[key] || {};
-            return key + ': ' + (row.r ?? 'mancante');
-          }).join(' · ');
-          showToast((error.message === expected ? 'Risultati reali incompleti o non coerenti. ' : error.message + ' ') + values, 'err');
-        } else {
-          showToast(error.message || 'Chiusura non riuscita. Riprova.', 'err');
-        }
-      } finally {
-        button.disabled = false;
-        if (!appState.supercoppa?.closedAt) {
-          button.textContent = 'Chiudi competizione';
-          button.classList.remove('bg-amber-200');
-        }
-      }
-    }
-
-    function renderSupercoppa() {
-      const closed = Boolean(appState.supercoppa?.closedAt);
-      document.getElementById('sc-prize').value = appState.supercoppaPrize || '';
-      document.getElementById('sc-prize').disabled = closed;
-      document.getElementById('sc-closed-banner').classList.toggle('hidden', !closed);
-      const closeButton = document.getElementById('sc-close-btn');
-      closeButton.classList.toggle('hidden', closed);
-      closeButton.disabled = closed;
-      const container = document.getElementById('sc-form');
-      const labels = {
-        esito90: 'Esito dopo i 90 minuti',
-        scarto90: 'Differenza reti nei 90 minuti',
-        extra: 'Supplementari o rigori?',
-        winner: 'Chi alzerà il trofeo?'
-      };
-      const help = {
-        esito90: 'Chi sarà in vantaggio al termine dei tempi regolamentari?',
-        scarto90: 'Chi avrà segnato più gol nei 90 minuti? Scegli Inter, parità o Lazio.',
-        extra: 'La finale andrà oltre i 90 minuti?',
-        winner: 'Scegli la squadra che vincerà la finale.'
-      };
-      const options = {
-        esito90: [{v:'1',label:'Inter'},{v:'X',label:'Pareggio'},{v:'2',label:'Lazio'}],
-        scarto90: [{v:'1',label:'Inter +1'},{v:'0',label:'Parità'},{v:'-1',label:'Lazio +1'}],
-        extra: [{v:'Sì',label:'Sì'},{v:'No',label:'No'}],
-        winner: [{v:'Inter',label:'Inter'},{v:'Lazio',label:'Lazio'}]
-      };
-      container.innerHTML = SUPERCOPPA_ITEMS.map((item,index) => {
-        const row = appState.supercoppa[item.key] || {v:'',c:'',r:''};
-        const choices = options[item.key];
-        const rows = [['v','Valerio','sc-valerio'],['c','Clarissa','sc-clarissa'],['r','Risultato reale','sc-real']];
-        return '<article class="sc-question bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm">' +
-          '<div class="flex items-start justify-between gap-3 mb-2"><div><span class="sc-question-number">0'+(index+1)+'</span><h3 class="inline text-sm font-semibold text-slate-900 ml-2">'+labels[item.key]+'</h3><p class="text-[11px] text-slate-500 mt-1">'+help[item.key]+'</p></div><span class="sc-points">2 pt</span></div>' +
-          rows.map(([who,name,cls]) => '<div class="sc-row '+cls+'"><span class="sc-row-name">'+name+'</span><div class="sc-options '+(item.key==='scarto90'?'sc-options-numeric':'')+'">' +
-            choices.map(choice => {
-              const selected = item.key === 'scarto90'
-                ? normalizeScarto90(row[who]) === normalizeScarto90(choice.v)
-                : norm(row[who]) === norm(choice.v);
-              const aria = name + ': ' + (item.key==='esito90' ? choice.label : choice.label);
-              return '<button type="button" class="sc-choice'+(selected?' is-selected':'')+'" data-sc="'+item.key+'" data-who="'+who+'" data-value="'+choice.v+'" aria-pressed="'+selected+'" aria-label="'+aria+'">'+choice.label+'</button>';
-            }).join('') + '</div></div>').join('') +
-          '</article>';
-      }).join('');
-      container.querySelectorAll('[data-sc]').forEach(button => {
-        button.disabled = closed;
-        button.classList.toggle('opacity-50', closed);
-        button.addEventListener('click', () => {
-          if (appState.supercoppa?.closedAt) return;
-          const key = button.dataset.sc;
-          const who = button.dataset.who;
-          if (!appState.supercoppa[key]) appState.supercoppa[key] = {v:'',c:'',r:''};
-          const current = appState.supercoppa[key][who] ?? '';
-          const next = button.dataset.value;
-          if (current === next) return;
-          const currentLabel = choicesLabelForPrediction(key, current);
-          const nextLabel = choicesLabelForPrediction(key, next);
-          if (current !== '' && (who === 'v' || who === 'c')) {
-            openPredictionConfirm({
-              key, who, current: currentLabel, next, nextLabel, trigger: button
-            });
-            return;
-          }
-          appState.supercoppa[key][who] = next;
-          renderSupercoppa();
-          scheduleSave();
-        });
-      });
-      updateSupercoppaTotals();
-    }
-
-    document.getElementById('sc-close-btn').addEventListener('click', closeSupercoppa);
-
-    // ===== Blocco al fischio d'inizio, chiusura giornata, giornata successiva =====
-    const SEASON_START_YEAR = 2026; // stagione 2026/27: da luglio = 2026, fino a giugno = 2027
-    const AUTO_CLOSE_MS = 90000;
-    let closeDeadline = null;
-    let closeTick = null;
-    let closeSnoozed = false;
-    let closeArmTimer = null;
-
-    const $ = id => document.getElementById(id);
-
-    function parseKickoff(str) {
-      const r = /(\d{1,2})\/(\d{1,2})\s+(\d{1,2})[:.](\d{2})/.exec(str || '');
-      if (!r) return null;
-      const day = +r[1], mon = +r[2], hh = +r[3], mm = +r[4];
-      if (mon < 1 || mon > 12 || day < 1 || day > 31 || hh > 23 || mm > 59) return null;
-      const year = mon >= 7 ? SEASON_START_YEAR : SEASON_START_YEAR + 1;
-      return new Date(year, mon - 1, day, hh, mm).getTime();
-    }
-
-    function formatKickoffLabel(str) {
-      const match = /(\d{1,2})\/(\d{1,2})\s+(\d{1,2})[:.](\d{2})/.exec(str || '');
-      if (!match) return str || 'Orario da definire';
-      const day = String(match[1]).padStart(2, '0');
-      const month = String(match[2]).padStart(2, '0');
-      const hour = String(match[3]).padStart(2, '0');
-      const minute = match[4];
-      const weekday = (str.match(/^\s*([A-Za-zÀ-ÿ]+)/) || [,''])[1];
-      return `${weekday ? weekday + ' ' : ''}${day}/${month} • ${hour}:${minute}`;
-    }
-
-    function applyLocks() {
-      const now = Date.now();
-      appState.md16.forEach(m => {
-        const ko = parseKickoff(m.time);
-        const locked = ko !== null && now >= ko;
-        ['time', 'vh', 'va', 'vScorers', 'ch', 'ca', 'cScorers'].forEach(f => {
-          const el = document.querySelector(`#matches-list [data-id="${m.id}"][data-field="${f}"]`);
-          if (el) {
-            el.disabled = locked;
-            el.classList.toggle('opacity-50', locked);
-          }
-        });
-        const badge = $(`m-${m.id}-badge`);
-        if (badge) {
-          const hasRes = toInt(m.rh) !== null && toInt(m.ra) !== null;
-          let txt = '';
-          let cls = 'bg-slate-100 text-slate-500';
-          if (hasRes) {
-            txt = 'Terminata';
-            cls = 'bg-emerald-100 text-emerald-700';
-          } else if (locked) {
-            txt = 'In corso';
-            cls = 'bg-rose-100 text-rose-700';
-          } else if (ko !== null) {
-            txt = `In programma • ${formatKickoffLabel(m.time)}`;
-            cls = 'bg-amber-100 text-amber-800';
-          } else {
-            txt = 'Orario da definire';
-          }
-          badge.textContent = txt;
-          badge.className = `text-[9px] font-bold px-1.5 py-0.5 rounded-full ${cls}`;
-          badge.classList.toggle('hidden', !txt);
-        }
-      });
-    }
-
-    function winsLead() {
-      const b = appState.baseStandings;
-      const v = b.valerioWins, c = b.clarissaWins;
-      if (v > c) return `<strong class="text-valerio-700">Valerio ${v}V–${c}V</strong>`;
-      if (c > v) return `<strong class="text-clarissa-700">Clarissa ${c}V–${v}V</strong>`;
-      return `<strong>${v}V–${c}V</strong>`;
-    }
-
-    function computeMd() {
-      let v = 0, c = 0, any = false, all = appState.md16.length > 0;
-      appState.md16.forEach(m => {
-        const vr = calcMatch(m.vh, m.va, m.vScorers, m.rh, m.ra, m.rScorers);
-        const cr = calcMatch(m.ch, m.ca, m.cScorers, m.rh, m.ra, m.rScorers);
-        if (vr.ready || cr.ready) any = true;
-        v += vr.total;
-        c += cr.total;
-        if (toInt(m.rh) === null || toInt(m.ra) === null) all = false;
-      });
-      return { v, c, any, all };
-    }
-
-    function renderDynamic() {
-      const md = appState.md;
-      const b = appState.baseStandings;
-      $('md-title').textContent = `${md}ª Giornata — Live`;
-      $('md16-prize').placeholder = `Decidete insieme la posta della ${md}ª...`;
-      $('home-played-badge').textContent = `${b.playedDays} giornate giocate`;
-      $('home-v-wins').textContent = `${b.valerioWins} ${b.valerioWins === 1 ? 'Vittoria' : 'Vittorie'}`;
-      $('home-c-wins').textContent = `${b.clarissaWins} ${b.clarissaWins === 1 ? 'Vittoria' : 'Vittorie'}`;
-      $('albo-sub').textContent = `Storico delle ${appState.albo.length} giornate concluse`;
-      $('albo-v-wins').textContent = `V: ${b.valerioWins}V`;
-      $('albo-c-wins').textContent = `C: ${b.clarissaWins}V`;
-      $('home-next-title').textContent = `${md}ª Giornata di Serie A`;
-      $('home-next-btn').textContent = `Apri Schedina ${md}ª`;
-
-      // Prossimo turno
-      const sorted = appState.md16.slice().sort((x, y) => (parseKickoff(x.time) || 0) - (parseKickoff(y.time) || 0));
-      const hhmm = t => ((/(\d{1,2}[:.]\d{2})/.exec(t || '')) || [, ''])[1].replace('.', ':');
-      if (sorted.length) {
-        $('home-next-time').textContent = formatKickoffLabel(sorted[0].time);
-        const desc = $('home-next-desc');
-        desc.replaceChildren();
-        desc.append('Si parte con ');
-        sorted.slice(0, 2).forEach((m, index) => {
-          const strong = document.createElement('strong');
-          strong.className = 'text-white';
-          strong.textContent = `${m.home} – ${m.away}`;
-          desc.append(strong, ` (${hhmm(m.time)})`);
-          if (index === 0 && sorted.length > 1) desc.append(' e ');
-        });
-        desc.append('.');
-      } else {
-        $('home-next-time').textContent = 'Da definire';
-        $('home-next-desc').textContent = 'Partite non ancora inserite: aggiungile dalla Schedina.';
-      }
-
-      // Riquadri riepilogo
-      const last = appState.albo[appState.albo.length - 1];
-      if (last) {
-        const n = (/\d+/.exec(last.day) || [''])[0];
-        $('tile-last-day').textContent = n ? `${n}ª Giornata` : last.day;
-        $('tile-last-score').textContent = last.score.replace('-', ' – ');
-        const col = last.winner === 'Valerio' ? 'text-valerio-700' : last.winner === 'Clarissa' ? 'text-clarissa-700' : 'text-slate-700';
-        $('tile-last-score').className = `text-sm font-extrabold ${col} mt-0.5`;
-        $('tile-last-sub').textContent = `${last.winner} • ${last.prize}`;
-      }
-      let rec = null;
-      appState.albo.forEach(it => {
-        const pts = parseInt(it.score, 10);
-        if (!Number.isNaN(pts) && (!rec || pts > rec.pts)) rec = { pts, it };
-      });
-      if (rec) {
-        const n = (/\d+/.exec(rec.it.day) || [''])[0];
-        $('tile-rec-score').textContent = `${rec.pts} pt`;
-        const col = rec.it.winner === 'Valerio' ? 'text-valerio-700' : rec.it.winner === 'Clarissa' ? 'text-clarissa-700' : 'text-slate-700';
-        $('tile-rec-score').className = `text-sm font-extrabold ${col} mt-0.5`;
-        $('tile-rec-sub').textContent = `${n ? n + 'ª' : rec.it.day} • ${rec.it.winner}`;
-      }
-
-      $('undo-close-btn').classList.toggle('hidden', !appState.undo);
-    }
-
-    function closeMatchday(auto) {
-      if (!appState.md16.length) return;
-      const t = computeMd();
-      appState.undo = JSON.parse(JSON.stringify({
-        md: appState.md,
-        baseStandings: appState.baseStandings,
-        md16: appState.md16,
-        md16Prize: appState.md16Prize,
-        albo: appState.albo
-      }));
-      const b = appState.baseStandings;
-      b.valerioPts += t.v;
-      b.clarissaPts += t.c;
-      b.playedDays += 1;
-      let winner = 'Pareggio';
-      if (t.v > t.c) { winner = 'Valerio'; b.valerioWins += 1; }
-      else if (t.c > t.v) { winner = 'Clarissa'; b.clarissaWins += 1; }
-      const score = t.c > t.v ? `${t.c}-${t.v}` : `${t.v}-${t.c}`;
-      const archivedMatches = appState.md16.map(match => {
-        const copy = JSON.parse(JSON.stringify(match));
-        copy.vPoints = calcMatch(match.vh, match.va, match.vScorers, match.rh, match.ra, match.rScorers).total;
-        copy.cPoints = calcMatch(match.ch, match.ca, match.cScorers, match.rh, match.ra, match.rScorers).total;
-        return copy;
-      });
-      appState.albo.push({
-        day: 'G' + appState.md, winner, score,
-        valerioPoints: t.v, clarissaPoints: t.c,
-        prize: (appState.md16Prize || '').trim() || '—',
-        matches: archivedMatches
-      });
-      const closed = appState.md;
-      appState.md += 1;
-      appState.md16 = [];
-      appState.md16Prize = '';
-      closeSnoozed = false;
-      stopCloseTimer();
-      renderAll();
-      scheduleSave();
-      const msg = winner === 'Pareggio'
-        ? `${closed}ª chiusa: pareggio ${score}`
-        : `${closed}ª chiusa: vince ${winner} (${score})`;
-      showToast(auto ? `Chiusura automatica • ${msg}` : msg, 'ok');
-    }
-
-    function undoClose() {
-      const u = appState.undo;
-      if (!u) return;
-      appState.md = u.md;
-      appState.baseStandings = u.baseStandings;
-      appState.md16 = u.md16;
-      appState.md16Prize = u.md16Prize;
-      appState.albo = u.albo;
-      appState.undo = null;
-      closeSnoozed = true; // non richiudere subito da sola
-      stopCloseTimer();
-      renderAll();
-      scheduleSave();
-      showToast('Chiusura annullata', 'info');
-    }
-
-    function stopCloseTimer() {
-      clearInterval(closeTick);
-      closeTick = null;
-      closeDeadline = null;
-      const bn = $('close-banner');
-      if (bn) bn.classList.add('hidden');
-    }
-
-    function updateCloseBanner() {
-      const secs = Math.max(0, Math.ceil((closeDeadline - Date.now()) / 1000));
-      $('close-banner-text').textContent =
-        `Tutte le partite hanno il risultato. Controlla i marcatori reali: la ${appState.md}ª si chiude da sola tra ${secs}s se non cambi nulla.`;
-    }
-
-    function checkAutoClose() {
-      const t = computeMd();
-      if (!t.all) {
-        closeSnoozed = false;
-        stopCloseTimer();
-        return;
-      }
-      if (closeSnoozed) {
-        stopCloseTimer();
-        return;
-      }
-      closeDeadline = Date.now() + AUTO_CLOSE_MS;
-      $('close-banner').classList.remove('hidden');
-      updateCloseBanner();
-      if (!closeTick) {
-        closeTick = setInterval(() => {
-          if (!computeMd().all) { stopCloseTimer(); return; }
-          if (Date.now() >= closeDeadline) closeMatchday(true);
-          else updateCloseBanner();
-        }, 1000);
-      }
-    }
-
-    function parseMatchesText(text) {
-      const re = /^\s*(.*?\d{1,2}\/\d{1,2}\s+\d{1,2}[:.]\d{2})\s*[|;,]?\s*(.+?)\s+[-–—]\s+(.+?)\s*$/;
-      const clean = x => x.replace(/[<>"&]/g, '').trim();
-      const ok = [];
-      let bad = 0;
-      text.split('\n').forEach(line => {
-        if (!line.trim()) return;
-        const r = re.exec(line);
-        if (!r || !clean(r[2]) || !clean(r[3])) { bad += 1; return; }
-        ok.push({
-          time: clean(r[1]).replace(/(\d)\.(\d{2})$/, '$1:$2'),
-          home: clean(r[2]),
-          away: clean(r[3])
-        });
-      });
-      return { ok, bad };
-    }
-
-    function renderNewMatchdayForm(container) {
-      container.innerHTML = `
-        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
-          <div>
-            <h3 class="text-sm font-extrabold text-slate-900">Inserisci le partite della ${appState.md}ª giornata</h3>
-            <p class="text-[11px] text-slate-500 mt-0.5">Una partita per riga, nel formato <strong>Giorno gg/mm hh:mm | Casa - Ospite</strong></p>
-          </div>
-          <textarea id="new-md-text" rows="7" placeholder="Ven 25/12 18:30 | Milan - Como&#10;Sab 26/12 15:00 | Roma - Juventus"
-            class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-clarissa-500"></textarea>
-          <button id="new-md-btn" type="button" class="w-full text-xs font-bold text-white bg-clarissa-600 hover:bg-clarissa-700 px-3 py-2.5 rounded-xl active:scale-95 transition cursor-pointer">Aggiungi partite</button>
-        </div>`;
-      $('new-md-btn').addEventListener('click', () => {
-        const { ok, bad } = parseMatchesText($('new-md-text').value);
-        if (!ok.length) {
-          showToast(bad ? 'Formato non riconosciuto, controlla le righe' : 'Scrivi almeno una partita', 'err');
-          return;
-        }
-        appState.md16 = ok.map((m, i) => Object.assign({ id: i + 1 }, m,
-          { vh: '', va: '', vScorers: '', ch: '', ca: '', cScorers: '', rh: '', ra: '', rScorers: '' }));
-        renderAll();
-        scheduleSave();
-        showToast(bad ? `${ok.length} partite aggiunte • ${bad} righe ignorate` : `${ok.length} partite aggiunte`, bad ? 'dark' : 'ok');
-      });
-    }
-
-    function renderSerieA() {
-      const list = $('seriea-fixtures');
-      list.replaceChildren();
-      $('seriea-title').textContent = appState.md + 'ª giornata';
-      const matches = Array.isArray(appState.md16) ? appState.md16 : [];
-      if (!matches.length) {
-        const empty = document.createElement('p');
-        empty.className = 'text-xs text-slate-500 bg-slate-50 rounded-xl p-3';
-        empty.textContent = 'Il calendario del turno non è ancora disponibile. Le partite compariranno qui quando verranno caricate.';
-        list.append(empty);
-        return;
-      }
-      matches.forEach(match => {
-        const row = document.createElement('div');
-        row.className = 'flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-3';
-        const teams = document.createElement('span');
-        teams.className = 'text-xs font-semibold text-slate-800';
-        teams.textContent = match.home + ' – ' + match.away;
-        const time = document.createElement('span');
-        time.className = 'text-[11px] text-slate-500 whitespace-nowrap';
-        time.textContent = match.time || 'Orario da definire';
-        row.append(teams, time);
-        list.append(row);
-      });
-    }
-
-    async function correctFrosinoneLazioAdmin() {
-      const button = document.getElementById('admin-frosinone-fix');
-      const originalToken = sessionToken;
-      clearTimeout(autosaveTimer);
-      autosaveTimer = null;
-      if (pushInFlight) {
-        showToast('È in corso un salvataggio. Attendi qualche secondo e riprova.', 'err');
-        return;
-      }
-      if (button) button.disabled = true;
-      try {
-        // Preflight Cloud: non usare dati locali potenzialmente non aggiornati per una rettifica amministrativa.
-        const loaded = await pullFromCloud(false);
-        if (!loaded) throw new Error('Non riesco a verificare lo stato sul Cloud. Nessuna rettifica eseguita.');
-        if (autosaveTimer || pushInFlight) throw new Error('È comparsa un’operazione di salvataggio durante il controllo. Nessuna rettifica eseguita; riprova tra qualche secondo.');
-        const match = appState.md16.find(m =>
-          String(m.id) === '1' &&
-          String(m.home).trim().toLowerCase() === 'frosinone' &&
-          String(m.away).trim().toLowerCase() === 'lazio'
-        );
-        if (Number(appState.md) !== 16 || !match) {
-          throw new Error('La 16ª giornata o Frosinone-Lazio non sono disponibili sul Cloud.');
-        }
-        if (String(match.ch) !== '0' || String(match.ca) !== '1') {
-          throw new Error('Rettifica interrotta: sul Cloud il pronostico di Clarissa non è più 0-1. Nessun dato modificato.');
-        }
-        const code = window.prompt('Inserisci il codice amministratore. Il codice non verrà salvato.');
-        if (code === null || !code.trim()) return;
-        if (!window.confirm('Confermi la sola rettifica del pronostico di Clarissa: Frosinone-Lazio da 0-1 a 1-1? Nessun altro campo verrà modificato.')) return;
-
-        clearInterval(pollTimer);
-        const login = await callDerbyAuth('admin_login', { code: code.trim() });
-        if (typeof login.token !== 'string' || !login.token) throw new Error('Autenticazione amministratore non valida.');
-        sessionToken = login.token;
-        await callDerbyAuth('admin_correct', {
-          match_id: match.id,
-          participant: 'c',
-          patch: { ch: '1', ca: '1' },
-          reason: 'Ripristino del pronostico originale confermato: 1-1; sostituisce la modifica di prova 0-1.'
-        });
-        sessionToken = originalToken;
-        const refreshed = await pullFromCloud(false);
-        if (!refreshed) throw new Error('Rettifica inviata, ma aggiornamento locale non verificato. Non ripetere l’operazione: ricarica da Cloud.');
-        const verified = appState.md16.find(m => String(m.id) === '1' &&
-          String(m.home).trim().toLowerCase() === 'frosinone' &&
-          String(m.away).trim().toLowerCase() === 'lazio');
-        if (!verified || String(verified.ch) !== '1' || String(verified.ca) !== '1') {
-          throw new Error('La rettifica è stata inviata, ma non riesco a verificarla nel caricamento successivo. Non ripetere: controlla il Cloud.');
-        }
-        showToast('Rettifica verificata: Clarissa ora ha 1-1. Nessun altro pronostico è stato modificato.', 'ok');
-      } catch (error) {
-        sessionToken = originalToken;
-        showToast(error.message || 'Rettifica non riuscita.', 'err');
-      } finally {
-        sessionToken = originalToken;
-        if (button) button.disabled = false;
-        if (appStarted) startBackgroundSync();
-      }
-    }
-
-    function renderBadgeBoard() {
-      const board = $('badge-board');
-      const dayLabel = $('badge-day');
-      if (!board || !dayLabel) return;
-      dayLabel.textContent = appState.md + 'ª';
-      const matches = Array.isArray(appState.md16) ? appState.md16 : [];
-      const scoreReady = m => toInt(m.rh) !== null && toInt(m.ra) !== null;
-      const points = { v: 0, c: 0 };
-      const bonuses = { v: 0, c: 0 };
-      let exact = { v: false, c: false };
-      let allFinished = matches.length > 0;
-      matches.forEach(m => {
-        const vr = calcMatch(m.vh, m.va, m.vScorers, m.rh, m.ra, m.rScorers);
-        const cr = calcMatch(m.ch, m.ca, m.cScorers, m.rh, m.ra, m.rScorers);
-        if (!scoreReady(m)) allFinished = false;
-        if (vr.ready) { points.v += vr.total; bonuses.v += vr.bonus; if (vr.base === 5 || vr.base === 6) exact.v = true; }
-        if (cr.ready) { points.c += cr.total; bonuses.c += cr.bonus; if (cr.base === 5 || cr.base === 6) exact.c = true; }
-      });
-      const winner = allFinished && points.v !== points.c ? (points.v > points.c ? 'Valerio' : 'Clarissa') : '';
-      const signedLead = points.v - points.c;
-      const cards = [
-        { name: 'En Plein', icon: '🎯', desc: 'Centra almeno un risultato esatto nella giornata.', state: exact.v || exact.c ? 'Sbloccato' : matches.length ? 'In corso' : 'Bloccato', detail: exact.v || exact.c ? (exact.v && exact.c ? 'Valerio e Clarissa' : exact.v ? 'Valerio' : 'Clarissa') + ' hanno centrato un risultato esatto.' : 'Serve almeno un esito esatto: 5 punti per una vittoria o 6 per un pareggio.' },
-        { name: 'Re dei Marcatori', icon: '👑', desc: 'Guida i punti bonus marcatori verificati.', state: bonuses.v || bonuses.c ? 'In corso' : 'Bloccato', detail: 'Bonus verificabili nella giornata attiva: Valerio +' + bonuses.v + ' pt · Clarissa +' + bonuses.c + ' pt. Il totale stagionale non è ricostruibile dallo storico disponibile.' },
-        { name: 'Volante d’Oro', icon: '⚡', desc: 'Pronostica correttamente il segno 1X2 con il Volante.', state: 'Bloccato', detail: 'In attesa dei dati Volante: non sono presenti nello stato corrente consultato.' },
-        { name: 'Rimontone', icon: '📈', desc: 'Recupera almeno 10 punti sull’avversario.', state: Math.abs(signedLead) >= 10 && (points.v + points.c > 0) ? 'Sbloccato' : 'In corso', detail: Math.abs(signedLead) >= 10 && (points.v + points.c > 0) ? 'Parziale giornata: ' + (signedLead > 0 ? 'Valerio' : 'Clarissa') + ' avanti di ' + Math.abs(signedLead) + ' pt.' : 'Il parziale della giornata deve raggiungere un vantaggio di almeno 10 punti. Distacco attuale: ' + Math.abs(signedLead) + ' pt.' },
-        { name: 'Derby King', icon: '🏆', desc: 'Vinci la giornata corrente.', state: winner ? 'Sbloccato' : 'In corso', detail: winner ? 'Vincitore provvisorio della giornata: ' + winner + '.' : 'Si assegna quando tutti i risultati della giornata sono disponibili e il punteggio è verificabile.' }
-      ];
-      board.replaceChildren();
-      cards.forEach(card => {
-        const unlocked = card.state === 'Sbloccato';
-        const inProgress = card.state === 'In corso';
-        const article = document.createElement('article');
-        article.className = 'relative overflow-hidden rounded-2xl border p-4 shadow-sm ' + (unlocked ? 'border-amber-300 bg-gradient-to-br from-amber-50 via-yellow-50 to-white' : inProgress ? 'border-sky-200 bg-white' : 'border-slate-200 bg-slate-100/80');
-        const head = document.createElement('div');
-        head.className = 'flex items-start gap-3';
-        const emblem = document.createElement('div');
-        emblem.className = 'flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-2xl ' + (unlocked ? 'bg-gradient-to-br from-amber-200 to-yellow-500 shadow-inner' : inProgress ? 'bg-sky-50' : 'bg-slate-200 grayscale');
-        emblem.textContent = card.icon;
-        const body = document.createElement('div');
-        body.className = 'min-w-0 flex-1';
-        const title = document.createElement('h3');
-        title.className = 'text-sm font-extrabold ' + (unlocked ? 'text-amber-950' : 'text-slate-800');
-        title.textContent = card.name;
-        const desc = document.createElement('p');
-        desc.className = 'mt-0.5 text-[11px] text-slate-500';
-        desc.textContent = card.desc;
-        const status = document.createElement('span');
-        status.className = 'mt-2 inline-flex rounded-full px-2 py-1 text-[9px] font-extrabold uppercase tracking-wide ' + (unlocked ? 'bg-amber-200 text-amber-950' : inProgress ? 'bg-sky-100 text-sky-800' : 'bg-slate-200 text-slate-600');
-        status.textContent = card.state;
-        const detail = document.createElement('p');
-        detail.className = 'mt-2 text-[11px] leading-relaxed ' + (unlocked ? 'text-amber-900' : 'text-slate-600');
-        detail.textContent = card.detail;
-        body.append(title, desc, status, detail);
-        head.append(emblem, body);
-        article.append(head);
-        board.append(article);
-      });
-    }
-
-    function renderAll() {
-      renderDynamic();
-      renderMd16();
-      renderAlbo();
-      renderSupercoppa();
-      renderSerieA();
-      renderBadgeBoard();
-      const fixButton = document.getElementById('admin-frosinone-fix');
-      if (fixButton) {
-        const target = appState.md16.find(m => String(m.id) === '1' && String(m.home).trim().toLowerCase() === 'frosinone' && String(m.away).trim().toLowerCase() === 'lazio');
-        fixButton.classList.toggle('hidden', Number(appState.md) !== 16 || !target || String(target.ch) !== '0' || String(target.ca) !== '1');
-      }
-      checkAutoClose();
-    }
-
-    function showCupView(view) {
-      const views = {hub:'cup-view-hub',supercoppa:'cup-view-supercoppa',italia:'cup-view-italia'};
-      Object.entries(views).forEach(([key,id]) => {
-        document.getElementById(id).classList.toggle('hidden', key !== view);
-      });
-      if (view === 'supercoppa') renderSupercoppa();
-      window.scrollTo({top:0,behavior:'auto'});
-    }
-
-    function switchTab(tabId) {
-      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
-      const target = document.getElementById('tab-' + tabId);
-      if (target) target.classList.remove('hidden');
-      if (tabId === 'coppe') showCupView('hub');
-      const activeNavTab = tabId === 'badge' ? 'regole' : tabId;
-      document.querySelectorAll('.nav-btn').forEach(btn => {
-        const active = btn.dataset.tab === activeNavTab;
-        btn.classList.toggle('text-clarissa-700', active);
-        btn.classList.toggle('bg-clarissa-50', active);
-        btn.classList.toggle('font-semibold', active);
-        btn.classList.toggle('text-slate-500', !active);
-        btn.classList.toggle('font-medium', !active);
-      });
-      window.scrollTo({ top: 0, behavior: 'auto' });
-    }
-
-    function copyTextFallback(text) {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.left = '-9999px';
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand('copy');
-        showToast('SQL copiato negli appunti!', 'ok');
-      } catch (e) {
-        showToast('Impossibile copiare automaticamente', 'err');
-      }
-      document.body.removeChild(ta);
-    }
-
-    window.addEventListener('DOMContentLoaded', () => {
-      document.querySelectorAll('.nav-btn').forEach(btn => {
-        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-      });
-
-      document.getElementById('admin-frosinone-fix').addEventListener('click', correctFrosinoneLazioAdmin);
-
-      document.getElementById('md16-prize').addEventListener('input', e => {
-        appState.md16Prize = e.target.value;
-        scheduleSave();
-      });
-
-      document.getElementById('sc-prize').addEventListener('input', e => {
-        appState.supercoppaPrize = e.target.value;
-        scheduleSave();
-      });
-
-      const predictionDialog = document.getElementById('prediction-confirm');
-      document.getElementById('prediction-confirm-cancel').addEventListener('click', closePredictionConfirm);
-      document.getElementById('prediction-confirm-accept').addEventListener('click', confirmPredictionEdit);
-      predictionDialog.addEventListener('click', event => {
-        if (event.target === predictionDialog) closePredictionConfirm();
-      });
-      predictionDialog.addEventListener('keydown', event => {
-        if (event.key === 'Escape') {
-          event.preventDefault();
-          closePredictionConfirm();
-          return;
-        }
-        if (event.key !== 'Tab') return;
-        const focusable = [...predictionDialog.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')]
-          .filter(el => !el.hidden && el.getClientRects().length);
-        if (!focusable.length) {
-          event.preventDefault();
-          return;
-        }
-        const first = focusable[0];
-        const last = focusable[focusable.length - 1];
-        if (event.shiftKey && (document.activeElement === first || !predictionDialog.contains(document.activeElement))) {
-          event.preventDefault();
-          last.focus();
-        } else if (!event.shiftKey && (document.activeElement === last || !predictionDialog.contains(document.activeElement))) {
-          event.preventDefault();
-          first.focus();
-        }
-      });
-
-      const modal = document.getElementById('sync-modal');
-      document.getElementById('open-sync-btn').addEventListener('click', () => {
-        document.getElementById('sb-url').value = sbConfig.url || '';
-        document.getElementById('sb-key').value = sbConfig.key || '';
-        document.getElementById('sb-room').value = sbConfig.room || 'derby-casa-2627';
-        document.getElementById('sb-autosave').checked = sbConfig.autosave !== false;
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-      });
-
-      document.getElementById('close-sync-btn').addEventListener('click', () => {
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-      });
-
-      document.getElementById('sb-connect-btn').addEventListener('click', () => {
-        sbConfig.url = document.getElementById('sb-url').value.trim();
-        sbConfig.key = document.getElementById('sb-key').value.trim();
-        sbConfig.room = document.getElementById('sb-room').value.trim() || 'derby-casa-2627';
-        sbConfig.autosave = document.getElementById('sb-autosave').checked;
-        saveLocalConfig();
-        initSupabase(true);
-      });
-
-      document.getElementById('sb-push-btn').addEventListener('click', () => pushToCloud(false));
-      document.getElementById('sb-pull-btn').addEventListener('click', () => pullFromCloud(true));
-
-      $('close-md-btn').addEventListener('click', () => {
-        const btn = $('close-md-btn');
-        if (closeArmTimer) {
-          clearTimeout(closeArmTimer);
-          closeArmTimer = null;
-          btn.textContent = 'Chiudi giornata';
-          closeMatchday(false);
-        } else {
-          btn.textContent = 'Sicuro? Tocca di nuovo';
-          closeArmTimer = setTimeout(() => {
-            closeArmTimer = null;
-            btn.textContent = 'Chiudi giornata';
-          }, 4000);
-        }
-      });
-      $('undo-close-btn').addEventListener('click', undoClose);
-      $('close-now-btn').addEventListener('click', () => closeMatchday(true));
-      $('close-wait-btn').addEventListener('click', () => {
-        closeSnoozed = true;
-        stopCloseTimer();
-      });
-      document.getElementById('login-form').addEventListener('submit', async e => {
-        e.preventDefault();
-        const button = document.getElementById('login-submit');
-        const code = document.getElementById('access-code').value;
-        button.disabled = true;
-        button.textContent = 'Verifico...';
-        setLoginMessage('');
-        try {
-          const result = await callDerbyAuth('login', { code });
-          if (!result.token) throw new Error('Il server non ha restituito una sessione valida.');
-          sessionToken = result.token;
-          sessionStorage.setItem(SESSION_STORAGE_KEY, sessionToken);
-          document.getElementById('access-code').value = '';
-          const valid = await initSupabase(true);
-          if (!valid) {
-            sessionToken = '';
-            sessionStorage.removeItem(SESSION_STORAGE_KEY);
-            throw new Error('Accesso verificato, ma non riesco a caricare i dati dal Cloud. Riprova.');
-          }
-          startAuthenticatedApp();
-        } catch (err) {
-          console.error(err);
-          setLoginMessage(err.message || 'Codice non valido o server non raggiungibile.');
-        } finally {
-          button.disabled = false;
-          button.textContent = 'Entra nel Derby';
-        }
-      });
-
-      setInterval(() => { if (appStarted) applyLocks(); }, 30000);
-      document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible' && appStarted) applyLocks();
-      });
-
-      bootApp();
-
-      if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => {
-          navigator.serviceWorker.register('./service-worker.js', { scope: './' })
-            .catch(err => console.warn('PWA service worker non registrato:', err));
-        });
-      }
-    });
-  </script>
+  <script src="./sync.js"></script>
+  <script src="./app.js"></script>
   <script>
     (() => {
       const archiveUrl = './historical/albo-storico-serie-a-2026-27.json';
       const list = document.getElementById('historic-albo-list');
       const detail = document.getElementById('historic-albo-detail');
-      if (!list || !detail) return;
+      const appRoot = document.getElementById('app-shell');
+      if (!list || !detail || !appRoot) return;
+      let historicalArchive = null;
+      let activeState = null;
       const make = (tag, className, value) => {
         const node = document.createElement(tag);
         if (className) node.className = className;
@@ -2785,20 +1162,46 @@
         detail.classList.remove('hidden');
         detail.scrollIntoView({behavior: 'auto', block: 'nearest'});
       };
+      const renderTotals = snapshot => {
+        const standings = snapshot?.baseStandings;
+        if (!historicalArchive || !standings) return;
+        const summary = historicalArchive.summary;
+        const values = ['valerioPts', 'clarissaPts', 'valerioWins', 'clarissaWins'].map(key => Number(standings[key]));
+        if (!values.every(Number.isFinite)) return;
+        const [valerioPts, clarissaPts, valerioWins, clarissaWins] = values;
+        document.getElementById('historic-valerio-points').textContent = valerioPts + ' pt';
+        document.getElementById('historic-clarissa-points').textContent = clarissaPts + ' pt';
+        document.getElementById('historic-valerio-wins').textContent = valerioWins + ' giornate vinte';
+        document.getElementById('historic-clarissa-wins').textContent = clarissaWins + ' giornate vinte';
+        document.getElementById('historic-valerio-breakdown').textContent =
+          'PDF ' + summary.valerioPoints + ' pt · Cloud +' + (valerioPts - summary.valerioPoints) + ' pt';
+        document.getElementById('historic-clarissa-breakdown').textContent =
+          'PDF ' + summary.clarissaPoints + ' pt · Cloud +' + (clarissaPts - summary.clarissaPoints) + ' pt';
+        document.getElementById('historic-albo-meta').textContent =
+          'Archivio PDF conservato · ' + summary.playedDays + ' giornate PDF · ' +
+          Number(standings.playedDays || 0) + ' giornate chiuse nel Cloud · giornate ' +
+          summary.excludedDays.join('ª e ') + 'ª escluse di comune accordo.';
+      };
+      appRoot.addEventListener('derby:state', event => {
+        activeState = event.detail;
+        renderTotals(activeState);
+      });
       fetch(archiveUrl, {cache: 'no-store'})
         .then(response => {
           if (!response.ok) throw new Error('Archivio storico non disponibile (' + response.status + ')');
           return response.json();
         })
         .then(archive => {
+          historicalArchive = archive;
           const summary = archive.summary;
           document.getElementById('historic-valerio-points').textContent = summary.valerioPoints + ' pt';
           document.getElementById('historic-clarissa-points').textContent = summary.clarissaPoints + ' pt';
           document.getElementById('historic-valerio-wins').textContent = summary.valerioWins + ' giornate vinte';
           document.getElementById('historic-clarissa-wins').textContent = summary.clarissaWins + ' giornate vinte';
           document.getElementById('historic-albo-meta').textContent =
-            summary.playedDays + ' giornate disputate · ' + summary.prizesAssigned +
-            ' premi assegnati · giornate ' + summary.excludedDays.join('ª e ') + 'ª escluse di comune accordo.';
+            'Archivio PDF conservato · ' + summary.playedDays + ' giornate PDF · ' +
+            summary.prizesAssigned + ' premi assegnati · giornate ' +
+            summary.excludedDays.join('ª e ') + 'ª escluse di comune accordo.';
           list.replaceChildren();
           archive.days.forEach(day => {
             const row = make('div', 'py-3 flex items-center justify-between gap-3');
@@ -2815,6 +1218,7 @@
             row.append(info, button);
             list.append(row);
           });
+          if (activeState) renderTotals(activeState);
         })
         .catch(error => {
           list.replaceChildren(make('p', 'py-3 text-xs text-rose-700', error.message || 'Impossibile caricare l’archivio storico.'));

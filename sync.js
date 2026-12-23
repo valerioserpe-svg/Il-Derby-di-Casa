@@ -173,7 +173,13 @@ const DerbySync = (() => {
     async adminCorrect(matchId, participant, patch, reason) {
       const token = storage.read('sessionStorage', 'derby_admin_session');
       if (!token) throw new Error('Prima autentica l’amministratore.');
-      return this.call('admin_correct', { match_id: matchId, participant, patch, reason }, token);
+      if (!reason || !String(reason).trim()) throw new Error('Il motivo della rettifica è obbligatorio.');
+      return this.call('admin_correct', { match_id: matchId, participant, patch, reason: String(reason).trim() }, token);
+    }
+
+    async closeCompetition() {
+      if (!this.active || !this.token) throw new Error('Sessione non attiva. Accedi di nuovo.');
+      return this.call('close_competition', { competition: 'supercoppa' });
     }
 
     async start(code) {
