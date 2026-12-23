@@ -1,0 +1,18 @@
+{
+  "season": "2026/2027",
+  "source": "Il_Derby_di_Casa_-_Riepilogo_Punteggi__Aggiornato_15ª_Giornata_.pdf",
+  "sourcePages": 6,
+  "summary": {
+    "playedDays": 11,
+    "excludedDays": [
+      11,
+      12
+    ],
+    "valerioPoints": 115,
+    "clarissaPoints": 116,
+    "valerioWins": 7,
+    "clarissaWins": 4,
+    "prizesAssigned": 11
+  },
+  "days": []
+}
