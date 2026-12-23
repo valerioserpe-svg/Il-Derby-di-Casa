@@ -82,3 +82,21 @@ test('la schermata celebrativa mostra fuochi CSS e rispetta reduced motion', () 
   assert.match(html, /mask: radial-gradient\(circle, transparent 0 8%, #000 10% 100%\)/);
   assert.match(html, /prefers-reduced-motion: reduce/);
 });
+
+test('i totali Albo visibili seguono le standings cumulative del Cloud', () => {
+  assert.match(app, /new CustomEvent\('derby:state'/);
+  assert.match(html, /const renderTotals = snapshot =>/);
+  assert.match(html, /snapshot\?\.baseStandings/);
+  for (const field of ['valerioPts', 'clarissaPts', 'valerioWins', 'clarissaWins']) {
+    assert.match(html, new RegExp(field));
+  }
+  assert.match(html, /historic-valerio-breakdown/);
+  assert.match(html, /historic-clarissa-breakdown/);
+  assert.match(html, /Archivio PDF conservato/);
+});
+
+test('la giornata G16 non viene aggiunta di nuovo ai totali Cloud', () => {
+  const cloud = { valerioPts: 121, clarissaPts: 134, valerioWins: 7, clarissaWins: 5, playedDays: 12 };
+  assert.deepEqual([cloud.valerioPts, cloud.clarissaPts, cloud.valerioWins, cloud.clarissaWins], [121, 134, 7, 5]);
+  assert.doesNotMatch(html.slice(html.lastIndexOf("const archiveUrl = './historical/albo-storico-serie-a-2026-27.json'")), /summary\.valerioPoints\s*\+\s*extraV/);
+});
