@@ -73,6 +73,7 @@ test('G16 resta consultabile dall’unico Albo visibile anche dopo aver nascosto
   assert.match(html, /id="historic-albo-active-day-open"/);
   assert.match(html, /addEventListener\('click', showActiveDayReadOnly\)/);
   assert.match(html, /activeDayRow\.classList\.toggle\('hidden', !hasActiveDay\)/);
+  assert.match(html, /activeDayRow\.classList\.toggle\('flex', hasActiveDay\)/);
   assert.match(html, /function showActiveDayReadOnly\(\)/);
   assert.match(html, /Consultazione in sola lettura/);
 });
