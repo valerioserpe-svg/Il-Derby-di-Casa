@@ -121,7 +121,18 @@ async function main() {
       sessionStorage.setItem('derby_di_casa_session_v1', 'browser-test-token');
     });
     await page.goto('http://127.0.0.1:' + address.port + '/', { waitUntil: 'domcontentloaded' });
-    await page.locator('#app-shell:not(.hidden)').waitFor({ timeout: 10000 });
+    try {
+      await page.locator('#app-shell:not(.hidden)').waitFor({ timeout: 10000 });
+    } catch (error) {
+      const diagnostic = {
+        pageErrors,
+        loginMessage: await page.locator('#login-message').textContent().catch(() => null),
+        syncStatus: await page.locator('#sync-badge-text').textContent().catch(() => null),
+        appShellClass: await page.locator('#app-shell').getAttribute('class').catch(() => null),
+        appShellHidden: await page.locator('#app-shell').getAttribute('hidden').catch(() => null)
+      };
+      throw new Error('Bootstrap modulare non avviato: ' + JSON.stringify(diagnostic) + ' · ' + error.message);
+    }
 
     await page.locator("button[onclick*=\"showCupView('supercoppa')\"]").first().click();
     await page.locator('#cup-view-supercoppa:not(.hidden)').waitFor();
