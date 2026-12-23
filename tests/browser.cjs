@@ -215,12 +215,12 @@ async function main() {
     assert.equal(await historicDayButton.getAttribute('aria-expanded'), 'true');
     await historicDayButton.focus();
     await historicDayButton.press('Enter');
-    await page.locator('#historic-albo-detail.hidden').waitFor();
+    await page.locator('#historic-albo-detail').waitFor({ state: 'hidden' });
     assert.equal(await historicDayButton.getAttribute('aria-expanded'), 'false');
     await historicDayButton.press('Enter');
     await page.locator('#historic-albo-detail:not(.hidden)').waitFor();
     await page.locator('#historic-albo-detail-close').click();
-    await page.locator('#historic-albo-detail.hidden').waitFor();
+    await page.locator('#historic-albo-detail').waitFor({ state: 'hidden' });
     assert.equal(await historicDayButton.getAttribute('aria-expanded'), 'false');
     assert.equal(saveCount, saveCountBeforeHistory, 'Aprire lo storico non deve salvare o modificare dati cloud');
     assert.deepEqual(savedState.albo, [], 'Lo storico PDF deve restare separato dall’albo cloud corrente');
