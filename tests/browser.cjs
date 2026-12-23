@@ -155,7 +155,6 @@ async function main() {
     assert.equal(await page.locator('#historic-valerio-wins').textContent(), '7 giornate vinte');
     assert.equal(await page.locator('#historic-clarissa-wins').textContent(), '5 giornate vinte');
 
-    await page.locator('button[data-tab="schedina"]').click();
     await page.locator('#football-refresh-btn').click();
     await page.waitForFunction(() =>
       document.getElementById('m-1-rh')?.value === '2' &&
