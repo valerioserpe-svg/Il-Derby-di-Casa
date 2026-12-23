@@ -41,8 +41,12 @@
     const box = $('prediction-confirm');
     box.classList.add('hidden');
     box.classList.remove('flex');
-    if (accept && pending?.apply) pending.apply();
-    else pending?.focusTarget?.focus({ preventScroll: true });
+    if (accept && pending?.apply) {
+      pending.apply();
+      pending.focusTarget?.focus({ preventScroll: true });
+    } else {
+      pending?.focusTarget?.focus({ preventScroll: true });
+    }
   }
 
   $('prediction-confirm-cancel').onclick = () => resolvePredictionChange(false);
