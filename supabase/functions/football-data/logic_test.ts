@@ -1,4 +1,4 @@
-import { assertEquals, assertNull } from "https://deno.land/std@0.224.0/assert/mod.ts";
+import { assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import { isIsoDate, normalizeFixture } from "./logic.ts";
 
 Deno.test("accepts only real ISO calendar dates", () => {
@@ -25,5 +25,5 @@ Deno.test("normalizes fixture identity, teams, scores and status", () => {
 });
 
 Deno.test("rejects malformed provider rows", () => {
-  assertNull(normalizeFixture({ fixture: { id: 12 }, teams: { home: { name: "Lazio" } } }));
+  assertEquals(normalizeFixture({ fixture: { id: 12 }, teams: { home: { name: "Lazio" } } }), null);
 });
