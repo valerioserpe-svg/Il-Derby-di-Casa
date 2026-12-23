@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { canCloseSupercoppa } from "./competition.ts";
 
 const ROOM = "derby-casa-2627";
 const SESSION_SECONDS = 12 * 60 * 60;
@@ -151,8 +152,7 @@ Deno.serve(async (req: Request) => {
       const cup=state.supercoppa;
       if(!cup || typeof cup!=="object") return respond({error:"Dati Supercoppa non disponibili"},409);
       if(cup.closedAt) return respond({success:true,alreadyClosed:true,closedAt:cup.closedAt,champion:cup.champion||"Lazio"});
-      const complete = ["esito90","scarto90","extra","winner"].every(k => cup[k] && cup[k].r!=="" && cup[k].r!==null && cup[k].r!==undefined);
-      if(!complete || cup.esito90.r!=="2" || !["-1","-1.0"].includes(String(cup.scarto90.r)) || cup.extra.r!=="No" || cup.winner.r!=="Lazio") {
+      if (!canCloseSupercoppa(cup)) {
         return respond({error:"Prima della chiusura verifica e salva tutti e quattro i risultati reali: Inter 1–2 Lazio."},409);
       }
       cup.closedAt=new Date().toISOString();
