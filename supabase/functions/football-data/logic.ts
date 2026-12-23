@@ -1,0 +1,60 @@
+export type ApiFootballFixture = {
+  fixture?: { id?: number; date?: string; timestamp?: number; status?: { short?: string; long?: string; elapsed?: number | null }; venue?: { name?: string | null } };
+  league?: { id?: number; name?: string; season?: number; round?: string };
+  teams?: { home?: { id?: number; name?: string; logo?: string | null }; away?: { id?: number; name?: string; logo?: string | null } };
+  goals?: { home?: number | null; away?: number | null };
+  score?: { halftime?: { home?: number | null; away?: number | null }; fulltime?: { home?: number | null; away?: number | null } };
+};
+
+export function isIsoDate(value: unknown): value is string {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const parsed = new Date(value + "T00:00:00.000Z");
+  return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+}
+
+export function normalizeFixture(input: ApiFootballFixture) {
+  const fixture = input?.fixture;
+  const home = input?.teams?.home;
+  const away = input?.teams?.away;
+  if (!fixture || !Number.isInteger(fixture.id) || !home?.name || !away?.name) return null;
+  return {
+    id: fixture.id,
+    date: fixture.date ?? null,
+    timestamp: fixture.timestamp ?? null,
+    status: {
+      short: fixture.status?.short ?? "TBD",
+      long: fixture.status?.long ?? "Da definire",
+      elapsed: fixture.status?.elapsed ?? null,
+    },
+    venue: fixture.venue?.name ?? null,
+    league: {
+      id: input.league?.id ?? null,
+      name: input.league?.name ?? "Serie A",
+      season: input.league?.season ?? null,
+      round: input.league?.round ?? null,
+    },
+    home: { id: home.id ?? null, name: home.name, logo: home.logo ?? null },
+    away: { id: away.id ?? null, name: away.name, logo: away.logo ?? null },
+    goals: {
+      home: Number.isInteger(input.goals?.home) ? input.goals!.home : null,
+      away: Number.isInteger(input.goals?.away) ? input.goals!.away : null,
+    },
+    halftime: {
+      home: Number.isInteger(input.score?.halftime?.home) ? input.score!.halftime!.home : null,
+      away: Number.isInteger(input.score?.halftime?.away) ? input.score!.halftime!.away : null,
+    },
+    fulltime: {
+      home: Number.isInteger(input.score?.fulltime?.home) ? input.score!.fulltime!.home : null,
+      away: Number.isInteger(input.score?.fulltime?.away) ? input.score!.fulltime!.away : null,
+    },
+  };
+}
+
+
+export function isValidDateRange(from: unknown, to: unknown): boolean {
+  if (!isIsoDate(from) || !isIsoDate(to)) return false;
+  const start = Date.parse(from + "T00:00:00.000Z");
+  const end = Date.parse(to + "T00:00:00.000Z");
+  const days = (end - start) / 86400000;
+  return days >= 0 && days <= 6;
+}
