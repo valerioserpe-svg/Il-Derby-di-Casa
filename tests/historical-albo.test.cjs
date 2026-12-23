@@ -45,7 +45,17 @@ test('dettagli storici sono collegati all’interfaccia e precaricati nella cach
   }
   assert.match(html, /historical\/albo-storico-serie-a-2026-27\.json/);
   assert.match(worker, /historical\/albo-storico-serie-a-2026-27\.json/);
-  assert.match(worker, /const cacheName = prefix \+ 'v36';/);
+  assert.match(worker, /const cacheName = prefix \+ 'v37';/);
+});
+
+test('l’Albo mostra un solo archivio interattivo, senza la lista legacy duplicata', () => {
+  const legacy = html.indexOf('id="albo-list"');
+  const historic = html.indexOf('id="albo-storico"');
+  assert.ok(legacy > 0 && historic > legacy);
+  const legacyPanelStart = html.lastIndexOf('<div hidden class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">', legacy);
+  assert.ok(legacyPanelStart >= 0, 'la lista legacy deve restare nascosta');
+  assert.match(html, /button\.addEventListener\('click', \(\) => renderDayDetail\(day, button\)\)/);
+  assert.match(html, /id="historic-albo-list"/);
 });
 
 test('archivio statico non entra nello stato cloud e non sostituisce l’albo corrente', () => {
