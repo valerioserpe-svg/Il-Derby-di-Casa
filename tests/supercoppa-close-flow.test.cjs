@@ -22,5 +22,5 @@ test('closing errors distinguish validation conflict and show the actual result 
 });
 
 test('PWA cache is versioned for this frontend release', () => {
-  assert.match(worker, /const cacheName = prefix \+ 'v41';/);
+  assert.match(worker, /const cacheName = prefix \+ 'v42';/);
 });
