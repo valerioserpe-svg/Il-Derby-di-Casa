@@ -56,7 +56,7 @@ test('l’Albo mostra un solo archivio interattivo, senza la lista legacy duplic
   assert.ok(legacy > 0 && historic > legacy);
   const legacyPanelStart = html.lastIndexOf('<div hidden class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">', legacy);
   assert.ok(legacyPanelStart >= 0, 'la lista legacy deve restare nascosta');
-  assert.match(html, /button\\.addEventListener\\('click',\\(\\)=>renderDayDetail\\(day,button\\)\\)/);
+  assert.match(html, /button\.addEventListener\('click',\(\)=>renderDayDetail\(day,button\)\)/);
   assert.match(html, /id="historic-albo-list"/);
 });
 
