@@ -241,6 +241,31 @@ async function main() {
     assert.equal(await page.locator('.champion-fireworks span').count(), 3, 'La schermata celebrativa deve includere tre fuochi animati');
     assert.equal(await page.locator('.champion-fireworks span').first().evaluate(el => getComputedStyle(el).animationName), 'champion-firework-burst');
 
+    // Dopo la chiusura G16 deve restare consultabile anche con il turno corrente a G17.
+    state.md = 17;
+    state.md16 = [];
+    state.albo = [{
+      day: 'G16', winner: 'Clarissa', score: '18-6',
+      valerioPoints: 6, clarissaPoints: 18, prize: 'Lettiera obbligata',
+      matches: [{
+        home: 'Lazio', away: 'Roma', vh: '1', va: '0', vScorers: '',
+        ch: '2', ca: '1', cScorers: '', rh: '2', ra: '1',
+        rScorers: '', rOwnGoals: '', vPoints: 0, cPoints: 0
+      }]
+    }];
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.locator('#app-shell:not(.hidden)').waitFor({ timeout: 10000 });
+    await page.locator('#historic-albo-live-days button').waitFor({ state: 'visible', timeout: 5000 });
+    assert.match(await page.locator('#historic-albo-live-days').textContent(), /G16/);
+    assert.equal(await page.locator('#historic-albo-live-days button').count(), 1);
+    assert.equal(await page.locator('#historic-albo-active-day').isVisible(), false);
+    await page.locator('#historic-albo-live-days button').click();
+    await page.locator('#albo-detail:not(.hidden)').waitFor();
+    assert.match(await page.locator('#albo-detail-title').textContent(), /G16 · Clarissa/);
+    assert.equal(await page.locator('#albo-detail-table article').count(), 1);
+    assert.match(await page.locator('#albo-detail-table').textContent(), /Lazio/);
+    assert.equal(await page.locator('button[data-tab="coppe"]').textContent(), 'Minigiochi');
+
     assert.deepEqual(pageErrors, [], 'La pagina non deve generare errori JavaScript');
     process.stdout.write('Browser test superato: accesso, Supercoppa, salvataggio, conferma modifica, Annulla, Escape, focus trap e risultato reale.\\n');
   } finally {
