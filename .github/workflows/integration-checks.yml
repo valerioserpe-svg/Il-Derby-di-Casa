@@ -48,6 +48,8 @@ jobs:
         run: deno test --no-lock supabase/functions/derby-auth/competition_test.ts
       - name: Testa normalizzazione e validazione API-Football
         run: deno test --no-lock supabase/functions/football-data/logic_test.ts
+      - name: Testa sessioni protette API-Football
+        run: deno test --no-lock supabase/functions/football-data/index_test.ts
       - name: Verifica tipi Edge Function
         run: deno check --no-lock supabase/functions/derby-auth/index.ts && deno check --no-lock supabase/functions/football-data/index.ts
       - name: Crea archivio ZIP dei sorgenti tracciati
