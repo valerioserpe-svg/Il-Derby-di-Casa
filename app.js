@@ -465,7 +465,6 @@
       asroma: 'roma',
       sscnapoli: 'napoli',
       uslecce: 'lecce',
-      udinese calcio: 'udinese',
       udinesecalcio: 'udinese',
       atalantabc: 'atalanta',
       bolognafc1909: 'bologna',
@@ -476,7 +475,7 @@
       cagliaricalcio: 'cagliari',
       como1907: 'como',
       sassuolocalcio: 'sassuolo',
-      pissc: 'pisa',
+      pisc: 'pisa',
       uscremonese: 'cremonese'
     };
     return aliases[clean] || clean;
