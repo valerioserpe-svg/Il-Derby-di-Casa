@@ -3,10 +3,10 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-const start = html.indexOf('function resolveChampionWelcome()');
-const end = html.indexOf('function showChampionWelcomeIfNeeded()', start);
-const resolver = html.slice(start, end);
+const app = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
+const start = app.indexOf('function resolveChampionWelcome()');
+const end = app.indexOf('function showChampionWelcomeIfNeeded()', start);
+const resolver = app.slice(start, end);
 
 test('Supercoppa screen resolves from verified real result independently of first-half progress', () => {
   assert.match(resolver, /cup\.winner\?\.r === 'Lazio'/);
@@ -18,11 +18,11 @@ test('Supercoppa screen resolves from verified real result independently of firs
 });
 
 test('first-half celebration is a separate later award', () => {
-  assert.match(resolver, /playedDays >= 19/);
-  assert.match(resolver, /key: 'andata'/);
+  assert.match(resolver, /playedDays\s*>=\s*19/);
+  assert.match(resolver, /key\s*:\s*'andata'/);
 });
 
 test('session-level welcome remains reusable for each distinct competition', () => {
-  assert.match(html, /derby-champion-welcome-seen:/);
-  assert.match(html, /overlay\.dataset\.award = award\.key/);
+  assert.match(app, /derby-champion-welcome-seen:/);
+  assert.match(app, /overlay\.dataset\.award\s*=\s*award\.key/);
 });
