@@ -1657,8 +1657,9 @@
         activeDayRow.classList.toggle('hidden', !hasActiveDay);
         activeDayRow.classList.toggle('flex', hasActiveDay);
         if (hasActiveDay) {
-          const activeTitle = activeDayRow.querySelector('div > div:first-child');
-          const activeDescription = activeDayRow.querySelector('div > div:nth-child(2)');
+          const activeInfo = activeDayRow.querySelector('.min-w-0');
+          const activeTitle = activeInfo?.children[0];
+          const activeDescription = activeInfo?.children[1];
           if (activeTitle) activeTitle.textContent = 'G' + appState.md + ' · Giornata attiva';
           if (activeDescription) activeDescription.textContent = 'Consultazione in sola lettura · dati aggiornati dalla giornata attiva';
         }
@@ -1713,7 +1714,7 @@
         info.className = 'min-w-0';
         const title = document.createElement('div');
         title.className = 'text-xs font-extrabold text-slate-900';
-        title.textContent = 'G16 — Giornata attiva';
+        title.textContent = 'G' + appState.md + ' — Giornata attiva';
         const score = document.createElement('div');
         score.className = 'text-[11px] text-slate-500';
         const totals = appState.md16.reduce((sum, match) => {
