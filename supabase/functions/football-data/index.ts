@@ -20,24 +20,7 @@ const unb64 = (value: string) => Uint8Array.from(
   atob(value.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - value.length % 4) % 4)),
   c => c.charCodeAt(0),
 );
-async function hmacKey(secret: string) {
-  return crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["verify"]);
-}
-async function validSession(token: string, secret: string): Promise<boolean> {
-  try {
-    const [payload, signature, extra] = token.split(".");
-    if (!payload || !signature || extra) return false;
-    const valid = await crypto.subtle.verify("HMAC", await hmacKey(secret), unb64(signature), new TextEncoder().encode(payload));
-    if (!valid) return false;
-    const claims = JSON.parse(new TextDecoder().decode(unb64(payload)));
-    return claims.room === ROOM && Number.isFinite(claims.exp) && claims.exp > Date.now() / 1000
-      && (claims.role === "player" || claims.role === "admin")
-      && (claims.participant === null || claims.participant === "v" || claims.participant === "c");
-  } catch {
-    return false;
-  }
-}
-export const __test = { validSession, isValidDateRange };
+import { validSession, isValidDateRange } from "./test_helpers.ts";
 function apiErrorMessage(errors: unknown) {
   if (!errors || (typeof errors === "object" && Object.keys(errors as Record<string, unknown>).length === 0)) return "";
   return "Il provider ha restituito un errore.";
