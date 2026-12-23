@@ -1,39 +1,55 @@
 # Backup Codex — 23 dicembre 2026
 
-Questo manifest registra lo stato verificato del ramo di integrazione Codex. È un backup di sorgenti tracciati Git, non un export del database. Non contiene secrets, chiavi o dati personali.
+Manifest di ripristino dei sorgenti Git del progetto Il Derby di Casa. Non contiene secrets, codici di accesso, dati personali o un export del database Supabase.
 
-## Identificazione snapshot
+## Snapshot verificato
 
 - Repository: `valerioserpe-svg/Il-Derby-di-Casa`
 - Branch: `integration/unificazione-codex`
-- Commit sorgente fotografato: `37e93e49747fa7a6f5ab0256a141d201c0410011`
-- Data verifica: 2026-12-23
-- Cache PWA nel ramo: `v37`
-- Il manifest è aggiunto come commit documentale successivo allo snapshot indicato; gli SHA sottostanti identificano i blob esattamente nel commit sorgente fotografato.
+- Commit sorgente fotografato: `0e9d80f6e983c12866d5eef9139c71b8bfe985b8`
+- Data: 2026-12-23
+- Service worker: cache `v38`
+- Il manifest viene aggiornato con un commit documentale successivo; gli SHA seguenti appartengono al commit sorgente fotografato.
 
-## Sorgenti applicativi
+## File tracciati e SHA blob
 
 | File | Blob SHA |
 |---|---|
-| `README.md` | `8cbfbbcbae361bb7e8ac7298af96ec5a1cca10a3` |
-| `index.html` | `f2eff7d0f026745debf27b839388a8fc3f210022` |
+| `.github/workflows/deploy-test-backend.yml` | `2ec367ef7de2977c7cf4b3a8494fd51e62b9a9a4` |
+| `.github/workflows/integration-checks.yml` | `ec598d27715fa8cca63ee4abbdec317c270e8671` |
+| `LICENSE-Barlow.txt` | `d2f2fc55612e4559208ad05e8c6ec617e79ba333` |
+| `LICENSE-Inter.txt` | `40589daa9de8bc96606292ea0be712ff0f0626eb` |
+| `LICENSE-Lucide.txt` | `718bb3f0e44153809972abed31839375804bf652` |
+| `README.md` | `d5a672ff6ab991bd93a1f42b6a4afe22fddb503f` |
+| `albo-trophy.svg` | `242e988c5270048cd8f9d8240c3b2f8c4822d3a1` |
 | `app.js` | `3cff62d8225cdeb4068fe448166ace35393fc71a` |
-| `sync.js` | `c4b4053516e7885a501d7ea51cf472830d151be3` |
-| `rules.js` | `7d880c83e7320cf8180a03073d3be68161829893` |
-| `service-worker.js` | `f15a7dc01024eec94f12f445f868b5408ace49c7` |
-| `supabase/functions/derby-auth/index.ts` | `870a3b15df7044de2b5388207ccc93e2f373e0cf` |
+| `apple-touch-icon.png` | `337eb97fc6beb98e440f650451970008e3102d6b` |
+| `backups/2026-12-22-codex-backup-manifest.md` | `54d22c74e1125b9627719377b78e7fe7b71d44de` |
+| `backups/2026-12-23-codex-backup-manifest.md` (manifest precedente) | `1f4bc83176328e9655eba4cb07d2ea99887971ef` |
+| `barlow.woff2` | `3726e9dccc00171c2b54534fc148d5dc5dcfddf7` |
+| `config.js` | `967a472f439ee29b1fc6661f1fc83394b05625f1` |
+| `historical/albo-storico-serie-a-2026-27.json` | `6763b54906efa3f223983f4a644bc71b0a3528f3` |
+| `icon-192.png` | `5d551e9496dd4f907350e3ead64e7bf4f71f70ff` |
+| `icon-512.png` | `7d23bbbd6b080ad194ad1f7dfc2d86c3ea9a24f0` |
+| `index.html` | `5acf83ee2deca4f41cfb0d718bbcbc5321acdc52` |
+| `inter.woff2` | `808ce167a5ad86f09a4989773cdab7a40d3bb590` |
+| `manifest.json` | `739230234234c87bcfe23c1137100205c17bd0c7` |
+| `rules.js` | `a5889f5e09ae56bd71969e88042c408e6ff2c1f4` |
+| `service-worker.js` | `6e6307d79eebeaa6cd56b6710b82eb604dbb0c43` |
+| `stadio-prossimo-turno.svg` | `5742d19f108dd8f834d4450153b83fec268248b6` |
+| `stadio.svg` | `711e1d15de66c8b5de650352540e95effa774627` |
+| `style.css` | `df7a15792a3d64d6c58d79bb35085d343ab1a955` |
+| `supabase/config.toml` | `122d96328f2e6430ce7e8ec87fffa0dddb4b35a0` |
+| `supabase/functions/derby-auth/README.md` | `b0e392ea82187469c6e5c2e49078bba501f5422c` |
 | `supabase/functions/derby-auth/competition.ts` | `df25f17ba44bb88bd9945b882526845b1b408b92` |
 | `supabase/functions/derby-auth/competition_test.ts` | `bff0e351067315ec46890a7fd07b84b86e05951c` |
-| `historical/albo-storico-serie-a-2026-27.json` | `6763b54906efa3f223983f4a644bc71b0a3528f3` |
+| `supabase/functions/derby-auth/index.ts` | `870a3b15df7044de2b5388207ccc93e2f373e0cf` |
 | `supercoppa-lazio-celebration.svg` | `ddec181eaa4f1ad2fd9e015c9972fd0ea1e4ba31` |
-
-## Test tracciati
-
-| File | Blob SHA |
-|---|---|
+| `sync.js` | `c4b4053516e7885a501d7ea51cf472830d151be3` |
 | `tests/browser.cjs` | `10f243a341806076ddef96bdf5095abe67a7a4c8` |
 | `tests/champion-welcome-refresh.test.cjs` | `2100435095cb0e2741f94bb06b4b12b58bf04631` |
 | `tests/champion-welcome.test.cjs` | `056a54f13ded9d63827ad334a8990156c7dcf893` |
+| `tests/codex-runtime-boundary.test.cjs` | `95fd08fea0e68e763333200d5d4eccfd0ca3a115` |
 | `tests/day-close-volante.test.cjs` | `66181c590f686c7cde7fe52abec8ce872e7e2c3b` |
 | `tests/frontend-integrity.test.cjs` | `d308a6e7b005fc7a9e34c7970e7d3e2b8e41dbee` |
 | `tests/historical-albo.test.cjs` | `524c615dbc6f2314b3d09bdbb5fa8e5beb908b7f` |
@@ -45,47 +61,26 @@ Questo manifest registra lo stato verificato del ramo di integrazione Codex. È 
 | `tests/supercoppa.test.cjs` | `554a2c271523e859d235b73f88ca110f32714b38` |
 | `tests/volante.test.cjs` | `f748df8c4adc754dad4090bd59e6e8b192906af6` |
 
-## Verifiche servizi — sola lettura
+## Modifiche Codex incluse
 
-### Supabase
+- Il runtime inline carica `rules.js` prima dello script applicativo principale.
+- Il calcolo punteggi esistente delega a `DerbyRules.legacyCalcMatch`, adapter che mantiene la logica storica (matching parziale dei marcatori).
+- `DerbyRules.calcMatch` rimane il criterio Codex rigoroso, con matching esatto e gestione della molteplicità; non è stato attivato sullo storico perché cambierebbe i punti.
+- Nuovo test `tests/codex-runtime-boundary.test.cjs` copre ordine di caricamento, cache PWA, punteggi legacy e differenza esplicita rispetto alla nuova regola.
+- Service worker v38 include `rules.js` nel precache.
+- `app.js` e `sync.js` non sono ancora caricati: i rispettivi pannelli e controlli non sono tutti presenti nel markup attuale. La migrazione va completata prima di attivarli.
+- README aggiornato con il checkpoint e i criteri di compatibilità.
 
-- Produzione `Il Derby di Casa`: progetto `jnxwcjzmfnqkscmlwebk`, stato `ACTIVE_HEALTHY`.
-- Test `Il-derby-di-casa-test`: progetto `zpzoneiujrmffibwefwv`, stato `ACTIVE_HEALTHY`.
-- Entrambi espongono `public.derby_state` con RLS attivo e una riga; schema osservato: `room_code` PK, `data` JSONB, `updated_at` timestamptz.
-- Edge Function `derby-auth`: produzione ACTIVE versione 31; test ACTIVE versione 73. Gli hash sorgente osservati coincidono al momento della verifica.
-- Advisor Supabase security, performance e health sul progetto produzione: nessun lint restituito.
-- Nessuna query di scrittura, migrazione, deploy o modifica ai dati è stata eseguita.
+## Stato dei controlli e servizi
 
-### Sentry e Lighthouse
+- PR #45 resta aperta verso `main`; il workflow frontend/rules della PR è SUCCESS. Supabase Preview è SKIPPED perché disabilitato nelle impostazioni di integrazione.
+- Il workflow sul commit Codex `0e9d80f6e983c12866d5eef9139c71b8bfe985b8` è stato avviato; il risultato finale va verificato nel run collegato prima di considerare il checkpoint validato.
+- Supabase produzione e test risultano entrambi `ACTIVE_HEALTHY`; tabella `public.derby_state` con RLS attivo. Gli advisor security, performance e health di produzione non hanno restituito lint.
+- Nessuna query di scrittura, migrazione o deploy Supabase eseguiti.
+- Sentry: nessun issue irrisolto restituito negli ultimi 7 giorni.
+- Lighthouse: nessuna data source e nessuna metrica configurata; non può ancora fornire telemetria applicativa.
+- Figma: connessione account verificata; nessun file/design è stato modificato in questo checkpoint.
 
-- Sentry `derby-di-casa`: nessun issue irrisolto restituito nella finestra degli ultimi 7 giorni.
-- Lighthouse: catalogo metriche vuoto e nessuna data source collegata; al momento non è configurato per osservare metriche applicative.
+## Limiti
 
-### GitHub / PR
-
-- PR #45: `fix/published-albo-duplicate-supercoppa-art` verso `main`, ancora separata dal ramo Codex.
-- Workflow `Controlli di integrazione` sulla PR #45: conclusione SUCCESS.
-- Passati: smoke test browser, sintassi JS, test automatici, test Deno della regola Supercoppa e type-check Edge Function.
-- Supabase Preview: SKIPPED perché la creazione di preview branch è disabilitata nelle impostazioni GitHub/Supabase; non è un test fallito.
-- Backup ZIP generato dal workflow: artifact ID `17653813764`, run `51314306254`, retention 14 giorni. Digest SHA-256: `f4c29b223fa7f4499dab7d77037ebcab8b5249aa307edf84e18f8caedc831f11`.
-- URL artifact: https://github.com/valerioserpe-svg/Il-Derby-di-Casa/actions/runs/51314306254/artifacts/17653813764
-
-## Stato architetturale Codex
-
-- `index.html` contiene ancora il runtime UI principale inline; non carica `app.js`, `sync.js` o `rules.js` come moduli runtime.
-- I moduli Codex esistono e hanno test, ma non devono essere considerati automaticamente attivi nella UI pubblicata.
-- Sentry ha un riferimento/instrumentazione nel frontend; il controllo issue non sostituisce un collaudo reale su iPhone.
-- La Edge Function presente su Supabase produzione è attiva, ma non è stata modificata in questa verifica.
-- Il lavoro successivo deve partire dal branch `integration/unificazione-codex`, mantenendo `main` e Supabase produzione fuori dai cambiamenti fino a test e approvazione.
-
-## Prossima sequenza raccomandata
-
-1. Mappare il contratto dati tra runtime inline, `app.js`, `sync.js`, `rules.js` e Edge Function, prima di spostare logica.
-2. Integrare per primo il layer di regole puro e coprirlo con test di regressione; poi introdurre il layer di sincronizzazione dietro una compatibilità esplicita con lo stato corrente.
-3. Verificare su progetto Supabase test, non produzione, autenticazione, sessione, RLS, concorrenza e chiusura giornata.
-4. Solo dopo, collegare il frontend ai moduli Codex e fare smoke test browser + collaudo sui due iPhone.
-5. Aggiornare questo manifest a ogni checkpoint significativo.
-
-## Limiti del backup
-
-Il manifest identifica sorgenti Git e un artifact ZIP temporaneo; non è un export dati Supabase. Non contiene secrets, codici di accesso, file locali ignorati da Git o dati locali dei dispositivi. Per ripristinare il codice, usare il branch e il commit indicati, verificando gli SHA dei blob.
+Questo manifest è un indice di ripristino Git, non un export del database. Non include secrets, codici, file ignorati da Git o dati locali dei dispositivi. Per ripristinare, usare il branch e il commit indicati e verificare gli SHA dei blob.
