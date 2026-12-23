@@ -45,7 +45,7 @@ async function main() {
       home: 'Lazio', away: 'Roma', time: '01/01 19:45',
       vh: '2', va: '1', vScorers: '',
       ch: '1', ca: '1', cScorers: '',
-      rh: '2', ra: '1', rScorers: '', rOwnGoals: ''
+      rh: '0', ra: '0', rScorers: '', rOwnGoals: ''
     }],
     md16Prize: '',
     baseStandings: {
