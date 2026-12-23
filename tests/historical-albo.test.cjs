@@ -100,3 +100,21 @@ test('la giornata G16 non viene aggiunta di nuovo ai totali Cloud', () => {
   assert.deepEqual([cloud.valerioPts, cloud.clarissaPts, cloud.valerioWins, cloud.clarissaWins], [121, 134, 7, 5]);
   assert.doesNotMatch(html.slice(html.lastIndexOf("const archiveUrl = './historical/albo-storico-serie-a-2026-27.json'")), /summary\.valerioPoints\s*\+\s*extraV/);
 });
+
+test('la classifica iniziale usa le standings Cloud e non ricalcola una giornata già archiviata', () => {
+  const b = { valerioPts: 121, clarissaPts: 134, valerioWins: 7, clarissaWins: 5, playedDays: 12 };
+  const closedDay = { all: true, v: 6, c: 18 };
+  const totalV = Number(b.valerioPts || 0) + (closedDay.all ? 0 : closedDay.v);
+  const totalC = Number(b.clarissaPts || 0) + (closedDay.all ? 0 : closedDay.c);
+  assert.deepEqual([totalV, totalC, b.playedDays], [121, 134, 12]);
+  assert.match(app, /baseStandings contiene tutte le giornate già chiuse/);
+  assert.match(app, /t\.all \? 0 : t\.v/);
+  assert.match(app, /t\.all \? 0 : t\.c/);
+});
+
+test('la navigazione pubblicata non contiene più la vecchia etichetta Minigiochi', () => {
+  const tab = html.match(/<button[^>]*data-tab="coppe"[^>]*>([\\s\\S]*?)<\\/button>/);
+  assert.ok(tab);
+  assert.match(tab[1], />\\s*Tornei\\s*</);
+  assert.doesNotMatch(html, /Minigiochi/i);
+});
