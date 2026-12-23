@@ -2822,7 +2822,7 @@
         return response.json();
       }).then(archive=>{
         historicalArchive=archive;
-        archive.days.filter(day=>day.day<=10).forEach(day=>{
+        archive.days.forEach(day=>{
           const row=make('div','py-3 flex items-center justify-between gap-3');
           const info=make('div','min-w-0');
           info.append(make('div','text-xs font-extrabold text-slate-900',day.label+' · '+day.prize));
