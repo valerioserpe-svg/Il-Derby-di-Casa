@@ -40,6 +40,11 @@
     };
   </script>
   <style>
+    /* Schermata celebrativa post-login: riutilizzabile per tutte le competizioni concluse. */
+    #champion-welcome { background: radial-gradient(circle at 50% 20%, #1c6384 0%, #0b2b48 58%, #061a2d 100%); }
+    #champion-welcome .champion-photo { background: linear-gradient(180deg,rgba(5,25,43,.02),rgba(5,25,43,.82)); }
+    @media (prefers-reduced-motion: reduce) { #champion-welcome * { animation: none !important; transition: none !important; } }
+
     /* Sfondo stadio della schermata di accesso */
     #login-screen {
       background: #092343 url('./stadio.svg') center / 100% 100% no-repeat;
@@ -375,6 +380,24 @@
       </button>
     </form>
   </div>
+
+  <section id="champion-welcome" class="hidden fixed inset-0 z-[80] flex flex-col items-center justify-center overflow-y-auto px-5 py-7 text-white" aria-labelledby="champion-welcome-title" aria-modal="true" role="dialog">
+    <div class="w-full max-w-md text-center">
+      <p class="text-[11px] font-extrabold tracking-[.28em] uppercase text-sky-200">Il Derby di Casa · Albo dei vincitori</p>
+      <div class="champion-photo relative mt-5 flex min-h-[48vh] flex-col items-center justify-end overflow-hidden rounded-[2rem] border border-white/20 px-5 pb-7 pt-10 shadow-2xl">
+        <div class="absolute inset-0 bg-gradient-to-br from-sky-500/25 via-transparent to-slate-950/90"></div>
+        <div class="absolute inset-x-0 top-0 flex justify-center pt-6"><span id="champion-welcome-label" class="rounded-full border border-amber-200/50 bg-black/20 px-4 py-2 text-[10px] font-bold tracking-[.2em] text-amber-100">CAMPIONI · 2026</span></div>
+        <div class="relative z-10 mb-3 flex h-20 w-20 items-center justify-center rounded-3xl border border-white/40 bg-white/95 p-3 shadow-xl"><img src="./icon-192.png" alt="Logo Il Derby di Casa" class="h-full w-full object-contain" /></div>
+        <p id="champion-welcome-competition" class="relative z-10 text-xs font-bold uppercase tracking-[.2em] text-sky-100">Supercoppa Italiana</p>
+        <h1 id="champion-welcome-title" class="relative z-10 mt-2 text-4xl font-black tracking-tight drop-shadow-lg">LAZIO</h1>
+        <p id="champion-welcome-subtitle" class="relative z-10 mt-2 text-lg font-semibold text-white">Vincitrice · Inter 1–2 Lazio</p>
+        <p id="champion-welcome-date" class="relative z-10 mt-1 text-xs text-sky-100">22 dicembre 2026</p>
+      </div>
+      <p id="champion-welcome-message" class="mx-auto mt-5 max-w-sm text-sm leading-relaxed text-sky-100">Una vittoria da ricordare. La coppa entra nella storia del Derby di Casa.</p>
+      <button id="champion-welcome-enter" type="button" class="mt-6 w-full rounded-2xl bg-white px-6 py-4 text-base font-extrabold text-sky-950 shadow-xl transition active:scale-[.99] hover:bg-sky-50">Entra nel Derby <span aria-hidden="true">→</span></button>
+      <p class="mt-4 text-[10px] leading-relaxed text-sky-200/80">Una celebrazione firmata Il Derby di Casa.</p>
+    </div>
+  </section>
 
   <!-- Main mobile-first app container -->
   <div id="app-shell" class="hidden w-full max-w-md md:max-w-2xl mx-auto bg-slate-50 min-h-screen flex flex-col shadow-xl relative">
@@ -1277,8 +1300,69 @@
       setLoginMessage('');
       window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
       renderAll();
+      showChampionWelcomeIfNeeded();
       startBackgroundSync();
     }
+
+    function resolveChampionWelcome() {
+      const cup = appState.supercoppa || {};
+      if (cup.closedAt && cup.champion) {
+        return {
+          key: 'supercoppa',
+          label: 'SUPERCOPPA · 2026',
+          competition: 'Supercoppa Italiana',
+          champion: String(cup.champion).toUpperCase(),
+          subtitle: cup.champion === 'Lazio' ? 'Vincitrice · Inter 1–2 Lazio' : 'Vincitore della Supercoppa',
+          date: '22 dicembre 2026',
+          message: 'Una vittoria da ricordare. La coppa entra nella storia del Derby di Casa.'
+        };
+      }
+      const playedDays = Number(appState.baseStandings?.playedDays || 0);
+      if (playedDays >= 19) {
+        const valerio = Number(appState.baseStandings?.valerioPts || 0);
+        const clarissa = Number(appState.baseStandings?.clarissaPts || 0);
+        if (valerio !== clarissa) {
+          const champion = valerio > clarissa ? 'Valerio' : 'Clarissa';
+          return {
+            key: 'andata',
+            label: 'CAMPIONI · GIRONE D’ANDATA',
+            competition: 'Serie A · Campione del girone d’andata',
+            champion: champion.toUpperCase(),
+            subtitle: 'Campione del girone d’andata · ' + (valerio > clarissa ? valerio : clarissa) + ' punti',
+            date: 'Stagione 2026/27',
+            message: 'Il primo traguardo della stagione è stato conquistato. Il Derby di Casa celebra il suo campione.'
+          };
+        }
+      }
+      return null;
+    }
+
+    function showChampionWelcomeIfNeeded() {
+      const award = resolveChampionWelcome();
+      const overlay = document.getElementById('champion-welcome');
+      if (!overlay || !award) return;
+      const seenKey = 'derby-champion-welcome-seen:' + award.key + ':' + award.champion;
+      if (sessionStorage.getItem(seenKey) === '1') return;
+      document.getElementById('champion-welcome-label').textContent = award.label;
+      document.getElementById('champion-welcome-competition').textContent = award.competition;
+      document.getElementById('champion-welcome-title').textContent = award.champion;
+      document.getElementById('champion-welcome-subtitle').textContent = award.subtitle;
+      document.getElementById('champion-welcome-date').textContent = award.date;
+      document.getElementById('champion-welcome-message').textContent = award.message;
+      overlay.dataset.award = award.key;
+      overlay.classList.remove('hidden');
+      document.getElementById('champion-welcome-enter').focus({ preventScroll: true });
+    }
+
+    document.getElementById('champion-welcome-enter').addEventListener('click', () => {
+      const overlay = document.getElementById('champion-welcome');
+      const award = overlay.dataset.award || 'champion';
+      const champion = document.getElementById('champion-welcome-title').textContent;
+      sessionStorage.setItem('derby-champion-welcome-seen:' + award + ':' + champion, '1');
+      overlay.classList.add('hidden');
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      document.querySelector('#app-shell main')?.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    });
 
     async function bootApp() {
       const loginScreen = document.getElementById('login-screen');
@@ -1794,7 +1878,7 @@
         button.textContent = 'Conferma chiusura definitiva';
         button.classList.add('bg-amber-200');
         setTimeout(() => {
-          if (!appState.supercoppa?.closedAt) {
+          if (!appState.supercoppa?.closedAt && closeCompetitionArmed) {
             closeCompetitionArmed = false;
             button.textContent = 'Chiudi competizione';
             button.classList.remove('bg-amber-200');
@@ -1806,17 +1890,35 @@
       button.textContent = 'Chiusura in corso…';
       try {
         const closure = await callDerbyAuth('close_competition', { competition: 'supercoppa' });
-        appState.supercoppa.closedAt = closure.closedAt;
-        appState.supercoppa.champion = 'Lazio';
-        saveLocalState();
+        if (!closure?.success || !closure.closedAt) throw new Error('Il server non ha confermato la chiusura. Ricarica dal Cloud e riprova.');
+        // Il backend è la fonte autorevole: chiusura locale solo dopo la conferma HTTP.
+        const loaded = await pullFromCloud(false);
+        if (!loaded || !appState.supercoppa?.closedAt) {
+          throw new Error('Chiusura ricevuta, ma non riesco a verificarla rileggendo il Cloud. Ricarica la pagina prima di riprovare.');
+        }
         closeCompetitionArmed = false;
         renderSupercoppa();
-        showToast('Supercoppa chiusa: pronostici bloccati.', 'ok');
+        showToast(closure.alreadyClosed ? 'Supercoppa già chiusa: stato Cloud verificato.' : 'Supercoppa chiusa: pronostici bloccati.', 'ok');
       } catch (error) {
-        showToast(error.message || 'Chiusura non riuscita. Riprova.', 'err');
+        closeCompetitionArmed = false;
+        const expected = 'Prima della chiusura verifica e salva tutti e quattro i risultati reali: Inter 1–2 Lazio.';
+        if (error.status === 409) {
+          const loaded = await pullFromCloud(false);
+          const current = appState.supercoppa || {};
+          const values = ['esito90','scarto90','extra','winner'].map(key => {
+            const row = current[key] || {};
+            return key + ': ' + (row.r ?? 'mancante');
+          }).join(' · ');
+          showToast((error.message === expected ? 'Risultati reali incompleti o non coerenti. ' : error.message + ' ') + values, 'err');
+        } else {
+          showToast(error.message || 'Chiusura non riuscita. Riprova.', 'err');
+        }
       } finally {
         button.disabled = false;
-        if (!appState.supercoppa?.closedAt) button.textContent = 'Chiudi competizione';
+        if (!appState.supercoppa?.closedAt) {
+          button.textContent = 'Chiudi competizione';
+          button.classList.remove('bg-amber-200');
+        }
       }
     }
 
