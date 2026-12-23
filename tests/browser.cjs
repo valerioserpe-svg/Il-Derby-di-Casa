@@ -126,9 +126,9 @@ async function main() {
     await page.locator('#cup-view-supercoppa:not(.hidden)').waitFor();
     assert.equal(await page.locator('#sc-form article').count(), 4, 'La schermata deve mostrare i quattro pronostici');
 
-    const choice = page.locator('button[data-sc="esito90"][data-who="v"][data-value="1"]');
-    await choice.click();
-    assert.equal(await choice.getAttribute('aria-pressed'), 'true', 'La scelta deve risultare selezionata');
+    const choice = page.locator('#sc-esito90-v');
+    await choice.selectOption('1');
+    assert.equal(await choice.inputValue(), '1', 'La scelta deve risultare selezionata');
 
     let timeout;
     const result = await Promise.race([
@@ -138,30 +138,30 @@ async function main() {
     clearTimeout(timeout);
     assert.equal(result.supercoppa.esito90.v, '1', 'Il pronostico deve essere inviato al salvataggio cloud');
 
-    const alternative = page.locator('button[data-sc="esito90"][data-who="v"][data-value="2"]');
+    const alternative = page.locator('#sc-esito90-v');
     const cancel = page.locator('#prediction-confirm-cancel');
     const accept = page.locator('#prediction-confirm-accept');
     const dialog = page.locator('#prediction-confirm');
     const savesAfterInitialChoice = saveCount;
 
     // Una modifica successiva deve chiedere conferma e non cambiare subito lo stato.
-    await alternative.click();
+    await alternative.selectOption('2');
     await dialog.waitFor({ state: 'visible' });
     assert.equal(await page.locator('#prediction-confirm-current').textContent(), 'Inter');
     assert.equal(await page.locator('#prediction-confirm-next').textContent(), 'Lazio');
-    assert.equal(await choice.getAttribute('aria-pressed'), 'true');
-    assert.equal(await alternative.getAttribute('aria-pressed'), 'false');
+    assert.equal(await choice.inputValue(), '1');
+    assert.equal(await alternative.inputValue(), '1');
     assert.equal(await page.evaluate(() => document.activeElement.id), 'prediction-confirm-cancel');
 
     // Annulla non deve cambiare lo stato né salvare.
     await cancel.click();
     await dialog.waitFor({ state: 'hidden' });
-    assert.equal(await choice.getAttribute('aria-pressed'), 'true');
+    assert.equal(await choice.inputValue(), '1');
     assert.equal(saveCount, savesAfterInitialChoice);
-    assert.equal(await page.evaluate(() => document.activeElement.matches('[data-sc="esito90"][data-who="v"][data-value="2"]')), true);
+    assert.equal(await page.evaluate(() => document.activeElement.id === 'sc-esito90-v'), true);
 
     // Escape e ciclo del focus da tastiera.
-    await alternative.click();
+    await alternative.selectOption('2');
     await dialog.waitFor({ state: 'visible' });
     await page.keyboard.press('Shift+Tab');
     assert.equal(await page.evaluate(() => document.activeElement.id), 'prediction-confirm-accept');
@@ -169,16 +169,16 @@ async function main() {
     assert.equal(await page.evaluate(() => document.activeElement.id), 'prediction-confirm-cancel');
     await page.keyboard.press('Escape');
     await dialog.waitFor({ state: 'hidden' });
-    assert.equal(await choice.getAttribute('aria-pressed'), 'true');
+    assert.equal(await choice.inputValue(), '1');
 
     // Conferma applica il nuovo valore e invia il salvataggio.
-    await alternative.click();
+    await alternative.selectOption('2');
     await dialog.waitFor({ state: 'visible' });
     await accept.click();
     await dialog.waitFor({ state: 'hidden' });
     await page.waitForFunction(() => {
-      const selected = document.querySelector('button[data-sc="esito90"][data-who="v"][data-value="2"]');
-      return selected && selected.getAttribute('aria-pressed') === 'true';
+      const selected = document.querySelector('#sc-esito90-v');
+      return selected && selected.value === '2';
     });
     const deadline = Date.now() + 5000;
     while (saveCount <= savesAfterInitialChoice && Date.now() < deadline) {
@@ -186,13 +186,13 @@ async function main() {
     }
     assert.ok(saveCount > savesAfterInitialChoice, 'Conferma deve inviare un nuovo salvataggio');
     assert.equal(savedState.supercoppa.esito90.v, '2');
-    assert.equal(await page.evaluate(() => document.activeElement.matches('[data-sc="esito90"][data-who="v"][data-value="2"]')), true);
+    assert.equal(await page.evaluate(() => document.activeElement.id === 'sc-esito90-v'), true);
 
     // Il risultato reale non deve aprire il popup, neppure quando viene modificato.
-    const realResult = page.locator('button[data-sc="esito90"][data-who="r"][data-value="1"]');
-    await realResult.click();
+    const realResult = page.locator('#sc-esito90-r');
+    await realResult.selectOption('1');
     assert.equal(await dialog.isVisible(), false);
-    await page.locator('button[data-sc="esito90"][data-who="r"][data-value="2"]').click();
+    await realResult.selectOption('2');
     assert.equal(await dialog.isVisible(), false);
 
     // La chiusura richiede un secondo tocco, poi blocca i pronostici.
@@ -202,7 +202,7 @@ async function main() {
     await closeButton.click();
     await page.locator('#sc-closed-banner').waitFor({ state: 'visible' });
     assert.equal(await page.locator('#sc-close-btn').isVisible(), false);
-    assert.equal(await page.locator('button[data-sc="esito90"][data-who="v"][data-value="1"]').isDisabled(), true);
+    assert.equal(await page.locator('#sc-esito90-v').isDisabled(), true);
     assert.equal(await page.locator('#sc-prize').isDisabled(), true);
     assert.equal(await page.locator('#sc-closed-banner').textContent(), '🔒 Supercoppa chiusa · Pronostici bloccati definitivamente.');
 
