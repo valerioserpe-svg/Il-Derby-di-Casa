@@ -9,12 +9,11 @@ const serviceWorker = fs.readFileSync(path.join(__dirname, '..', 'service-worker
 
 test('tricolour stadium artwork is scoped only to the Supercoppa celebration', () => {
   assert.match(html, /#champion-welcome\[data-award="supercoppa"\] \.champion-photo/);
-  assert.match(serviceWorker, /supercoppa-lazio-celebration\\.svg/);
+  assert.match(serviceWorker, /supercoppa-lazio-celebration\.svg/);
   assert.match(html, /id="champion-welcome-crest"/);
   assert.match(html, /award\.key === 'supercoppa'/);
   assert.match(html, /media\.api-sports\.io\/football\/teams\/487\.png/);
-  assert.match(serviceWorker, /cacheName = prefix \\+ 'v37'/);
-  assert.match(serviceWorker, /supercoppa-lazio-celebration\\.svg/);
+  assert.match(serviceWorker, /cacheName = prefix \+ 'v37'/);
 });
 
 test('iOS viewport keeps safe areas without disabling user zoom', () => {
