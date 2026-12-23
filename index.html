@@ -482,7 +482,8 @@
     <main class="flex-1 px-4 pt-4 safe-pb space-y-4">
 
       <!-- Banner chiusura automatica giornata -->
-      <div id="close-banner" class="hidden rounded-2xl bg-amber-50 border border-amber-200 p-3.5 space-y-2">
+      <div id="close-banner" class="hidden rounded-2xl bg-amber-50 border border-amber-200 p-3.5 space-y-2" role="status" aria-live="polite">
+        <p class="text-sm font-extrabold text-amber-950">Conferma chiusura della giornata</p>
         <p id="close-banner-text" class="text-xs font-semibold text-amber-900"></p>
         <div class="flex gap-2">
           <button id="close-now-btn" type="button" class="flex-1 text-[11px] font-bold text-white bg-amber-600 hover:bg-amber-700 px-3 py-2 rounded-xl active:scale-95 transition cursor-pointer">Chiudi ora</button>
@@ -751,21 +752,6 @@
           <h2 id="albo-storico-title" class="mt-1 text-base font-extrabold text-slate-900">Le giornate del Derby</h2>
           <p class="mt-1 text-xs text-slate-500">Archivio storico separato dalla classifica corrente e dalle giornate cloud.</p>
         </div>
-        <div class="grid grid-cols-2 gap-2">
-          <div class="rounded-xl border border-valerio-100 bg-valerio-50 p-3">
-            <span class="block text-[10px] font-semibold text-valerio-700">Valerio · totale</span>
-            <strong id="historic-valerio-points" class="text-xl font-extrabold text-valerio-700">115 pt</strong>
-            <span id="historic-valerio-wins" class="block text-[10px] text-valerio-700">7 giornate vinte</span>
-            <span id="historic-valerio-breakdown" class="mt-1 block text-[9px] text-valerio-600">PDF 115 pt · totale Cloud in aggiornamento</span>
-          </div>
-          <div class="rounded-xl border border-clarissa-100 bg-clarissa-50 p-3">
-            <span class="block text-[10px] font-semibold text-clarissa-700">Clarissa · totale</span>
-            <strong id="historic-clarissa-points" class="text-xl font-extrabold text-clarissa-700">116 pt</strong>
-            <span id="historic-clarissa-wins" class="block text-[10px] text-clarissa-700">4 giornate vinte</span>
-            <span id="historic-clarissa-breakdown" class="mt-1 block text-[9px] text-clarissa-600">PDF 116 pt · totale Cloud in aggiornamento</span>
-          </div>
-        </div>
-        <p id="historic-albo-meta" class="text-[11px] text-slate-500">11 giornate disputate · 11 premi assegnati · 11ª e 12ª escluse di comune accordo.</p>
         <div id="historic-albo-list" class="divide-y divide-slate-100" aria-label="Giornate storiche"></div>
         <div id="historic-albo-live-days" class="divide-y divide-slate-100" aria-label="Giornate archiviate dal Derby"></div>
         <div id="historic-albo-active-day" class="hidden py-3 items-center justify-between gap-3 border-t border-slate-100" aria-label="Giornata attiva">
@@ -1117,7 +1103,6 @@
       const appRoot = document.getElementById('app-shell');
       if (!list || !detail || !appRoot) return;
       let historicalArchive = null;
-      let activeState = null;
       const make = (tag, className, value) => {
         const node = document.createElement(tag);
         if (className) node.className = className;
@@ -1162,32 +1147,6 @@
         detail.classList.remove('hidden');
         detail.scrollIntoView({behavior: 'auto', block: 'nearest'});
       };
-      const renderTotals = snapshot => {
-        const standings = snapshot?.baseStandings;
-        if (!historicalArchive || !standings) return;
-        const summary = historicalArchive.summary;
-        const values = ['valerioPts', 'clarissaPts', 'valerioWins', 'clarissaWins'].map(key => Number(standings[key]));
-        if (!values.every(Number.isFinite)) return;
-        const [valerioPts, clarissaPts, valerioWins, clarissaWins] = values;
-        document.getElementById('historic-valerio-points').textContent = valerioPts + ' pt';
-        document.getElementById('historic-clarissa-points').textContent = clarissaPts + ' pt';
-        document.getElementById('historic-valerio-wins').textContent = valerioWins + ' giornate vinte';
-        document.getElementById('historic-clarissa-wins').textContent = clarissaWins + ' giornate vinte';
-        const cloudOnlyValerio = Math.max(0, valerioPts - summary.valerioPoints);
-        const cloudOnlyClarissa = Math.max(0, clarissaPts - summary.clarissaPoints);
-        document.getElementById('historic-valerio-breakdown').textContent =
-          'Storico PDF ' + summary.valerioPoints + ' pt · incremento Cloud netto ' + (cloudOnlyValerio ? '+' : '') + cloudOnlyValerio + ' pt';
-        document.getElementById('historic-clarissa-breakdown').textContent =
-          'Storico PDF ' + summary.clarissaPoints + ' pt · incremento Cloud netto ' + (cloudOnlyClarissa ? '+' : '') + cloudOnlyClarissa + ' pt';
-        document.getElementById('historic-albo-meta').textContent =
-          'Storico PDF: ' + summary.playedDays + ' giornate · Classifica Cloud: ' +
-          Number(standings.playedDays || 0) + ' giornate chiuse (G16 già inclusa) · giornate ' +
-          summary.excludedDays.join('ª e ') + 'ª escluse di comune accordo.';
-      };
-      appRoot.addEventListener('derby:state', event => {
-        activeState = event.detail;
-        renderTotals(activeState);
-      });
       fetch(archiveUrl, {cache: 'no-store'})
         .then(response => {
           if (!response.ok) throw new Error('Archivio storico non disponibile (' + response.status + ')');
@@ -1195,15 +1154,6 @@
         })
         .then(archive => {
           historicalArchive = archive;
-          const summary = archive.summary;
-          document.getElementById('historic-valerio-points').textContent = summary.valerioPoints + ' pt';
-          document.getElementById('historic-clarissa-points').textContent = summary.clarissaPoints + ' pt';
-          document.getElementById('historic-valerio-wins').textContent = summary.valerioWins + ' giornate vinte';
-          document.getElementById('historic-clarissa-wins').textContent = summary.clarissaWins + ' giornate vinte';
-          document.getElementById('historic-albo-meta').textContent =
-            'Archivio PDF conservato · ' + summary.playedDays + ' giornate PDF · ' +
-            summary.prizesAssigned + ' premi assegnati · giornate ' +
-            summary.excludedDays.join('ª e ') + 'ª escluse di comune accordo.';
           list.replaceChildren();
           archive.days.forEach(day => {
             const row = make('div', 'py-3 flex items-center justify-between gap-3');
@@ -1220,7 +1170,6 @@
             row.append(info, button);
             list.append(row);
           });
-          if (activeState) renderTotals(activeState);
         })
         .catch(error => {
           list.replaceChildren(make('p', 'py-3 text-xs text-rose-700', error.message || 'Impossibile caricare l’archivio storico.'));
