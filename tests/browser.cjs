@@ -40,7 +40,12 @@ async function main() {
   const address = server.address();
   const state = {
     md: 16,
-    md16: [],
+    md16: [{
+      home: 'Lazio', away: 'Roma',
+      vh: '2', va: '1', vScorers: '',
+      ch: '1', ca: '1', cScorers: '',
+      rh: '2', ra: '1', rScorers: '', rOwnGoals: ''
+    }],
     md16Prize: '',
     baseStandings: {
       valerioPts: 0, clarissaPts: 0, valerioWins: 0, clarissaWins: 0, playedDays: 0
@@ -224,6 +229,43 @@ async function main() {
     assert.equal(await historicDayButton.getAttribute('aria-expanded'), 'false');
     assert.equal(saveCount, saveCountBeforeHistory, 'Aprire lo storico non deve salvare o modificare dati cloud');
     assert.deepEqual(savedState.albo, [], 'Lo storico PDF deve restare separato dall’albo cloud corrente');
+
+    // G16 deve essere visibile nell’unico Albo e mantenere il dettaglio live in sola lettura.
+    await page.locator('#historic-albo-active-day:not(.hidden)').waitFor({ state: 'visible', timeout: 5000 });
+    await page.locator('#historic-albo-active-day-open').click();
+    await page.locator('#albo-detail:not(.hidden)').waitFor();
+    assert.match(await page.locator('#albo-detail-title').textContent(), /G16/);
+    assert.equal(await page.locator('#albo-detail-table article').count(), 1);
+    assert.match(await page.locator('#albo-detail-table').textContent(), /Lazio/);
+    assert.equal(saveCount, saveCountBeforeHistory, 'Aprire G16 in sola lettura non deve salvare dati cloud');
+    assert.equal(await page.locator('.champion-fireworks span').count(), 3, 'La schermata celebrativa deve includere tre fuochi animati');
+    assert.equal(await page.locator('.champion-fireworks span').first().evaluate(el => getComputedStyle(el).animationName), 'champion-firework-burst');
+
+    // Dopo la chiusura G16 deve restare consultabile anche con il turno corrente a G17.
+    state.md = 17;
+    state.md16 = [];
+    state.albo = [{
+      day: 'G16', winner: 'Clarissa', score: '18-6',
+      valerioPoints: 6, clarissaPoints: 18, prize: 'Lettiera obbligata',
+      matches: [{
+        home: 'Lazio', away: 'Roma', vh: '1', va: '0', vScorers: '',
+        ch: '2', ca: '1', cScorers: '', rh: '2', ra: '1',
+        rScorers: '', rOwnGoals: '', vPoints: 0, cPoints: 0
+      }]
+    }];
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.locator('#app-shell:not(.hidden)').waitFor({ timeout: 10000 });
+    await page.locator('button[data-tab="albo"]').click();
+    await page.locator('#historic-albo-live-days button').waitFor({ state: 'visible', timeout: 5000 });
+    assert.match(await page.locator('#historic-albo-live-days').textContent(), /G16/);
+    assert.equal(await page.locator('#historic-albo-live-days button').count(), 1);
+    assert.equal(await page.locator('#historic-albo-active-day').isVisible(), false);
+    await page.locator('#historic-albo-live-days button').click();
+    await page.locator('#albo-detail:not(.hidden)').waitFor();
+    assert.match(await page.locator('#albo-detail-title').textContent(), /G16 · Clarissa/);
+    assert.equal(await page.locator('#albo-detail-table article').count(), 1);
+    assert.match(await page.locator('#albo-detail-table').textContent(), /Lazio/);
+    assert.equal((await page.locator('button[data-tab="coppe"]').textContent()).trim(), 'Minigiochi');
 
     assert.deepEqual(pageErrors, [], 'La pagina non deve generare errori JavaScript');
     process.stdout.write('Browser test superato: accesso, Supercoppa, salvataggio, conferma modifica, Annulla, Escape, focus trap e risultato reale.\\n');
