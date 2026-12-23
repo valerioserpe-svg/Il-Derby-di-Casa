@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const serviceWorker = fs.readFileSync(path.join(__dirname, '..', 'service-worker.js'), 'utf8');
 
 test('tricolour stadium artwork is scoped only to the Supercoppa celebration', () => {
   assert.match(html, /#champion-welcome\[data-award="supercoppa"\] \.champion-photo/);
