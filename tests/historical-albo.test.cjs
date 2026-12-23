@@ -115,3 +115,13 @@ test('open matchday and cup results are not added a second time', () => {
   assert.match(rules,/function closeDay\(state\)/);
   assert.match(rules,/const \{ v, c \} = totals\(md16, state\.volante, md\)/);
 });
+
+test('i totali Albo visibili provengono dal Cloud e non vengono sovrascritti dal riepilogo PDF', () => {
+  assert.match(html, /function renderCloudHistoricTotals\(standings\)/);
+  assert.match(html, /valerioPts/);
+  assert.match(html, /clarissaPts/);
+  assert.match(html, /valerioWins/);
+  assert.match(html, /clarissaWins/);
+  assert.match(html, /derby:state-ready/);
+  assert.match(html, /PDF storico conservato/);
+});
