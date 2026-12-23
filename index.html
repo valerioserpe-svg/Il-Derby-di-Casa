@@ -753,14 +753,16 @@
         </div>
         <div class="grid grid-cols-2 gap-2">
           <div class="rounded-xl border border-valerio-100 bg-valerio-50 p-3">
-            <span class="block text-[10px] font-semibold text-valerio-700">Valerio</span>
+            <span class="block text-[10px] font-semibold text-valerio-700">Valerio · totale</span>
             <strong id="historic-valerio-points" class="text-xl font-extrabold text-valerio-700">115 pt</strong>
             <span id="historic-valerio-wins" class="block text-[10px] text-valerio-700">7 giornate vinte</span>
+            <span id="historic-valerio-breakdown" class="mt-1 block text-[9px] text-valerio-600">PDF 115 pt · totale Cloud in aggiornamento</span>
           </div>
           <div class="rounded-xl border border-clarissa-100 bg-clarissa-50 p-3">
-            <span class="block text-[10px] font-semibold text-clarissa-700">Clarissa</span>
+            <span class="block text-[10px] font-semibold text-clarissa-700">Clarissa · totale</span>
             <strong id="historic-clarissa-points" class="text-xl font-extrabold text-clarissa-700">116 pt</strong>
             <span id="historic-clarissa-wins" class="block text-[10px] text-clarissa-700">4 giornate vinte</span>
+            <span id="historic-clarissa-breakdown" class="mt-1 block text-[9px] text-clarissa-600">PDF 116 pt · totale Cloud in aggiornamento</span>
           </div>
         </div>
         <p id="historic-albo-meta" class="text-[11px] text-slate-500">11 giornate disputate · 11 premi assegnati · 11ª e 12ª escluse di comune accordo.</p>
@@ -1112,7 +1114,10 @@
       const archiveUrl = './historical/albo-storico-serie-a-2026-27.json';
       const list = document.getElementById('historic-albo-list');
       const detail = document.getElementById('historic-albo-detail');
-      if (!list || !detail) return;
+      const appRoot = document.getElementById('app-shell');
+      if (!list || !detail || !appRoot) return;
+      let historicalArchive = null;
+      let activeState = null;
       const make = (tag, className, value) => {
         const node = document.createElement(tag);
         if (className) node.className = className;
@@ -1157,20 +1162,46 @@
         detail.classList.remove('hidden');
         detail.scrollIntoView({behavior: 'auto', block: 'nearest'});
       };
+      const renderTotals = snapshot => {
+        const standings = snapshot?.baseStandings;
+        if (!historicalArchive || !standings) return;
+        const summary = historicalArchive.summary;
+        const values = ['valerioPts', 'clarissaPts', 'valerioWins', 'clarissaWins'].map(key => Number(standings[key]));
+        if (!values.every(Number.isFinite)) return;
+        const [valerioPts, clarissaPts, valerioWins, clarissaWins] = values;
+        document.getElementById('historic-valerio-points').textContent = valerioPts + ' pt';
+        document.getElementById('historic-clarissa-points').textContent = clarissaPts + ' pt';
+        document.getElementById('historic-valerio-wins').textContent = valerioWins + ' giornate vinte';
+        document.getElementById('historic-clarissa-wins').textContent = clarissaWins + ' giornate vinte';
+        document.getElementById('historic-valerio-breakdown').textContent =
+          'PDF ' + summary.valerioPoints + ' pt · Cloud +' + (valerioPts - summary.valerioPoints) + ' pt';
+        document.getElementById('historic-clarissa-breakdown').textContent =
+          'PDF ' + summary.clarissaPoints + ' pt · Cloud +' + (clarissaPts - summary.clarissaPoints) + ' pt';
+        document.getElementById('historic-albo-meta').textContent =
+          'Archivio PDF conservato · ' + summary.playedDays + ' giornate PDF · ' +
+          Number(standings.playedDays || 0) + ' giornate chiuse nel Cloud · giornate ' +
+          summary.excludedDays.join('ª e ') + 'ª escluse di comune accordo.';
+      };
+      appRoot.addEventListener('derby:state', event => {
+        activeState = event.detail;
+        renderTotals(activeState);
+      });
       fetch(archiveUrl, {cache: 'no-store'})
         .then(response => {
           if (!response.ok) throw new Error('Archivio storico non disponibile (' + response.status + ')');
           return response.json();
         })
         .then(archive => {
+          historicalArchive = archive;
           const summary = archive.summary;
           document.getElementById('historic-valerio-points').textContent = summary.valerioPoints + ' pt';
           document.getElementById('historic-clarissa-points').textContent = summary.clarissaPoints + ' pt';
           document.getElementById('historic-valerio-wins').textContent = summary.valerioWins + ' giornate vinte';
           document.getElementById('historic-clarissa-wins').textContent = summary.clarissaWins + ' giornate vinte';
           document.getElementById('historic-albo-meta').textContent =
-            summary.playedDays + ' giornate disputate · ' + summary.prizesAssigned +
-            ' premi assegnati · giornate ' + summary.excludedDays.join('ª e ') + 'ª escluse di comune accordo.';
+            'Archivio PDF conservato · ' + summary.playedDays + ' giornate PDF · ' +
+            summary.prizesAssigned + ' premi assegnati · giornate ' +
+            summary.excludedDays.join('ª e ') + 'ª escluse di comune accordo.';
           list.replaceChildren();
           archive.days.forEach(day => {
             const row = make('div', 'py-3 flex items-center justify-between gap-3');
@@ -1187,6 +1218,7 @@
             row.append(info, button);
             list.append(row);
           });
+          if (activeState) renderTotals(activeState);
         })
         .catch(error => {
           list.replaceChildren(make('p', 'py-3 text-xs text-rose-700', error.message || 'Impossibile caricare l’archivio storico.'));
