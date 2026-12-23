@@ -211,6 +211,17 @@ async function main() {
     assert.match(await page.locator('#historic-albo-detail-title').textContent(), /15ª Giornata · Valerio/);
     assert.equal(await page.locator('#historic-albo-detail-rows article').count(), 10);
     assert.match(await page.locator('#historic-albo-detail-rows').textContent(), /Udinese - Frosinone/);
+    const historicDayButton = page.locator('#historic-albo-list button[data-historic-day="15"]');
+    assert.equal(await historicDayButton.getAttribute('aria-expanded'), 'true');
+    await historicDayButton.focus();
+    await historicDayButton.press('Enter');
+    await page.locator('#historic-albo-detail.hidden').waitFor();
+    assert.equal(await historicDayButton.getAttribute('aria-expanded'), 'false');
+    await historicDayButton.press('Enter');
+    await page.locator('#historic-albo-detail:not(.hidden)').waitFor();
+    await page.locator('#historic-albo-detail-close').click();
+    await page.locator('#historic-albo-detail.hidden').waitFor();
+    assert.equal(await historicDayButton.getAttribute('aria-expanded'), 'false');
     assert.equal(saveCount, saveCountBeforeHistory, 'Aprire lo storico non deve salvare o modificare dati cloud');
     assert.deepEqual(savedState.albo, [], 'Lo storico PDF deve restare separato dall’albo cloud corrente');
 
