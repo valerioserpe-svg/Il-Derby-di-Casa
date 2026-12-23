@@ -570,6 +570,39 @@
           </section>
 
         </div>
+      <section id="albo-storico" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-3" aria-labelledby="albo-storico-title">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-[.15em] text-sky-700">Archivio storico · Fonte PDF</span>
+          <h2 id="albo-storico-title" class="mt-1 text-base font-extrabold text-slate-900">Le giornate del Derby</h2>
+          <p class="mt-1 text-xs text-slate-500">Archivio storico separato dalla classifica corrente e dalle giornate cloud.</p>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div class="rounded-xl border border-valerio-100 bg-valerio-50 p-3">
+            <span class="block text-[10px] font-semibold text-valerio-700">Valerio</span>
+            <strong id="historic-valerio-points" class="text-xl font-extrabold text-valerio-700">115 pt</strong>
+            <span id="historic-valerio-wins" class="block text-[10px] text-valerio-700">7 giornate vinte</span>
+          </div>
+          <div class="rounded-xl border border-clarissa-100 bg-clarissa-50 p-3">
+            <span class="block text-[10px] font-semibold text-clarissa-700">Clarissa</span>
+            <strong id="historic-clarissa-points" class="text-xl font-extrabold text-clarissa-700">116 pt</strong>
+            <span id="historic-clarissa-wins" class="block text-[10px] text-clarissa-700">4 giornate vinte</span>
+          </div>
+        </div>
+        <p id="historic-albo-meta" class="text-[11px] text-slate-500">11 giornate disputate · 11 premi assegnati · 11ª e 12ª escluse di comune accordo.</p>
+        <div id="historic-albo-list" class="divide-y divide-slate-100" aria-label="Giornate storiche"></div>
+        <section id="historic-albo-detail" class="hidden rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-3" aria-live="polite">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <h3 id="historic-albo-detail-title" class="text-sm font-bold text-slate-900">Dettaglio giornata</h3>
+              <p id="historic-albo-detail-sub" class="mt-1 text-[11px] text-slate-500"></p>
+            </div>
+            <button id="historic-albo-detail-close" type="button" class="shrink-0 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600">Chiudi</button>
+          </div>
+          <div id="historic-albo-detail-rows" class="space-y-2"></div>
+        </section>
+        <p id="historic-albo-source-note" class="text-[10px] leading-relaxed text-slate-400">Fonte: “Il Derby di Casa – Riepilogo Punteggi”, aggiornato alla 15ª giornata. Punteggi e dettagli sono trascritti senza ricalcoli.</p>
+      </section>
+
       </section>
 
       <!-- Area Coppe e Sfide -->
@@ -2387,6 +2420,92 @@
         });
       }
     });
+  </script>
+  <script>
+    (() => {
+      const archiveUrl = './historical/albo-storico-serie-a-2026-27.json';
+      const list = document.getElementById('historic-albo-list');
+      const detail = document.getElementById('historic-albo-detail');
+      if (!list || !detail) return;
+      const make = (tag, className, value) => {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (value !== undefined && value !== null) node.textContent = String(value);
+        return node;
+      };
+      const closeDetail = () => {
+        detail.classList.add('hidden');
+        list.querySelectorAll('[data-historic-day]').forEach(button => button.setAttribute('aria-expanded', 'false'));
+      };
+      document.getElementById('historic-albo-detail-close').addEventListener('click', closeDetail);
+      const renderDayDetail = (day, button) => {
+        const currentlyOpen = !detail.classList.contains('hidden') &&
+          document.getElementById('historic-albo-detail-title').dataset.day === String(day.day);
+        closeDetail();
+        if (currentlyOpen) return;
+        button.setAttribute('aria-expanded', 'true');
+        document.getElementById('historic-albo-detail-title').textContent = day.label + ' · ' + day.winner;
+        document.getElementById('historic-albo-detail-title').dataset.day = String(day.day);
+        document.getElementById('historic-albo-detail-sub').textContent =
+          day.result + ' · Premio: ' + day.prize + (day.adjusted ? ' · punteggio rettificato nel PDF' : '');
+        const rows = document.getElementById('historic-albo-detail-rows');
+        rows.replaceChildren();
+        day.matches.forEach(match => {
+          const card = make('article', 'rounded-xl border border-slate-200 bg-white p-3 space-y-2');
+          const heading = make('div', 'flex items-start justify-between gap-2 text-xs font-bold text-slate-800');
+          heading.append(make('span', 'min-w-0', match.number + '. ' + match.match));
+          heading.append(make('span', 'shrink-0 rounded-md bg-slate-900 px-2 py-1 text-white tabular-nums',
+            match.nonPlayed ? 'n.g.' : (match.finalScore || 'Finale non riportato')));
+          const players = make('div', 'grid grid-cols-2 gap-2 text-[11px]');
+          [['Valerio', match.valerio, 'bg-valerio-50 text-valerio-700'], ['Clarissa', match.clarissa, 'bg-clarissa-50 text-clarissa-700']].forEach(([name, prediction, tone]) => {
+            const cell = make('div', 'min-w-0 rounded-lg p-2 ' + tone);
+            cell.append(make('div', 'font-semibold', name));
+            cell.append(make('div', 'mt-1 break-words', prediction.prediction));
+            cell.append(make('div', 'mt-1 font-extrabold tabular-nums', prediction.points + ' pt'));
+            players.append(cell);
+          });
+          card.append(heading, players);
+          if (match.nonPlayed) card.append(make('p', 'text-[10px] text-slate-500', 'Partite indicate come non giocate nel documento.'));
+          rows.append(card);
+        });
+        detail.classList.remove('hidden');
+        detail.scrollIntoView({behavior: 'auto', block: 'nearest'});
+      };
+      fetch(archiveUrl, {cache: 'no-store'})
+        .then(response => {
+          if (!response.ok) throw new Error('Archivio storico non disponibile (' + response.status + ')');
+          return response.json();
+        })
+        .then(archive => {
+          const summary = archive.summary;
+          document.getElementById('historic-valerio-points').textContent = summary.valerioPoints + ' pt';
+          document.getElementById('historic-clarissa-points').textContent = summary.clarissaPoints + ' pt';
+          document.getElementById('historic-valerio-wins').textContent = summary.valerioWins + ' giornate vinte';
+          document.getElementById('historic-clarissa-wins').textContent = summary.clarissaWins + ' giornate vinte';
+          document.getElementById('historic-albo-meta').textContent =
+            summary.playedDays + ' giornate disputate · ' + summary.prizesAssigned +
+            ' premi assegnati · giornate ' + summary.excludedDays.join('ª e ') + 'ª escluse di comune accordo.';
+          list.replaceChildren();
+          archive.days.forEach(day => {
+            const row = make('div', 'py-3 flex items-center justify-between gap-3');
+            const info = make('div', 'min-w-0');
+            info.append(make('div', 'text-xs font-extrabold text-slate-900', day.label + ' · ' + day.prize));
+            info.append(make('div', 'mt-1 text-[11px] text-slate-500', day.result));
+            const button = make('button', 'shrink-0 rounded-lg border border-sky-200 bg-white px-3 py-2 text-[11px] font-semibold text-sky-800', 'Dettagli');
+            button.type = 'button';
+            button.dataset.historicDay = String(day.day);
+            button.setAttribute('aria-expanded', 'false');
+            button.setAttribute('aria-controls', 'historic-albo-detail');
+            button.setAttribute('aria-label', 'Apri i dettagli della ' + day.label);
+            button.addEventListener('click', () => renderDayDetail(day, button));
+            row.append(info, button);
+            list.append(row);
+          });
+        })
+        .catch(error => {
+          list.replaceChildren(make('p', 'py-3 text-xs text-rose-700', error.message || 'Impossibile caricare l’archivio storico.'));
+        });
+    })();
   </script>
 </body>
 </html>
