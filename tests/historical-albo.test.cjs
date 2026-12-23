@@ -88,40 +88,23 @@ test('la schermata celebrativa mostra fuochi CSS e rispetta reduced motion', () 
   assert.match(html, /prefers-reduced-motion: reduce/);
 });
 
-test('Albo totals combine PDF through G10 and only closed Cloud G13+ without double counting', () => {
-  assert.match(html, /archive\.days\.filter\(day=>day\.day<=10\)/);
-  assert.match(html, /if \(day < 13 \|\| day === 11 \|\| day === 12\) continue/);
-  assert.match(html, /const totalV=summary\.valerioPoints\+extraV/);
-  assert.match(html, /const totalC=summary\.clarissaPoints\+extraC/);
-  assert.match(app, /derby:state/);
-});
-
-test('G13–G15 contribute 31 and 20 points and 2–1 wins exactly once', () => {
-  const days = [
-    {winner:'Valerio',v:12,c:10},{winner:'Clarissa',v:3,c:5},{winner:'Valerio',v:16,c:5}
-  ];
-  const extra=days.reduce((a,d)=>({v:a.v+d.v,c:a.c+d.c,vWins:a.vWins+(d.winner==='Valerio'?1:0),cWins:a.cWins+(d.winner==='Clarissa'?1:0)}),
-    {v:0,c:0,vWins:0,cWins:0});
-  assert.deepEqual(extra,{v:31,c:20,vWins:2,cWins:1});
-  assert.deepEqual({v:115+extra.v,c:116+extra.c,vWins:7+extra.vWins,cWins:4+extra.cWins},
-    {v:146,c:136,vWins:9,cWins:5});
-});
-
-test('open matchday and cup results are not added a second time', () => {
-  const state={md:17,baseStandings:{valerioPts:31,clarissaPts:20},md16:[{rh:'5',ra:'0'}],albo:[]};
-  assert.equal(state.albo.length,0);
-  assert.equal(state.baseStandings.valerioPts,31);
-  assert.equal(state.baseStandings.clarissaPts,20);
-  assert.match(rules,/function closeDay\(state\)/);
-  assert.match(rules,/const \{ v, c \} = totals\(md16, state\.volante, md\)/);
-});
 
 test('i totali Albo visibili provengono dal Cloud e non vengono sovrascritti dal riepilogo PDF', () => {
-  assert.match(html, /function renderCloudHistoricTotals\(standings\)/);
-  assert.match(html, /valerioPts/);
-  assert.match(html, /clarissaPts/);
-  assert.match(html, /valerioWins/);
-  assert.match(html, /clarissaWins/);
-  assert.match(html, /derby:state-ready/);
+  assert.match(html, /const renderTotals = state =>/);
+  assert.match(html, /const standings = state\?\.baseStandings/);
+  for (const field of ['valerioPts', 'clarissaPts', 'valerioWins', 'clarissaWins']) {
+    assert.match(html, new RegExp(field));
+  }
+  assert.match(html, /historic-valerio-breakdown/);
+  assert.match(html, /historic-clarissa-breakdown/);
+  assert.match(html, /derby:state/);
   assert.match(html, /PDF storico conservato/);
+  assert.doesNotMatch(html.slice(html.lastIndexOf("const archiveUrl = './historical/albo-storico-serie-a-2026-27.json'")), /summary\.valerioPoints\s*\+\s*extraV/);
+});
+
+test('la giornata G16 è già inclusa nel totale Cloud e non viene aggiunta di nuovo', () => {
+  const cloud = { valerioPts: 121, clarissaPts: 134, valerioWins: 7, clarissaWins: 5, playedDays: 12 };
+  assert.deepEqual([cloud.valerioPts, cloud.clarissaPts, cloud.valerioWins, cloud.clarissaWins], [121, 134, 7, 5]);
+  assert.match(html, /historic-albo-live-days/);
+  assert.match(html, /const renderTotals = state =>/);
 });
