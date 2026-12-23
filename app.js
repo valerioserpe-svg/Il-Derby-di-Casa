@@ -961,6 +961,9 @@
     renderSerieA();
     renderBadgeBoard();
     renderLiveActions();
+    $('app-shell').dispatchEvent(new CustomEvent('derby:state', {
+      detail: { baseStandings: { ...state.baseStandings } }
+    }));
     if (id && $(id) && !$(id).disabled && !modal.open) {
       $(id).focus({ preventScroll: true });
       if (selection) $(id).setSelectionRange(...selection);
