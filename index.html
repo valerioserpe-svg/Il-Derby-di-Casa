@@ -665,14 +665,16 @@
         </div>
         <div class="grid grid-cols-2 gap-2">
           <div class="rounded-xl border border-valerio-100 bg-valerio-50 p-3">
-            <span class="block text-[10px] font-semibold text-valerio-700">Valerio</span>
+            <span class="block text-[10px] font-semibold text-valerio-700">Valerio · totale</span>
             <strong id="historic-valerio-points" class="text-xl font-extrabold text-valerio-700">115 pt</strong>
             <span id="historic-valerio-wins" class="block text-[10px] text-valerio-700">7 giornate vinte</span>
+            <span id="historic-valerio-breakdown" class="mt-1 block text-[9px] text-valerio-600">Archivio PDF + giornate Derby</span>
           </div>
           <div class="rounded-xl border border-clarissa-100 bg-clarissa-50 p-3">
-            <span class="block text-[10px] font-semibold text-clarissa-700">Clarissa</span>
+            <span class="block text-[10px] font-semibold text-clarissa-700">Clarissa · totale</span>
             <strong id="historic-clarissa-points" class="text-xl font-extrabold text-clarissa-700">116 pt</strong>
             <span id="historic-clarissa-wins" class="block text-[10px] text-clarissa-700">4 giornate vinte</span>
+            <span id="historic-clarissa-breakdown" class="mt-1 block text-[9px] text-clarissa-600">Archivio PDF + giornate Derby</span>
           </div>
         </div>
         <p id="historic-albo-meta" class="text-[11px] text-slate-500">11 giornate disputate · 11 premi assegnati · 11ª e 12ª escluse di comune accordo.</p>
@@ -2740,12 +2742,14 @@
       const archiveUrl = './historical/albo-storico-serie-a-2026-27.json';
       const list = document.getElementById('historic-albo-list');
       const detail = document.getElementById('historic-albo-detail');
-      if (!list || !detail) return;
+      const appRoot = document.getElementById('app-shell');
+      let historicalArchive = null;
+      let activeState = null;
       const make = (tag, className, value) => {
-        const node = document.createElement(tag);
-        if (className) node.className = className;
-        if (value !== undefined && value !== null) node.textContent = String(value);
-        return node;
+        const element = document.createElement(tag);
+        if (className) element.className = className;
+        if (value !== undefined && value !== null) element.textContent = String(value);
+        return element;
       };
       const closeDetail = () => {
         detail.classList.add('hidden');
@@ -2785,40 +2789,101 @@
         detail.classList.remove('hidden');
         detail.scrollIntoView({behavior: 'auto', block: 'nearest'});
       };
-      fetch(archiveUrl, {cache: 'no-store'})
-        .then(response => {
-          if (!response.ok) throw new Error('Archivio storico non disponibile (' + response.status + ')');
-          return response.json();
-        })
-        .then(archive => {
-          const summary = archive.summary;
-          document.getElementById('historic-valerio-points').textContent = summary.valerioPoints + ' pt';
-          document.getElementById('historic-clarissa-points').textContent = summary.clarissaPoints + ' pt';
-          document.getElementById('historic-valerio-wins').textContent = summary.valerioWins + ' giornate vinte';
-          document.getElementById('historic-clarissa-wins').textContent = summary.clarissaWins + ' giornate vinte';
-          document.getElementById('historic-albo-meta').textContent =
-            summary.playedDays + ' giornate disputate · ' + summary.prizesAssigned +
-            ' premi assegnati · giornate ' + summary.excludedDays.join('ª e ') + 'ª escluse di comune accordo.';
-          list.replaceChildren();
-          archive.days.forEach(day => {
-            const row = make('div', 'py-3 flex items-center justify-between gap-3');
-            const info = make('div', 'min-w-0');
-            info.append(make('div', 'text-xs font-extrabold text-slate-900', day.label + ' · ' + day.prize));
-            info.append(make('div', 'mt-1 text-[11px] text-slate-500', day.result));
-            const button = make('button', 'shrink-0 rounded-lg border border-sky-200 bg-white px-3 py-2 text-[11px] font-semibold text-sky-800', 'Dettagli');
-            button.type = 'button';
-            button.dataset.historicDay = String(day.day);
-            button.setAttribute('aria-expanded', 'false');
-            button.setAttribute('aria-controls', 'historic-albo-detail');
-            button.setAttribute('aria-label', 'Apri i dettagli della ' + day.label);
-            button.addEventListener('click', () => renderDayDetail(day, button));
-            row.append(info, button);
-            list.append(row);
-          });
-        })
-        .catch(error => {
-          list.replaceChildren(make('p', 'py-3 text-xs text-rose-700', error.message || 'Impossibile caricare l’archivio storico.'));
+      const renderTotals = state => {
+        if (!historicalArchive || !state) return;
+        const summary = historicalArchive.summary;
+        const days = new Map((state.albo || []).map(item => {
+          const day = Number((String(item.day || '').match(/\\d+/) || [])[0]);
+          return [day, item];
+        }).filter(([day]) => Number.isInteger(day)));
+        const scoreFromClosedDay = item => (item.matches || []).reduce((total, match) => {
+          const v = match.vPoints != null ? Number(match.vPoints) :
+            DerbyRules.legacyCalcMatch(match.vh, match.va, match.vScorers, match.rh, match.ra, match.rScorers).total;
+          const c = match.cPoints != null ? Number(match.cPoints) :
+            DerbyRules.legacyCalcMatch(match.ch, match.ca, match.cScorers, match.rh, match.ra, match.rScorers).total;
+          return {v:total.v+(Number.isFinite(v)?v:0),c:total.c+(Number.isFinite(c)?c:0)};
+        },{v:0,c:0});
+        let extraV=0,extraC=0,extraWinsV=0,extraWinsC=0,includedDays=0;
+        const included=[];
+        for (const [day,item] of [...days.entries()].sort((a,b)=>a[0]-b[0])) {
+          if (day < 13 || day === 11 || day === 12) continue;
+          const score=scoreFromClosedDay(item);
+          extraV+=score.v;extraC+=score.c;
+          if(item.winner==='Valerio')extraWinsV++;
+          else if(item.winner==='Clarissa')extraWinsC++;
+          includedDays++;
+          included.push({day,item,score});
+        }
+        const totalV=summary.valerioPoints+extraV,totalC=summary.clarissaPoints+extraC;
+        const winsV=summary.valerioWins+extraWinsV,winsC=summary.clarissaWins+extraWinsC;
+        document.getElementById('historic-valerio-points').textContent=totalV+' pt';
+        document.getElementById('historic-clarissa-points').textContent=totalC+' pt';
+        document.getElementById('historic-valerio-wins').textContent=winsV+' giornate vinte';
+        document.getElementById('historic-clarissa-wins').textContent=winsC+' giornate vinte';
+        document.getElementById('historic-valerio-breakdown').textContent=summary.valerioPoints+' PDF + '+extraV+' Derby';
+        document.getElementById('historic-clarissa-breakdown').textContent=summary.clarissaPoints+' PDF + '+extraC+' Derby';
+        document.getElementById('historic-albo-meta').textContent=summary.playedDays+' giornate PDF · '+includedDays+
+          ' giornate Derby conteggiate · '+summary.excludedDays.join('ª e ')+'ª escluse · '+(winsV+winsC)+' vittorie assegnate';
+        const live=document.getElementById('historic-albo-live-days');
+        live.replaceChildren();
+        for(const {day,item,score} of included){
+          const row=make('div','py-3 flex items-center justify-between gap-3');
+          const info=make('div','min-w-0');
+          info.append(make('div','text-xs font-extrabold text-slate-900','G'+day+' · '+(item.prize||'—')));
+          info.append(make('div','mt-1 text-[11px] text-slate-500','Valerio '+score.v+' pt – Clarissa '+score.c+' pt'));
+          const button=make('button','shrink-0 rounded-lg border border-sky-200 bg-white px-3 py-2 text-[11px] font-semibold text-sky-800','Dettagli');
+          button.type='button';button.addEventListener('click',()=>showClosedDayDetails(item,day));
+          row.append(info,button);live.append(row);
+        }
+      };
+      const showClosedDayDetails=(item,day)=>{
+        const box=document.getElementById('historic-albo-detail');
+        document.getElementById('historic-albo-detail-title').textContent='G'+day+' · '+(item.winner||'Giornata archiviata');
+        document.getElementById('historic-albo-detail-sub').textContent='Valerio '+(item.valerioPoints??'—')+
+          ' pt · Clarissa '+(item.clarissaPoints??'—')+' pt · Premio: '+(item.prize||'—');
+        const rows=document.getElementById('historic-albo-detail-rows');rows.replaceChildren();
+        (item.matches||[]).forEach((match,index)=>{
+          const card=make('article','rounded-xl border border-slate-200 bg-white p-3 space-y-2');
+          card.append(make('div','text-xs font-bold text-slate-800',(index+1)+'. '+match.home+' – '+match.away));
+          const players=make('div','grid grid-cols-2 gap-2 text-[11px]');
+          for(const [name,key] of [['Valerio','v'],['Clarissa','c']]){
+            const cell=make('div','rounded-lg p-2 '+(key==='v'?'bg-valerio-50 text-valerio-700':'bg-clarissa-50 text-clarissa-700'));
+            cell.append(make('b','block',name));
+            cell.append(make('div','mt-1',(match[key+'h']??'—')+' – '+(match[key+'a']??'—')));
+            cell.append(make('div','mt-1 font-bold',(match[key+'Points']??'—')+' pt'));
+            players.append(cell);
+          }
+          card.append(players);rows.append(card);
         });
+        box.classList.remove('hidden');box.scrollIntoView({behavior:'auto',block:'nearest'});
+      };
+      document.getElementById('historic-albo-detail-close').addEventListener('click',()=>{
+        document.getElementById('historic-albo-detail').classList.add('hidden');
+      });
+      const publishState=state=>{activeState=state;renderTotals(state);};
+      if(appRoot)appRoot.addEventListener('derby:state',event=>publishState(event.detail));
+      fetch(archiveUrl,{cache:'no-store'}).then(response=>{
+        if(!response.ok)throw new Error('Archivio storico non disponibile ('+response.status+')');
+        return response.json();
+      }).then(archive=>{
+        historicalArchive=archive;
+        archive.days.filter(day=>day.day<=10).forEach(day=>{
+          const row=make('div','py-3 flex items-center justify-between gap-3');
+          const info=make('div','min-w-0');
+          info.append(make('div','text-xs font-extrabold text-slate-900',day.label+' · '+day.prize));
+          info.append(make('div','mt-1 text-[11px] text-slate-500',day.result));
+          const button=make('button','shrink-0 rounded-lg border border-sky-200 bg-white px-3 py-2 text-[11px] font-semibold text-sky-800','Dettagli');
+          button.type='button';button.dataset.historicDay=String(day.day);
+          button.setAttribute('aria-expanded','false');button.setAttribute('aria-controls','historic-albo-detail');
+          button.setAttribute('aria-label','Apri i dettagli della '+day.label);
+          button.addEventListener('click',()=>renderDayDetail(day,button));
+          row.append(info,button);list.append(row);
+        });
+        if(activeState)renderTotals(activeState);
+        window.dispatchEvent(new CustomEvent('derby:archive-ready'));
+      }).catch(error=>{
+        list.replaceChildren(make('p','py-3 text-xs text-rose-700',error.message||'Impossibile caricare l’archivio storico.'));
+      });
     })();
   </script>
 </body>
