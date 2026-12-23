@@ -28,7 +28,7 @@
     text('prediction-confirm-owner', 'Stai modificando il pronostico di ' + owner + (field ? ' · ' + field : '') + '.');
     text('prediction-confirm-current', current || 'Nessuna scelta');
     text('prediction-confirm-next', next || 'Nessuna scelta');
-    pendingPredictionChange = apply;
+    pendingPredictionChange = { apply, focusTarget: document.activeElement };
     const box = $('prediction-confirm');
     box.classList.remove('hidden');
     box.classList.add('flex');
@@ -36,12 +36,13 @@
   }
 
   function resolvePredictionChange(accept) {
-    const apply = pendingPredictionChange;
+    const pending = pendingPredictionChange;
     pendingPredictionChange = null;
     const box = $('prediction-confirm');
     box.classList.add('hidden');
     box.classList.remove('flex');
-    if (accept && apply) apply();
+    if (accept && pending?.apply) pending.apply();
+    else pending?.focusTarget?.focus({ preventScroll: true });
   }
 
   $('prediction-confirm-cancel').onclick = () => resolvePredictionChange(false);
@@ -50,7 +51,23 @@
     if (event.target === $('prediction-confirm')) resolvePredictionChange(false);
   });
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && pendingPredictionChange) resolvePredictionChange(false);
+    if (!pendingPredictionChange) return;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      resolvePredictionChange(false);
+      return;
+    }
+    if (event.key === 'Tab') {
+      const cancel = $('prediction-confirm-cancel');
+      const accept = $('prediction-confirm-accept');
+      if (event.shiftKey && document.activeElement === cancel) {
+        event.preventDefault();
+        accept.focus();
+      } else if (!event.shiftKey && document.activeElement === accept) {
+        event.preventDefault();
+        cancel.focus();
+      }
+    }
   });
 
   function notify(message) {
@@ -593,6 +610,12 @@
     extra: 'Supplementari o rigori', winner: 'Vincitore del trofeo'
   };
 
+  function cupDisplayValue(key, value) {
+    if (key === 'esito90') return ({ '1': 'Inter', X: 'Pareggio', '2': 'Lazio' })[value] || value;
+    if (key === 'scarto90' && Number(value) > 0) return '+' + value;
+    return value;
+  }
+
   function renderCup() {
     $('sc-prize').value = state.supercoppaPrize;
     const list = $('sc-form');
@@ -641,8 +664,8 @@
             requestPredictionChange({
               owner: names[who],
               field: cupLabels[key],
-              current: previous,
-              next,
+              current: cupDisplayValue(key, previous),
+              next: cupDisplayValue(key, next),
               apply: () => {
                 state.supercoppa[key][who] = next;
                 input.value = next;
