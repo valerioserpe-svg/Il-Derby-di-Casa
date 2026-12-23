@@ -16,7 +16,7 @@ test('il runtime corrente carica il modulo Codex rules prima di usarlo', () => {
   assert.ok(moduleTag >= 0, 'rules.js deve essere caricato come asset locale');
   assert.ok(call > moduleTag, 'il runtime deve chiamare il modulo dopo il caricamento');
   assert.match(worker, /'rules\.js'/);
-  assert.match(worker, /const cacheName = prefix \+ 'v38';/);
+  assert.match(worker, /const cacheName = prefix \+ 'v39';/);
 });
 
 test('l’adapter Codex mantiene il punteggio storico esatto e per differenza reti', () => {
