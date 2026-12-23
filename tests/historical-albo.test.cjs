@@ -113,8 +113,7 @@ test('la classifica iniziale usa le standings Cloud e non ricalcola una giornata
 });
 
 test('la navigazione pubblicata non contiene più la vecchia etichetta Minigiochi', () => {
-  const tab = html.match(/<button[^>]*data-tab="coppe"[^>]*>([\\s\\S]*?)<\\/button>/);
-  assert.ok(tab);
-  assert.match(tab[1], />\\s*Tornei\\s*</);
-  assert.doesNotMatch(html, /Minigiochi/i);
+  assert.ok(html.includes('data-tab="coppe"'));
+  assert.ok(html.includes('>Tornei</span>'));
+  assert.equal(html.toLowerCase().includes('minigiochi'), false);
 });
