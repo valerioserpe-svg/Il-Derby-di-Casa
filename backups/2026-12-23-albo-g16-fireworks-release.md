@@ -4,15 +4,15 @@
 
 - Repository: `valerioserpe-svg/Il-Derby-di-Casa`
 - Branch: `main`
-- Commit di rilascio: `6f4b3f902fb9ea56235fa54d7688ea7ddc110fec`
-- Pull request: [#45](https://github.com/valerioserpe-svg/Il-Derby-di-Casa/pull/45) — merged
+- Commit di rilascio: `298ae00b307ab3727b39719426aa462185ac4a16`
+- Pull request: [#45](https://github.com/valerioserpe-svg/Il-Derby-di-Casa/pull/45) and [#46](https://github.com/valerioserpe-svg/Il-Derby-di-Casa/pull/46) — merged
 - Cache PWA: `v38`
 
 ## Sorgenti e test nello snapshot
 
 | File | Blob SHA |
 |---|---|
-| `index.html` | `7f4cadb179a3793695ae6305b9113be750acbfea` |
+| `index.html` | `8de68b8995268ec54c052d531ff3a47f8ee3b8dc` |
 | `service-worker.js` | `2f6c8f64749de0bf1e6b698c4b174f390993b5c4` |
 | `supercoppa-lazio-celebration.svg` | `ddec181eaa4f1ad2fd9e015c9972fd0ea1e4ba31` |
 | `historical/albo-storico-serie-a-2026-27.json` | `6763b54906efa3f223983f4a644bc71b0a3528f3` |
@@ -37,9 +37,11 @@
 - Test Deno della chiusura Supercoppa: SUCCESS.
 - Type-check Edge Function: SUCCESS.
 - GitHub Pages build e deploy del commit main `6f4b3f902fb9ea56235fa54d7688ea7ddc110fec`: SUCCESS.
-- Artifact ZIP dei sorgenti, generato dal workflow PR con lo stesso tree applicativo:
-  [derby-backup artifact](https://github.com/valerioserpe-svg/Il-Derby-di-Casa/actions/runs/51319979358/artifacts/17655754790)
-- Digest SHA-256: `aab479fe066b60dccb06d143287a90154dc9e5bf9a919637ba48c0ec34e4f7fa`.
+- PR #46: correzione della maschera radiale per mostrare raggi completi; browser test verifica il nome dell'animazione CSS. Workflow PR #46: SUCCESS.
+- Il merge finale #46 produce il commit `298ae00b307ab3727b39719426aa462185ac4a16`; il nuovo deploy Pages e il workflow push main sono stati avviati.
+- Artifact ZIP dei sorgenti, generato dal workflow PR #46 con lo stesso tree applicativo:
+  [derby-backup artifact](https://github.com/valerioserpe-svg/Il-Derby-di-Casa/actions/runs/51320545872/artifacts/17656942222)
+- Digest SHA-256: `891883227d32f99b603bbc28cbe92aea6e61b450d505f4cb9726d7db45674539`.
 - Supabase produzione: `ACTIVE_HEALTHY`; nessuna migration, Edge Function o dato cloud modificato.
 - Sentry: nessun issue irrisolto negli ultimi 24h al controllo post-merge.
 
