@@ -22,6 +22,15 @@ Il lavoro di unificazione e consolidamento si svolge esclusivamente sul branch `
    La Pull Request non va unita se uno dei controlli fallisce.
 3. **Collaudo sui due iPhone.** Dopo il deploy della sola versione frontend approvata, verificare aggiornamento PWA, accesso, schermate e funzioni interessate. Per modifiche alla sincronizzazione, verificare lo scambio di modifiche in entrambe le direzioni. Non cancellare dati locali o intervenire su Supabase per risolvere problemi di cache senza averne individuato la causa.
 
+## Unificazione Codex — checkpoint 23 dicembre 2026
+
+- `rules.js` è ora caricato dal frontend corrente come modulo condiviso.
+- Il calcolo punteggi usato dal runtime inline passa attraverso `DerbyRules.legacyCalcMatch`, un adapter che conserva deliberatamente il comportamento storico dei marcatori (incluso il matching parziale) per non cambiare i punti esistenti durante la migrazione.
+- `DerbyRules.calcMatch` resta la regola Codex più rigorosa e distinta; il passaggio a questa regola richiede approvazione del criterio di marcatori e test di confronto con i risultati storici.
+- Il service worker precarica `rules.js` e passa a cache v38.
+- `app.js` e `sync.js` non sono ancora caricati: la loro UI richiede elementi assenti dal markup attuale. Non attivarli finché non viene completata la migrazione dei relativi pannelli/controlli.
+- La configurazione `config.js` resta separata e non viene caricata dal runtime attuale.
+
 ## Stato effettivo del frontend e dei moduli Codex
 
 **Il frontend attualmente servito da `index.html` usa ancora il suo script JavaScript incorporato.** `app.js`, `sync.js` e `rules.js` sono moduli Codex presenti nel repository, ma `index.html` non li carica ancora. Le funzionalità implementate in quei moduli non devono quindi essere considerate già disponibili nell'interfaccia pubblicata. In particolare, l'implementazione server-side del Pronostico Volante e delle correzioni amministrative richiede ancora l'allineamento del frontend e test end-to-end prima del rilascio.
