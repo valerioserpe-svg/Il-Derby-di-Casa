@@ -1,5 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { isIsoDate, normalizeFixture, type ApiFootballFixture } from "./logic.ts";
+import { isValidDateRange, normalizeFixture, type ApiFootballFixture } from "./logic.ts";
 
 const ROOM = "derby-casa-2627";
 const SESSION_SECONDS = 12 * 60 * 60;
@@ -66,8 +66,10 @@ Deno.serve(async (req: Request) => {
     if (!await validSession(token, secret)) return respond({ error: "Sessione non valida o scaduta" }, 401);
 
     const body = await req.json();
-    if (body.action !== "fixtures" || !isIsoDate(body.date)) {
-      return respond({ error: "Richiesta non valida: usa action=fixtures e una data YYYY-MM-DD." }, 400);
+    const from = body.from ?? body.date;
+    const to = body.to ?? body.date;
+    if (body.action !== "fixtures" || !isValidDateRange(from, to)) {
+      return respond({ error: "Richiesta non valida: usa una data o un intervallo YYYY-MM-DD di massimo sette giorni." }, 400);
     }
 
     const league = Number(Deno.env.get("API_FOOTBALL_LEAGUE_ID") || "135");
@@ -77,7 +79,7 @@ Deno.serve(async (req: Request) => {
     }
 
     const db = createClient(url, service, { auth: { persistSession: false } });
-    const cacheKey = `fixtures:serie-a:${league}:${season}:${body.date}:Europe-Rome`;
+    const cacheKey = `fixtures:serie-a:${league}:${season}:${from}:${to}:Europe-Rome`;
     const { data: cached, error: cacheReadError } = await db
       .from("football_api_cache")
       .select("payload,fetched_at,expires_at")
@@ -112,7 +114,8 @@ Deno.serve(async (req: Request) => {
     }
 
     const providerUrl = new URL("https://v3.football.api-sports.io/fixtures");
-    providerUrl.searchParams.set("date", body.date);
+    providerUrl.searchParams.set("from", from);
+    providerUrl.searchParams.set("to", to);
     providerUrl.searchParams.set("league", String(league));
     providerUrl.searchParams.set("season", String(season));
     providerUrl.searchParams.set("timezone", "Europe/Rome");
@@ -136,7 +139,8 @@ Deno.serve(async (req: Request) => {
       ? providerBody.response.map((item: ApiFootballFixture) => normalizeFixture(item)).filter(Boolean)
       : [];
     const payload = {
-      date: body.date,
+      from,
+      to,
       league: { id: league, name: "Serie A", season, timezone: "Europe/Rome" },
       results: fixtures,
       provider: "API-Football",
