@@ -40,6 +40,11 @@
     };
   </script>
   <style>
+    /* Schermata celebrativa mostrata dopo l'autenticazione, prima dell'app. */
+    #champion-welcome { background: radial-gradient(circle at 50% 20%, #1c6384 0%, #0b2b48 58%, #061a2d 100%); }
+    #champion-welcome .champion-photo { background: linear-gradient(180deg,rgba(5,25,43,.02),rgba(5,25,43,.82)), url('https://commons.wikimedia.org/wiki/Special:FilePath/Supporters_of_SS_Lazio_02.jpg?width=1200') center 38% / cover no-repeat; }
+    @media (prefers-reduced-motion: reduce) { #champion-welcome * { animation: none !important; transition: none !important; } }
+
     /* Sfondo stadio della schermata di accesso */
     #login-screen {
       background: #092343 url('./stadio.svg') center / 100% 100% no-repeat;
@@ -375,6 +380,28 @@
       </button>
     </form>
   </div>
+
+  <!-- Campione: reveal celebrativo dopo il login, prima dell'accesso al gioco -->
+  <section id="champion-welcome" class="hidden fixed inset-0 z-[80] flex flex-col items-center justify-center px-5 py-7 text-white" aria-labelledby="champion-welcome-title" aria-modal="true" role="dialog">
+    <div class="w-full max-w-md text-center">
+      <p class="text-[11px] font-extrabold tracking-[.28em] uppercase text-sky-200">Il Derby di Casa · Albo dei vincitori</p>
+      <div class="champion-photo relative mt-5 flex min-h-[48vh] flex-col items-center justify-end overflow-hidden rounded-[2rem] border border-white/20 px-5 pb-7 pt-10 shadow-2xl">
+        <div class="absolute inset-x-0 top-0 flex justify-center pt-6">
+          <span class="rounded-full border border-amber-200/50 bg-black/20 px-4 py-2 text-[10px] font-bold tracking-[.2em] text-amber-100">CAMPIONI · 2026</span>
+        </div>
+        <div class="relative z-10 mb-3 flex h-16 w-16 items-center justify-center rounded-2xl border border-white/40 bg-white/95 p-2 shadow-xl">
+          <img src="./icon-192.png" alt="Il Derby di Casa" class="h-full w-full object-contain" />
+        </div>
+        <p class="relative z-10 text-xs font-bold uppercase tracking-[.2em] text-sky-100">Supercoppa Italiana</p>
+        <h1 id="champion-welcome-title" class="relative z-10 mt-2 text-4xl font-black tracking-tight drop-shadow-lg">LAZIO</h1>
+        <p class="relative z-10 mt-2 text-lg font-semibold text-white">Vincitrice · Inter 1–2 Lazio</p>
+        <p class="relative z-10 mt-1 text-xs text-sky-100">22 dicembre 2026</p>
+      </div>
+      <p class="mx-auto mt-5 max-w-sm text-sm leading-relaxed text-sky-100">Una vittoria da ricordare. La coppa entra nella storia del Derby di Casa.</p>
+      <button id="champion-welcome-enter" type="button" class="mt-6 w-full rounded-2xl bg-white px-6 py-4 text-base font-extrabold text-sky-950 shadow-xl transition active:scale-[.99] hover:bg-sky-50">Entra nel Derby <span aria-hidden="true">→</span></button>
+      <p class="mt-4 text-[10px] leading-relaxed text-sky-200/80">Foto tifosi: Nicholas Gemini · Wikimedia Commons · <a class="underline" href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a>. Immagine d'archivio, non della finale 2026.</p>
+    </div>
+  </section>
 
   <!-- Main mobile-first app container -->
   <div id="app-shell" class="hidden w-full max-w-md md:max-w-2xl mx-auto bg-slate-50 min-h-screen flex flex-col shadow-xl relative">
@@ -1275,10 +1302,22 @@
       document.getElementById('login-screen').classList.add('hidden');
       document.getElementById('app-shell').classList.remove('hidden');
       setLoginMessage('');
+      // La schermata compare solo dopo la conferma server-side della chiusura.
+      const welcome = document.getElementById('champion-welcome');
+      if (appState.supercoppa?.closedAt && appState.supercoppa?.champion === 'Lazio') {
+        welcome.classList.remove('hidden');
+        document.getElementById('champion-welcome-enter').focus({ preventScroll: true });
+      }
       window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
       renderAll();
       startBackgroundSync();
     }
+
+    document.getElementById('champion-welcome-enter').addEventListener('click', () => {
+      document.getElementById('champion-welcome').classList.add('hidden');
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      document.querySelector('#app-shell main')?.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    });
 
     async function bootApp() {
       const loginScreen = document.getElementById('login-screen');
