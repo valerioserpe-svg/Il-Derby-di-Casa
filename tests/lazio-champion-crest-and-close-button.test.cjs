@@ -21,7 +21,7 @@ test('close competition button is wired to the authenticated sync client', () =>
   assert.match(app, /\$\('sc-close-btn'\)\.onclick = closeSupercoppa/);
   assert.match(sync, /async closeCompetition\(\)/);
   assert.match(sync, /this\.call\('close_competition'/);
-  assert.match(app, /if \(!loaded\|\|!state\.supercoppa\?\.closedAt\)/);
+  assert.match(app, /if\(state\.supercoppa\?\.closedAt\)return/);
   assert.match(fn, /body\.action==="close_competition"/);
   assert.match(fn, /canCloseSupercoppa\(cup\)/);
   assert.match(fn, /cup\.closedAt=new Date\(\)\.toISOString\(\)/);
