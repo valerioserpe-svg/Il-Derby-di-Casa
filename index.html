@@ -1794,7 +1794,7 @@
         button.textContent = 'Conferma chiusura definitiva';
         button.classList.add('bg-amber-200');
         setTimeout(() => {
-          if (!appState.supercoppa?.closedAt) {
+          if (!appState.supercoppa?.closedAt && closeCompetitionArmed) {
             closeCompetitionArmed = false;
             button.textContent = 'Chiudi competizione';
             button.classList.remove('bg-amber-200');
@@ -1806,17 +1806,35 @@
       button.textContent = 'Chiusura in corso…';
       try {
         const closure = await callDerbyAuth('close_competition', { competition: 'supercoppa' });
-        appState.supercoppa.closedAt = closure.closedAt;
-        appState.supercoppa.champion = 'Lazio';
-        saveLocalState();
+        if (!closure?.success || !closure.closedAt) throw new Error('Il server non ha confermato la chiusura. Ricarica dal Cloud e riprova.');
+        // Il backend è la fonte autorevole: chiusura locale solo dopo la conferma HTTP.
+        const loaded = await pullFromCloud(false);
+        if (!loaded || !appState.supercoppa?.closedAt) {
+          throw new Error('Chiusura ricevuta, ma non riesco a verificarla rileggendo il Cloud. Ricarica la pagina prima di riprovare.');
+        }
         closeCompetitionArmed = false;
         renderSupercoppa();
-        showToast('Supercoppa chiusa: pronostici bloccati.', 'ok');
+        showToast(closure.alreadyClosed ? 'Supercoppa già chiusa: stato Cloud verificato.' : 'Supercoppa chiusa: pronostici bloccati.', 'ok');
       } catch (error) {
-        showToast(error.message || 'Chiusura non riuscita. Riprova.', 'err');
+        closeCompetitionArmed = false;
+        const expected = 'Prima della chiusura verifica e salva tutti e quattro i risultati reali: Inter 1–2 Lazio.';
+        if (error.status === 409) {
+          const loaded = await pullFromCloud(false);
+          const current = appState.supercoppa || {};
+          const values = ['esito90','scarto90','extra','winner'].map(key => {
+            const row = current[key] || {};
+            return key + ': ' + (row.r ?? 'mancante');
+          }).join(' · ');
+          showToast((error.message === expected ? 'Risultati reali incompleti o non coerenti. ' : error.message + ' ') + values, 'err');
+        } else {
+          showToast(error.message || 'Chiusura non riuscita. Riprova.', 'err');
+        }
       } finally {
         button.disabled = false;
-        if (!appState.supercoppa?.closedAt) button.textContent = 'Chiudi competizione';
+        if (!appState.supercoppa?.closedAt) {
+          button.textContent = 'Chiudi competizione';
+          button.classList.remove('bg-amber-200');
+        }
       }
     }
 
