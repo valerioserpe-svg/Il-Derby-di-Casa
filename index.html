@@ -1309,21 +1309,26 @@
 
     function resolveChampionWelcome() {
       const cup = appState.supercoppa || {};
-      // La celebrazione della Supercoppa è autonoma: non dipende dal titolo del girone d'andata.
-      if (cup.champion) {
+      // The awarded cup winner is independent from the first-half league title.
+      const realOutcome = cup.esito90?.r === '2';
+      const realMargin = cup.scarto90?.r === '-1';
+      const noExtraTime = cup.extra?.r === 'No';
+      const verifiedLazio = cup.winner?.r === 'Lazio' && realOutcome && realMargin && noExtraTime;
+      const cupChampion = cup.champion || (verifiedLazio ? 'Lazio' : null);
+      if (cupChampion) {
         return {
           key: 'supercoppa',
           label: 'SUPERCOPPA · 2026',
           competition: 'Supercoppa Italiana',
-          champion: String(cup.champion).toUpperCase(),
-          subtitle: cup.champion === 'Lazio' ? 'Vincitrice · Inter 1–2 Lazio' : 'Vincitore della Supercoppa',
+          champion: String(cupChampion).toUpperCase(),
+          subtitle: cupChampion === 'Lazio' ? 'Vincitrice · Inter 1–2 Lazio' : 'Vincitore della Supercoppa',
           date: cup.closedAt ? '22 dicembre 2026' : 'Titolo assegnato · 22 dicembre 2026',
           message: cup.closedAt
             ? 'Una vittoria da ricordare. La coppa entra nella storia del Derby di Casa.'
             : 'La Lazio è la vincitrice della Supercoppa. Entra nel Derby per festeggiare il titolo.'
         };
       }
-      // Il campione d'andata è una seconda celebrazione indipendente, attiva a fine girone.
+      // Il campione d'andata è una seconda celebrazione indipendente, assegnata solo a 19 giornate concluse.
       const playedDays = Number(appState.baseStandings?.playedDays || 0);
       if (playedDays >= 19) {
         const valerio = Number(appState.baseStandings?.valerioPts || 0);
