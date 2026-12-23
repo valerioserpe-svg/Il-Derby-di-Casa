@@ -42,7 +42,13 @@
   <style>
     /* Schermata celebrativa post-login: riutilizzabile per tutte le competizioni concluse. */
     #champion-welcome { background: radial-gradient(circle at 50% 20%, #1c6384 0%, #0b2b48 58%, #061a2d 100%); }
-    #champion-welcome .champion-photo { background: linear-gradient(180deg,rgba(5,25,43,.02),rgba(5,25,43,.82)); }
+    #champion-welcome .champion-photo {
+      background-image: linear-gradient(180deg,rgba(5,25,43,.04) 0%,rgba(5,25,43,.08) 42%,rgba(5,25,43,.72) 100%),url('./champion-stadium.svg');
+      background-position: center 54%;
+      background-size: cover;
+      background-repeat: no-repeat;
+      min-height: min(48svh, 460px);
+    }
     /* Fuochi d'artificio CSS: leggeri, senza immagini o dipendenze esterne. */
     #champion-welcome .champion-photo .champion-fireworks {
       position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none;
@@ -65,14 +71,7 @@
       68% { opacity: .42; }
       100% { opacity: 0; transform: scale(1.12) rotate(18deg); }
     }
-    /* Supercoppa: sfondo celebrativo tricolore, stemma Lazio mantenuto in primo piano. */
-    #champion-welcome[data-award="supercoppa"] .champion-photo {
-      background-image: linear-gradient(180deg,rgba(5,25,43,.04) 0%,rgba(5,25,43,.08) 42%,rgba(5,25,43,.72) 100%),url('./champion-stadium.svg');
-      background-position: center 54%;
-      background-size: cover;
-      background-repeat: no-repeat;
-      min-height: min(48svh, 460px);
-    }
+    /* Lo stadio accompagna ogni schermata celebrativa, non soltanto la Supercoppa. */
     #champion-welcome {
       min-height: 100vh;
       min-height: 100dvh;
