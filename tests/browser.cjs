@@ -265,7 +265,7 @@ async function main() {
     assert.match(await page.locator('#albo-detail-title').textContent(), /G16 · Clarissa/);
     assert.equal(await page.locator('#albo-detail-table article').count(), 1);
     assert.match(await page.locator('#albo-detail-table').textContent(), /Lazio/);
-    assert.equal(await page.locator('button[data-tab="coppe"]').textContent(), 'Minigiochi');
+    assert.equal((await page.locator('button[data-tab="coppe"]').textContent()).trim(), 'Minigiochi');
 
     assert.deepEqual(pageErrors, [], 'La pagina non deve generare errori JavaScript');
     process.stdout.write('Browser test superato: accesso, Supercoppa, salvataggio, conferma modifica, Annulla, Escape, focus trap e risultato reale.\\n');
