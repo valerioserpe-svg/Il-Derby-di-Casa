@@ -157,6 +157,7 @@ async function main() {
     const savesAfterInitialChoice = saveCount;
 
     // Una modifica successiva deve chiedere conferma e non cambiare subito lo stato.
+    await alternative.focus();
     await alternative.selectOption('2');
     await dialog.waitFor({ state: 'visible' });
     assert.equal(await page.locator('#prediction-confirm-current').textContent(), 'Inter');
@@ -173,6 +174,7 @@ async function main() {
     assert.equal(await page.evaluate(() => document.activeElement.id === 'sc-esito90-v'), true);
 
     // Escape e ciclo del focus da tastiera.
+    await alternative.focus();
     await alternative.selectOption('2');
     await dialog.waitFor({ state: 'visible' });
     await page.keyboard.press('Shift+Tab');
@@ -184,6 +186,7 @@ async function main() {
     assert.equal(await choice.inputValue(), '1');
 
     // Conferma applica il nuovo valore e invia il salvataggio.
+    await alternative.focus();
     await alternative.selectOption('2');
     await dialog.waitFor({ state: 'visible' });
     await accept.click();
