@@ -70,7 +70,14 @@ Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers:corsHeaders(origin) });
   if (req.method !== "POST") return respond({ error:"Metodo non consentito" },405);
   try {
-    const secret=Deno.env.get("DERBY_SESSION_SECRET"), url=Deno.env.get("SUPABASE_URL"), service=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    const secret=Deno.env.get("DERBY_SESSION_SECRET"), url=Deno.env.get("SUPABASE_URL");
+    // Prefer the managed Supabase secret-key dictionary; legacy fallback keeps older projects working.
+    let service = "";
+    try {
+      const secretKeys = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "{}");
+      service = typeof secretKeys.default === "string" ? secretKeys.default : "";
+    } catch { /* malformed key dictionary: try the legacy variable */ }
+    service = service || Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
     if (!secret || !url || !service) return respond({error:"Configurazione server incompleta"},500);
     const body=await req.json();
     if (body.action==="login") {
