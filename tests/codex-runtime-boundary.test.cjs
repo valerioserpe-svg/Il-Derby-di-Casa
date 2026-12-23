@@ -46,3 +46,12 @@ test('punteggi incompleti non producono punti', () => {
     base: 0, bonus: 0, total: 0, ready: false
   });
 });
+
+
+test('la sezione è chiamata Tornei nella navigazione senza cambiare la chiave interna', () => {
+  const match = html.match(/<button[^>]*data-tab="coppe"[^>]*>([\\s\\S]*?)<\\/button>/);
+  assert.ok(match, 'deve restare collegata alla sezione interna coppe');
+  assert.match(match[1], />\\s*Tornei\\s*</);
+  assert.match(html, /<h2[^>]*>Tornei<\\/h2>/);
+  assert.doesNotMatch(match[1], /Minigiochi/);
+});
