@@ -17,7 +17,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 export function canCloseSupercoppa(value: unknown): boolean {
   if (!isRecord(value)) return false;
   const cup = value as CupRecord;
-  const fields: CupResult[] = [cup.esito90, cup.scarto90, cup.extra, cup.winner];
+  const fields: unknown[] = [cup.esito90, cup.scarto90, cup.extra, cup.winner];
   if (fields.some(field => !isRecord(field) || field.r === "" || field.r === null || field.r === undefined)) {
     return false;
   }
