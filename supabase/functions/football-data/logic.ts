@@ -49,3 +49,12 @@ export function normalizeFixture(input: ApiFootballFixture) {
     },
   };
 }
+
+
+export function isValidDateRange(from: unknown, to: unknown): boolean {
+  if (!isIsoDate(from) || !isIsoDate(to)) return false;
+  const start = Date.parse(from + "T00:00:00.000Z");
+  const end = Date.parse(to + "T00:00:00.000Z");
+  const days = (end - start) / 86400000;
+  return days >= 0 && days <= 6;
+}
