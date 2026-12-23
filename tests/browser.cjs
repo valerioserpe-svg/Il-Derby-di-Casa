@@ -149,9 +149,14 @@ async function main() {
     try {
       await page.locator('#app-shell:not(.hidden)').waitFor({ timeout: 10000 });
     await page.waitForFunction(() =>
+      document.getElementById('home-v-points')?.textContent === '121' &&
+      document.getElementById('home-c-points')?.textContent === '134' &&
       document.getElementById('historic-valerio-points')?.textContent === '121 pt' &&
       document.getElementById('historic-clarissa-points')?.textContent === '134 pt'
     );
+    assert.equal(await page.locator('#home-v-wins').textContent(), '7 vittorie');
+    assert.equal(await page.locator('#home-c-wins').textContent(), '5 vittorie');
+    assert.equal(await page.locator('#home-played-badge').textContent(), '12 giornate');
     assert.equal(await page.locator('#historic-valerio-wins').textContent(), '7 giornate vinte');
     assert.equal(await page.locator('#historic-clarissa-wins').textContent(), '5 giornate vinte');
 
