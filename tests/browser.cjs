@@ -255,6 +255,7 @@ async function main() {
     }];
     await page.reload({ waitUntil: 'domcontentloaded' });
     await page.locator('#app-shell:not(.hidden)').waitFor({ timeout: 10000 });
+    await page.locator('button[data-tab="albo"]').click();
     await page.locator('#historic-albo-live-days button').waitFor({ state: 'visible', timeout: 5000 });
     assert.match(await page.locator('#historic-albo-live-days').textContent(), /G16/);
     assert.equal(await page.locator('#historic-albo-live-days button').count(), 1);
