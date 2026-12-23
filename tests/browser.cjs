@@ -40,7 +40,12 @@ async function main() {
   const address = server.address();
   const state = {
     md: 16,
-    md16: [],
+    md16: [{
+      home: 'Lazio', away: 'Roma',
+      vh: '2', va: '1', vScorers: '',
+      ch: '1', ca: '1', cScorers: '',
+      rh: '2', ra: '1', rScorers: '', rOwnGoals: ''
+    }],
     md16Prize: '',
     baseStandings: {
       valerioPts: 0, clarissaPts: 0, valerioWins: 0, clarissaWins: 0, playedDays: 0
@@ -224,6 +229,16 @@ async function main() {
     assert.equal(await historicDayButton.getAttribute('aria-expanded'), 'false');
     assert.equal(saveCount, saveCountBeforeHistory, 'Aprire lo storico non deve salvare o modificare dati cloud');
     assert.deepEqual(savedState.albo, [], 'Lo storico PDF deve restare separato dall’albo cloud corrente');
+
+    // G16 deve essere visibile nell’unico Albo e mantenere il dettaglio live in sola lettura.
+    await page.locator('#historic-albo-active-day:not(.hidden)').waitFor({ state: 'visible', timeout: 5000 });
+    await page.locator('#historic-albo-active-day-open').click();
+    await page.locator('#albo-detail:not(.hidden)').waitFor();
+    assert.match(await page.locator('#albo-detail-title').textContent(), /G16/);
+    assert.equal(await page.locator('#albo-detail-table article').count(), 1);
+    assert.match(await page.locator('#albo-detail-table').textContent(), /Lazio/);
+    assert.equal(saveCount, saveCountBeforeHistory, 'Aprire G16 in sola lettura non deve salvare dati cloud');
+    assert.equal(await page.locator('.champion-fireworks span').count(), 3, 'La schermata celebrativa deve includere tre fuochi animati');
 
     assert.deepEqual(pageErrors, [], 'La pagina non deve generare errori JavaScript');
     process.stdout.write('Browser test superato: accesso, Supercoppa, salvataggio, conferma modifica, Annulla, Escape, focus trap e risultato reale.\\n');
