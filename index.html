@@ -593,6 +593,15 @@
         </div>
         <section class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm space-y-2" aria-labelledby="fixtures-title">
           <h3 id="fixtures-title" class="text-xs font-bold uppercase tracking-wide text-slate-500">Partite in evidenza</h3>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="football-refresh-btn" type="button" class="rounded-xl border border-sky-200 bg-sky-50 px-3 py-2 text-[11px] font-bold text-sky-800 hover:bg-sky-100 transition">
+              Aggiorna risultati Serie A
+            </button>
+            <p id="football-refresh-status" class="text-[10px] text-slate-500" role="status" aria-live="polite">
+              Risultati ufficiali condivisi · aggiornamento ogni 10 minuti
+            </p>
+          </div>
+
           <div id="fixtures" class="space-y-2" aria-live="polite"></div>
         </section>
       </section>
@@ -609,15 +618,6 @@
               Salva
             </button>
             <button id="admin-frosinone-fix" type="button" class="hidden rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-[11px] font-bold text-amber-900">Rettifica Frosinone-Lazio</button>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-2">
-            <button id="football-refresh-btn" type="button" class="rounded-xl border border-sky-200 bg-sky-50 px-3 py-2 text-[11px] font-bold text-sky-800 hover:bg-sky-100 transition">
-              Aggiorna risultati Serie A
-            </button>
-            <p id="football-refresh-status" class="text-[10px] text-slate-500" role="status" aria-live="polite">
-              Risultati ufficiali condivisi · aggiornamento ogni 10 minuti
-            </p>
           </div>
 
           <div class="grid grid-cols-2 gap-2.5">
