@@ -41,6 +41,7 @@ async function main() {
   const state = {
     md: 16,
     md16: [{
+      id: 1,
       home: 'Lazio', away: 'Roma',
       vh: '2', va: '1', vScorers: '',
       ch: '1', ca: '1', cScorers: '',
