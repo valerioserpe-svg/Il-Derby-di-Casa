@@ -25,7 +25,7 @@ Questo manifest registra lo stato verificato del ramo di integrazione Codex. È 
 | `supabase/functions/derby-auth/competition.ts` | `df25f17ba44bb88bd9945b882526845b1b408b92` |
 | `supabase/functions/derby-auth/competition_test.ts` | `bff0e351067315ec46890a7fd07b84b86e05951c` |
 | `historical/albo-storico-serie-a-2026-27.json` | `6763b54906efa3f223983f4a644bc71b0a3528f3` |
-| `supercoppa-lazio-celebration.svg` | presente nel tree dello snapshot (vedi SHA del tree Git) |
+| `supercoppa-lazio-celebration.svg` | `ddec181eaa4f1ad2fd9e015c9972fd0ea1e4ba31` |
 
 ## Test tracciati
 
