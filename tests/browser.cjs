@@ -49,7 +49,7 @@ async function main() {
     }],
     md16Prize: '',
     baseStandings: {
-      valerioPts: 0, clarissaPts: 0, valerioWins: 0, clarissaWins: 0, playedDays: 0
+      valerioPts: 121, clarissaPts: 134, valerioWins: 7, clarissaWins: 5, playedDays: 12
     },
     albo: [],
     undo: null,
@@ -123,6 +123,12 @@ async function main() {
     await page.goto('http://127.0.0.1:' + address.port + '/', { waitUntil: 'domcontentloaded' });
     try {
       await page.locator('#app-shell:not(.hidden)').waitFor({ timeout: 10000 });
+    await page.waitForFunction(() =>
+      document.getElementById('historic-valerio-points')?.textContent === '121 pt' &&
+      document.getElementById('historic-clarissa-points')?.textContent === '134 pt'
+    );
+    assert.equal(await page.locator('#historic-valerio-wins').textContent(), '7 giornate vinte');
+    assert.equal(await page.locator('#historic-clarissa-wins').textContent(), '5 giornate vinte');
     } catch (error) {
       const diagnostic = {
         pageErrors,
