@@ -121,7 +121,7 @@ async function main() {
         saveCount += 1;
         savedState = body.data;
         Object.assign(state, body.data);
-        resolveSave(savedState);
+        if (body.data?.supercoppa?.esito90?.v === '1') resolveSave(savedState);
         return route.fulfill({
           status: 200,
           contentType: 'application/json',
