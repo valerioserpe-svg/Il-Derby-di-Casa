@@ -226,7 +226,40 @@ const DerbyRules = (() => {
     return state;
   }
 
-  return { clone, toInt, scorers, calcMatch, matchPoints, finished, totals, volantePoints, cupScore, cupValue,
+
+  // Adapter di compatibilità per il runtime inline attuale.
+  // Mantiene intenzionalmente il punteggio storico finché il frontend non
+  // viene migrato per intero alle regole Codex (che applicano matching esatto
+  // e molteplicità dei marcatori). Non usare per nuove schermate.
+  function legacyCalcMatch(phStr, paStr, pScorersStr, rhStr, raStr, rScorersStr) {
+    const score = value => {
+      if (value === '' || value === null || value === undefined) return null;
+      const parsed = parseInt(value, 10);
+      return Number.isNaN(parsed) || parsed < 0 ? null : parsed;
+    };
+    const ph = score(phStr), pa = score(paStr), rh = score(rhStr), ra = score(raStr);
+    if (ph === null || pa === null || rh === null || ra === null) {
+      return { base: 0, bonus: 0, total: 0, ready: false };
+    }
+    const outcome = (home, away) => home > away ? '1' : home < away ? '2' : 'X';
+    const predicted = outcome(ph, pa), actual = outcome(rh, ra);
+    let base = 0, bonus = 0;
+    if (ph === rh && pa === ra) base = actual === 'X' ? 6 : 5;
+    else if (predicted === actual && ph - pa === rh - ra) base = 3;
+    else if (predicted === actual) base = 1;
+    if (predicted === actual) {
+      const predictedScorers = String(pScorersStr || '').split(',').map(x => x.trim().toLowerCase()).filter(Boolean);
+      const actualScorers = String(rScorersStr || '').split(',').map(x => x.trim().toLowerCase()).filter(Boolean);
+      const matched = new Set();
+      predictedScorers.forEach(name => {
+        if (actualScorers.some(real => real === name || real.includes(name) || name.includes(real))) matched.add(name);
+      });
+      bonus = matched.size * 2;
+    }
+    return { base, bonus, total: base + bonus, ready: true };
+  }
+
+  return { clone, toInt, scorers, calcMatch, legacyCalcMatch, matchPoints, finished, totals, volantePoints, cupScore, cupValue,
     kickoff, locked, parseMatchesText, closeDay, undoClose, validateState, cupKeys, scoreKeys, predictionKeys };
 })();
 if (typeof module !== 'undefined') module.exports = DerbyRules;
