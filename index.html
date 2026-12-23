@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0c4a6e" />
   <meta name="description" content="Il Derby di Casa: pronostici sportivi, sfide e classifica della Serie A 2026/27." />
   <link rel="manifest" href="./manifest.json" />
@@ -43,6 +43,23 @@
     /* Schermata celebrativa post-login: riutilizzabile per tutte le competizioni concluse. */
     #champion-welcome { background: radial-gradient(circle at 50% 20%, #1c6384 0%, #0b2b48 58%, #061a2d 100%); }
     #champion-welcome .champion-photo { background: linear-gradient(180deg,rgba(5,25,43,.02),rgba(5,25,43,.82)); }
+    /* Celebrazione Supercoppa: artwork tricolore dedicato, stemma ufficiale sovrapposto in HTML. */
+    #champion-welcome[data-award="supercoppa"] .champion-photo {
+      background-image: linear-gradient(180deg,rgba(5,25,43,.08) 0%,rgba(5,25,43,.12) 42%,rgba(5,25,43,.88) 100%),url('./supercoppa-lazio-celebration.svg');
+      background-position: center;
+      background-size: cover;
+      background-repeat: no-repeat;
+      min-height: min(48svh, 460px);
+    }
+    #champion-welcome {
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding-top: max(1.75rem, env(safe-area-inset-top));
+      padding-bottom: max(1.75rem, env(safe-area-inset-bottom));
+      -webkit-text-size-adjust: 100%;
+    }
+    body { -webkit-text-size-adjust: 100%; }
+
     @media (prefers-reduced-motion: reduce) { #champion-welcome * { animation: none !important; transition: none !important; } }
 
     /* Sfondo stadio della schermata di accesso */
