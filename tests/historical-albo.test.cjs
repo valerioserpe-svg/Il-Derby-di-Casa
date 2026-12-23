@@ -81,5 +81,6 @@ test('G16 resta consultabile dall’unico Albo visibile anche dopo aver nascosto
 test('la schermata celebrativa mostra fuochi CSS e rispetta reduced motion', () => {
   assert.match(html, /class="champion-fireworks" aria-hidden="true"/);
   assert.match(html, /@keyframes champion-firework-burst/);
+  assert.match(html, /mask: radial-gradient\(circle, transparent 0 8%, #000 10% 100%\)/);
   assert.match(html, /prefers-reduced-motion: reduce/);
 });
