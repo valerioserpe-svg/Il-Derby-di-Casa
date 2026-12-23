@@ -45,7 +45,7 @@ test('dettagli storici sono collegati all’interfaccia e precaricati nella cach
   }
   assert.match(html, /historical\/albo-storico-serie-a-2026-27\.json/);
   assert.match(worker, /historical\/albo-storico-serie-a-2026-27\.json/);
-  assert.match(worker, /const cacheName = prefix \+ 'v37';/);
+  assert.match(worker, /const cacheName = prefix \+ 'v38';/);
 });
 
 test('archivio statico non entra nello stato cloud e non sostituisce l’albo corrente', () => {
