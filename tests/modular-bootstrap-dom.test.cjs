@@ -41,7 +41,8 @@ const requiredIds = [
 ];
 
 test('il DOM espone tutti i controlli richiesti dal bootstrap modulare', () => {
-  const present = new Set([...html.matchAll(/\\bid="([^"]+)"/g)].map(match => match[1]));
+  const markup = html.replace(/<script\\b[^>]*>[\\s\\S]*?<\\/script>/gi, '');
+  const present = new Set([...markup.matchAll(/\\bid="([^"]+)"/g)].map(match => match[1]));
   const missing = requiredIds.filter(id => !present.has(id));
   assert.deepEqual(missing, [], 'Elementi DOM mancanti per app.js: ' + missing.join(', '));
 });
@@ -53,4 +54,11 @@ test('i controlli Pronostico Volante e audit amministrativo hanno form e feedbac
   for (const id of ['volante-status','admin-status','sync-warning']) {
     assert.match(html, new RegExp('id="' + id + '"[^>]*role="status"|id="' + id + '"[^>]*role="alert"'));
   }
+});
+
+test('gli ID del bootstrap sono univoci nel markup HTML statico', () => {
+  const markup = html.replace(/<script\\b[^>]*>[\\s\\S]*?<\\/script>/gi, '');
+  const ids = [...markup.matchAll(/\\bid="([^"]+)"/g)].map(match => match[1]);
+  const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
+  assert.deepEqual([...new Set(duplicates)], [], 'ID duplicati: ' + [...new Set(duplicates)].join(', '));
 });
