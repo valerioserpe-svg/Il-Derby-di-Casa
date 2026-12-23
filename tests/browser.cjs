@@ -201,6 +201,19 @@ async function main() {
     assert.equal(await page.locator('#sc-prize').isDisabled(), true);
     assert.equal(await page.locator('#sc-closed-banner').textContent(), '🔒 Supercoppa chiusa · Pronostici bloccati definitivamente.');
 
+    // L'albo storico è consultabile senza entrare nello stato cloud corrente.
+    const saveCountBeforeHistory = saveCount;
+    await page.locator('button[data-tab="albo"]').click();
+    await page.locator('#historic-albo-list button[data-historic-day="15"]').waitFor({ state: 'visible', timeout: 5000 });
+    assert.equal(await page.locator('#historic-albo-list button[data-historic-day]').count(), 11);
+    await page.locator('#historic-albo-list button[data-historic-day="15"]').click();
+    await page.locator('#historic-albo-detail:not(.hidden)').waitFor();
+    assert.match(await page.locator('#historic-albo-detail-title').textContent(), /15ª Giornata · Valerio/);
+    assert.equal(await page.locator('#historic-albo-detail-rows article').count(), 10);
+    assert.match(await page.locator('#historic-albo-detail-rows').textContent(), /Udinese - Frosinone/);
+    assert.equal(saveCount, saveCountBeforeHistory, 'Aprire lo storico non deve salvare o modificare dati cloud');
+    assert.deepEqual(savedState.albo, [], 'Lo storico PDF deve restare separato dall’albo cloud corrente');
+
     assert.deepEqual(pageErrors, [], 'La pagina non deve generare errori JavaScript');
     process.stdout.write('Browser test superato: accesso, Supercoppa, salvataggio, conferma modifica, Annulla, Escape, focus trap e risultato reale.\\n');
   } finally {
