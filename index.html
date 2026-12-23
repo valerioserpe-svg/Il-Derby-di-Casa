@@ -662,7 +662,7 @@
         </div>
         <p id="historic-albo-meta" class="text-[11px] text-slate-500">11 giornate disputate · 11 premi assegnati · 11ª e 12ª escluse di comune accordo.</p>
         <div id="historic-albo-list" class="divide-y divide-slate-100" aria-label="Giornate storiche"></div>
-        <div id="historic-albo-active-day" class="hidden py-3 flex items-center justify-between gap-3 border-t border-slate-100" aria-label="Giornata 16 attiva">
+        <div id="historic-albo-active-day" class="hidden py-3 items-center justify-between gap-3 border-t border-slate-100" aria-label="Giornata 16 attiva">
           <div class="min-w-0">
             <div class="text-xs font-extrabold text-slate-900">16ª Giornata · Giornata attiva</div>
             <div class="mt-1 text-[11px] text-slate-500">Consultazione in sola lettura · dati aggiornati dalla giornata attiva</div>
@@ -1654,6 +1654,7 @@
       if (activeDayRow) {
         const hasActiveDay = Number(appState.md) === 16 && Array.isArray(appState.md16) && appState.md16.length > 0;
         activeDayRow.classList.toggle('hidden', !hasActiveDay);
+        activeDayRow.classList.toggle('flex', hasActiveDay);
       }
 
       // La giornata attiva è consultabile dall'Albo senza archiviarla o modificarla.
