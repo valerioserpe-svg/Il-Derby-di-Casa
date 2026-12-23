@@ -128,7 +128,9 @@
     state = null;
     modal.close();
     $('app-shell').hidden = true;
+    $('app-shell').classList.add('hidden');
     $('login-screen').hidden = false;
+    $('login-screen').classList.remove('hidden');
     $('toast').hidden = true;
     for (const id of ['albo-list', 'fixtures', 'matches-list', 'sc-form']) $(id).replaceChildren();
     for (const id of ['access-code', 'md16-prize', 'sc-prize', 'new-md-text', 'sb-key']) $(id).value = '';
@@ -154,7 +156,9 @@
       $('access-code').value = '';
       showCode(false);
       $('login-screen').hidden = true;
+      $('login-screen').classList.add('hidden');
       $('app-shell').hidden = false;
+      $('app-shell').classList.remove('hidden');
       showChampionWelcomeIfNeeded();
       if (client.dirty) notify('Bozza locale recuperata.');
     } catch (error) {
@@ -172,7 +176,7 @@
   };
 
   function switchTab(tab) {
-    all('.tab-panel').forEach(section => { section.hidden = section.id !== 'tab-' + tab; });
+    all('.tab-panel').forEach(section => { section.classList.toggle('hidden', section.id !== 'tab-' + tab); });
     all('[data-tab]').forEach(button => {
       if (button.dataset.tab === tab) button.setAttribute('aria-current', 'page');
       else button.removeAttribute('aria-current');
