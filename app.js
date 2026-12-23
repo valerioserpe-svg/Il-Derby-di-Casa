@@ -247,6 +247,9 @@
       row.append(node('span', item.day), info, node('span', item.score.replace('-', ' – '), 'history-score'));
       list.append(row);
     }
+    $('app-shell').dispatchEvent(new CustomEvent('derby:state', {
+      detail: JSON.parse(JSON.stringify(state))
+    }));
   }
 
   function goalInputs(who) {
