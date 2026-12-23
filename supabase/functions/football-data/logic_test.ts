@@ -1,5 +1,5 @@
 import { assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
-import { isIsoDate, normalizeFixture } from "./logic.ts";
+import { isIsoDate, isValidDateRange, normalizeFixture } from "./logic.ts";
 
 Deno.test("accepts only real ISO calendar dates", () => {
   assertEquals(isIsoDate("2026-12-23"), true);
@@ -26,4 +26,11 @@ Deno.test("normalizes fixture identity, teams, scores and status", () => {
 
 Deno.test("rejects malformed provider rows", () => {
   assertEquals(normalizeFixture({ fixture: { id: 12 }, teams: { home: { name: "Lazio" } } }), null);
+});
+
+
+Deno.test("accepts a fixture date range of at most seven calendar days", () => {
+  assertEquals(isValidDateRange("2026-12-23", "2026-12-29"), true);
+  assertEquals(isValidDateRange("2026-12-23", "2026-12-30"), false);
+  assertEquals(isValidDateRange("2026-12-24", "2026-12-23"), false);
 });
