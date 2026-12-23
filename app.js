@@ -536,7 +536,7 @@
       }
       const cacheNote = response.cache?.stale ? ' · cache condivisa non aggiornata' : '';
       const message = updated
-        ? updated + ' risultati aggiornati e salvati sul Cloud' + cacheNote + '.'
+        ? updated + (updated === 1 ? ' risultato aggiornato e salvato sul Cloud' : ' risultati aggiornati e salvati sul Cloud') + cacheNote + '.'
         : matched
           ? 'I risultati ufficiali delle partite concluse sono già aggiornati' + cacheNote + '.'
           : 'Nessuna partita conclusa corrispondente alle squadre e alle date della giornata.';
