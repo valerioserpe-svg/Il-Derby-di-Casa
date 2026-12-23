@@ -42,10 +42,10 @@ async function main() {
     md: 16,
     md16: [{
       id: 1,
-      home: 'Lazio', away: 'Roma', time: '',
+      home: 'Lazio', away: 'Roma', time: '01/01 19:45',
       vh: '2', va: '1', vScorers: '',
       ch: '1', ca: '1', cScorers: '',
-      rh: '2', ra: '1', rScorers: '', rOwnGoals: ''
+      rh: '0', ra: '0', rScorers: '', rOwnGoals: ''
     }],
     md16Prize: '',
     baseStandings: {
@@ -77,6 +77,30 @@ async function main() {
   try {
     await page.route('https://cdn.tailwindcss.com', route =>
       route.fulfill({ status: 200, contentType: 'application/javascript', body: 'document.head.insertAdjacentHTML("beforeend", "<style>.hidden{display:none!important}</style>"); window.tailwind = window.tailwind || {};' }));
+    await page.route('**/functions/v1/football-data', async route => {
+      const body = route.request().postDataJSON();
+      assert.equal(body.action, 'fixtures');
+      assert.equal(body.from, '2027-01-01');
+      assert.equal(body.to, '2027-01-01');
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          data: {
+            date: '2027-01-01',
+            results: [{
+              id: 7001,
+              date: '2027-01-01T19:45:00+01:00',
+              status: { short: 'FT', long: 'Match Finished' },
+              home: { name: 'Lazio' },
+              away: { name: 'Roma' },
+              goals: { home: 2, away: 1 }
+            }]
+          },
+          cache: { hit: false, stale: false }
+        })
+      });
+    });
     await page.route('https://media.api-sports.io/**', route => route.abort());
     await page.route('**/functions/v1/derby-auth', async route => {
       const body = route.request().postDataJSON();
@@ -130,6 +154,20 @@ async function main() {
     );
     assert.equal(await page.locator('#historic-valerio-wins').textContent(), '7 giornate vinte');
     assert.equal(await page.locator('#historic-clarissa-wins').textContent(), '5 giornate vinte');
+
+    await page.locator('#football-refresh-btn').click();
+    await page.waitForFunction(() =>
+      document.getElementById('m-1-rh')?.value === '2' &&
+      document.getElementById('m-1-ra')?.value === '1'
+    );
+    const footballDeadline = Date.now() + 5000;
+    while ((!savedState || savedState.md16?.[0]?.rh !== '2') && Date.now() < footballDeadline) {
+      await new Promise(resolve => setTimeout(resolve, 25));
+    }
+    assert.equal(savedState.md16[0].rh, '2', 'Il risultato ufficiale deve essere salvato nel Cloud');
+    assert.equal(savedState.md16[0].ra, '1', 'Il risultato ufficiale deve essere salvato nel Cloud');
+    await page.waitForFunction(() => document.getElementById('football-refresh-status')?.textContent.includes('1 risultato aggiornato'));
+    assert.match(await page.locator('#football-refresh-status').textContent(), /1 risultato aggiornato/);
     } catch (error) {
       const diagnostic = {
         pageErrors,
