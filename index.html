@@ -1113,6 +1113,9 @@
       saveLocalState();
       renderAll();
       isApplyingRemote = false;
+      // Una competizione può essere chiusa da un altro dispositivo mentre l'app è aperta.
+      // Valuta di nuovo l'interstitial dopo ogni aggiornamento autorevole dal Cloud.
+      if (appStarted) showChampionWelcomeIfNeeded();
 
       if (sel) {
         const q = sel.field
