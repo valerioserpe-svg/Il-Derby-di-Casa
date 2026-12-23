@@ -96,6 +96,7 @@ async function main() {
       if (body.action === 'save') {
         saveCount += 1;
         savedState = body.data;
+        Object.assign(state, body.data);
         resolveSave(savedState);
         return route.fulfill({
           status: 200,
