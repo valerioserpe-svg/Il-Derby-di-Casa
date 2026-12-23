@@ -17,7 +17,7 @@ La chiave non deve mai essere inserita nel frontend, in GitHub o in chat.
 ## Contratto
 POST `/functions/v1/football-data` con Bearer token della sessione Derby:
 ```json
-{ "action": "fixtures", "date": "2026-12-23" }
+{ "action": "fixtures", "from": "2026-12-23", "to": "2026-12-27" }
 ```
 Restituisce fixtures normalizzate con orari Europe/Rome, squadre, status e punteggi.
 
