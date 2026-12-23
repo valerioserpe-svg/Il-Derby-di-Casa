@@ -45,7 +45,17 @@ test('dettagli storici sono collegati all’interfaccia e precaricati nella cach
   }
   assert.match(html, /historical\/albo-storico-serie-a-2026-27\.json/);
   assert.match(worker, /historical\/albo-storico-serie-a-2026-27\.json/);
-  assert.match(worker, /const cacheName = prefix \+ 'v36';/);
+  assert.match(worker, /const cacheName = prefix \+ 'v38';/);
+});
+
+test('l’Albo mostra un solo archivio interattivo, senza la lista legacy duplicata', () => {
+  const legacy = html.indexOf('id="albo-list"');
+  const historic = html.indexOf('id="albo-storico"');
+  assert.ok(legacy > 0 && historic > legacy);
+  const legacyPanelStart = html.lastIndexOf('<div hidden class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">', legacy);
+  assert.ok(legacyPanelStart >= 0, 'la lista legacy deve restare nascosta');
+  assert.match(html, /button\.addEventListener\('click', \(\) => renderDayDetail\(day, button\)\)/);
+  assert.match(html, /id="historic-albo-list"/);
 });
 
 test('archivio statico non entra nello stato cloud e non sostituisce l’albo corrente', () => {
@@ -53,4 +63,23 @@ test('archivio statico non entra nello stato cloud e non sostituisce l’albo co
   assert.match(html, /id="historic-albo-list"/);
   const historyCode = html.slice(html.lastIndexOf("const archiveUrl = './historical/albo-storico-serie-a-2026-27.json'"));
   assert.doesNotMatch(historyCode, /callDerbyAuth|scheduleSave|appState\.albo/);
+});
+
+test('G16 resta consultabile dall’unico Albo visibile anche dopo aver nascosto la lista legacy', () => {
+  const historic = html.indexOf('id="albo-storico"');
+  const g16 = html.indexOf('id="historic-albo-active-day"');
+  const activeDetail = html.indexOf('id="albo-detail"');
+  assert.ok(historic >= 0 && g16 > historic && activeDetail > g16);
+  assert.match(html, /id="historic-albo-active-day-open"/);
+  assert.match(html, /addEventListener\('click', showActiveDayReadOnly\)/);
+  assert.match(html, /activeDayRow\.classList\.toggle\('hidden', !hasActiveDay\)/);
+  assert.match(html, /activeDayRow\.classList\.toggle\('flex', hasActiveDay\)/);
+  assert.match(html, /function showActiveDayReadOnly\(\)/);
+  assert.match(html, /Consultazione in sola lettura/);
+});
+
+test('la schermata celebrativa mostra fuochi CSS e rispetta reduced motion', () => {
+  assert.match(html, /class="champion-fireworks" aria-hidden="true"/);
+  assert.match(html, /@keyframes champion-firework-burst/);
+  assert.match(html, /prefers-reduced-motion: reduce/);
 });
