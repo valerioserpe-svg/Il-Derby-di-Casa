@@ -239,6 +239,22 @@
     if (tab === 'schedina') applyLocks();
     if (tab === 'coppe') showCupView('hub');
     if (tab === 'badge') renderBadgeBoard();
+    // Re-apply the selected treatment after tab-specific rendering, which may
+    // update nested views and legacy utility classes.
+    const activeNav = document.querySelector('.derby-nav button[data-tab="' + tab + '"]');
+    if (activeNav) {
+      activeNav.setAttribute('aria-current', 'page');
+      activeNav.style.setProperty('background-color', '#eaf2f7', 'important');
+      activeNav.style.setProperty('color', '#1d5e7d', 'important');
+      activeNav.style.setProperty('box-shadow', 'inset 0 0 0 1px #dce9f0', 'important');
+      activeNav.style.setProperty('font-weight', '650', 'important');
+      const icon = activeNav.querySelector('.nav-icon');
+      if (icon) {
+        icon.style.setProperty('color', '#1d5e7d', 'important');
+        icon.style.setProperty('opacity', '1', 'important');
+        icon.style.setProperty('stroke-width', '2.25', 'important');
+      }
+    }
     window.scrollTo(0, 0);
   }
   window.switchTab = switchTab;
