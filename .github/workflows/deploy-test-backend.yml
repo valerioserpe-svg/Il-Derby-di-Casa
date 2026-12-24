@@ -1,0 +1,26 @@
+# Il nome storico del file viene mantenuto per sostituire il workflow di deploy.
+# Questo workflow non accede a Supabase, non legge segreti e non esegue deploy.
+name: Prova browser isolata
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Prepara Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1.62.1
+          npx playwright install chromium
+      - name: Esegui prova browser con servizi simulati
+        run: node tests/browser.cjs

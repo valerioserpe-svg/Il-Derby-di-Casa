@@ -1,0 +1,66 @@
+name: Controlli di integrazione
+
+on:
+  push:
+    branches:
+      - main
+      - integration/unificazione-codex
+  pull_request:
+    branches:
+      - main
+      - integration/unificazione-codex
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  frontend-and-rules:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Prepara Chromium per il test browser
+        run: |
+          npm install --no-save --no-package-lock playwright@1.62.1
+          npx playwright install --with-deps chromium
+      - name: Esegue smoke test browser Supercoppa
+        run: node tests/browser.cjs
+      - name: Controlla la sintassi dei moduli principali
+        run: node --check app.js && node --check sync.js && node --check rules.js
+      - name: Controlla la sintassi di tutti gli script JavaScript
+        run: |
+          find . -type f \( -name '*.js' -o -name '*.cjs' \) -not -path './.git/*' -print0 | xargs -0 -r -n1 node --check
+      - name: Estrae e controlla lo script frontend pubblicato
+        run: |
+          node -e "const fs=require('node:fs'); const html=fs.readFileSync('index.html','utf8'); const scripts=[...html.matchAll(/<script\\b(?![^>]*\\bsrc=)[^>]*>([\\s\\S]*?)<\\/script>/gi)]; if (!scripts.length) throw new Error('No inline scripts found in index.html'); fs.writeFileSync('/tmp/derby-index-inline.js', scripts[scripts.length-1][1]);"
+          node --check /tmp/derby-index-inline.js
+      - name: Esegue tutti i test automatici
+        run: node --test --test-isolation=none tests/*.test.cjs
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Testa la regola di chiusura Supercoppa
+        run: deno test --no-lock supabase/functions/derby-auth/competition_test.ts
+      - name: Testa i vincoli del Pronostico Volante
+        run: deno test --no-lock supabase/functions/derby-auth/volante_test.ts
+      - name: Testa normalizzazione e validazione API-Football
+        run: deno test --no-lock supabase/functions/football-data/logic_test.ts
+      - name: Testa sessioni protette API-Football
+        run: deno test --no-lock supabase/functions/football-data/index_test.ts
+      - name: Verifica tipi Edge Function
+        run: deno check --no-lock supabase/functions/derby-auth/index.ts && deno check --no-lock supabase/functions/football-data/index.ts
+      - name: Crea archivio ZIP dei sorgenti tracciati
+        if: success()
+        run: git archive --format=zip --output=derby-backup-${{ github.sha }}.zip HEAD
+      - name: Pubblica backup ZIP
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: derby-backup-${{ github.sha }}
+          path: derby-backup-${{ github.sha }}.zip
+          retention-days: 14

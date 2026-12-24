@@ -1,0 +1,77 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const root = path.resolve(__dirname, '..');
+const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
+const rules = fs.readFileSync(path.join(root, 'rules.js'), 'utf8');
+const worker = fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8');
+const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
+
+test('gli script JavaScript incorporati in index.html sono sintatticamente validi', () => {
+  const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
+    .filter(match => !/\bsrc\s*=/.test(match[1]))
+    .map(match => match[2])
+    .filter(source => source.trim());
+  assert.ok(scripts.length > 0, 'Nessuno script inline trovato');
+  scripts.forEach((source, index) => {
+    assert.doesNotThrow(() => new vm.Script(source, { filename: 'index.html:inline-script-' + index }));
+  });
+});
+
+test('tutti gli asset locali precache dichiarati dal service worker esistono', () => {
+  const match = /const files = \[([\s\S]*?)\]\.map\(/.exec(worker);
+  assert.ok(match, 'Elenco asset PWA non trovato');
+  const files = [...match[1].matchAll(/'([^']+)'/g)].map(item => item[1]);
+  assert.ok(files.includes('index.html'));
+  assert.ok(!files.includes('service-worker.js'), 'Il service worker non deve precache sé stesso');
+  for (const file of files) assert.ok(fs.existsSync(path.join(root, file)), 'Asset PWA mancante: ' + file);
+});
+
+test('la schermata Supercoppa è renderizzata dal modulo app e usa le chiavi canoniche delle regole', () => {
+  for (const id of ['cup-view-supercoppa', 'sc-form', 'sc-v-total', 'sc-c-total', 'sc-winner-banner']) {
+    assert.match(html, new RegExp('id="' + id + '"'));
+  }
+  assert.match(app, /function renderCup\s*\(/);
+  assert.match(app, /function updateCup\s*\(/);
+  assert.match(app, /R\.cupKeys/);
+  for (const key of ['esito90', 'scarto90', 'extra', 'winner']) assert.match(rules, new RegExp("'" + key + "'"));
+});
+
+test('l’HTML carica una sola pipeline di bootstrap nell’ordine corretto', () => {
+  const refs = [...html.matchAll(/<script[^>]*src=["']([^"']+)/g)].map(match => match[1]);
+  const order = ['config.js', 'rules.js', 'sync.js', 'app.js'];
+  const indexes = order.map(file => refs.indexOf('./' + file));
+  assert.ok(indexes.every(index => index >= 0));
+  assert.deepEqual([...indexes].sort((a,b)=>a-b), indexes);
+  assert.equal((html.match(/LOCAL_STATE_KEY/g) || []).length, 0, 'Il vecchio runtime inline non deve restare attivo');
+});
+
+test('il service worker usa una versione cache esplicita', () => {
+  assert.match(worker, /const cacheName = prefix \+ 'v44';/);
+});
+
+
+test('il pallino Cloud usa colori espliciti e distingue sincronizzazione, bozza ed errore', () => {
+  assert.match(app, /const dot = \$\('sync-dot'\)/);
+  assert.match(app, /ok: '#34d399'/);
+  assert.match(app, /busy: '#fcd34d'/);
+  assert.match(app, /pending: '#fcd34d'/);
+  assert.match(app, /error: '#fb7185'/);
+  assert.match(app, /demo: '#cbd5e1'/);
+  assert.match(app, /dot\.style\.backgroundColor = colors\[mode\]/);
+  assert.match(app, /pending: 'Bozza'/);
+  assert.match(app, /button\.title = message/);
+});
+
+test('la barra inferiore applica lo stato attivo fuori da app-shell', () => {
+  assert.match(css, /\.derby-nav \.nav-btn\[aria-current="page"\]/);
+  assert.match(css, /\.derby-nav \.nav-btn:not\(\[aria-current="page"\]\)/);
+  assert.match(app, /button\.setAttribute\('aria-current', 'page'\)/);
+  assert.match(app, /button\.style\.setProperty\('background', selected \? '#eaf2f7' : 'transparent', 'important'\)/);
+  assert.match(app, /button\.style\.setProperty\('color', selected \? '#1d5e7d' : '#738395', 'important'\)/);
+});
