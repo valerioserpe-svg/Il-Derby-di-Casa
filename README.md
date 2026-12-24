@@ -1,9 +1,9 @@
 # Il Derby di Casa
 
-## Stato del progetto — 24 dicembre 2026 (aggiornato dopo PR #70)
+## Stato del progetto — 24 dicembre 2026 (aggiornato dopo PR #71 e deploy test v3)
 
 - Repository: `valerioserpe-svg/Il-Derby-di-Casa`
-- Produzione GitHub Pages: branch `main`, ultimo commit verificato `00824344dd704cbeda2cb55ea0bf2a179cafc0d9`.
+- Produzione GitHub Pages: branch `main`; ultimo rilascio runtime verificato dopo PR #71: `e549d9afedaec4b288d1890fc295174aa33096c4` (il successivo aggiornamento è solo documentazione).
 - Supabase produzione: progetto `jnxwcjzmfnqkscmlwebk`, stato `ACTIVE_HEALTHY`.
 - Supabase test: progetto `zpzoneiujrmffibwefwv`, stato `ACTIVE_HEALTHY`.
 - PR #60 (test merge sincronizzazione): mergiata; pipeline e Pages completate.
