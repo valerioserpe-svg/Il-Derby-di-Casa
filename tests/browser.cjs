@@ -177,10 +177,23 @@ async function main() {
     const viewport = page.viewportSize();
     assert.ok(dialogBox, 'Il contenuto del popup Sync deve essere visibile');
     const dialogCenterY = dialogBox.y + dialogBox.height / 2;
+    const dialogCenterX = dialogBox.x + dialogBox.width / 2;
     assert.ok(Math.abs(dialogCenterY - viewport.height / 2) <= 24,
       'Il popup Sync deve essere centrato verticalmente nel viewport');
+    assert.ok(Math.abs(dialogCenterX - viewport.width / 2) <= 24,
+      'Il popup Sync deve essere centrato orizzontalmente nel viewport');
+    assert.ok(dialogBox.x >= 0 && dialogBox.x + dialogBox.width <= viewport.width,
+      'Il popup Sync deve rimanere interamente nel viewport in orizzontale');
     assert.ok(dialogBox.y >= 0 && dialogBox.y + dialogBox.height <= viewport.height,
       'Il popup Sync deve rimanere interamente nel viewport');
+    for (const id of ['#sb-push-btn', '#sb-pull-btn']) {
+      const actionBox = await page.locator(id).boundingBox();
+      assert.ok(actionBox, id + ' deve essere visibile nel popup');
+      assert.ok(actionBox.x >= dialogBox.x && actionBox.x + actionBox.width <= dialogBox.x + dialogBox.width,
+        id + ' deve restare dentro il pannello');
+      assert.ok(actionBox.y >= dialogBox.y && actionBox.y + actionBox.height <= dialogBox.y + dialogBox.height,
+        id + ' deve restare dentro il pannello');
+    }
     await page.locator('#close-sync-btn').click();
     await syncDialog.waitFor({ state: 'hidden' });
 
