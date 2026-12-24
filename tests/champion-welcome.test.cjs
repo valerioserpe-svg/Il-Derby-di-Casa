@@ -41,7 +41,7 @@ test('champion welcome respects iPhone safe areas and dynamic viewport', () => {
 });
 
 test('PWA cache is updated for the champion welcome screen', () => {
-  assert.match(worker, /const cacheName = prefix \+ 'v44';/);
+  assert.match(worker, /const cacheName = prefix \+ 'v45';/);
   assert.match(html, /champion-stadium/);
   assert.match(worker, /champion-stadium/);
 });
