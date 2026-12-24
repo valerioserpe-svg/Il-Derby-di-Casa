@@ -59,11 +59,13 @@ Deno.serve(async (req: Request) => {
     } catch {
       return respond({ error: "Corpo JSON non valido." }, 400);
     }
-    const from = body.from ?? body.date;
-    const to = body.to ?? body.date;
-    if (body.action !== "fixtures" || !isValidDateRange(from, to)) {
+    const fromInput = body.from ?? body.date;
+    const toInput = body.to ?? body.date;
+    if (body.action !== "fixtures" || !isValidDateRange(fromInput, toInput)) {
       return respond({ error: "Richiesta non valida: usa una data o un intervallo YYYY-MM-DD di massimo sette giorni." }, 400);
     }
+    const from = fromInput as string;
+    const to = toInput as string;
 
     const league = Number(Deno.env.get("API_FOOTBALL_LEAGUE_ID") || "135");
     const season = Number(Deno.env.get("API_FOOTBALL_SEASON") || "2026");
@@ -153,8 +155,8 @@ Deno.serve(async (req: Request) => {
       return respond({ error: "Risposta API-Football non valida." }, 502);
     }
 
-    const fixtures = providerBody.response
-      .map((item: ApiFootballFixture) => normalizeFixture(item))
+    const fixtures = (providerBody.response as ApiFootballFixture[])
+      .map(item => normalizeFixture(item))
       .filter(Boolean);
     const payload = {
       from,
