@@ -10,6 +10,7 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
 const rules = fs.readFileSync(path.join(root, 'rules.js'), 'utf8');
 const worker = fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8');
+const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
 
 test('gli script JavaScript incorporati in index.html sono sintatticamente validi', () => {
   const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
@@ -51,15 +52,26 @@ test('l’HTML carica una sola pipeline di bootstrap nell’ordine corretto', ()
 });
 
 test('il service worker usa una versione cache esplicita', () => {
-  assert.match(worker, /const cacheName = prefix \+ 'v43';/);
+  assert.match(worker, /const cacheName = prefix \+ 'v44';/);
 });
 
 
-test('il pallino Cloud riflette lo stato reale della sincronizzazione', () => {
+test('il pallino Cloud usa colori espliciti e distingue sincronizzazione, bozza ed errore', () => {
   assert.match(app, /const dot = \$\('sync-dot'\)/);
-  assert.match(app, /ok: 'bg-emerald-400'/);
-  assert.match(app, /busy: 'bg-amber-300'/);
-  assert.match(app, /pending: 'bg-amber-300'/);
-  assert.match(app, /error: 'bg-rose-400'/);
-  assert.match(app, /demo: 'bg-slate-300'/);
+  assert.match(app, /ok: '#34d399'/);
+  assert.match(app, /busy: '#fcd34d'/);
+  assert.match(app, /pending: '#fcd34d'/);
+  assert.match(app, /error: '#fb7185'/);
+  assert.match(app, /demo: '#cbd5e1'/);
+  assert.match(app, /dot\.style\.backgroundColor = colors\[mode\]/);
+  assert.match(app, /pending: 'Bozza'/);
+  assert.match(app, /button\.title = message/);
+});
+
+test('la barra inferiore applica lo stato attivo fuori da app-shell', () => {
+  assert.match(css, /\.derby-nav \.nav-btn\[aria-current="page"\]/);
+  assert.match(css, /\.derby-nav \.nav-btn:not\(\[aria-current="page"\]\)/);
+  assert.match(app, /button\.setAttribute\('aria-current', 'page'\)/);
+  assert.match(app, /button\.style\.setProperty\('background', selected \? '#eaf2f7' : 'transparent', 'important'\)/);
+  assert.match(app, /button\.style\.setProperty\('color', selected \? '#1d5e7d' : '#738395', 'important'\)/);
 });

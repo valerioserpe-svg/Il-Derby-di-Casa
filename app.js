@@ -91,13 +91,30 @@
   }
 
   function status(mode, message) {
-    $('open-sync-btn').dataset.mode = mode;
+    const button = $('open-sync-btn');
+    button.dataset.mode = mode;
     const dot = $('sync-dot');
-    dot.classList.remove('bg-emerald-400', 'bg-amber-300', 'bg-rose-400', 'bg-slate-300');
-    dot.classList.add(({ ok: 'bg-emerald-400', busy: 'bg-amber-300', pending: 'bg-amber-300', error: 'bg-rose-400', demo: 'bg-slate-300' })[mode] || 'bg-slate-300');
-    const label = { busy: 'In corso', ok: 'Cloud', pending: 'Bozza', error: 'Attenzione', demo: 'Demo' }[mode];
+    // Inline color avoids relying on Tailwind's runtime scanner to discover
+    // class names assembled dynamically in this external JavaScript file.
+    const colors = {
+      ok: '#34d399',
+      busy: '#fcd34d',
+      pending: '#fcd34d',
+      error: '#fb7185',
+      demo: '#cbd5e1'
+    };
+    dot.style.backgroundColor = colors[mode] || colors.demo;
+    dot.dataset.mode = mode;
+    const label = {
+      busy: 'Sincronizzo',
+      ok: 'Cloud',
+      pending: 'Bozza',
+      error: 'Attenzione',
+      demo: 'Demo'
+    }[mode] || 'Cloud';
     text('sync-badge-text', label);
-    $('open-sync-btn').setAttribute('aria-label', label + ' · Impostazioni di sincronizzazione');
+    button.setAttribute('aria-label', label + ' · ' + message + ' · Impostazioni di sincronizzazione');
+    button.title = message;
     text('modal-status-text', message);
     $('sync-warning').hidden = mode !== 'error';
     text('sync-warning', message);
@@ -211,11 +228,33 @@
       button.classList.toggle('text-slate-500', !selected);
       button.classList.toggle('font-medium', !selected);
       button.classList.toggle('hover:bg-slate-50', !selected);
+      // Inline presentation guarantees feedback even if utility CSS is stale
+      // or a higher-specificity legacy selector targets this navigation.
+      button.style.setProperty('background', selected ? '#eaf2f7' : 'transparent', 'important');
+      button.style.setProperty('color', selected ? '#1d5e7d' : '#738395', 'important');
+      button.style.setProperty('box-shadow', selected ? 'inset 0 0 0 1px #dce9f0' : 'none', 'important');
+      button.style.setProperty('font-weight', selected ? '650' : '400', 'important');
     });
     if (tab === 'home') renderHome();
     if (tab === 'schedina') applyLocks();
     if (tab === 'coppe') showCupView('hub');
     if (tab === 'badge') renderBadgeBoard();
+    // Re-apply the selected treatment after tab-specific rendering, which may
+    // update nested views and legacy utility classes.
+    const activeNav = document.querySelector('.derby-nav button[data-tab="' + tab + '"]');
+    if (activeNav) {
+      activeNav.setAttribute('aria-current', 'page');
+      activeNav.style.setProperty('background-color', '#eaf2f7', 'important');
+      activeNav.style.setProperty('color', '#1d5e7d', 'important');
+      activeNav.style.setProperty('box-shadow', 'inset 0 0 0 1px #dce9f0', 'important');
+      activeNav.style.setProperty('font-weight', '650', 'important');
+      const icon = activeNav.querySelector('.nav-icon');
+      if (icon) {
+        icon.style.setProperty('color', '#1d5e7d', 'important');
+        icon.style.setProperty('opacity', '1', 'important');
+        icon.style.setProperty('stroke-width', '2.25', 'important');
+      }
+    }
     window.scrollTo(0, 0);
   }
   window.switchTab = switchTab;
