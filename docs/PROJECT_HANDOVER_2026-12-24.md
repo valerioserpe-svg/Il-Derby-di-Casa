@@ -1,112 +1,84 @@
-# Il Derby di Casa — handover e roadmap
-Aggiornato: 24 dicembre 2026 — post PR #65
+# Il Derby di Casa — handover operativo
+Aggiornato: 24 dicembre 2026, dopo PR #70
 
-## Stato verificato
+## Stato di produzione verificato
+
 - Repository: https://github.com/valerioserpe-svg/Il-Derby-di-Casa
-- Main: `bb0f3a3ca6432eca314d26c0a273054f6c1722c5`
-- PR #60 integrata: test di regressione per merge concorrenti, conflitti (409), giornata e Supercoppa.
-- PR #65 integrata: service worker cache v45 per aggiornare gli asset PWA.
-- CI PR #60: run `51552595062`, success.
-- CI main: run `51554049420`, success.
-- GitHub Pages: run `51554048125`, success.
-- Supabase produzione: `jnxwcjzmfnqkscmlwebk`, ACTIVE_HEALTHY.
-- Supabase test: `zpzoneiujrmffibwefwv`, ACTIVE_HEALTHY.
-- PR attualmente in preparazione: `security/harden-derby-state-and-football-quota`.
+- Main: `00824344dd704cbeda2cb55ea0bf2a179cafc0d9`
+- GitHub Pages: deploy completato con successo sullo stesso SHA.
+- CI integrazione: completata con successo sullo stesso SHA.
+- Service worker: cache PWA v46.
+- PR #70: collegamento diretto Classifica generale → Albo d'Oro, test browser inclusi.
+- Supabase produzione `jnxwcjzmfnqkscmlwebk`: ACTIVE_HEALTHY.
+- Supabase test `zpzoneiujrmffibwefwv`: ACTIVE_HEALTHY.
+- Edge Function production `derby-auth`: ACTIVE v31.
+- Edge Function test `derby-auth`: ACTIVE v74.
+- Edge Function test `football-data`: ACTIVE v2; non presente in production.
 
-## Versione prodotto da preservare
-- Cloud verde quando sync è confermata.
-- Barra inferiore con la scheda attiva evidenziata.
-- Classifica: 121 Valerio, 134 Clarissa, 12 giornate (snapshot del 24/12/2026); non ricalcolare G16.
-- Sezione Tornei, Albo consultabile, Pronostico Volante presente.
-- Schermata celebrativa Supercoppa Lazio e design iPhone devono rimanere invariati salvo regressioni specificamente testate.
+## Dati da preservare
 
-## PR #60: completata
-Test file: `tests/sync-merge.test.cjs`.
-Copre:
-1. Merge di modifiche indipendenti.
-2. Conflitto stesso campo -> errore 409.
-3. Modifica strutturale concorrente -> 409.
-4. Supercoppa indipendente.
-5. Conflitto Supercoppa stesso campo -> 409.
-6. Nessuna mutazione degli snapshot.
-La PR è stata unita con commit `4c7d27e...`.
+Lettura read-only della stanza `derby-casa-2627` il 24/12:
+- Classifica base: Valerio 121, Clarissa 134.
+- Vittorie: 7 e 5.
+- Giornate giocate: 12.
+- Giornata corrente: 17.
+- `updated_at`: 2026-12-23 09:48:14.568+00.
+Non modificare questi valori per eseguire test. Non ricalcolare G16.
 
-## Audit Supabase
-### Produzione
-- Edge Function `derby-auth` ACTIVE versione 31.
-- `derby_state` aveva RLS attivo ma policy permissiva `derby_state_all` e accesso anon/auth per SELECT/INSERT/UPDATE.
-- Il frontend usa `/functions/v1/derby-auth`; il controllo sorgente non ha trovato chiamate browser a PostgREST/`derby_state`.
-- Migrazioni di hardening applicate in produzione; verifica ACL read-only del 24/12: solo service_role ha SELECT/INSERT/UPDATE su derby_state; anon/authenticated senza privilegi diretti.
-### Test
-- Edge Function `derby-auth` ACTIVE versione 74.
-- `football-data` deployata, versione 1, solo sul progetto test.
-- Nessuna richiesta API-Football live effettuata durante il deploy.
-- Migrazione quota: `20261224092512_restore_quota_rpc_public_service_role`.
-- Migrazione stato stanza: `20261224092658_lock_derby_state_to_service_role`.
-- Verifica ACL test: anon/authenticated senza alcun privilegio su `derby_state`; service_role SELECT/INSERT/UPDATE; nessuna policy aperta.
-- RPC quota spostata da `private` a `public` perché il client server fa `db.rpc('claim_football_api_request')`; EXECUTE è concesso solo a service_role.
+## Funzionalità approvate da non alterare
 
-## Attività correnti
-1. PR in lavorazione contiene:
-   - migration quota RPC service-role only;
-   - migration `derby_state` edge-only;
-   - test Node statici su migration e assenza di accesso client diretto.
-2. Attendere CI completa.
-3. Mergiare dopo verifica SHA e CI verde.
-4. Applicare in produzione solo la migration `lock_derby_state_to_service_role`, dopo il controllo che `derby-auth` usa il service key. Non portare in produzione `football-data` prima del collaudo live test.
-5. Verificare ACL produzione: anon/authenticated false; service_role SELECT/INSERT/UPDATE.
-6. Eseguire smoke check Cloud e punteggi senza alterare dati.
-7. Scaricare il backup artifact del commit main aggiornato.
+- Indicatore Cloud e sincronizzazione tramite Edge Function.
+- Navigazione inferiore, con icone distinte Albo d'Oro/Tornei.
+- Classifica generale apribile direttamente in Albo d'Oro (PR #70).
+- Storico Albo e G16.
+- Pronostico Volante.
+- Schermata celebrativa Supercoppa Lazio e relativo flusso di chiusura.
+- Layout mobile approvato. Il problema zoom su iPhone 12 mini è noto e accettato dall'utente; non introdurre workaround invasivi.
 
-## API-Football: stato e limite
-Il repository contiene `supabase/functions/football-data` e test Deno. È deployata sul progetto test v1.
-Richiede `API_FOOTBALL_KEY`, `DERBY_SESSION_SECRET`, `SUPABASE_URL` e service key server-side. I valori dei secret non sono leggibili: non assumere che siano presenti solo perché la funzione è deployata.
-Il test live autenticato non è stato eseguito perché non è disponibile in questa sessione un'azione sicura per invocare la funzione con un token di sessione valido. Non chiamare il provider senza test e controllo quota.
+## Sicurezza Supabase
 
-## Roadmap successiva
-### P0 sicurezza
-- PR security merge dopo CI verde.
-- Applicare RLS/grants server-only a produzione.
-- Backup dopo merge e migration.
-### P1 sincronizzazione
-- Test manuale A->B e B->A sui due iPhone.
-- Test conflitti e ripristino bozza.
-### P2 sessioni
-- Verificare token 12h, logout, revoca, ruoli shared/player/admin e rate limit login.
-### P3 Pronostico Volante e audit
-- Test due utilizzi, kickoff, segno 1X2 e bonus.
-- Test audit correzioni admin, vecchio/nuovo valore, motivo, timestamp.
-### P4 API-Football
-- Live smoke test autenticato su test.
-- Cache 10 min, cooldown, 80/day, fallback stale, reset UTC.
-- Mappatura fixture e stati FT/AET/PEN; idempotenza.
-- Solo dopo, promuovere backend e secrets a produzione.
-### P5 Distribuzione
-- Due iPhone, backup restore, rollback, accessibilità e documentazione.
+Migrazioni registrate in production e test:
+- `20261224092512_restore_quota_rpc_public_service_role`
+- `20261224092658_lock_derby_state_to_service_role`
 
-## Non fare
-- Non committare segreti/token.
-- Non fare deploy di football-data in produzione senza test autenticato.
-- Non cambiare i dati del Derby per "verificare".
-- Non rimuovere o cambiare i punteggi e lo storico G16.
-- Non cambiare layout approvato senza test di regressione.
+Verifica grants read-only production/test:
+- `public.derby_state`: grants applicativi presenti solo a `service_role` (SELECT/INSERT/UPDATE); nessun grant diretto a anon/authenticated.
+- RLS attivo senza policy su `derby_state`, `football_api_cache`, `football_api_usage`: intenzionale, accesso solo dal server tramite service role.
+- RPC quota in schema public, EXECUTE solo a service_role.
+- Gli avvisi Supabase `rls_enabled_no_policy` sono informativi e coerenti con questa configurazione. Indice expires_at segnalato inutilizzato: non rimuoverlo senza misurazioni.
 
+## API-Football — stato reale, non assumere completamento
 
-## Ultimo rilascio verificato — PR #65
+- Codice Edge Function `supabase/functions/football-data` presente in main e deployato solo nel progetto test, versione 2.
+- La funzione richiede `API_FOOTBALL_KEY`, `DERBY_SESSION_SECRET`, `SUPABASE_URL` e service key server-side.
+- I valori dei secrets non sono leggibili con gli strumenti attualmente disponibili: la presenza va verificata in Supabase Dashboard → Edge Functions → Secrets, senza copiare i valori in GitHub o chat.
+- La quota interna sul progetto test riporta una sola richiesta il 23/12/2026. Non sono emersi log `function_edge_logs` per il periodo consultato. Non è quindi dimostrato un test live autenticato riuscito.
+- La quota production è vuota e la funzione non è installata in production.
+- Cache 10 minuti, cooldown globale 10 minuti, massimo 80 richieste upstream/giorno, fallback stale.
+- L'interfaccia importa solo risultati conclusi FT/AET/PEN, corrispondenti a data e squadre, e scrive solo se entrambi i campi risultato sono vuoti. I dati manuali/parziali sono preservati.
+- Aggiunta validazione dell'envelope API-Football: una risposta HTTP 200 malformata non viene trasformata in una cache valida vuota.
 
-- Main commit: `bb0f3a3ca6432eca314d26c0a273054f6c1722c5`.
-- Service worker cache: `v45`.
-- PR #65: merge squash riuscito, commit di merge `bb0f3a3ca6432eca314d26c0a273054f6c1722c5`.
-- CI main run `51589316343`: success.
-- GitHub Pages run `51589314295`: success.
-- Backup artifact Actions `17769895485`: ZIP completo sorgenti main, SHA-256 `bae8f6d3532581a4c8d956f9c5fabc5836d4a27c50a48d53500f83db78e1999c`, scadenza 7 gennaio 2027.
-- La cache v45 è stata introdotta perché CSS aggiornato del popup Sync poteva non propagarsi sulle PWA con cache v44.
-- Test browser e suite CI superati; il collaudo popup e aggiornamento cache su entrambi gli iPhone resta da fare.
+### Gate obbligatori per API-Football
 
-## Rilievi aggiornati da non perdere
+1. Verificare nel Dashboard test che i secrets richiesti esistano (senza mostrarne o esportarne i valori).
+2. Eseguire un test autenticato con token Derby valido, senza esporre token o API key.
+3. Verificare risposta provider, cache hit, cooldown, quota giornaliera, reset UTC e fallback stale.
+4. Verificare mappatura squadre/date e FT/AET/PEN.
+5. Verificare che risultati manuali/parziali non vengano sovrascritti e che il salvataggio Cloud sia confermato.
+6. Solo dopo esito positivo, promuovere funzione e secrets a production con PR/deploy separati e backup.
+7. Non fare chiamate ripetute per prova: rispettare cooldown e limite quota.
 
-1. README e handover precedenti erano obsoleti rispetto a main e alle migrazioni Supabase. Questo aggiornamento riallinea il checkpoint.
-2. Production `derby-auth` v31 e test v74 sono materialmente differenti. La v74 contiene i controlli condivisi `volante.ts`; non promuovere senza audit dei secrets e test di regressione.
-3. `football-data` è attiva solo nel progetto test (v2), non in production. Il frontend production punta al progetto Supabase production: il pulsante risultati esterni non è quindi completo in produzione.
-4. Sul progetto test Advisor segnala `public.rls_auto_enable()` SECURITY DEFINER eseguibile da anon/authenticated. Valutare revoca EXECUTE o spostamento in schema non esposto dopo aver verificato le esigenze del trigger.
-5. Prima della riapertura: due iPhone reali, cloud verde, nav attiva, sync bidirezionale, chiusura giornata, session expiration, Volante, backup/restore e aggiornamento PWA.
+## PR pendenti note
+
+- PR #68 (icona Tornei): branch obsoleto; main ha già un glifo Tornei distinto dall'Albo. Da chiudere come superseded.
+- PR #62 (handover): base obsoleta; sostituire con documentazione aggiornata e chiudere la PR vecchia.
+
+## Test e rilascio
+
+- Ogni modifica frontend: CI completa, Chromium browser test, Node suite, Deno test e type-check.
+- Ogni modifica Edge Function: Deno test e type-check prima del deploy test.
+- Ogni migrazione: prima test, poi audit grants/RLS e integrità dati.
+- Ogni deploy: controllare CI, GitHub Pages, cache service worker e backup ZIP sullo SHA esatto.
+- Mai committare API key, service key, codici Derby o token.
+- Mai usare dati reali di production per test distruttivi.
+- Il collaudo sui due iPhone (sync A→B e B→A) richiede dispositivi dell'utente; non dichiararlo eseguito da test automatici.
