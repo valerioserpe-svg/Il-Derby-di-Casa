@@ -446,3 +446,44 @@ dialog .actions button {flex-grow:1}
 .derby-nav .nav-btn:not([aria-current="page"]):active {
   background: #f1f5f9 !important;
 }
+
+
+/* Dialog Sync Supabase: centratura reale su mobile e desktop.
+   Il dialog nativo è aperto con showModal(); la posizione deve essere
+   centrata nel viewport, tenendo conto delle safe-area di iOS. */
+#sync-modal[open] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: max(16px, env(safe-area-inset-top))
+    max(16px, env(safe-area-inset-right))
+    max(16px, env(safe-area-inset-bottom))
+    max(16px, env(safe-area-inset-left));
+  overflow-y: auto;
+}
+#sync-modal[open] > div {
+  box-sizing: border-box;
+  width: min(100%, 28rem);
+  max-width: 28rem;
+  max-height: min(90vh, 90dvh);
+  margin: auto;
+  border-radius: 24px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+@media (max-width: 639px) {
+  #sync-modal[open] > div {
+    width: 100%;
+    max-height: min(88vh, 88dvh);
+  }
+}
