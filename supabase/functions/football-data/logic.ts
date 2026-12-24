@@ -71,3 +71,16 @@ export function staleFallback(
     provider_error: reason,
   };
 }
+
+export function hasApiFootballErrors(errors: unknown): boolean {
+  if (errors === null || errors === undefined || errors === "") return false;
+  if (typeof errors === "object") return Object.keys(errors as Record<string, unknown>).length > 0;
+  return Boolean(errors);
+}
+
+/** Reject malformed HTTP-200 bodies instead of caching an empty fixture list. */
+export function isApiFootballPayload(value: unknown): value is { response: unknown[]; errors?: unknown } {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const body = value as Record<string, unknown>;
+  return Array.isArray(body.response) && !hasApiFootballErrors(body.errors);
+}

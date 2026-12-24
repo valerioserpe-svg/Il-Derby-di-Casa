@@ -1,5 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { isValidDateRange, normalizeFixture, staleFallback, type ApiFootballFixture } from "./logic.ts";
+import { hasApiFootballErrors, isApiFootballPayload, isValidDateRange, normalizeFixture, staleFallback, type ApiFootballFixture } from "./logic.ts";
 
 const ROOM = "derby-casa-2627";
 const SESSION_SECONDS = 12 * 60 * 60;
@@ -49,7 +49,16 @@ Deno.serve(async (req: Request) => {
     const token = authorization.startsWith("Bearer ") ? authorization.slice(7) : "";
     if (!await validSession(token, secret)) return respond({ error: "Sessione non valida o scaduta" }, 401);
 
-    const body = await req.json();
+    let body: Record<string, unknown>;
+    try {
+      const parsed = await req.json();
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+        return respond({ error: "Corpo JSON non valido." }, 400);
+      }
+      body = parsed as Record<string, unknown>;
+    } catch {
+      return respond({ error: "Corpo JSON non valido." }, 400);
+    }
     const from = body.from ?? body.date;
     const to = body.to ?? body.date;
     if (body.action !== "fixtures" || !isValidDateRange(from, to)) {
@@ -132,16 +141,21 @@ Deno.serve(async (req: Request) => {
       if (stale) return respond(stale);
       throw error;
     }
-    const providerMessage = apiErrorMessage(providerBody.errors);
-    if (providerMessage) {
+    const providerMessage = apiErrorMessage(providerBody?.errors);
+    if (providerMessage || hasApiFootballErrors(providerBody?.errors)) {
       const stale = staleFallback(cached, "provider_error");
       if (stale) return respond(stale);
-      return respond({ error: providerMessage }, 502);
+      return respond({ error: providerMessage || "Il provider ha restituito un errore." }, 502);
+    }
+    if (!isApiFootballPayload(providerBody)) {
+      const stale = staleFallback(cached, "invalid_response");
+      if (stale) return respond(stale);
+      return respond({ error: "Risposta API-Football non valida." }, 502);
     }
 
-    const fixtures = Array.isArray(providerBody.response)
-      ? providerBody.response.map((item: ApiFootballFixture) => normalizeFixture(item)).filter(Boolean)
-      : [];
+    const fixtures = providerBody.response
+      .map((item: ApiFootballFixture) => normalizeFixture(item))
+      .filter(Boolean);
     const payload = {
       from,
       to,

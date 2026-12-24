@@ -1,5 +1,5 @@
 import { assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
-import { isIsoDate, isValidDateRange, normalizeFixture, staleFallback } from "./logic.ts";
+import { hasApiFootballErrors, isApiFootballPayload, isIsoDate, isValidDateRange, normalizeFixture, staleFallback } from "./logic.ts";
 
 Deno.test("accepts only real ISO calendar dates", () => {
   assertEquals(isIsoDate("2026-12-23"), true);
@@ -48,4 +48,20 @@ Deno.test("returns the last cached fixture payload as stale when the provider is
 Deno.test("does not fabricate stale data when no cached payload exists", () => {
   assertEquals(staleFallback(null, "network_error"), null);
   assertEquals(staleFallback({ payload: null }, "invalid_response"), null);
+});
+
+Deno.test("accepts valid API-Football envelopes including an empty fixture day", () => {
+  assertEquals(isApiFootballPayload({ get: "fixtures", errors: {}, results: 0, response: [] }), true);
+  assertEquals(isApiFootballPayload({ errors: null, response: [{ fixture: { id: 1 } }] }), true);
+});
+
+Deno.test("rejects malformed or provider-error API-Football envelopes", () => {
+  assertEquals(isApiFootballPayload(null), false);
+  assertEquals(isApiFootballPayload([]), false);
+  assertEquals(isApiFootballPayload({ errors: {}, response: null }), false);
+  assertEquals(isApiFootballPayload({ errors: { token: "invalid" }, response: [] }), false);
+  assertEquals(isApiFootballPayload({ errors: "Unauthorized", response: [] }), false);
+  assertEquals(hasApiFootballErrors({}), false);
+  assertEquals(hasApiFootballErrors({ token: "invalid" }), true);
+  assertEquals(hasApiFootballErrors("Unauthorized"), true);
 });
