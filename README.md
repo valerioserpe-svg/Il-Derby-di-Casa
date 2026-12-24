@@ -51,14 +51,38 @@ La suite Node dichiarata nella PR: 68/68 test superati; la GitHub Actions run `5
   - `20261224092512_restore_quota_rpc_public_service_role`
   - `20261224092658_lock_derby_state_to_service_role`
 
+## Rilascio sicurezza — 24 dicembre 2026
+
+PR #61 è stata unita in `main` con commit `9b720ec2108f181a1c7fffd91e980ae9d9280ecd`.
+GitHub Actions:
+- Controlli di integrazione `51557674717`: success.
+- GitHub Pages `51557672893`: success.
+
+Le migrazioni sono registrate e verificate anche nel progetto Supabase di produzione:
+- `20261224092512_restore_quota_rpc_public_service_role`
+- `20261224092658_lock_derby_state_to_service_role`
+
+Verifiche ACL produzione:
+- `public.derby_state`: anon/authenticated senza SELECT, INSERT, UPDATE o DELETE.
+- `service_role`: SELECT, INSERT e UPDATE; DELETE non concesso.
+- Nessuna policy RLS permissiva su `derby_state`; RLS resta attivo.
+- `public.claim_football_api_request(integer, integer)`: EXECUTE negato a anon/authenticated e concesso a service_role.
+
+Verifica integrità dati dopo migrazione:
+- stanza `derby-casa-2627` ancora presente;
+- 121 punti Valerio, 134 Clarissa, 12 giornate, G16 già archiviata;
+- giornata corrente 17; nessuna partita live;
+- `updated_at` invariato rispetto allo snapshot precedente alla migrazione.
+
+`football-data` è distribuita solo sul progetto Supabase di test (v1), non in produzione. Nessuna chiamata al provider API-Football è stata eseguita durante il deploy.
+
 ## Procedura obbligatoria di rilascio
 
-1. PR di sicurezza: far passare tutta la CI (Chromium, sintassi, Node, Deno, type-check Edge Functions).
-2. Mergiare solo con CI verde e head SHA verificato.
-3. Applicare in produzione la migrazione `lock_derby_state_to_service_role` solo dopo conferma che la funzione `derby-auth` attiva usa esclusivamente il service key (verificato nel sorgente v31) e che non esistano client diretti esterni.
-4. Verificare su produzione: anon/authenticated senza accesso tabella; service_role SELECT/INSERT/UPDATE; punteggi invariati.
-5. Il backend `football-data` resta esclusivamente sul progetto test finché non è collaudato con una sessione valida e secret presenti. Nessuna chiamata live finché non è disponibile un test invocabile con token di sessione controllato.
-6. Dopo ogni merge/deploy: verificare Pages, cache PWA e creare ZIP dal commit esatto di `main`.
+1. Per ogni modifica: CI verde (Chromium, sintassi, Node, Deno, type-check Edge Functions).
+2. Mergiare solo con head SHA verificato.
+3. Per nuove migrazioni, provare sul progetto Supabase di test e verificare ACL/dati prima della produzione.
+4. Tenere `football-data` sul test fino a un test end-to-end autenticato con token Derby valido, cache/quota/fallback verificati.
+5. Dopo ogni merge/deploy: controllare Pages, cache PWA e creare ZIP dal commit esatto di `main`.
 
 ## Roadmap
 
