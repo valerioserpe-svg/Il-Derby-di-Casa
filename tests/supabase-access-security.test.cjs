@@ -31,6 +31,10 @@ test('football provider secrets and service-role key are never embedded in the b
   const browserFiles = ['index.html', 'app.js', 'sync.js', 'config.js'];
   for (const file of browserFiles) {
     const source = read(file);
-    assert.doesNotMatch(source, /API_FOOTBALL_KEY|SUPABASE_SERVICE_ROLE_KEY|sb_secret_/);
+    // Reject actual key material or assignments, not the safe prefix guard
+    // in sync.js that deliberately refuses sb_secret_ keys in the browser.
+    assert.doesNotMatch(source, /sb_secret_[A-Za-z0-9_-]{20,}/);
+    assert.doesNotMatch(source, /(?:API_FOOTBALL_KEY|SUPABASE_SERVICE_ROLE_KEY)\\s*[:=]\\s*['"][^'"]{12,}['"]/);
   }
+  assert.match(read('sync.js'), /key\\.startsWith\\('sb_secret_'\\)/);
 });
