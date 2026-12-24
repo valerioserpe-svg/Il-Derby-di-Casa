@@ -448,56 +448,15 @@ dialog .actions button {flex-grow:1}
 }
 
 
-/* Dialog Sync Supabase: centratura reale su mobile e desktop.
-   Il dialog nativo è aperto con showModal(); la posizione deve essere
-   centrata nel viewport, tenendo conto delle safe-area di iOS. */
-#sync-modal[open] {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  width: 100%;
-  height: 100%;
-  min-width: 0;
-  min-height: 0;
-  max-width: none;
-  max-height: none;
-  margin: 0;
-  padding: max(16px, env(safe-area-inset-top))
-    max(16px, env(safe-area-inset-right))
-    max(16px, env(safe-area-inset-bottom))
-    max(16px, env(safe-area-inset-left));
-  overflow-y: auto;
-}
-#sync-modal[open] > div {
-  box-sizing: border-box;
-  width: min(100%, 28rem);
-  max-width: 28rem;
-  max-height: min(90vh, 90dvh);
-  margin: auto;
-  border-radius: 24px;
-  overflow-x: hidden;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  -webkit-overflow-scrolling: touch;
-}
-@media (max-width: 639px) {
-  #sync-modal[open] > div {
-    width: 100%;
-    max-height: min(88vh, 88dvh);
-  }
-}
-
-
-/* Sync Supabase: un solo pannello centrato, con azioni sempre contenute.
-   Reset esplicito delle dimensioni native del dialog per Safari/iOS. */
+/* Sync Supabase — dialog nativo e pannello unico.
+   Una sola regola per dialog e pannello evita override concorrenti su Safari/iOS. */
 #sync-modal[open] {
   position: fixed !important;
   inset: 0 !important;
   display: grid !important;
   place-items: center !important;
   box-sizing: border-box !important;
-  width: 100vw !important;
+  width: 100% !important;
   height: 100vh !important;
   height: 100dvh !important;
   min-width: 0 !important;
@@ -505,21 +464,23 @@ dialog .actions button {flex-grow:1}
   max-width: none !important;
   max-height: none !important;
   margin: 0 !important;
-  padding: max(16px, env(safe-area-inset-top))
+  padding:
+    max(16px, env(safe-area-inset-top))
     max(16px, env(safe-area-inset-right))
     max(16px, env(safe-area-inset-bottom))
     max(16px, env(safe-area-inset-left)) !important;
   overflow: auto !important;
 }
 #sync-modal[open] > div {
+  position: relative !important;
   display: flex !important;
   flex-direction: column !important;
   box-sizing: border-box !important;
   width: min(100%, 28rem) !important;
   min-width: 0 !important;
   max-width: 28rem !important;
-  max-height: min(88vh, 88dvh) !important;
-  margin: 0 !important;
+  max-height: min(84vh, 84dvh) !important;
+  margin: auto !important;
   padding: 1.25rem !important;
   border-radius: 24px !important;
   overflow-x: hidden !important;
@@ -544,36 +505,18 @@ dialog .actions button {flex-grow:1}
   text-align: center;
 }
 @media (max-width: 639px) {
-  #sync-modal[open] > div {
-    width: 100% !important;
-    max-width: 28rem !important;
+  #sync-modal[open] > div { padding: 1rem !important; }
+}
+@media (max-height: 620px) {
+  #sync-modal[open] > div { max-height: calc(100dvh - 24px) !important; }
+}
+
+/* Barre di sistema: evita che il contenuto venga coperto dalla nav fissa. */
+@media (max-width: 820px) {
+  .content {
+    padding-bottom: calc(104px + env(safe-area-inset-bottom));
   }
-}
-
-
-/* Fallback deterministico per il posizionamento del dialog nativo su Safari. */
-#sync-modal[open] {
-  display: block !important;
-  position: fixed !important;
-  top: 0 !important;
-  right: 0 !important;
-  bottom: 0 !important;
-  left: 0 !important;
-  width: 100vw !important;
-  height: 100vh !important;
-  height: 100dvh !important;
-  padding: 0 !important;
-  margin: 0 !important;
-  overflow: hidden !important;
-}
-#sync-modal[open] > div {
-  position: fixed !important;
-  top: 50% !important;
-  left: 50% !important;
-  transform: translate(-50%, -50%) !important;
-  width: min(calc(100vw - 32px), 28rem) !important;
-  max-width: 28rem !important;
-  max-height: calc(100vh - 32px) !important;
-  max-height: calc(100dvh - 32px) !important;
-  margin: 0 !important;
+  nav {
+    padding-bottom: max(7px, env(safe-area-inset-bottom));
+  }
 }

@@ -420,6 +420,20 @@ async function main() {
       assert.notEqual(styles.color, 'rgb(115, 131, 149)', tab + ' deve evidenziare testo e icona rispetto alle schede inattive');
     }
 
+
+    // Viewport desktop: i pannelli principali non devono generare overflow orizzontale.
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await page.waitForTimeout(80);
+    const desktopLayout = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      clientWidth: document.documentElement.clientWidth,
+      navPosition: getComputedStyle(document.querySelector('.derby-nav')).position
+    }));
+    assert.ok(desktopLayout.scrollWidth <= desktopLayout.clientWidth,
+      'Il layout desktop non deve avere overflow orizzontale');
+    assert.notEqual(desktopLayout.navPosition, 'fixed',
+      'La navigazione desktop non deve restare fissata in basso');
+
     assert.deepEqual(pageErrors, [], 'La pagina non deve generare errori JavaScript');
     process.stdout.write('Browser test superato: accesso, Supercoppa, salvataggio, conferma modifica, Annulla, Escape, focus trap e risultato reale.\\n');
   } finally {
