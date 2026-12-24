@@ -71,7 +71,7 @@ export function checkVolanteUse(
       message: "Il bonus è disponibile soltanto durante una partita iniziata e non terminata",
     };
   }
-  const usesObject = current?.day === day && current.uses && typeof current.uses === "object"
+  const usesObject = current && current.day === day && current.uses && typeof current.uses === "object"
       ? current.uses : {};
   const uses = Array.isArray(usesObject[participant]) ? usesObject[participant] as Array<{matchId?: unknown}> : [];
   if (uses.length >= 2 || uses.some(entry => String(entry?.matchId) === String(match.id))) {
