@@ -427,22 +427,22 @@ dialog .actions button {flex-grow:1}
 
 /* Navigazione inferiore: il nav è fratello di #app-shell, non suo discendente.
    Selezionare aria-current rende lo stato attivo affidabile su tutte le schede. */
-#app-shell .derby-nav .nav-btn[aria-current="page"] {
+.derby-nav .nav-btn[aria-current="page"] {
   color: #1d5e7d !important;
   background: #eaf2f7 !important;
   box-shadow: inset 0 0 0 1px #dce9f0 !important;
   font-weight: 650 !important;
 }
-#app-shell .derby-nav .nav-btn[aria-current="page"] .nav-icon {
+.derby-nav .nav-btn[aria-current="page"] .nav-icon {
   opacity: 1;
   stroke-width: 2.25;
 }
-#app-shell .derby-nav .nav-btn:not([aria-current="page"]) {
+.derby-nav .nav-btn:not([aria-current="page"]) {
   color: #738395 !important;
   background: transparent !important;
   box-shadow: none !important;
   font-weight: 400 !important;
 }
-#app-shell .derby-nav .nav-btn:not([aria-current="page"]):active {
+.derby-nav .nav-btn:not([aria-current="page"]):active {
   background: #f1f5f9 !important;
 }
