@@ -69,12 +69,15 @@ test('il pallino Cloud usa colori espliciti e distingue sincronizzazione, bozza 
 });
 
 test('Albo d’Oro e Tornei mantengono glifi di navigazione distinti', () => {
-  const albo = /<button[^>]*data-tab="albo"[\s\\S]*?<svg class="nav-icon"[^>]*>([\s\\S]*?)<\/svg>/.exec(html);
-  const tornei = /<button[^>]*data-tab="coppe"[\s\\S]*?<svg class="nav-icon"[^>]*>([\s\\S]*?)<\/svg>/.exec(html);
-  assert.ok(albo && tornei, 'Icone di Albo d’Oro e Tornei presenti');
-  assert.notEqual(albo[1], tornei[1], 'Le icone delle due sezioni devono essere diverse');
+  const iconFor = tab => {
+    const button = html.indexOf('data-tab="' + tab + '"');
+    const svgStart = html.indexOf('<svg class="nav-icon"', button);
+    const svgEnd = html.indexOf('</svg>', svgStart);
+    assert.ok(button >= 0 && svgStart > button && svgEnd > svgStart, 'Icona presente per ' + tab);
+    return html.slice(svgStart, svgEnd + 6);
+  };
+  assert.notEqual(iconFor('albo'), iconFor('coppe'), 'Le icone delle due sezioni devono essere diverse');
 });
-
 test('la barra inferiore applica lo stato attivo fuori da app-shell', () => {
   assert.match(css, /\.derby-nav \.nav-btn\[aria-current="page"\]/);
   assert.match(css, /\.derby-nav \.nav-btn:not\(\[aria-current="page"\]\)/);
