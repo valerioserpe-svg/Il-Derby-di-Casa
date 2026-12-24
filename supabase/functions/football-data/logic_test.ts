@@ -1,5 +1,5 @@
 import { assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
-import { isIsoDate, isValidDateRange, normalizeFixture } from "./logic.ts";
+import { isIsoDate, isValidDateRange, normalizeFixture, staleFallback } from "./logic.ts";
 
 Deno.test("accepts only real ISO calendar dates", () => {
   assertEquals(isIsoDate("2026-12-23"), true);
@@ -33,4 +33,19 @@ Deno.test("accepts a fixture date range of at most seven calendar days", () => {
   assertEquals(isValidDateRange("2026-12-23", "2026-12-29"), true);
   assertEquals(isValidDateRange("2026-12-23", "2026-12-30"), false);
   assertEquals(isValidDateRange("2026-12-24", "2026-12-23"), false);
+});
+
+
+Deno.test("returns the last cached fixture payload as stale when the provider is unavailable", () => {
+  const cached = { payload: { results: [{ id: 1 }] }, fetched_at: "2026-12-24T10:00:00.000Z" };
+  assertEquals(staleFallback(cached, "network_error"), {
+    data: cached.payload,
+    cache: { hit: true, stale: true, fetched_at: cached.fetched_at },
+    provider_error: "network_error",
+  });
+});
+
+Deno.test("does not fabricate stale data when no cached payload exists", () => {
+  assertEquals(staleFallback(null, "network_error"), null);
+  assertEquals(staleFallback({ payload: null }, "invalid_response"), null);
 });
