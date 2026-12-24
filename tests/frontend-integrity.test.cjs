@@ -51,8 +51,8 @@ test('l’HTML carica una sola pipeline di bootstrap nell’ordine corretto', ()
   assert.equal((html.match(/LOCAL_STATE_KEY/g) || []).length, 0, 'Il vecchio runtime inline non deve restare attivo');
 });
 
-test('il service worker usa una versione cache esplicita', () => {
-  assert.match(worker, /const cacheName = prefix \+ 'v44';/);
+test('il service worker usa una versione cache esplicita e aggiornata', () => {
+  assert.ok(worker.includes("const cacheName = prefix + 'v45';"));
 });
 
 
