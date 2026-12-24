@@ -36,5 +36,5 @@ test('football provider secrets and service-role key are never embedded in the b
     assert.doesNotMatch(source, /sb_secret_[A-Za-z0-9_-]{20,}/);
     assert.doesNotMatch(source, /(?:API_FOOTBALL_KEY|SUPABASE_SERVICE_ROLE_KEY)\\s*[:=]\\s*['"][^'"]{12,}['"]/);
   }
-  assert.match(read('sync.js'), /key\\.startsWith\\('sb_secret_'\\)/);
+  assert.ok(read('sync.js').includes("key.startsWith('sb_secret_')"));
 });
