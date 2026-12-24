@@ -228,6 +228,12 @@
       button.classList.toggle('text-slate-500', !selected);
       button.classList.toggle('font-medium', !selected);
       button.classList.toggle('hover:bg-slate-50', !selected);
+      // Inline presentation guarantees feedback even if utility CSS is stale
+      // or a higher-specificity legacy selector targets this navigation.
+      button.style.backgroundColor = selected ? '#eaf2f7' : 'transparent';
+      button.style.color = selected ? '#1d5e7d' : '#738395';
+      button.style.boxShadow = selected ? 'inset 0 0 0 1px #dce9f0' : 'none';
+      button.style.fontWeight = selected ? '650' : '400';
     });
     if (tab === 'home') renderHome();
     if (tab === 'schedina') applyLocks();
