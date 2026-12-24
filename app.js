@@ -92,6 +92,9 @@
 
   function status(mode, message) {
     $('open-sync-btn').dataset.mode = mode;
+    const dot = $('sync-dot');
+    dot.classList.remove('bg-emerald-400', 'bg-amber-300', 'bg-rose-400', 'bg-slate-300');
+    dot.classList.add(({ ok: 'bg-emerald-400', busy: 'bg-amber-300', pending: 'bg-amber-300', error: 'bg-rose-400', demo: 'bg-slate-300' })[mode] || 'bg-slate-300');
     const label = { busy: 'In corso', ok: 'Cloud', pending: 'Bozza', error: 'Attenzione', demo: 'Demo' }[mode];
     text('sync-badge-text', label);
     $('open-sync-btn').setAttribute('aria-label', label + ' · Impostazioni di sincronizzazione');
