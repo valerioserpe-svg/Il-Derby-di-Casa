@@ -1,85 +1,102 @@
 # Il Derby di Casa
 
-## Branch di integrazione Codex
+## Stato del progetto — 24 dicembre 2026
 
-Il lavoro di unificazione e consolidamento si svolge esclusivamente sul branch `integration/unificazione-codex`.
+- Repository: `valerioserpe-svg/Il-Derby-di-Casa`
+- Produzione GitHub Pages: branch `main`, commit di riferimento `4c7d27e51cb78326abbf316009175016f395df06`.
+- Supabase produzione: progetto `jnxwcjzmfnqkscmlwebk`, stato `ACTIVE_HEALTHY`.
+- Supabase test: progetto `zpzoneiujrmffibwefwv`, stato `ACTIVE_HEALTHY`.
+- PR #60 (test merge sincronizzazione): mergiata; pipeline e Pages completate.
+- PR in preparazione: sicurezza Data API e backend API-Football test. Nessun deploy API-Football su produzione.
 
-- `main` resta la versione di riferimento e non deve ricevere commit diretti da questa attività.
-- Nessun deploy Supabase da questo branch.
-- Nessuna modifica al database o ai dati di produzione durante lo sviluppo.
-- Le modifiche vengono proposte tramite Pull Request e promosse solo dopo test automatici, verifica funzionale e collaudo sui dispositivi.
+## Frontend pubblicato e funzionalità da preservare
 
-## Checklist obbligatoria prima di ogni merge su `main`
+- `index.html` carica `config.js`, `rules.js`, `sync.js` e `app.js`.
+- Service worker attuale: cache PWA v44.
+- Il Cloud diventa verde solo a sincronizzazione confermata; stato bozza/in corso giallo, errore rosso, demo grigio.
+- Navigazione inferiore con sei schede: Classifica, Scheda, Albo d'Oro, Tornei, Serie A, Regole.
+- Il riepilogo storico PDF è distinto dalla classifica Cloud; G16 è già inclusa nei totali 121–134 / 12 giornate alla data di questo checkpoint.
+- Pronostico Volante è presente e gradito: non alterare le regole o il layout senza test dedicati.
+- Schermata celebrativa Supercoppa Lazio, stemma, fuochi d'artificio e visuali stadio sono riferimenti grafici da preservare.
+- La sincronizzazione client passa dalle Edge Function; il browser non deve accedere direttamente a `public.derby_state`.
 
-1. **Cache PWA (solo se cambia il frontend).** Se la modifica interessa `index.html`, CSS, JavaScript frontend, manifest, icone o altri asset serviti dalla PWA, incrementare `cacheName` in `service-worker.js`. Non incrementare la cache per modifiche esclusivamente documentali o backend che non cambiano gli asset frontend.
-2. **Controlli automatici.** Eseguire:
-   ```bash
-   find . -type f \( -name '*.js' -o -name '*.cjs' \) -not -path './.git/*' -print0 | xargs -0 -r -n1 node --check
-   node --test --test-isolation=none tests/*.test.cjs
-   node tests/browser.cjs # dopo aver installato Playwright e Chromium
-   deno check --no-lock supabase/functions/derby-auth/index.ts
-   ```
-   La Pull Request non va unita se uno dei controlli fallisce.
-3. **Collaudo sui due iPhone.** Dopo il deploy della sola versione frontend approvata, verificare aggiornamento PWA, accesso, schermate e funzioni interessate. Per modifiche alla sincronizzazione, verificare lo scambio di modifiche in entrambe le direzioni. Non cancellare dati locali o intervenire su Supabase per risolvere problemi di cache senza averne individuato la causa.
+## Sincronizzazione e conflitti
 
-## Unificazione Codex — checkpoint 23 dicembre 2026
+PR #60 è stata integrata con commit `4c7d27e51cb78326abbf316009175016f395df06`.
+Aggiunge 6 test su:
+- Merge di modifiche indipendenti tra dispositivi.
+- Conflitti sullo stesso campo (409).
+- Modifiche strutturali concorrenti.
+- Pronostici Supercoppa indipendenti e conflittuali.
+- Immutabilità degli snapshot base/locale/remoto.
 
-- `rules.js` è ora caricato dal frontend corrente come modulo condiviso.
-- Il calcolo punteggi usato dal runtime inline passa attraverso `DerbyRules.legacyCalcMatch`, un adapter che conserva deliberatamente il comportamento storico dei marcatori (incluso il matching parziale) per non cambiare i punti esistenti durante la migrazione.
-- `DerbyRules.calcMatch` resta la regola Codex più rigorosa e distinta; il passaggio a questa regola richiede approvazione del criterio di marcatori e test di confronto con i risultati storici.
-- Il service worker precarica `rules.js` e passa a cache v41, includendo lo stadio celebrativo.
-- `app.js` e `sync.js` non sono ancora caricati: la loro UI richiede elementi assenti dal markup attuale. Non attivarli finché non viene completata la migrazione dei relativi pannelli/controlli.
-- La configurazione `config.js` resta separata e non viene caricata dal runtime attuale.
+La suite Node dichiarata nella PR: 68/68 test superati; la GitHub Actions run `51552595062` è verde. La pipeline main `51554049420` e la build/deploy Pages `51554048125` sono verdi sul commit sopra.
 
-## Stato effettivo del frontend e dei moduli Codex
+## Audit Supabase e correzioni in preparazione
 
-**Il frontend attualmente servito da `index.html` usa ancora il suo script JavaScript incorporato.** `app.js`, `sync.js` e `rules.js` sono moduli Codex presenti nel repository, ma `index.html` non li carica ancora. Le funzionalità implementate in quei moduli non devono quindi essere considerate già disponibili nell'interfaccia pubblicata. In particolare, l'implementazione server-side del Pronostico Volante e delle correzioni amministrative richiede ancora l'allineamento del frontend e test end-to-end prima del rilascio.
+### Produzione
+- `derby-auth` attiva, versione 31; sessione Derby HMAC con durata 12 ore.
+- `derby_state` ha RLS attivo ma al momento dell'audit aveva la policy permissiva `derby_state_all` e grants diretti a `anon` e `authenticated` (SELECT/INSERT/UPDATE).
+- L'analisi del frontend non ha trovato chiamate browser dirette a PostgREST/`derby_state`: le operazioni passano da `/functions/v1/derby-auth`.
+- Questa esposizione diretta è il rischio prioritario. La migrazione che la rimuove è stata provata sul progetto test, ma **non è ancora applicata in produzione**.
 
-La schermata Supercoppa attualmente presente nel frontend incorporato contiene quattro pronostici (esito 90', scarto 90', supplementari/rigori e vincitore), ciascuno da 2 punti. I test Codex coprono il calcolo dei punteggi e verificano la presenza dei componenti UI, ma non sostituiscono il collaudo reale su iPhone.
+### Test
+- `derby-auth` attiva, versione 73.
+- `football-data` deployata sul progetto test, versione 1, con `verify_jwt=false` perché la funzione valida internamente la sessione Derby HMAC.
+- Nessuna chiamata al provider API-Football è stata effettuata durante il deploy: nessuna quota provider consumata.
+- La funzione richiede `API_FOOTBALL_KEY`, `DERBY_SESSION_SECRET`, `SUPABASE_URL` e un service key server-side. I valori dei secret non sono leggibili dagli strumenti e non vanno riportati nei log o nel repository.
+- La quota RPC è in schema `public` per corrispondere a `db.rpc('claim_football_api_request')`, ma EXECUTE è solo per `service_role`.
+- `derby_state` test è accessibile solo a `service_role`; verifica ACL: anon/authenticated nessun SELECT/INSERT/UPDATE/DELETE.
+- Le migrazioni test aggiuntive sono:
+  - `20261224092512_restore_quota_rpc_public_service_role`
+  - `20261224092658_lock_derby_state_to_service_role`
 
-## Funzionalità presenti nei moduli Codex non ancora collegate all'interfaccia pubblicata
+## Procedura obbligatoria di rilascio
 
-- Punteggio pronostici, bonus marcatori e gestione separata degli autogol.
-- Pronostico Volante con due utilizzi per partecipante e giornata, +1 punto se il segno 1X2 finale è corretto.
-- Registrazione server-side degli utilizzi e dei timestamp del Pronostico Volante.
-- Correzioni amministrative con valore precedente, nuovo valore, motivazione e timestamp.
-- Conservazione lato server dei registri Volante e correzioni durante i normali salvataggi.
-- Gestione delle bozze locali e merge prudente delle modifiche indipendenti.
-- Protezioni di sessione e controllo delle modifiche concorrenti.
+1. PR di sicurezza: far passare tutta la CI (Chromium, sintassi, Node, Deno, type-check Edge Functions).
+2. Mergiare solo con CI verde e head SHA verificato.
+3. Applicare in produzione la migrazione `lock_derby_state_to_service_role` solo dopo conferma che la funzione `derby-auth` attiva usa esclusivamente il service key (verificato nel sorgente v31) e che non esistano client diretti esterni.
+4. Verificare su produzione: anon/authenticated senza accesso tabella; service_role SELECT/INSERT/UPDATE; punteggi invariati.
+5. Il backend `football-data` resta esclusivamente sul progetto test finché non è collaudato con una sessione valida e secret presenti. Nessuna chiamata live finché non è disponibile un test invocabile con token di sessione controllato.
+6. Dopo ogni merge/deploy: verificare Pages, cache PWA e creare ZIP dal commit esatto di `main`.
 
-## API-Football: backend integrato nel branch di sviluppo
+## Roadmap
 
-- Edge Function `football-data` con verifica HMAC della sessione Derby.
-- Chiave provider letta esclusivamente da `API_FOOTBALL_KEY`.
-- Serie A league 135, stagione 2026, fuso Europe/Rome.
-- Cache Postgres condivisa di 10 minuti; cooldown globale 10 minuti e tetto 80 richieste UTC/giorno.
-- Importazione frontend limitata ai risultati conclusi; i pronostici non sono modificati.
-- Backend ancora da distribuire e collaudare sul progetto Supabase di test. Non c'è stato deploy in produzione.
+### P0 — Sicurezza e continuità
+- Integrare PR sicurezza (quota RPC e accesso server-only a derby_state).
+- Applicare la migrazione a produzione dopo CI e controllo ACL.
+- Aggiornare backup ZIP dopo la promozione.
+- Verificare che gli iPhone conservino Cloud verde, navigazione attiva e punteggi.
 
-## API-Football: requisiti per il rilascio
+### P1 — Sincronizzazione bidirezionale
+- Eseguire il collaudo reale sui due iPhone: una modifica su A appare su B e viceversa.
+- Simulare due modifiche indipendenti, due modifiche sullo stesso campo e modifica strutturale durante bozza locale.
+- Verificare export/restore bozza dopo conflitto; mai sovrascrivere silenziosamente.
 
+### P2 — Sessioni e sicurezza
+- Audit scadenza 12h, logout, token persistenti, rotazione HMAC e invalidazione.
+- Distinguere sessione condivisa, personale e admin; nessuna decisione privilegiata basata su metadata modificabili dal client.
+- Valutare audit/revoca immediata delle sessioni e rate limit per login.
 
-L'integrazione API-Football non è ancora presente come modulo completo nel codice di questo branch. Prima di abilitarla devono essere implementati e testati:
+### P3 — Pronostico Volante e audit amministrativo
+- Test end-to-end due usi per partecipante/giornata, blocco dopo kickoff, +1 se segno 1X2 corretto.
+- Verificare log amministrativo con valore precedente, nuovo valore, motivazione e timestamp.
+- Preservare i pronostici esistenti e non alterare i punteggi storici.
 
-- intervallo minimo di 10 minuti tra aggiornamenti;
-- tetto globale di 80 richieste al giorno;
-- cache condivisa lato server, valida per tutti i dispositivi;
-- chiave API conservata esclusivamente nei secrets server;
-- gestione di errori, rate limit e indisponibilità senza interrompere l'app;
-- test automatici per concorrenza, cache, reset giornaliero e limite globale.
+### P4 — API-Football
+- Completare il test autenticato sul progetto test senza esporre la chiave.
+- Verificare cache 10 minuti, cooldown globale, 80 chiamate/giorno, fallback stale e reset UTC.
+- Mappare ID squadre/competizioni e solo stati conclusi FT/AET/PEN.
+- Importazione idempotente e nessuna modifica automatica ai pronostici.
+- Solo dopo test e approvazione operativa, promuovere funzione e secrets a produzione.
 
-I limiti devono essere applicati lato server e non soltanto dal browser. La cache condivisa richiede uno storage persistente condiviso e una scrittura atomica/serializzata: non è sufficiente usare localStorage o una cache per dispositivo.
+### P5 — Distribuzione
+- Collaudo responsive e accessibilità su entrambi gli iPhone.
+- Backup/restore e rollback provati.
+- Privacy, sicurezza e documentazione operativa prima della distribuzione pubblica.
 
-## Sicurezza e rilascio Supabase
-
-La Edge Function in questo branch è materiale di integrazione e non deve essere distribuita sulla funzione attiva prima di:
-- revisione del contratto API e delle migrazioni SQL;
-- verifica su un progetto/copia di test;
-- test di accesso condiviso, ruoli, sessioni e concorrenza;
-- approvazione esplicita del rilascio.
-
-Non committare secrets, codici di accesso o chiavi private. Non usare il workflow GitHub per distribuire automaticamente la Edge Function sul progetto Supabase di produzione.
-
-## Backup
-
-Il backup di riferimento deve identificare branch, commit e SHA dei file. Viene mantenuto un manifest aggiornato nella cartella `backups/`. Per un ripristino, recuperare i file dalla revisione indicata nel manifest, non da `main`.
+## Regole di sicurezza
+- Mai inserire API key, service key, codici Derby o token nel repository, nei documenti, nei backup pubblici o nei log.
+- Non modificare dati applicativi di produzione durante migrazioni di sicurezza.
+- Non fare merge con test rossi.
+- Distinguere sempre codice, migration applicata, funzione deployata, Pages pubblicato e test su dispositivo.
