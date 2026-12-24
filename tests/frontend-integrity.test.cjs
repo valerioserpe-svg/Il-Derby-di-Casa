@@ -53,3 +53,13 @@ test('l’HTML carica una sola pipeline di bootstrap nell’ordine corretto', ()
 test('il service worker usa una versione cache esplicita', () => {
   assert.match(worker, /const cacheName = prefix \+ 'v43';/);
 });
+
+
+test('il pallino Cloud riflette lo stato reale della sincronizzazione', () => {
+  assert.match(app, /const dot = \$\('sync-dot'\)/);
+  assert.match(app, /ok: 'bg-emerald-400'/);
+  assert.match(app, /busy: 'bg-amber-300'/);
+  assert.match(app, /pending: 'bg-amber-300'/);
+  assert.match(app, /error: 'bg-rose-400'/);
+  assert.match(app, /demo: 'bg-slate-300'/);
+});
