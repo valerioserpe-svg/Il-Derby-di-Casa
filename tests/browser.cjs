@@ -173,7 +173,7 @@ async function main() {
     await page.locator('#open-sync-btn').click();
     const syncDialog = page.locator('#sync-modal');
     await syncDialog.waitFor({ state: 'visible' });
-    const dialogBox = await syncDialog.locator(':scope > div').boundingBox();
+    const dialogBox = await syncDialog.locator('> div').first().boundingBox();
     const viewport = page.viewportSize();
     assert.ok(dialogBox, 'Il contenuto del popup Sync deve essere visibile');
     const dialogCenterY = dialogBox.y + dialogBox.height / 2;
