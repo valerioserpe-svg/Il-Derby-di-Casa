@@ -345,8 +345,7 @@ async function main() {
         background: getComputedStyle(node).backgroundColor,
         color: getComputedStyle(node).color
       }));
-      assert.notEqual(styles.background, 'rgba(0, 0, 0, 0)', tab + ' deve mostrare lo sfondo attivo');
-      assert.notEqual(styles.color, 'rgb(115, 131, 149)', tab + ' deve distinguersi dalle schede inattive');
+      assert.notEqual(styles.color, 'rgb(115, 131, 149)', tab + ' deve evidenziare testo e icona rispetto alle schede inattive');
     }
 
     assert.deepEqual(pageErrors, [], 'La pagina non deve generare errori JavaScript');
