@@ -1,96 +1,91 @@
-# Il Derby di Casa — handover progetto
+# Il Derby di Casa — handover e roadmap
 Aggiornato: 24 dicembre 2026
 
-## Stato esatto al passaggio
+## Stato verificato
 - Repository: https://github.com/valerioserpe-svg/Il-Derby-di-Casa
-- Branch di lavoro: `fix/cloud-status-and-bottom-nav`
-- PR: https://github.com/valerioserpe-svg/Il-Derby-di-Casa/pull/59
-- PR #59 ancora aperta, non mergiata.
-- Head aggiornato al controllo: `2abe07b18e4704344cbe699d22e1e7e267bd47af` (branch in evoluzione).
-- Nessuna modifica ai dati Supabase, alle credenziali o allo schema DB durante questa correzione.
-- La pubblicazione non va considerata completata finché PR, CI e deployment non risultano verificati.
+- Main: `4c7d27e51cb78326abbf316009175016f395df06`
+- PR #60 integrata: test di regressione per merge concorrenti, conflitti (409), giornata e Supercoppa.
+- CI PR #60: run `51552595062`, success.
+- CI main: run `51554049420`, success.
+- GitHub Pages: run `51554048125`, success.
+- Supabase produzione: `jnxwcjzmfnqkscmlwebk`, ACTIVE_HEALTHY.
+- Supabase test: `zpzoneiujrmffibwefwv`, ACTIVE_HEALTHY.
+- PR attualmente in preparazione: `security/harden-derby-state-and-football-quota`.
 
-## Obiettivo della PR #59
-Correggere due regressioni visibili su iPhone:
-1. Indicatore Cloud giallo/ambiguo anche quando lo stato è sincronizzato.
-2. Stato attivo della barra di navigazione inferiore non evidenziato.
+## Versione prodotto da preservare
+- Cloud verde quando sync è confermata.
+- Barra inferiore con la scheda attiva evidenziata.
+- Classifica: 121 Valerio, 134 Clarissa, 12 giornate (snapshot del 24/12/2026); non ricalcolare G16.
+- Sezione Tornei, Albo consultabile, Pronostico Volante presente.
+- Schermata celebrativa Supercoppa Lazio e design iPhone devono rimanere invariati salvo regressioni specificamente testate.
 
-## Modifiche già presenti nella branch
-- `app.js`: indicatore Cloud con colori espliciti e stati distinti; `pending` mostrato come Bozza; messaggio accessibile/title coerente.
-- `app.js`: selezione della tab tramite `aria-current="page"` e trattamento inline dello stato attivo, incluso colore e spessore dell'icona.
-- `style.css`: selettori nav corretti per il fatto che `.derby-nav` è fuori da `#app-shell`.
-- Service worker portato a cache `v44`.
-- Test browser esteso alle sei schede.
-- Aggiornati i test che contenevano ancora l'aspettativa obsoleta `v43` a `v44`.
+## PR #60: completata
+Test file: `tests/sync-merge.test.cjs`.
+Copre:
+1. Merge di modifiche indipendenti.
+2. Conflitto stesso campo -> errore 409.
+3. Modifica strutturale concorrente -> 409.
+4. Supercoppa indipendente.
+5. Conflitto Supercoppa stesso campo -> 409.
+6. Nessuna mutazione degli snapshot.
+La PR è stata unita con commit `4c7d27e...`.
 
-## Evidenza CI raccolta e problema residuo
-- Run `51540781987`: smoke test Chromium Supercoppa passato; controlli sintattici passati; suite Node fallita.
-- Il log ha identificato 7 asserzioni di test rimaste ferme a `v43`, non un difetto runtime dell'app.
-- Le sette asserzioni sono state aggiornate a `v44` nei file:
-  - `tests/api-football-ui.test.cjs`
-  - `tests/champion-welcome.test.cjs`
-  - `tests/codex-runtime-boundary.test.cjs`
-  - `tests/frontend-integrity.test.cjs`
-  - `tests/historical-albo.test.cjs`
-  - `tests/supercoppa-close-flow.test.cjs`
-  - `tests/supercoppa-tricolour-ios.test.cjs`
-- Run `51541942093`: Chromium, controlli sintattici e 61 test su 62 superati. L'unico errore era nel nuovo test `tests/frontend-integrity.test.cjs`: mancava la lettura di `style.css` e due asserzioni cercavano una forma inline precedente. Corretto aggiungendo la lettura CSS e allineando le asserzioni a `style.setProperty`.
-- **Da fare subito:** verificare la nuova GitHub Actions run generata da questo fix. Non dichiarare CI verde finché tutte le fasi non sono concluse con successo.
+## Audit Supabase
+### Produzione
+- Edge Function `derby-auth` ACTIVE versione 31.
+- `derby_state` aveva RLS attivo ma policy permissiva `derby_state_all` e accesso anon/auth per SELECT/INSERT/UPDATE.
+- Il frontend usa `/functions/v1/derby-auth`; il controllo sorgente non ha trovato chiamate browser a PostgREST/`derby_state`.
+- **La migrazione di hardening non è ancora applicata in produzione.** Applicarla solo dopo la PR e i test.
+### Test
+- Edge Function `derby-auth` ACTIVE versione 73.
+- `football-data` deployata, versione 1, solo sul progetto test.
+- Nessuna richiesta API-Football live effettuata durante il deploy.
+- Migrazione quota: `20261224092512_restore_quota_rpc_public_service_role`.
+- Migrazione stato stanza: `20261224092658_lock_derby_state_to_service_role`.
+- Verifica ACL test: anon/authenticated senza alcun privilegio su `derby_state`; service_role SELECT/INSERT/UPDATE; nessuna policy aperta.
+- RPC quota spostata da `private` a `public` perché il client server fa `db.rpc('claim_football_api_request')`; EXECUTE è concesso solo a service_role.
 
-## Procedura di ripresa — ordine obbligatorio
-1. Leggere lo stato aggiornato della PR #59 e della branch; annotare l'head SHA corrente.
-2. Leggere l'ultima GitHub Actions run associata alla branch/PR.
-3. Se CI fallisce, leggere il log della prima fase fallita e correggere la causa reale (non indebolire le asserzioni funzionali).
-4. Attendere CI verde: Chromium, sintassi, test Node, test Deno/Edge Function, API-Football e controlli sessione.
-5. Con CI verde, fare merge della PR #59 in `main` usando expected head SHA.
-6. Verificare che il commit sia in `main` e che il deployment Pages/hosting sia completato. Se il workflow non pubblica automaticamente, seguire il flusso di deploy configurato nel repository.
-7. Verificare su entrambi gli iPhone:
-   - Cloud verde e testo Cloud quando sincronizzato;
-   - Bozza quando la sincronizzazione è in sospeso;
-   - errore esplicito quando offline/errore, senza falso verde;
-   - tutte e sei le tab con icona e testo attivi;
-   - nessun errore JS in console;
-   - refresh senza asset vecchi (cache v44).
-8. Generare e pubblicare un nuovo ZIP backup dai sorgenti tracciati di `main`, dopo il merge. Non usare uno ZIP pre-merge come backup finale.
-9. Verificare il file ZIP come artifact scaricabile e annotare run ID, commit SHA, nome e dimensione.
+## Attività correnti
+1. PR in lavorazione contiene:
+   - migration quota RPC service-role only;
+   - migration `derby_state` edge-only;
+   - test Node statici su migration e assenza di accesso client diretto.
+2. Attendere CI completa.
+3. Mergiare dopo verifica SHA e CI verde.
+4. Applicare in produzione solo la migration `lock_derby_state_to_service_role`, dopo il controllo che `derby-auth` usa il service key. Non portare in produzione `football-data` prima del collaudo live test.
+5. Verificare ACL produzione: anon/authenticated false; service_role SELECT/INSERT/UPDATE.
+6. Eseguire smoke check Cloud e punteggi senza alterare dati.
+7. Scaricare il backup artifact del commit main aggiornato.
 
-## Roadmap prodotto (dopo questa correzione)
-### P0 — stabilità e rilascio
-- Chiudere PR #59 dopo CI verde.
-- Test manuali su due iPhone e controllo Cloud.
-- Backup ZIP aggiornato e verificato.
-- Controllare che cache/service worker non servano HTML/JS obsoleti.
+## API-Football: stato e limite
+Il repository contiene `supabase/functions/football-data` e test Deno. È deployata sul progetto test v1.
+Richiede `API_FOOTBALL_KEY`, `DERBY_SESSION_SECRET`, `SUPABASE_URL` e service key server-side. I valori dei secret non sono leggibili: non assumere che siano presenti solo perché la funzione è deployata.
+Il test live autenticato non è stato eseguito perché non è disponibile in questa sessione un'azione sicura per invocare la funzione con un token di sessione valido. Non chiamare il provider senza test e controllo quota.
 
-### P1 — dati e sincronizzazione
-- Audit del calcolo punti per giornata e totale; evitare doppio conteggio della G16.
-- Test di sincronizzazione bidirezionale e conflitti; definire priorità server/client e risoluzione esplicita.
-- Sessioni, scadenza, logout e protezione delle funzioni amministrative.
-- Audit amministrativo del Pronostico Volante e tracciabilità delle rettifiche.
+## Roadmap successiva
+### P0 sicurezza
+- PR security merge dopo CI verde.
+- Applicare RLS/grants server-only a produzione.
+- Backup dopo merge e migration.
+### P1 sincronizzazione
+- Test manuale A->B e B->A sui due iPhone.
+- Test conflitti e ripristino bozza.
+### P2 sessioni
+- Verificare token 12h, logout, revoca, ruoli shared/player/admin e rate limit login.
+### P3 Pronostico Volante e audit
+- Test due utilizzi, kickoff, segno 1X2 e bonus.
+- Test audit correzioni admin, vecchio/nuovo valore, motivo, timestamp.
+### P4 API-Football
+- Live smoke test autenticato su test.
+- Cache 10 min, cooldown, 80/day, fallback stale, reset UTC.
+- Mappatura fixture e stati FT/AET/PEN; idempotenza.
+- Solo dopo, promuovere backend e secrets a produzione.
+### P5 Distribuzione
+- Due iPhone, backup restore, rollback, accessibilità e documentazione.
 
-### P2 — API-Football
-- La chiave deve restare esclusivamente nei Supabase Edge Function Secrets come `API_FOOTBALL_KEY`.
-- Verificare la Edge Function `football-data`, autenticazione e autorizzazioni.
-- Importare solo risultati finali ammessi (FT/AET/PEN), idempotenza e protezione contro duplicati.
-- Mappare fixture/competizioni/stagioni e testare fusi orari, rinvii e partite senza risultato.
-- Verificare aggiornamento dei punteggi solo dopo conferma del risultato e audit log.
-- Non esporre mai la chiave nel frontend, HTML, repository o log.
-
-### P3 — distribuzione
-- Collaudo responsive/accessibilità su entrambi gli iPhone.
-- Verifica privacy, sicurezza, backup/restore e procedure di rollback.
-- Documentare dominio, hosting, monitoraggio, gestione incidenti e supporto.
-- Solo dopo stabilità: preparare la distribuzione pubblica.
-
-## Regole di sicurezza e continuità
-- Non inserire mai segreti, API key, codici di accesso o dati personali nel documento o nel backup pubblico.
-- Non modificare dati di produzione o schema Supabase senza migrazione controllata e backup.
-- Non fare merge con test rossi.
-- Distinguere sempre tra commit creato, PR mergiata, deployment completato e verifica sul dispositivo.
-- Al prossimo avvio, ripartire dalla CI della PR #59: non ricominciare il lavoro né ricreare una PR duplicata.
-
-## Contesto funzionale da preservare
-- La sezione di navigazione si chiama **Tornei**.
-- Pronostico Volante è presente e gradito; mantenere le regole esistenti.
-- Albo d'Oro e giornata 16 devono rimanere consultabili e corretti.
-- I punteggi devono riflettere i risultati dell'ultima giornata senza duplicazioni.
-- La schermata celebrativa della Supercoppa Lazio e i relativi asset grafici non vanno regressi.
+## Non fare
+- Non committare segreti/token.
+- Non fare deploy di football-data in produzione senza test autenticato.
+- Non cambiare i dati del Derby per "verificare".
+- Non rimuovere o cambiare i punteggi e lo storico G16.
+- Non cambiare layout approvato senza test di regressione.
