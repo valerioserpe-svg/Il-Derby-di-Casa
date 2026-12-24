@@ -169,6 +169,21 @@ async function main() {
     assert.equal(await page.locator('#home-v-wins').textContent(), '7 vittorie');
     assert.equal(await page.locator('#home-c-wins').textContent(), '5 vittorie');
     assert.equal(await page.locator('#home-played-badge').textContent(), '12 giornate');
+    // Il popup Sync Supabase deve essere centrato nel viewport anche su mobile.
+    await page.locator('#open-sync-btn').click();
+    const syncDialog = page.locator('#sync-modal');
+    await syncDialog.waitFor({ state: 'visible' });
+    const dialogBox = await syncDialog.locator(':scope > div').boundingBox();
+    const viewport = page.viewportSize();
+    assert.ok(dialogBox, 'Il contenuto del popup Sync deve essere visibile');
+    const dialogCenterY = dialogBox.y + dialogBox.height / 2;
+    assert.ok(Math.abs(dialogCenterY - viewport.height / 2) <= 24,
+      'Il popup Sync deve essere centrato verticalmente nel viewport');
+    assert.ok(dialogBox.y >= 0 && dialogBox.y + dialogBox.height <= viewport.height,
+      'Il popup Sync deve rimanere interamente nel viewport');
+    await page.locator('#close-sync-btn').click();
+    await syncDialog.waitFor({ state: 'hidden' });
+
     assert.equal(await page.locator('#historic-valerio-points').count(), 0, 'Lo storico non deve duplicare i totali della classifica');
     assert.equal(await page.locator('#historic-albo-meta').count(), 0, 'Lo storico non deve mostrare il riepilogo ridondante');
 
