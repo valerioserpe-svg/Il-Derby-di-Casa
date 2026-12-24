@@ -52,7 +52,7 @@ test('l’HTML carica una sola pipeline di bootstrap nell’ordine corretto', ()
 });
 
 test('il service worker usa una versione cache esplicita e aggiornata', () => {
-  assert.ok(worker.includes("const cacheName = prefix + 'v45';"));
+  assert.ok(worker.includes("const cacheName = prefix + 'v46';"));
 });
 
 
@@ -74,4 +74,15 @@ test('la barra inferiore applica lo stato attivo fuori da app-shell', () => {
   assert.match(app, /button\.setAttribute\('aria-current', 'page'\)/);
   assert.match(app, /button\.style\.setProperty\('background', selected \? '#eaf2f7' : 'transparent', 'important'\)/);
   assert.match(app, /button\.style\.setProperty\('color', selected \? '#1d5e7d' : '#738395', 'important'\)/);
+});
+
+
+test('il popup Sync e i pulsanti Cloud restano in un unico pannello centrato', () => {
+  assert.match(css, /#sync-modal\[open\]\s*\{[\s\S]*?position:\s*fixed\s*!important/);
+  assert.match(css, /#sync-modal\[open\]\s*> div\s*\{[\s\S]*?width:\s*min\(100%, 28rem\)\s*!important/);
+  assert.match(css, /#sync-modal\[open\]\s*> div\s*> \.grid\.grid-cols-2[\s\S]*?grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\)/);
+  assert.match(html, /<button id="sb-push-btn"/);
+  assert.match(html, /<button id="sb-pull-btn"/);
+  assert.equal((html.match(/id="sb-push-btn"/g) || []).length, 1, 'Un solo pulsante Salva ora');
+  assert.equal((html.match(/id="sb-pull-btn"/g) || []).length, 1, 'Un solo pulsante Ricarica');
 });
