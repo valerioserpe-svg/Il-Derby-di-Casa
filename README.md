@@ -3,16 +3,17 @@
 ## Stato del progetto — 24 dicembre 2026
 
 - Repository: `valerioserpe-svg/Il-Derby-di-Casa`
-- Produzione GitHub Pages: branch `main`, commit di riferimento `4c7d27e51cb78326abbf316009175016f395df06`.
+- Produzione GitHub Pages: branch `main`, ultimo commit verificato `bb0f3a3ca6432eca314d26c0a273054f6c1722c5`.
 - Supabase produzione: progetto `jnxwcjzmfnqkscmlwebk`, stato `ACTIVE_HEALTHY`.
 - Supabase test: progetto `zpzoneiujrmffibwefwv`, stato `ACTIVE_HEALTHY`.
 - PR #60 (test merge sincronizzazione): mergiata; pipeline e Pages completate.
-- PR in preparazione: sicurezza Data API e backend API-Football test. Nessun deploy API-Football su produzione.
+- PR #65: incrementata la cache PWA a v45; CI e GitHub Pages superati sul commit `bb0f3a3ca6432eca314d26c0a273054f6c1722c5`.
+- `derby-auth` production v31 e test v74: non allineate; `football-data` presente solo nel progetto test.
 
 ## Frontend pubblicato e funzionalità da preservare
 
 - `index.html` carica `config.js`, `rules.js`, `sync.js` e `app.js`.
-- Service worker attuale: cache PWA v44.
+- Service worker attuale: cache PWA v45 (PR #65 integrata; CI e Pages verdi).
 - Il Cloud diventa verde solo a sincronizzazione confermata; stato bozza/in corso giallo, errore rosso, demo grigio.
 - Navigazione inferiore con sei schede: Classifica, Scheda, Albo d'Oro, Tornei, Serie A, Regole.
 - Il riepilogo storico PDF è distinto dalla classifica Cloud; G16 è già inclusa nei totali 121–134 / 12 giornate alla data di questo checkpoint.
@@ -32,7 +33,7 @@ Aggiunge 6 test su:
 
 La suite Node dichiarata nella PR: 68/68 test superati; la GitHub Actions run `51552595062` è verde. La pipeline main `51554049420` e la build/deploy Pages `51554048125` sono verdi sul commit sopra.
 
-## Audit Supabase e correzioni in preparazione
+## Audit Supabase e stato verificato al 2026-12-24
 
 ### Produzione
 - `derby-auth` attiva, versione 31; sessione Derby HMAC con durata 12 ore.
@@ -100,3 +101,21 @@ La suite Node dichiarata nella PR: 68/68 test superati; la GitHub Actions run `5
 - Non modificare dati applicativi di produzione durante migrazioni di sicurezza.
 - Non fare merge con test rossi.
 - Distinguere sempre codice, migration applicata, funzione deployata, Pages pubblicato e test su dispositivo.
+
+
+## Stato aggiornato dopo PR #65
+
+- Main: `bb0f3a3ca6432eca314d26c0a273054f6c1722c5`.
+- PR #65 integrata: aggiornamento cache service worker da v44 a v45.
+- CI main run: 51589316343, success sul commit `bb0f3a3ca6432eca314d26c0a273054f6c1722c5`.
+- GitHub Pages run: 51589314295, success sul commit `bb0f3a3ca6432eca314d26c0a273054f6c1722c5`.
+- Backup Actions: artifact 17769895485, ZIP sorgenti main, retention fino al 7 gennaio 2027.
+- La PR #65 aggiorna anche i test che fissavano l'aspettativa v44; nessuna modifica a grafica, logica di punteggio o dati Supabase.
+
+## Rischi e attività aperte riconfermate
+
+- La PWA v45 può aggiornare i file statici installati al successivo ciclo service worker; il comportamento effettivo va ancora verificato su entrambi gli iPhone.
+- Il popup Sync è centrato nel CSS e coperto da test browser, ma resta da confermare sui dispositivi fisici.
+- Supabase production `derby-auth` v31 e test v74 hanno codice differente: NON distribuire la v74 in produzione senza revisione funzionale, segreti richiesti, CI, backup e collaudo.
+- Supabase production non ha ancora `football-data`; la funzione resta solo in test. Nessuna chiamata API-Football live autenticata è stata eseguita.
+- La sessione reale condivisa tra i due iPhone e la prova conflitti A↔B restano test manuali da eseguire.
