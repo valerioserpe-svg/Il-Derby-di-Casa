@@ -1,5 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { canCloseSupercoppa } from "./competition.ts";
+import { checkVolanteUse, kickoffTimestamp } from "./volante.ts";
 
 const ROOM = "derby-casa-2627";
 const SESSION_SECONDS = 12 * 60 * 60;
@@ -38,23 +39,6 @@ const participant = (x: unknown): x is Participant => x === "v" || x === "c";
 const validPick = (x: unknown) => x === "1" || x === "X" || x === "2";
 const validScore = (x: unknown) => x !== "" && x !== null && x !== undefined && Number.isInteger(Number(x)) && Number(x) >= 0;
 const same = (a: unknown, b: unknown) => JSON.stringify(a ?? "") === JSON.stringify(b ?? "");
-function kickoff(value: unknown): number | null {
-  if (typeof value !== "string") return null;
-  const m = /(\d{1,2})\/(\d{1,2})\s+(\d{1,2})[:.](\d{2})/.exec(value);
-  if (!m) return null;
-  const [day, month, hour, minute] = m.slice(1).map(Number);
-  if (month < 1 || month > 12 || day < 1 || day > 31 || hour > 23 || minute > 59) return null;
-  const year = month >= 7 ? 2026 : 2027;
-  const wanted = Date.UTC(year, month-1, day, hour, minute);
-  let candidate = wanted;
-  const fmt = new Intl.DateTimeFormat("en-GB", { timeZone:"Europe/Rome", year:"numeric", month:"2-digit", day:"2-digit", hour:"2-digit", minute:"2-digit", hourCycle:"h23" });
-  for (let i=0;i<3;i++) {
-    const p = Object.fromEntries(fmt.formatToParts(new Date(candidate)).filter(x=>x.type!=="literal").map(x=>[x.type,Number(x.value)]));
-    candidate += wanted - Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute);
-  }
-  const p = Object.fromEntries(fmt.formatToParts(new Date(candidate)).filter(x=>x.type!=="literal").map(x=>[x.type,Number(x.value)]));
-  return p.year===year && p.month===month && p.day===day && p.hour===hour && p.minute===minute ? candidate : null;
-}
 async function cas(db: any, current: any, data: any) {
   const { data: row, error } = await db.from("derby_state").update({ data, updated_at:new Date().toISOString() })
     .eq("room_code", ROOM).eq("updated_at", current.updated_at).select("updated_at").maybeSingle();
@@ -112,22 +96,22 @@ Deno.serve(async (req: Request) => {
       return respond({data});
     }
     if (body.action==="use_volante") {
-      if (!participant(who.participant) || body.participant!==who.participant || !validPick(body.pick)) return respond({error:"Autenticazione personale o segno non valido"},403);
+      if (who.role!=="player" || !participant(who.participant) || body.participant!==who.participant || !validPick(body.pick)) return respond({error:"Autenticazione personale o segno non valido"},403);
       const {data:current,error}=await db.from("derby_state").select("data,updated_at").eq("room_code",ROOM).maybeSingle();
       if(error) throw error;
       if(!current?.data) return respond({error:"Nessuna giornata attiva"},404);
       const state=structuredClone(current.data), match=matchById(state,body.match_id);
       if(!match) return respond({error:"Partita non trovata"},404);
-      const start=kickoff(match.time);
-      if(start===null || Date.now()<start || (validScore(match.rh)&&validScore(match.ra))) return respond({error:"Il bonus è disponibile soltanto durante una partita iniziata e non terminata"},423);
+      const decision=checkVolanteUse(match,who.participant,state.volante,state.md,Date.now());
+      if(!decision.allowed) return respond({error:decision.message},decision.status);
       const volante=state.volante?.day===state.md ? state.volante : {day:state.md,uses:{v:[],c:[]}};
+      if(!volante.uses || typeof volante.uses!=="object" || Array.isArray(volante.uses)) volante.uses={};
       for(const p of ["v","c"]) if(!Array.isArray(volante.uses[p])) volante.uses[p]=[];
       const uses=volante.uses[who.participant];
-      if(uses.length>=2 || uses.some((x:any)=>String(x.matchId)===String(match.id))) return respond({error:"Utilizzi esauriti o già usati su questa partita"},409);
       const entry={id:crypto.randomUUID(),matchId:match.id,pick:body.pick,usedAt:new Date().toISOString(),participant:who.participant};
       uses.push(entry); state.volante=volante;
       if(!await cas(db,current,state)) return respond({error:"Modifica simultanea: ricarica e riprova"},409);
-      return respond({success:true,entry,remaining:2-uses.length});
+      return respond({success:true,entry,remaining:decision.remaining-1});
     }
     if (body.action==="admin_correct") {
       if(who.role!=="admin") return respond({error:"Operazione riservata all'amministratore"},403);
@@ -192,7 +176,7 @@ Deno.serve(async (req: Request) => {
       const incoming=Array.isArray(next.md16)?next.md16:[];
       const byId=new Map(incoming.map((m:any)=>[String(m.id),m]));
       for(const m of old) {
-        const start=kickoff(m.time);
+        const start=kickoffTimestamp(m.time);
         if(start===null || Date.now()<start || (validScore(m.rh)&&validScore(m.ra))) continue;
         const n:any=byId.get(String(m.id));
         if(!n) return respond({error:"Non puoi rimuovere una partita iniziata"},423);
