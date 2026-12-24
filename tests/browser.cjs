@@ -331,6 +331,24 @@ async function main() {
     assert.match(await page.locator('#albo-detail-table').textContent(), /Lazio/);
     assert.equal((await page.locator('button[data-tab="coppe"]').textContent()).trim(), 'Tornei');
 
+    // Every bottom-navigation destination must update aria-current and
+    // receive the visible active treatment (the nav sits outside #app-shell).
+    const navTabs = page.locator('.derby-nav button[data-tab]');
+    assert.equal(await navTabs.count(), 6, 'La navigazione inferiore deve contenere sei schede');
+    for (const tab of await navTabs.evaluateAll(nodes => nodes.map(node => node.dataset.tab))) {
+      const button = page.locator('.derby-nav button[data-tab="' + tab + '"]');
+      await button.click();
+      await page.waitForFunction(value =>
+        document.querySelectorAll('.derby-nav button[aria-current="page"]').length === 1 &&
+        document.querySelector('.derby-nav button[aria-current="page"]').dataset.tab === value, tab);
+      const styles = await button.evaluate(node => ({
+        background: getComputedStyle(node).backgroundColor,
+        color: getComputedStyle(node).color
+      }));
+      assert.notEqual(styles.background, 'rgba(0, 0, 0, 0)', tab + ' deve mostrare lo sfondo attivo');
+      assert.notEqual(styles.color, 'rgb(115, 131, 149)', tab + ' deve distinguersi dalle schede inattive');
+    }
+
     assert.deepEqual(pageErrors, [], 'La pagina non deve generare errori JavaScript');
     process.stdout.write('Browser test superato: accesso, Supercoppa, salvataggio, conferma modifica, Annulla, Escape, focus trap e risultato reale.\\n');
   } finally {
