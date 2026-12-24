@@ -4,13 +4,13 @@ Aggiornato: 24 dicembre 2026, dopo PR #71 e deploy test football-data v3
 ## Stato di produzione verificato
 
 - Repository: https://github.com/valerioserpe-svg/Il-Derby-di-Casa
-- Main: `e549d9afedaec4b288d1890fc295174aa33096c4`
+- Baseline runtime dopo PR #71: `e549d9afedaec4b288d1890fc295174aa33096c4` (PR #72 aggiorna solo la documentazione).
 - CI integrazione: success sul commit main.
 - GitHub Pages: deploy completato con successo sullo stesso SHA.
 - Service worker: cache PWA v46.
 - PR #70: collegamento diretto Classifica generale → Albo d'Oro.
 - PR #71: validazione robusta payload API-Football, test Deno, documentazione aggiornata.
-- PR #62 e #68 chiuse come superate: documentazione aggiornata e icona Tornei distinta sono già in main.
+- PR #62 e #68 chiuse come superate: la documentazione è stata riallineata con PR #72 e l'icona Tornei distinta è già in main.
 - Supabase production `jnxwcjzmfnqkscmlwebk`: ACTIVE_HEALTHY; Edge Function `derby-auth` v31.
 - Supabase test `zpzoneiujrmffibwefwv`: ACTIVE_HEALTHY; `derby-auth` v74, `football-data` v3.
 
