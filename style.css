@@ -505,14 +505,10 @@ dialog .actions button {flex-grow:1}
   text-align: center;
 }
 @media (max-width: 639px) {
-  #sync-modal[open] > div {
-    padding: 1rem !important;
-  }
+  #sync-modal[open] > div { padding: 1rem !important; }
 }
 @media (max-height: 620px) {
-  #sync-modal[open] > div {
-    max-height: calc(100dvh - 24px) !important;
-  }
+  #sync-modal[open] > div { max-height: calc(100dvh - 24px) !important; }
 }
 
 /* Barre di sistema: evita che il contenuto venga coperto dalla nav fissa. */
