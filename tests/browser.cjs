@@ -45,7 +45,13 @@ async function main() {
       home: 'Lazio', away: 'Roma', time: '01/01 19:45',
       vh: '2', va: '1', vScorers: '',
       ch: '1', ca: '1', cScorers: '',
-      rh: '0', ra: '0', rScorers: '', rOwnGoals: ''
+      rh: '', ra: '', rScorers: '', rOwnGoals: ''
+    }, {
+      id: 2,
+      home: 'Juventus', away: 'Milan', time: '01/01 20:45',
+      vh: '1', va: '0', vScorers: '',
+      ch: '0', ca: '1', cScorers: '',
+      rh: '2', ra: '1', rScorers: 'Manual', rOwnGoals: ''
     }],
     md16Prize: '',
     baseStandings: {
@@ -95,6 +101,13 @@ async function main() {
               home: { name: 'Lazio' },
               away: { name: 'Roma' },
               goals: { home: 2, away: 1 }
+            }, {
+              id: 7002,
+              date: '2027-01-01T20:45:00+01:00',
+              status: { short: 'FT', long: 'Match Finished' },
+              home: { name: 'Juventus' },
+              away: { name: 'Milan' },
+              goals: { home: 3, away: 2 }
             }]
           },
           cache: { hit: false, stale: false }
@@ -162,7 +175,9 @@ async function main() {
     await page.locator('#football-refresh-btn').click();
     await page.waitForFunction(() =>
       document.getElementById('m-1-rh')?.value === '2' &&
-      document.getElementById('m-1-ra')?.value === '1'
+      document.getElementById('m-1-ra')?.value === '1' &&
+      document.getElementById('m-2-rh')?.value === '2' &&
+      document.getElementById('m-2-ra')?.value === '1'
     );
     const footballDeadline = Date.now() + 5000;
     while ((!savedState || savedState.md16?.[0]?.rh !== '2') && Date.now() < footballDeadline) {
@@ -170,6 +185,9 @@ async function main() {
     }
     assert.equal(savedState.md16[0].rh, '2', 'Il risultato ufficiale deve essere salvato nel Cloud');
     assert.equal(savedState.md16[0].ra, '1', 'Il risultato ufficiale deve essere salvato nel Cloud');
+    assert.equal(savedState.md16[1].rh, '2', 'Il risultato manuale esistente non deve essere sovrascritto');
+    assert.equal(savedState.md16[1].ra, '1', 'Il risultato manuale esistente non deve essere sovrascritto');
+    assert.equal(savedState.md16[1].rScorers, 'Manual', 'I marcatori manuali devono restare invariati');
     await page.waitForFunction(() => document.getElementById('football-refresh-status')?.textContent.includes('1 risultato aggiornato'));
     assert.match(await page.locator('#football-refresh-status').textContent(), /1 risultato aggiornato/);
     } catch (error) {

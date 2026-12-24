@@ -571,7 +571,7 @@
         const key = date + '|' + footballTeamKey(fixture.home?.name) + '|' + footballTeamKey(fixture.away?.name);
         byMatch.set(key, fixture);
       }
-      let matched = 0, updated = 0;
+      let matched = 0, updated = 0, preserved = 0;
       for (const match of state.md16) {
         const date = footballDateFromKickoff(match.time);
         if (!date) continue;
@@ -579,12 +579,16 @@
         const fixture = byMatch.get(key);
         if (!fixture) continue;
         matched++;
-        const home = String(fixture.goals.home), away = String(fixture.goals.away);
-        if (String(match.rh ?? '') !== home || String(match.ra ?? '') !== away) {
-          match.rh = home;
-          match.ra = away;
-          updated++;
+        // I risultati già presenti possono essere stati inseriti o corretti manualmente.
+        // L'importazione automatica riempie solo campi completamente vuoti: non sovrascrive
+        // mai risultati parziali, correzioni amministrative o dati già consolidati.
+        if (String(match.rh ?? '') !== '' || String(match.ra ?? '') !== '') {
+          preserved++;
+          continue;
         }
+        match.rh = String(fixture.goals.home);
+        match.ra = String(fixture.goals.away);
+        updated++;
       }
       if (updated) {
         renderDay();
@@ -593,9 +597,10 @@
       }
       const cacheNote = response.cache?.stale ? ' · cache condivisa non aggiornata' : '';
       const message = updated
-        ? updated + (updated === 1 ? ' risultato aggiornato e salvato sul Cloud' : ' risultati aggiornati e salvati sul Cloud') + cacheNote + '.'
+        ? updated + (updated === 1 ? ' risultato aggiornato e salvato sul Cloud' : ' risultati aggiornati e salvati sul Cloud') +
+          (preserved ? ' · ' + preserved + (preserved === 1 ? ' risultato già presente preservato' : ' risultati già presenti preservati') : '') + cacheNote + '.'
         : matched
-          ? 'I risultati ufficiali delle partite concluse sono già aggiornati' + cacheNote + '.'
+          ? 'Risultati già presenti: ' + preserved + (preserved === 1 ? ' dato preservato senza sovrascrittura' : ' dati preservati senza sovrascrittura') + cacheNote + '.'
           : 'Nessuna partita conclusa corrispondente alle squadre e alle date della giornata.';
       text(statusId, message);
     } catch (error) {
