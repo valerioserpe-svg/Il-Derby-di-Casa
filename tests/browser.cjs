@@ -341,6 +341,8 @@ async function main() {
       await page.waitForFunction(value =>
         document.querySelectorAll('.derby-nav button[aria-current="page"]').length === 1 &&
         document.querySelector('.derby-nav button[aria-current="page"]').dataset.tab === value, tab);
+      // Let the CSS transition settle before inspecting the computed color.
+      await page.waitForTimeout(250);
       const styles = await button.evaluate(node => ({
         background: getComputedStyle(node).backgroundColor,
         color: getComputedStyle(node).color
