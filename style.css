@@ -549,3 +549,31 @@ dialog .actions button {flex-grow:1}
     max-width: 28rem !important;
   }
 }
+
+
+/* Fallback deterministico per il posizionamento del dialog nativo su Safari. */
+#sync-modal[open] {
+  display: block !important;
+  position: fixed !important;
+  top: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+}
+#sync-modal[open] > div {
+  position: fixed !important;
+  top: 50% !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  width: min(calc(100vw - 32px), 28rem) !important;
+  max-width: 28rem !important;
+  max-height: calc(100vh - 32px) !important;
+  max-height: calc(100dvh - 32px) !important;
+  margin: 0 !important;
+}
