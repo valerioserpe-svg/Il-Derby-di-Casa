@@ -69,8 +69,8 @@ test('il pallino Cloud usa colori espliciti e distingue sincronizzazione, bozza 
 });
 
 test('Albo d’Oro e Tornei hanno glifi di navigazione distinti', () => {
-  const albo = /<button[^>]*data-tab="albo"[\\s\\S]*?<svg class="nav-icon"[^>]*>([\\s\\S]*?)<\\/svg>/.exec(html);
-  const tornei = /<button[^>]*data-tab="coppe"[\\s\\S]*?<svg class="nav-icon"[^>]*>([\\s\\S]*?)<\\/svg>/.exec(html);
+  const albo = /<button[^>]*data-tab="albo"[\s\S]*?<svg class="nav-icon"[^>]*>([\s\S]*?)<\/svg>/.exec(html);
+  const tornei = /<button[^>]*data-tab="coppe"[\s\S]*?<svg class="nav-icon"[^>]*>([\s\S]*?)<\/svg>/.exec(html);
   assert.ok(albo && tornei, 'Icone di Albo d’Oro e Tornei presenti');
   assert.notEqual(albo[1], tornei[1], 'Le icone delle due sezioni devono essere diverse');
 });
