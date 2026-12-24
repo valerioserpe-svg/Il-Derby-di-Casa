@@ -449,7 +449,7 @@ dialog .actions button {flex-grow:1}
 
 
 /* Sync Supabase — dialog nativo e pannello unico.
-   Una sola regola per il dialog e una per il pannello: niente override concorrenti. */
+   Una sola regola per dialog e pannello evita override concorrenti su Safari/iOS. */
 #sync-modal[open] {
   position: fixed !important;
   inset: 0 !important;
