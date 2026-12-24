@@ -1,19 +1,18 @@
 # Il Derby di Casa — handover operativo
-Aggiornato: 24 dicembre 2026, dopo PR #70
+Aggiornato: 24 dicembre 2026, dopo PR #71 e deploy test football-data v3
 
 ## Stato di produzione verificato
 
 - Repository: https://github.com/valerioserpe-svg/Il-Derby-di-Casa
-- Main: `00824344dd704cbeda2cb55ea0bf2a179cafc0d9`
+- Main: `e549d9afedaec4b288d1890fc295174aa33096c4`
+- CI integrazione: success sul commit main.
 - GitHub Pages: deploy completato con successo sullo stesso SHA.
-- CI integrazione: completata con successo sullo stesso SHA.
 - Service worker: cache PWA v46.
-- PR #70: collegamento diretto Classifica generale → Albo d'Oro, test browser inclusi.
-- Supabase produzione `jnxwcjzmfnqkscmlwebk`: ACTIVE_HEALTHY.
-- Supabase test `zpzoneiujrmffibwefwv`: ACTIVE_HEALTHY.
-- Edge Function production `derby-auth`: ACTIVE v31.
-- Edge Function test `derby-auth`: ACTIVE v74.
-- Edge Function test `football-data`: ACTIVE v2; non presente in production.
+- PR #70: collegamento diretto Classifica generale → Albo d'Oro.
+- PR #71: validazione robusta payload API-Football, test Deno, documentazione aggiornata.
+- PR #62 e #68 chiuse come superate: documentazione aggiornata e icona Tornei distinta sono già in main.
+- Supabase production `jnxwcjzmfnqkscmlwebk`: ACTIVE_HEALTHY; Edge Function `derby-auth` v31.
+- Supabase test `zpzoneiujrmffibwefwv`: ACTIVE_HEALTHY; `derby-auth` v74, `football-data` v3.
 
 ## Dati da preservare
 
@@ -47,16 +46,18 @@ Verifica grants read-only production/test:
 - RPC quota in schema public, EXECUTE solo a service_role.
 - Gli avvisi Supabase `rls_enabled_no_policy` sono informativi e coerenti con questa configurazione. Indice expires_at segnalato inutilizzato: non rimuoverlo senza misurazioni.
 
-## API-Football — stato reale, non assumere completamento
+## API-Football — stato reale
 
-- Codice Edge Function `supabase/functions/football-data` presente in main e deployato solo nel progetto test, versione 2.
+- Codice Edge Function `supabase/functions/football-data` presente in main e deployato solo nel progetto test, versione 3.
+- Deploy test v3 completato dopo CI verde PR #71. File distribuiti: `index.ts`, `logic.ts`, `test_helpers.ts`.
 - La funzione richiede `API_FOOTBALL_KEY`, `DERBY_SESSION_SECRET`, `SUPABASE_URL` e service key server-side.
-- I valori dei secrets non sono leggibili con gli strumenti attualmente disponibili: la presenza va verificata in Supabase Dashboard → Edge Functions → Secrets, senza copiare i valori in GitHub o chat.
-- La quota interna sul progetto test riporta una sola richiesta il 23/12/2026. Non sono emersi log `function_edge_logs` per il periodo consultato. Non è quindi dimostrato un test live autenticato riuscito.
+- I valori dei secrets non sono leggibili con gli strumenti disponibili: verificarne la presenza in Supabase Dashboard → Edge Functions → Secrets, senza copiarli in GitHub o chat.
+- La quota interna sul progetto test riporta una sola richiesta il 23/12/2026; non sono emersi log `function_edge_logs` per il periodo consultato. Non è quindi dimostrato un test live autenticato riuscito.
 - La quota production è vuota e la funzione non è installata in production.
 - Cache 10 minuti, cooldown globale 10 minuti, massimo 80 richieste upstream/giorno, fallback stale.
-- L'interfaccia importa solo risultati conclusi FT/AET/PEN, corrispondenti a data e squadre, e scrive solo se entrambi i campi risultato sono vuoti. I dati manuali/parziali sono preservati.
-- Aggiunta validazione dell'envelope API-Football: una risposta HTTP 200 malformata non viene trasformata in una cache valida vuota.
+- L'importazione UI importa solo risultati conclusi FT/AET/PEN, corrispondenti a data e squadre, e scrive solo se entrambi i campi risultato sono vuoti. I dati manuali/parziali sono preservati.
+- PR #71 aggiunge validazione dell'envelope API-Football: una risposta HTTP 200 malformata non viene trasformata in cache valida vuota; JSON richiesta non valido restituisce 400.
+- Dopo il deploy test v3: quota invariata (1 richiesta storica del 23/12) e cache ancora vuota. Nessuna chiamata live al provider è stata eseguita.
 
 ### Gate obbligatori per API-Football
 
@@ -68,13 +69,10 @@ Verifica grants read-only production/test:
 6. Solo dopo esito positivo, promuovere funzione e secrets a production con PR/deploy separati e backup.
 7. Non fare chiamate ripetute per prova: rispettare cooldown e limite quota.
 
-## PR pendenti note
-
-- PR #68 (icona Tornei): branch obsoleto; main ha già un glifo Tornei distinto dall'Albo. Da chiudere come superseded.
-- PR #62 (handover): base obsoleta; sostituire con documentazione aggiornata e chiudere la PR vecchia.
-
 ## Test e rilascio
 
+- PR #71: CI completa verde sullo SHA `935fd6cf9885f444171bb963e50c398efb74808e`; Node, browser Chromium, suite Node, Deno e type-check Edge Functions.
+- Main dopo merge PR #71: CI verde e Pages deploy verde sullo SHA `e549d9afedaec4b288d1890fc295174aa33096c4`.
 - Ogni modifica frontend: CI completa, Chromium browser test, Node suite, Deno test e type-check.
 - Ogni modifica Edge Function: Deno test e type-check prima del deploy test.
 - Ogni migrazione: prima test, poi audit grants/RLS e integrità dati.
