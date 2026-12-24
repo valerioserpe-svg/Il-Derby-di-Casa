@@ -10,6 +10,7 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
 const rules = fs.readFileSync(path.join(root, 'rules.js'), 'utf8');
 const worker = fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8');
+const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
 
 test('gli script JavaScript incorporati in index.html sono sintatticamente validi', () => {
   const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
@@ -71,6 +72,6 @@ test('la barra inferiore applica lo stato attivo fuori da app-shell', () => {
   assert.match(css, /\.derby-nav \.nav-btn\[aria-current="page"\]/);
   assert.match(css, /\.derby-nav \.nav-btn:not\(\[aria-current="page"\]\)/);
   assert.match(app, /button\.setAttribute\('aria-current', 'page'\)/);
-  assert.match(app, /button\.style\.backgroundColor = selected \? '#eaf2f7' : 'transparent'/);
-  assert.match(app, /button\.style\.color = selected \? '#1d5e7d' : '#738395'/);
+  assert.match(app, /button\.style\.setProperty\('background', selected \? '#eaf2f7' : 'transparent', 'important'\)/);
+  assert.match(app, /button\.style\.setProperty\('color', selected \? '#1d5e7d' : '#738395', 'important'\)/);
 });
