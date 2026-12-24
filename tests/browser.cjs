@@ -49,7 +49,7 @@ async function main() {
     }, {
       id: 2,
       home: 'Juventus', away: 'Milan', time: '01/01 20:45',
-      vh: '1', va: '0', vScorers: '',
+      vh: '0', va: '1', vScorers: '',
       ch: '0', ca: '1', cScorers: '',
       rh: '2', ra: '1', rScorers: 'Manual', rOwnGoals: ''
     }],
