@@ -6,7 +6,7 @@ Aggiornato: 24 dicembre 2026
 - Branch di lavoro: `fix/cloud-status-and-bottom-nav`
 - PR: https://github.com/valerioserpe-svg/Il-Derby-di-Casa/pull/59
 - PR #59 ancora aperta, non mergiata.
-- Ultimo head noto prima di questo documento: `6f9e526a47423004cb07b65e70dd05a935544d4f`; i commit successivi sono sulla stessa branch.
+- Head aggiornato al controllo: `2abe07b18e4704344cbe699d22e1e7e267bd47af` (branch in evoluzione).
 - Nessuna modifica ai dati Supabase, alle credenziali o allo schema DB durante questa correzione.
 - La pubblicazione non va considerata completata finché PR, CI e deployment non risultano verificati.
 
@@ -34,7 +34,8 @@ Correggere due regressioni visibili su iPhone:
   - `tests/historical-albo.test.cjs`
   - `tests/supercoppa-close-flow.test.cjs`
   - `tests/supercoppa-tricolour-ios.test.cjs`
-- **Da fare subito:** verificare la nuova GitHub Actions run generata dagli ultimi commit. Non dichiarare CI verde finché tutte le fasi non sono concluse con successo.
+- Run `51541942093`: Chromium, controlli sintattici e 61 test su 62 superati. L'unico errore era nel nuovo test `tests/frontend-integrity.test.cjs`: mancava la lettura di `style.css` e due asserzioni cercavano una forma inline precedente. Corretto aggiungendo la lettura CSS e allineando le asserzioni a `style.setProperty`.
+- **Da fare subito:** verificare la nuova GitHub Actions run generata da questo fix. Non dichiarare CI verde finché tutte le fasi non sono concluse con successo.
 
 ## Procedura di ripresa — ordine obbligatorio
 1. Leggere lo stato aggiornato della PR #59 e della branch; annotare l'head SHA corrente.
