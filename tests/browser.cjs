@@ -169,6 +169,29 @@ async function main() {
     assert.equal(await page.locator('#home-v-wins').textContent(), '7 vittorie');
     assert.equal(await page.locator('#home-c-wins').textContent(), '5 vittorie');
     assert.equal(await page.locator('#home-played-badge').textContent(), '12 giornate');
+    // Il riquadro Classifica generale è un collegamento accessibile all'Albo d'Oro.
+    const standingsLink = page.locator('#home-standings-to-albo');
+    assert.equal(await standingsLink.count(), 1);
+    assert.equal(await standingsLink.getAttribute('data-go'), 'albo');
+    const beforeNavigation = await page.evaluate(() => ({
+      valerio: document.getElementById('home-v-points').textContent,
+      clarissa: document.getElementById('home-c-points').textContent,
+      days: document.getElementById('home-played-badge').textContent
+    }));
+    await standingsLink.click();
+    await page.waitForFunction(() =>
+      document.querySelectorAll('.tab-panel:not(.hidden)').length === 1 &&
+      !document.getElementById('tab-albo').classList.contains('hidden') &&
+      document.querySelector('.derby-nav button[aria-current="page"]')?.dataset.tab === 'albo'
+    );
+    assert.equal(await page.locator('#historic-albo-list button[data-historic-day]').count(), 11);
+    await page.locator('button[data-tab="home"]').click();
+    assert.deepEqual(await page.evaluate(() => ({
+      valerio: document.getElementById('home-v-points').textContent,
+      clarissa: document.getElementById('home-c-points').textContent,
+      days: document.getElementById('home-played-badge').textContent
+    })), beforeNavigation, 'La navigazione verso Albo d’Oro non deve alterare punteggi o giornate');
+
     // Il popup Sync Supabase deve essere centrato nel viewport anche su mobile.
     await page.locator('#open-sync-btn').click();
     const syncDialog = page.locator('#sync-modal');
