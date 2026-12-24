@@ -42,7 +42,7 @@ test('dettagli storici sono collegati all’interfaccia e precaricati nella cach
   for (const id of ['albo-storico', 'historic-albo-list', 'historic-albo-detail', 'historic-albo-detail-rows']) assert.match(html, new RegExp('id="' + id + '"'));
   assert.match(html, /historical\/albo-storico-serie-a-2026-27\.json/);
   assert.match(worker, /historical\/albo-storico-serie-a-2026-27\.json/);
-  assert.match(worker, /const cacheName = prefix \+ 'v42';/);
+  assert.match(worker, /const cacheName = prefix \+ 'v43';/);
 });
 
 test('l’Albo mostra un solo archivio interattivo, senza la lista legacy duplicata', () => {
@@ -83,16 +83,12 @@ test('la schermata celebrativa mostra fuochi CSS e rispetta reduced motion', () 
   assert.match(html, /prefers-reduced-motion: reduce/);
 });
 
-test('i totali Albo visibili seguono le standings cumulative del Cloud', () => {
-  assert.match(app, /new CustomEvent\('derby:state'/);
-  assert.match(html, /const renderTotals = snapshot =>/);
-  assert.match(html, /snapshot\?\.baseStandings/);
-  for (const field of ['valerioPts', 'clarissaPts', 'valerioWins', 'clarissaWins']) {
-    assert.match(html, new RegExp(field));
+test('lo storico non mostra riepiloghi duplicati dei totali Cloud', () => {
+  for (const id of ['historic-valerio-points', 'historic-clarissa-points', 'historic-valerio-breakdown', 'historic-clarissa-breakdown', 'historic-albo-meta']) {
+    assert.doesNotMatch(html, new RegExp('id=\"' + id + '\"'));
   }
-  assert.match(html, /historic-valerio-breakdown/);
-  assert.match(html, /historic-clarissa-breakdown/);
-  assert.match(html, /Archivio PDF conservato/);
+  assert.doesNotMatch(html, /const renderTotals = snapshot =>/);
+  assert.match(html, /id=\"historic-albo-list\"/);
 });
 
 test('la giornata G16 non viene aggiunta di nuovo ai totali Cloud', () => {

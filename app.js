@@ -92,6 +92,9 @@
 
   function status(mode, message) {
     $('open-sync-btn').dataset.mode = mode;
+    const dot = $('sync-dot');
+    dot.classList.remove('bg-emerald-400', 'bg-amber-300', 'bg-rose-400', 'bg-slate-300');
+    dot.classList.add(({ ok: 'bg-emerald-400', busy: 'bg-amber-300', pending: 'bg-amber-300', error: 'bg-rose-400', demo: 'bg-slate-300' })[mode] || 'bg-slate-300');
     const label = { busy: 'In corso', ok: 'Cloud', pending: 'Bozza', error: 'Attenzione', demo: 'Demo' }[mode];
     text('sync-badge-text', label);
     $('open-sync-btn').setAttribute('aria-label', label + ' · Impostazioni di sincronizzazione');
@@ -199,8 +202,15 @@
   function switchTab(tab) {
     all('.tab-panel').forEach(section => { section.classList.toggle('hidden', section.id !== 'tab-' + tab); });
     all('[data-tab]').forEach(button => {
-      if (button.dataset.tab === tab) button.setAttribute('aria-current', 'page');
+      const selected = button.dataset.tab === tab;
+      if (selected) button.setAttribute('aria-current', 'page');
       else button.removeAttribute('aria-current');
+      button.classList.toggle('bg-clarissa-50', selected);
+      button.classList.toggle('text-clarissa-700', selected);
+      button.classList.toggle('font-semibold', selected);
+      button.classList.toggle('text-slate-500', !selected);
+      button.classList.toggle('font-medium', !selected);
+      button.classList.toggle('hover:bg-slate-50', !selected);
     });
     if (tab === 'home') renderHome();
     if (tab === 'schedina') applyLocks();
@@ -657,15 +667,18 @@
     stopClose();
     if (!R.totals(state.md16, state.volante, state.md).all || client.blocked || $('open-sync-btn').dataset.mode === 'error') return;
     deadline = Date.now() + 90000;
-    $('close-banner').hidden = false;
+    const bannerText = $('close-banner-text');
+    const banner = $('close-banner');
     const tick = () => {
       if (!client.active || !R.totals(state.md16, state.volante, state.md).all) return stopClose();
       if (Date.now() >= deadline) return closeDay(true);
-      text('close-banner-text', 'Controlla i marcatori. Chiusura automatica tra ' +
-        Math.ceil((deadline - Date.now()) / 1000) + ' s.');
+      bannerText.textContent = 'Controlla i marcatori. Chiusura automatica tra ' +
+        Math.ceil((deadline - Date.now()) / 1000) + ' secondi.';
     };
-    closeTick = setInterval(tick, 1000);
     tick();
+    banner.hidden = false;
+    banner.classList.remove('hidden');
+    closeTick = setInterval(tick, 1000);
   }
 
   function closeDay(auto) {
