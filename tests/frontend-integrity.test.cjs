@@ -51,7 +51,7 @@ test('l’HTML carica una sola pipeline di bootstrap nell’ordine corretto', ()
 });
 
 test('il service worker usa una versione cache esplicita', () => {
-  assert.match(worker, /const cacheName = prefix \+ 'v43';/);
+  assert.match(worker, /const cacheName = prefix \+ 'v44';/);
 });
 
 
