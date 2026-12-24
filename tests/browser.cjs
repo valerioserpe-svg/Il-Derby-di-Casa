@@ -317,8 +317,9 @@ async function main() {
     await page.locator('#historic-albo-active-day-open').click();
     await page.locator('#albo-detail:not(.hidden)').waitFor();
     assert.match(await page.locator('#albo-detail-title').textContent(), /G16/);
-    assert.equal(await page.locator('#albo-detail-table article').count(), 1);
+    assert.equal(await page.locator('#albo-detail-table article').count(), 2);
     assert.match(await page.locator('#albo-detail-table').textContent(), /Lazio/);
+    assert.match(await page.locator('#albo-detail-table').textContent(), /Juventus/);
     assert.equal(saveCount, saveCountBeforeHistory, 'Aprire G16 in sola lettura non deve salvare dati cloud');
     assert.equal(await page.locator('.champion-fireworks span').count(), 3, 'La schermata celebrativa deve includere tre fuochi animati');
     assert.equal(await page.locator('.champion-fireworks span').first().evaluate(el => getComputedStyle(el).animationName), 'champion-firework-burst');
