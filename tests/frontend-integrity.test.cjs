@@ -55,11 +55,20 @@ test('il service worker usa una versione cache esplicita', () => {
 });
 
 
-test('il pallino Cloud riflette lo stato reale della sincronizzazione', () => {
+test('il pallino Cloud usa colori espliciti e distingue sincronizzazione, bozza ed errore', () => {
   assert.match(app, /const dot = \$\('sync-dot'\)/);
-  assert.match(app, /ok: 'bg-emerald-400'/);
-  assert.match(app, /busy: 'bg-amber-300'/);
-  assert.match(app, /pending: 'bg-amber-300'/);
-  assert.match(app, /error: 'bg-rose-400'/);
-  assert.match(app, /demo: 'bg-slate-300'/);
+  assert.match(app, /ok: '#34d399'/);
+  assert.match(app, /busy: '#fcd34d'/);
+  assert.match(app, /pending: '#fcd34d'/);
+  assert.match(app, /error: '#fb7185'/);
+  assert.match(app, /demo: '#cbd5e1'/);
+  assert.match(app, /dot\.style\.backgroundColor = colors\[mode\]/);
+  assert.match(app, /pending: 'Bozza'/);
+  assert.match(app, /button\.title = message/);
+});
+
+test('la barra inferiore applica lo stato attivo fuori da app-shell', () => {
+  assert.match(css, /\.derby-nav \.nav-btn\[aria-current="page"\]/);
+  assert.match(css, /\.derby-nav \.nav-btn:not\(\[aria-current="page"\]\)/);
+  assert.match(app, /button\.setAttribute\('aria-current', 'page'\)/);
 });
