@@ -58,3 +58,16 @@ export function isValidDateRange(from: unknown, to: unknown): boolean {
   const days = (end - start) / 86400000;
   return days >= 0 && days <= 6;
 }
+
+
+export function staleFallback(
+  cached: { payload?: unknown; fetched_at?: string } | null | undefined,
+  reason: string,
+) {
+  if (!cached || cached.payload === null || cached.payload === undefined) return null;
+  return {
+    data: cached.payload,
+    cache: { hit: true, stale: true, fetched_at: cached.fetched_at ?? null },
+    provider_error: reason,
+  };
+}

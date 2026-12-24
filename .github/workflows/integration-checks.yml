@@ -46,6 +46,8 @@ jobs:
           deno-version: v2.x
       - name: Testa la regola di chiusura Supercoppa
         run: deno test --no-lock supabase/functions/derby-auth/competition_test.ts
+      - name: Testa i vincoli del Pronostico Volante
+        run: deno test --no-lock supabase/functions/derby-auth/volante_test.ts
       - name: Testa normalizzazione e validazione API-Football
         run: deno test --no-lock supabase/functions/football-data/logic_test.ts
       - name: Testa sessioni protette API-Football

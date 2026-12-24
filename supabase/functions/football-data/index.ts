@@ -1,5 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { isValidDateRange, normalizeFixture, type ApiFootballFixture } from "./logic.ts";
+import { isValidDateRange, normalizeFixture, staleFallback, type ApiFootballFixture } from "./logic.ts";
 
 const ROOM = "derby-casa-2627";
 const SESSION_SECONDS = 12 * 60 * 60;
@@ -81,12 +81,16 @@ Deno.serve(async (req: Request) => {
       p_min_interval_seconds: 600,
       p_daily_limit: 80,
     });
-    if (quotaError) throw quotaError;
+    if (quotaError) {
+      const stale = staleFallback(cached, "quota_unavailable");
+      if (stale) return respond({ ...stale, refresh: { blocked: "quota_unavailable" } });
+      throw quotaError;
+    }
     if (!quota?.allowed) {
       if (cached?.payload) {
+        const stale = staleFallback(cached, quota.reason || "quota_blocked");
         return respond({
-          data: cached.payload,
-          cache: { hit: true, stale: true, fetched_at: cached.fetched_at },
+          ...stale,
           refresh: { blocked: quota.reason, retry_after_seconds: quota.retry_after_seconds },
         });
       }
@@ -103,19 +107,35 @@ Deno.serve(async (req: Request) => {
     providerUrl.searchParams.set("league", String(league));
     providerUrl.searchParams.set("season", String(season));
     providerUrl.searchParams.set("timezone", "Europe/Rome");
-    const providerResponse = await fetch(providerUrl, {
-      method: "GET",
-      headers: { "x-apisports-key": apiKey },
-      signal: AbortSignal.timeout(10000),
-    });
+    let providerResponse: Response;
+    try {
+      providerResponse = await fetch(providerUrl, {
+        method: "GET",
+        headers: { "x-apisports-key": apiKey },
+        signal: AbortSignal.timeout(10000),
+      });
+    } catch (error) {
+      const stale = staleFallback(cached, "network_error");
+      if (stale) return respond(stale);
+      throw error;
+    }
     if (!providerResponse.ok) {
-      if (cached?.payload) return respond({ data: cached.payload, cache: { hit: true, stale: true, fetched_at: cached.fetched_at }, provider_error: providerResponse.status });
+      const stale = staleFallback(cached, "http_" + providerResponse.status);
+      if (stale) return respond(stale);
       return respond({ error: "API-Football non disponibile.", provider_status: providerResponse.status }, 502);
     }
-    const providerBody = providerResponse.status === 204 ? { response: [], errors: {} } : await providerResponse.json();
+    let providerBody: any;
+    try {
+      providerBody = providerResponse.status === 204 ? { response: [], errors: {} } : await providerResponse.json();
+    } catch (error) {
+      const stale = staleFallback(cached, "invalid_response");
+      if (stale) return respond(stale);
+      throw error;
+    }
     const providerMessage = apiErrorMessage(providerBody.errors);
     if (providerMessage) {
-      if (cached?.payload) return respond({ data: cached.payload, cache: { hit: true, stale: true, fetched_at: cached.fetched_at }, provider_error: true });
+      const stale = staleFallback(cached, "provider_error");
+      if (stale) return respond(stale);
       return respond({ error: providerMessage }, 502);
     }
 
