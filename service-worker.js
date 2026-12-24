@@ -4,7 +4,7 @@
 // il percorso, per non cancellare cache di altre app sullo stesso dominio.
 const scope = self.registration.scope;
 const prefix = 'derby-casa:' + scope + ':';
-const cacheName = prefix + 'v46';
+const cacheName = prefix + 'v47';
 const files = [
   'index.html',
   'manifest.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',

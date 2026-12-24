@@ -80,3 +80,16 @@ Verifica grants read-only production/test:
 - Mai committare API key, service key, codici Derby o token.
 - Mai usare dati reali di production per test distruttivi.
 - Il collaudo sui due iPhone (sync A→B e B→A) richiede dispositivi dell'utente; non dichiararlo eseguito da test automatici.
+
+
+## Audit grafico e responsive — 24 dicembre 2026
+
+- Rilevata duplicazione di tre generazioni di regole CSS sullo stesso `#sync-modal[open]`: centratura flex, centratura grid con viewport pieno e fallback fixed/transform. Regole concorrenti aumentavano la probabilità di comportamenti diversi tra Safari e Chromium.
+- Consolidate in un unico set canonico di regole per dialog e pannello: centratura con grid, limiti viewport `vh/dvh`, safe-area, pannello interno scrollabile, overscroll contenuto e breakpoint per altezza ridotta.
+- Aumentato lo spazio inferiore per la nav mobile tenendo conto della safe-area; la barra fissa non deve coprire l'ultima parte del contenuto.
+- Aggiunti test automatici per unicità delle regole modal e vincoli nav/safe-area, oltre a un controllo browser desktop senza overflow orizzontale.
+- Service worker incrementato a v47 per invalidare la cache CSS precedente.
+- Nessun dato, codice di gioco, punteggio, Supabase o Edge Function modificato.
+- Limite: Chromium desktop/mobile non equivale a Safari iOS reale. I test su iPhone 12 mini e sull'altro iPhone restano collaudo fisico da effettuare.
+
+Baseline di partenza: main `764038e35b8ed78f990beac5f991a9a80131ac31`.

@@ -52,7 +52,7 @@ test('l’HTML carica una sola pipeline di bootstrap nell’ordine corretto', ()
 });
 
 test('il service worker usa una versione cache esplicita e aggiornata', () => {
-  assert.ok(worker.includes("const cacheName = prefix + 'v46';"));
+  assert.ok(worker.includes("const cacheName = prefix + 'v47';"));
 });
 
 
@@ -95,4 +95,19 @@ test('il popup Sync e i pulsanti Cloud restano in un unico pannello centrato', (
   assert.match(html, /<button id="sb-pull-btn"/);
   assert.equal((html.match(/id="sb-push-btn"/g) || []).length, 1, 'Un solo pulsante Salva ora');
   assert.equal((html.match(/id="sb-pull-btn"/g) || []).length, 1, 'Un solo pulsante Ricarica');
+});
+
+test('la nav mobile lascia spazio al contenuto e rispetta la safe area inferiore', () => {
+  assert.match(css, /\.content\s*\{[^}]*padding-bottom:\s*calc\(104px\s*\+\s*env\(safe-area-inset-bottom\)\)/s);
+  assert.match(css, /nav\s*\{[^}]*padding-bottom:\s*max\(7px,\s*env\(safe-area-inset-bottom\)\)/s);
+});
+
+test('il popup Sync usa un solo set canonico di regole e resta scrollabile su viewport bassi', () => {
+  const syncBlocks = [...css.matchAll(/#sync-modal\[open\]\s*\{/g)];
+  const panelBlocks = [...css.matchAll(/#sync-modal\[open\]\s*> div\s*\{/g)];
+  assert.equal(syncBlocks.length, 1, 'Un solo blocco canonico per il dialog');
+  assert.equal(panelBlocks.length, 1, 'Un solo blocco canonico per il pannello');
+  assert.match(css, /max-height:\s*min\(88vh,\s*88dvh\)/);
+  assert.match(css, /overscroll-behavior:\s*contain/);
+  assert.match(css, /@media \(max-height:\s*620px\)/);
 });
