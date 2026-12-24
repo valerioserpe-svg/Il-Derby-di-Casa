@@ -493,57 +493,60 @@
 
       <!-- Tab 1: Classifica -->
       <section id="tab-home" class="tab-panel space-y-4">
-        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-4">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Classifica Generale</span>
-            <span id="home-played-badge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">11 giornate giocate</span>
+        <button type="button" id="home-standings-to-albo" data-go="albo" aria-label="Apri l'Albo d'Oro e consulta lo storico del Derby" class="block w-full text-left rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 focus-visible:ring-offset-2 cursor-pointer">
+  <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Classifica Generale</span>
+              <span id="home-played-badge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">11 giornate giocate</span>
+            </div>
+  
+            <div class="grid grid-cols-2 gap-3">
+              <!-- Valerio -->
+              <div class="rounded-2xl bg-valerio-50 border border-valerio-100 p-3.5 text-center space-y-1">
+                <div class="inline-flex items-center gap-1.5 text-xs font-bold text-valerio-700 uppercase tracking-wide">
+                  <span class="w-2 h-2 rounded-full bg-valerio-500"></span> Valerio
+                </div>
+                <div id="home-v-points" class="text-3xl font-extrabold text-valerio-700 leading-none">115</div>
+                <div class="text-[11px] font-semibold text-valerio-600">punti totali</div>
+                <div class="pt-1">
+                  <span id="home-v-wins" class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white text-valerio-700 border border-valerio-100">
+                    7 Vittorie
+                  </span>
+                </div>
+              </div>
+  
+              <!-- Clarissa -->
+              <div class="rounded-2xl bg-clarissa-50 border border-clarissa-100 p-3.5 text-center space-y-1">
+                <div class="inline-flex items-center gap-1.5 text-xs font-bold text-clarissa-700 uppercase tracking-wide">
+                  <span class="w-2 h-2 rounded-full bg-clarissa-500"></span> Clarissa
+                </div>
+                <div id="home-c-points" class="text-3xl font-extrabold text-clarissa-700 leading-none">116</div>
+                <div class="text-[11px] font-semibold text-clarissa-600">punti totali</div>
+                <div class="pt-1">
+                  <span id="home-c-wins" class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white text-clarissa-700 border border-clarissa-100">
+                    4 Vittorie
+                  </span>
+                </div>
+              </div>
+            </div>
+  
+            <!-- Comparison bar -->
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-[11px] font-bold">
+                <span id="home-v-pct" class="text-valerio-700">Valerio 49.8% (115 pt)</span>
+                <span id="home-c-pct" class="text-clarissa-700">Clarissa 50.2% (116 pt)</span>
+              </div>
+              <div class="w-full h-3.5 rounded-full overflow-hidden flex bg-slate-100 p-0.5 border border-slate-200">
+                <div id="home-v-bar" class="h-full bg-gradient-to-r from-valerio-700 to-valerio-500 rounded-l-full transition-all duration-300" style="width: 49.8%"></div>
+                <div id="home-c-bar" class="h-full bg-gradient-to-r from-clarissa-500 to-teal-600 rounded-r-full transition-all duration-300" style="width: 50.2%"></div>
+              </div>
+              <p id="home-gap-text" class="text-[11px] text-slate-500 text-center pt-0.5">
+                In testa: <strong class="text-clarissa-700">Clarissa +1 pt</strong> • Vittorie di turno: <strong class="text-valerio-700">Valerio 7V–4V</strong>.
+              </p>
+            </div>
           </div>
-
-          <div class="grid grid-cols-2 gap-3">
-            <!-- Valerio -->
-            <div class="rounded-2xl bg-valerio-50 border border-valerio-100 p-3.5 text-center space-y-1">
-              <div class="inline-flex items-center gap-1.5 text-xs font-bold text-valerio-700 uppercase tracking-wide">
-                <span class="w-2 h-2 rounded-full bg-valerio-500"></span> Valerio
-              </div>
-              <div id="home-v-points" class="text-3xl font-extrabold text-valerio-700 leading-none">115</div>
-              <div class="text-[11px] font-semibold text-valerio-600">punti totali</div>
-              <div class="pt-1">
-                <span id="home-v-wins" class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white text-valerio-700 border border-valerio-100">
-                  7 Vittorie
-                </span>
-              </div>
-            </div>
-
-            <!-- Clarissa -->
-            <div class="rounded-2xl bg-clarissa-50 border border-clarissa-100 p-3.5 text-center space-y-1">
-              <div class="inline-flex items-center gap-1.5 text-xs font-bold text-clarissa-700 uppercase tracking-wide">
-                <span class="w-2 h-2 rounded-full bg-clarissa-500"></span> Clarissa
-              </div>
-              <div id="home-c-points" class="text-3xl font-extrabold text-clarissa-700 leading-none">116</div>
-              <div class="text-[11px] font-semibold text-clarissa-600">punti totali</div>
-              <div class="pt-1">
-                <span id="home-c-wins" class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white text-clarissa-700 border border-clarissa-100">
-                  4 Vittorie
-                </span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Comparison bar -->
-          <div class="space-y-1.5">
-            <div class="flex justify-between text-[11px] font-bold">
-              <span id="home-v-pct" class="text-valerio-700">Valerio 49.8% (115 pt)</span>
-              <span id="home-c-pct" class="text-clarissa-700">Clarissa 50.2% (116 pt)</span>
-            </div>
-            <div class="w-full h-3.5 rounded-full overflow-hidden flex bg-slate-100 p-0.5 border border-slate-200">
-              <div id="home-v-bar" class="h-full bg-gradient-to-r from-valerio-700 to-valerio-500 rounded-l-full transition-all duration-300" style="width: 49.8%"></div>
-              <div id="home-c-bar" class="h-full bg-gradient-to-r from-clarissa-500 to-teal-600 rounded-r-full transition-all duration-300" style="width: 50.2%"></div>
-            </div>
-            <p id="home-gap-text" class="text-[11px] text-slate-500 text-center pt-0.5">
-              In testa: <strong class="text-clarissa-700">Clarissa +1 pt</strong> • Vittorie di turno: <strong class="text-valerio-700">Valerio 7V–4V</strong>.
-            </p>
-          </div>
-        </div>
+  <span class="sr-only">Apri Albo d'Oro</span>
+</button>
 
         <!-- Matchday 16 callout -->
         <div class="home-stadium-card rounded-2xl p-4 text-white space-y-3">
