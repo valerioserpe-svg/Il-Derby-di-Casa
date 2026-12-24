@@ -504,7 +504,6 @@ dialog .actions button {flex-grow:1}
   overflow-wrap: anywhere;
   text-align: center;
 }
-@media (max-height: 620px) {
 #sync-modal[open] > div {
     max-height: calc(100dvh - 24px) !important;
   }
