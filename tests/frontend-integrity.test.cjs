@@ -107,9 +107,9 @@ test('il popup Sync usa un set canonico di regole per dialog e pannello, scrolla
   const sectionEnd = css.indexOf('/* Barre di sistema:', sectionStart);
   assert.ok(sectionStart >= 0 && sectionEnd > sectionStart, 'Sezione CSS Sync canonica presente');
   const section = css.slice(sectionStart, sectionEnd);
-  assert.equal((section.match(/^#sync-modal\\[open\\] \\{/gm) || []).length, 1, 'Un solo blocco canonico per il dialog');
-  assert.equal((section.match(/^#sync-modal\\[open\\] > div \\{/gm) || []).length, 1, 'Un solo blocco canonico per il pannello');
-  assert.match(section, /max-height:\\s*min\\(84vh,\\s*84dvh\\)/);
-  assert.match(section, /overscroll-behavior:\\s*contain/);
-  assert.match(section, /@media \\(max-height:\\s*620px\\)/);
+  assert.equal((section.match(/^#sync-modal\[open\] \{/gm) || []).length, 1, 'Un solo blocco canonico per il dialog');
+  assert.equal((section.match(/^#sync-modal\[open\] > div \{/gm) || []).length, 1, 'Un solo blocco canonico per il pannello');
+  assert.match(section, /max-height:\s*min\(84vh,\s*84dvh\)/);
+  assert.match(section, /overscroll-behavior:\s*contain/);
+  assert.match(section, /@media \(max-height:\s*620px\)/);
 });
