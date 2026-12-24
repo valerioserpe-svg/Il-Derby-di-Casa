@@ -6,13 +6,13 @@ const path = require('node:path');
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 
 test('Tornei usa un glifo distinto dall’Albo d’Oro', () => {
-  const albo = html.match(/<button[^>]*data-tab="albo"[^>]*>([\\s\\S]*?)<\\/button>/);
-  const tornei = html.match(/<button[^>]*data-tab="coppe"[^>]*>([\\s\\S]*?)<\\/button>/);
+  const albo = html.split('data-tab="albo"')[1]?.split('</button>')[0];
+  const tornei = html.split('data-tab="coppe"')[1]?.split('</button>')[0];
   assert.ok(albo && tornei, 'Schede Albo d’Oro e Tornei non trovate');
-  const icon = block => block.match(/<svg class="nav-icon"[\\s\\S]*?<\\/svg>/)?.[0];
-  assert.ok(icon(albo[1]) && icon(tornei[1]), 'Glifi di navigazione non trovati');
-  assert.notEqual(icon(tornei[1]), icon(albo[1]), 'Tornei non deve riutilizzare il glifo dell’Albo d’Oro');
-  assert.match(icon(tornei[1]), /M4 4h5v5H4z/);
+  const icon = value => value.match(/<svg class="nav-icon"[\s\S]*?<\/svg>/)?.[0];
+  assert.ok(icon(albo) && icon(tornei), 'Glifi di navigazione non trovati');
+  assert.notEqual(icon(tornei), icon(albo), 'Tornei non deve riutilizzare il glifo dell’Albo d’Oro');
+  assert.match(icon(tornei), /M4 4h5v5H4z/);
 });
 
 test('la voce di navigazione e il titolo della sezione mostrano Tornei', () => {
