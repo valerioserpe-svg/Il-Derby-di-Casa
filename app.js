@@ -91,13 +91,30 @@
   }
 
   function status(mode, message) {
-    $('open-sync-btn').dataset.mode = mode;
+    const button = $('open-sync-btn');
+    button.dataset.mode = mode;
     const dot = $('sync-dot');
-    dot.classList.remove('bg-emerald-400', 'bg-amber-300', 'bg-rose-400', 'bg-slate-300');
-    dot.classList.add(({ ok: 'bg-emerald-400', busy: 'bg-amber-300', pending: 'bg-amber-300', error: 'bg-rose-400', demo: 'bg-slate-300' })[mode] || 'bg-slate-300');
-    const label = { busy: 'In corso', ok: 'Cloud', pending: 'Bozza', error: 'Attenzione', demo: 'Demo' }[mode];
+    // Inline color avoids relying on Tailwind's runtime scanner to discover
+    // class names assembled dynamically in this external JavaScript file.
+    const colors = {
+      ok: '#34d399',
+      busy: '#fcd34d',
+      pending: '#fcd34d',
+      error: '#fb7185',
+      demo: '#cbd5e1'
+    };
+    dot.style.backgroundColor = colors[mode] || colors.demo;
+    dot.dataset.mode = mode;
+    const label = {
+      busy: 'Sincronizzo',
+      ok: 'Cloud',
+      pending: 'Bozza',
+      error: 'Attenzione',
+      demo: 'Demo'
+    }[mode] || 'Cloud';
     text('sync-badge-text', label);
-    $('open-sync-btn').setAttribute('aria-label', label + ' · Impostazioni di sincronizzazione');
+    button.setAttribute('aria-label', label + ' · ' + message + ' · Impostazioni di sincronizzazione');
+    button.title = message;
     text('modal-status-text', message);
     $('sync-warning').hidden = mode !== 'error';
     text('sync-warning', message);
