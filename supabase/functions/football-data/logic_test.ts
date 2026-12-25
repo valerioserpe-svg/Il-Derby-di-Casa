@@ -1,5 +1,5 @@
 import { assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
-import { hasApiFootballErrors, isApiFootballPayload, isIsoDate, isValidDateRange, normalizeFixture, staleFallback } from "./logic.ts";
+import { hasApiFootballErrors, isApiFootballPayload, isIsoDate, isValidDateRange, isValidRound, normalizeFixture, staleFallback } from "./logic.ts";
 
 Deno.test("accepts only real ISO calendar dates", () => {
   assertEquals(isIsoDate("2026-12-23"), true);
@@ -64,4 +64,12 @@ Deno.test("rejects malformed or provider-error API-Football envelopes", () => {
   assertEquals(hasApiFootballErrors({}), false);
   assertEquals(hasApiFootballErrors({ token: "invalid" }), true);
   assertEquals(hasApiFootballErrors("Unauthorized"), true);
+});
+
+Deno.test("accepts Serie A regular-season round filters", () => {
+  assertEquals(isValidRound("Regular Season - 17"), true);
+  assertEquals(isValidRound("Regular Season - 38"), true);
+  assertEquals(isValidRound("Regular Season - 0"), false);
+  assertEquals(isValidRound("Regular Season - 39"), false);
+  assertEquals(isValidRound("Cup - 17"), false);
 });
