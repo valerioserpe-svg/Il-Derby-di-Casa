@@ -86,14 +86,13 @@ async function main() {
     await page.route('**/functions/v1/football-data', async route => {
       const body = route.request().postDataJSON();
       assert.equal(body.action, 'fixtures');
-      assert.equal(body.from, '2027-01-01');
-      assert.equal(body.to, '2027-01-01');
+      assert.equal(body.round, 'Regular Season - 16');
       return route.fulfill({
         status: 200,
         contentType: 'application/json',
         body: JSON.stringify({
           data: {
-            date: '2027-01-01',
+            round: 'Regular Season - 16',
             results: [{
               id: 7001,
               date: '2027-01-01T19:45:00+01:00',
