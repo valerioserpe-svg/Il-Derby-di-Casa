@@ -577,82 +577,71 @@
       setFootballStatus('Controlla le date del calendario: la giornata deve rientrare in un intervallo massimo di sette giorni.');
       return;
     }
-    const { from, to } = range;
-    const statusId = 'football-refresh-status';
     if (button) button.disabled = true;
     if (serieaButton) serieaButton.disabled = true;
     if (!silent) setFootballStatus('Consultazione API-Football…');
-    footballRefreshPromise = (async () => {
-    if (client.busy) {
-      text(statusId, 'Attendi il completamento della sincronizzazione Cloud.');
-      return;
-    }
-    const dates = state.md16.map(match => footballDateFromKickoff(match.time)).filter(Boolean).sort();
-    if (!dates.length) {
-      text(statusId, 'Inserisci prima gli orari delle partite per collegare i risultati ufficiali.');
-      return;
-    }
-    const from = dates[0], to = dates[dates.length - 1];
-    const span = (Date.parse(to + 'T00:00:00Z') - Date.parse(from + 'T00:00:00Z')) / 86400000;
-    if (span > 6) {
-      text(statusId, 'Le date della giornata superano sette giorni. Controlla il calendario.');
-      return;
-    }
+
+    const request = (async () => {
       try {
-      const response = await client.footballFixtures(from, to);
-      const fixtures = response.data.results;
-      footballFixtures = fixtures;
-      renderSerieA();
-      const finished = new Set(['FT', 'AET', 'PEN']);
-      const byMatch = new Map();
-      for (const fixture of fixtures) {
-        const date = String(fixture.date || '').slice(0, 10);
-        if (!finished.has(fixture.status?.short) || !date ||
-            !Number.isInteger(fixture.goals?.home) || !Number.isInteger(fixture.goals?.away)) continue;
-        const key = date + '|' + footballTeamKey(fixture.home?.name) + '|' + footballTeamKey(fixture.away?.name);
-        byMatch.set(key, fixture);
-      }
-      let matched = 0, updated = 0, preserved = 0;
-      for (const match of state.md16) {
-        const date = footballDateFromKickoff(match.time);
-        if (!date) continue;
-        const key = date + '|' + footballTeamKey(match.home) + '|' + footballTeamKey(match.away);
-        const fixture = byMatch.get(key);
-        if (!fixture) continue;
-        matched++;
-        // I risultati già presenti possono essere stati inseriti o corretti manualmente.
-        // L'importazione automatica riempie solo campi completamente vuoti: non sovrascrive
-        // mai risultati parziali, correzioni amministrative o dati già consolidati.
-        if (String(match.rh ?? '') !== '' || String(match.ra ?? '') !== '') {
-          preserved++;
-          continue;
+        const response = await client.footballFixtures(range.from, range.to);
+        const fixtures = response.data.results;
+        footballFixtures = fixtures;
+        renderSerieA();
+
+        const finished = new Set(['FT', 'AET', 'PEN']);
+        const byMatch = new Map();
+        for (const fixture of fixtures) {
+          const date = String(fixture.date || '').slice(0, 10);
+          if (!finished.has(fixture.status?.short) || !date ||
+              !Number.isInteger(fixture.goals?.home) || !Number.isInteger(fixture.goals?.away)) continue;
+          const key = date + '|' + footballTeamKey(fixture.home?.name) + '|' + footballTeamKey(fixture.away?.name);
+          byMatch.set(key, fixture);
         }
-        match.rh = String(fixture.goals.home);
-        match.ra = String(fixture.goals.away);
-        updated++;
+        let matched = 0, updated = 0, preserved = 0;
+        for (const match of state.md16) {
+          const date = footballDateFromKickoff(match.time);
+          if (!date) continue;
+          const key = date + '|' + footballTeamKey(match.home) + '|' + footballTeamKey(match.away);
+          const fixture = byMatch.get(key);
+          if (!fixture) continue;
+          matched++;
+          // I risultati già presenti possono essere stati inseriti o corretti manualmente.
+          // L'importazione automatica riempie solo campi completamente vuoti.
+          if (String(match.rh ?? '') !== '' || String(match.ra ?? '') !== '') {
+            preserved++;
+            continue;
+          }
+          match.rh = String(fixture.goals.home);
+          match.ra = String(fixture.goals.away);
+          updated++;
+        }
+        if (updated) {
+          renderDay();
+          client.edit();
+          if (!await client.sync('save')) {
+            throw new Error('Risultati acquisiti, ma il salvataggio Cloud non è ancora confermato.');
+          }
+        }
+        const cacheNote = response.cache?.stale ? ' · cache condivisa non aggiornata' : '';
+        const message = updated
+          ? updated + (updated === 1 ? ' risultato aggiornato e salvato sul Cloud' : ' risultati aggiornati e salvati sul Cloud') +
+            (preserved ? ' · ' + preserved + (preserved === 1 ? ' risultato già presente preservato' : ' risultati già presenti preservati') : '') + cacheNote + '.'
+          : matched
+            ? 'Risultati già presenti: ' + preserved + (preserved === 1 ? ' dato preservato senza sovrascrittura' : ' dati preservati senza sovrascrittura') + cacheNote + '.'
+            : 'Nessuna partita conclusa corrispondente alle squadre e alle date della giornata.';
+        setFootballStatus(message + ' · Tabellone Serie A aggiornato.');
+      } catch (error) {
+        setFootballStatus(error.message || 'Aggiornamento risultati non riuscito.');
+      } finally {
+        if (button) button.disabled = false;
+        if (serieaButton) serieaButton.disabled = false;
       }
-      if (updated) {
-        renderDay();
-        client.edit();
-        if (!await client.sync('save')) throw new Error('Risultati acquisiti, ma il salvataggio Cloud non è ancora confermato.');
-      }
-      const cacheNote = response.cache?.stale ? ' · cache condivisa non aggiornata' : '';
-      const message = updated
-        ? updated + (updated === 1 ? ' risultato aggiornato e salvato sul Cloud' : ' risultati aggiornati e salvati sul Cloud') +
-          (preserved ? ' · ' + preserved + (preserved === 1 ? ' risultato già presente preservato' : ' risultati già presenti preservati') : '') + cacheNote + '.'
-        : matched
-          ? 'Risultati già presenti: ' + preserved + (preserved === 1 ? ' dato preservato senza sovrascrittura' : ' dati preservati senza sovrascrittura') + cacheNote + '.'
-          : 'Nessuna partita conclusa corrispondente alle squadre e alle date della giornata.';
-      setFootballStatus(message + ' · Serie A aggiornata.');
-    } catch (error) {
-      setFootballStatus(error.message || 'Aggiornamento risultati non riuscito.');
-    } finally {
-      if (button) button.disabled = false;
-      if (serieaButton) serieaButton.disabled = false;
-    }
     })();
-    try { await footballRefreshPromise; }
-    finally { footballRefreshPromise = null; }
+    footballRefreshPromise = request;
+    try { await request; }
+    finally {
+      if (footballRefreshPromise === request) footballRefreshPromise = null;
+    }
   }
 
   function startFootballAutoRefresh() {
