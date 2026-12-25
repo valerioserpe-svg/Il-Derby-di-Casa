@@ -77,3 +77,32 @@
 - Il codice frontend avvia il refresh entrando in Schedina/Serie A, ma una sincronizzazione Cloud concorrente poteva far saltare il primo tentativo e rinviare la nuova prova al timer da 10 minuti. Aggiunto retry breve con stato visibile e cleanup al logout.
 - Audit Supabase: RLS attivo sulle tre tabelle API/state senza policy (accesso server-side previsto); un indice non usato, non rimosso.
 - Secrets server richiesti dalla Edge Function: `API_FOOTBALL_KEY`, `DERBY_SESSION_SECRET`, URL e service role. I valori non sono leggibili tramite gli strumenti collegati; va verificata la sola presenza in Supabase Dashboard > Edge Functions > Secrets, senza condividerli.
+
+
+---
+
+## Stato produzione e prossimi passi — 25 dicembre 2026
+
+### Stato verificato
+- Il commit `4399d8093837085d0ef8caa68c48c1f3247e08e7` è su `main`.
+- GitHub Actions: controlli di integrazione completati con esito `success`; test browser, sintassi JavaScript, test automatici, test Deno, type-check e creazione backup ZIP completati.
+- GitHub Pages: build e deploy completati con esito `success`.
+- Supabase produzione: `derby-auth` ACTIVE v31 e `football-data` ACTIVE v7.
+- Stato `derby-casa-2627`: giornata attiva 17; `md16` contiene 10 incontri. Non modificare o reinserire questi dati senza necessità.
+- Supabase Issues: nessun finding; controlli security, performance e health completi.
+- Backup ZIP Actions per il commit di produzione: artifact `17862702167`, SHA-256 `f7afe0569c873abad3a58912faa663de2ad22d48dc99b0883c22fd08d9035bd6`, retention fino al 8 gennaio 2027.
+
+### Blocco API-Football identificato
+- I log di produzione mostrano richieste `football-data` con HTTP 403 e risposta classificata dal codice come `provider_plan_restricted`; l'autenticazione Derby risponde HTTP 200.
+- La richiesta è per la stagione Serie A 2026 (stagione 2026/27). Il piano Free API-Football limita l'accesso alle stagioni disponibili e non include la stagione 2026. La documentazione commerciale del provider specifica che i piani Free sono limitati per stagioni; consultare il dashboard dell'account per la copertura effettiva.
+- Il frontend dispone già del fallback per il calendario ufficiale della 17ª giornata e sospende i tentativi automatici quando il provider segnala la restrizione. Il fallback non può fornire risultati live o aggiornamenti automatici.
+- Non è un errore da risolvere aumentando i retry o cambiando il formato della richiesta: serve un piano/API key che abbia accesso alla stagione 2026/27, oppure una decisione esplicita di usare un provider alternativo.
+
+### Prossimi passi
+1. Conservare il fallback e i dati già sincronizzati; nessun redesign grafico in questa fase.
+2. Quando è disponibile una chiave API-Football con copertura stagione 2026, aggiornarla nei Supabase Edge Function Secrets senza inserirla in GitHub o in chat.
+3. Eseguire una singola richiesta autenticata per `Regular Season - 17`; verificare risposta, cache, quota e log.
+4. Verificare che gli stati e i risultati aggiornati dal provider si riflettano nella Serie A e nella Schedina su entrambi gli iPhone.
+5. Collaudare il calcolo punteggi e la chiusura giornata prima della distribuzione.
+
+**Nota:** non acquistare né modificare un abbonamento dal progetto senza autorizzazione esplicita dell'utente.
