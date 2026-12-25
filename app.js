@@ -664,7 +664,16 @@
               : 'API-Football non ha restituito partite per la giornata ' + state.md + '. Verifica stagione e turno configurati.';
         setFootballStatus(message + ' · Tabellone Serie A aggiornato.');
       } catch (error) {
-        setFootballStatus(error.message || 'Aggiornamento risultati non riuscito.');
+        let message = error.message || 'Aggiornamento risultati non riuscito.';
+        if (error.diagnosticCode === 'provider_http_error') {
+          const status = Number(error.providerStatus);
+          message += status ? ' (risposta provider HTTP ' + status + ').' : '';
+          if (status === 401 || status === 403) message += ' Verificare chiave API-Football e abilitazione del campionato.';
+          else if (status === 429) message += ' Limite richieste del provider raggiunto.';
+        } else if (error.diagnosticCode) {
+          message += ' [diagnostica: ' + error.diagnosticCode + ']';
+        }
+        setFootballStatus(message);
       } finally {
         if (button) button.disabled = false;
         if (serieaButton) serieaButton.disabled = false;

@@ -175,7 +175,12 @@ const DerbySync = (() => {
       try { result = JSON.parse(raw); } catch { /* risposta non JSON */ }
       if (!response.ok || result?.error) {
         const message = result?.error || 'Errore del servizio risultati (' + response.status + ').';
-        throw Object.assign(new Error(message), { status: response.status, retryAfter: result?.retry_after_seconds });
+        throw Object.assign(new Error(message), {
+          status: response.status,
+          retryAfter: result?.retry_after_seconds,
+          providerStatus: result?.provider_status,
+          diagnosticCode: result?.diagnostic_code
+        });
       }
       if (!Array.isArray(result?.data?.results)) throw new Error('Risposta API-Football non valida.');
       return result;

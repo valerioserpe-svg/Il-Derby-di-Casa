@@ -136,12 +136,18 @@ Deno.serve(async (req: Request) => {
     } catch (error) {
       const stale = staleFallback(cached, "network_error");
       if (stale) return respond(stale);
-      throw error;
+      console.warn("football-data provider network error");
+      return respond({ error: "API-Football non raggiungibile.", diagnostic_code: "provider_network_error" }, 502);
     }
     if (!providerResponse.ok) {
       const stale = staleFallback(cached, "http_" + providerResponse.status);
       if (stale) return respond(stale);
-      return respond({ error: "API-Football non disponibile.", provider_status: providerResponse.status }, 502);
+      console.warn("football-data provider HTTP error", providerResponse.status);
+      return respond({
+        error: "API-Football non disponibile.",
+        diagnostic_code: "provider_http_error",
+        provider_status: providerResponse.status,
+      }, 502);
     }
     let providerBody: any;
     try {
@@ -149,18 +155,27 @@ Deno.serve(async (req: Request) => {
     } catch (error) {
       const stale = staleFallback(cached, "invalid_response");
       if (stale) return respond(stale);
-      throw error;
+      console.warn("football-data provider returned invalid JSON");
+      return respond({ error: "Risposta JSON di API-Football non valida.", diagnostic_code: "provider_invalid_json" }, 502);
     }
     const providerMessage = apiErrorMessage(providerBody?.errors);
     if (providerMessage || hasApiFootballErrors(providerBody?.errors)) {
       const stale = staleFallback(cached, "provider_error");
       if (stale) return respond(stale);
-      return respond({ error: providerMessage || "Il provider ha restituito un errore." }, 502);
+      const errorKeys = providerBody?.errors && typeof providerBody.errors === "object"
+        ? Object.keys(providerBody.errors as Record<string, unknown>).slice(0, 8)
+        : [];
+      console.warn("football-data provider payload errors", errorKeys);
+      return respond({
+        error: providerMessage || "Il provider ha restituito un errore.",
+        diagnostic_code: "provider_payload_error",
+      }, 502);
     }
     if (!isApiFootballPayload(providerBody)) {
       const stale = staleFallback(cached, "invalid_response");
       if (stale) return respond(stale);
-      return respond({ error: "Risposta API-Football non valida." }, 502);
+      console.warn("football-data provider payload shape invalid");
+      return respond({ error: "Risposta API-Football non valida.", diagnostic_code: "provider_invalid_payload" }, 502);
     }
 
     const fixtures = (providerBody.response as ApiFootballFixture[])

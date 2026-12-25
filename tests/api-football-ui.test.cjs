@@ -62,3 +62,13 @@ test('Serie A retries after a transient Cloud sync lock instead of waiting ten m
   assert.match(app, /clearTimeout\(footballRetryTimer\)/);
   assert.match(worker, /const cacheName = prefix \+ 'v51';/);
 });
+
+test('API-Football failures expose safe provider diagnostics without exposing credentials', () => {
+  assert.match(edge, /diagnostic_code: "provider_http_error"/);
+  assert.match(edge, /provider_status: providerResponse\.status/);
+  assert.match(edge, /provider_payload_error/);
+  assert.match(sync, /diagnosticCode: result\?\.diagnostic_code/);
+  assert.match(sync, /providerStatus: result\?\.provider_status/);
+  assert.match(app, /Verificare chiave API-Football e abilitazione del campionato/);
+  assert.doesNotMatch(edge + app + sync, /API_FOOTBALL_KEY\s*[:=]\s*["'][^"']+/);
+});
