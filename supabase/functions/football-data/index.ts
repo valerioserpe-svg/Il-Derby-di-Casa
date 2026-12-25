@@ -158,6 +158,14 @@ Deno.serve(async (req: Request) => {
       console.warn("football-data provider returned invalid JSON");
       return respond({ error: "Risposta JSON di API-Football non valida.", diagnostic_code: "provider_invalid_json" }, 502);
     }
+    if (providerBody?.errors && typeof providerBody.errors === "object" &&
+        Object.prototype.hasOwnProperty.call(providerBody.errors, "plan")) {
+      console.warn("football-data provider plan restriction");
+      return respond({
+        error: "Il piano API-Football non autorizza questa richiesta.",
+        diagnostic_code: "provider_plan_restricted",
+      }, 403);
+    }
     const providerMessage = apiErrorMessage(providerBody?.errors);
     if (providerMessage || hasApiFootballErrors(providerBody?.errors)) {
       const stale = staleFallback(cached, "provider_error");
