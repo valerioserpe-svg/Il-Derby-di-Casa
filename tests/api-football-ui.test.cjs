@@ -72,3 +72,14 @@ test('API-Football failures expose safe provider diagnostics without exposing cr
   assert.match(app, /Verificare chiave API-Football e abilitazione del campionato/);
   assert.doesNotMatch(edge + app + sync, /API_FOOTBALL_KEY\s*[:=]\s*["'][^"']+/);
 });
+
+test('API-Football plan restrictions load the official 17th matchday fallback without overwriting existing predictions', () => {
+  assert.match(edge, /provider_plan_restricted/);
+  assert.match(app, /function officialSerieARound17Fixtures\(\)/);
+  assert.match(app, /2027-01-02T12:30:00\+01:00/);
+  assert.match(app, /2027-01-03T20:45:00\+01:00/);
+  assert.match(app, /footballFixtures = officialSerieARound17Fixtures\(\)/);
+  assert.match(app, /if \(state\.md16\.length \|\| !fixtures\.length\) return false/);
+  assert.match(app, /Aggiornamento automatico dei risultati sospeso/);
+  assert.match(worker, /const cacheName = prefix \+ 'v52';/);
+});
