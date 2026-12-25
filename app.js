@@ -551,12 +551,34 @@
     }
   }
 
-  function footballDateRange() {
-    const dates = (state?.md16 || []).map(match => footballDateFromKickoff(match.time)).filter(Boolean).sort();
-    if (!dates.length) return null;
-    const from = dates[0], to = dates[dates.length - 1];
-    const span = (Date.parse(to + 'T00:00:00Z') - Date.parse(from + 'T00:00:00Z')) / 86400000;
-    return span <= 6 ? { from, to } : null;
+  function footballKickoffForSchedina(value) {
+    if (!value) return '';
+    const parsed = new Date(value);
+    if (!Number.isFinite(parsed.getTime())) return '';
+    const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Europe/Rome', day: '2-digit', month: '2-digit',
+      hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+    }).formatToParts(parsed).map(part => [part.type, part.value]));
+    return parts.day + '/' + parts.month + ' ' + parts.hour + ':' + parts.minute;
+  }
+
+  function buildSchedinaFromFixtures(fixtures) {
+    if (state.md16.length || !fixtures.length) return false;
+    const matches = fixtures.map(fixture => ({
+      id: Number(fixture.id),
+      time: footballKickoffForSchedina(fixture.date),
+      home: fixture.home?.name || '',
+      away: fixture.away?.name || '',
+      vh: '', va: '', vScorers: '',
+      ch: '', ca: '', cScorers: '',
+      rh: Number.isInteger(fixture.goals?.home) ? String(fixture.goals.home) : '',
+      ra: Number.isInteger(fixture.goals?.away) ? String(fixture.goals.away) : '',
+      rScorers: '', rOwnGoals: ''
+    })).filter(match => Number.isSafeInteger(match.id) && match.id > 0 && match.home && match.away && match.time);
+    if (!matches.length) return false;
+    state.md16 = matches;
+    renderDay();
+    return true;
   }
 
   async function refreshFootballResults(options = {}) {
@@ -564,17 +586,13 @@
     const serieaButton = $('seriea-refresh-btn');
     const silent = options?.silent === true;
     if (footballRefreshPromise) return footballRefreshPromise;
-    if (!state?.md16?.length) {
-      setFootballStatus('Il calendario della giornata non è ancora disponibile.');
-      return;
-    }
     if (client.busy) {
       if (!silent) setFootballStatus('Attendi il completamento della sincronizzazione Cloud.');
       return;
     }
-    const range = footballDateRange();
-    if (!range) {
-      setFootballStatus('Controlla le date del calendario: la giornata deve rientrare in un intervallo massimo di sette giorni.');
+    const round = 'Regular Season - ' + Number(state.md);
+    if (!Number.isInteger(Number(state.md)) || Number(state.md) < 1 || Number(state.md) > 38) {
+      setFootballStatus('Numero della giornata non valido.');
       return;
     }
     if (button) button.disabled = true;
@@ -583,9 +601,10 @@
 
     const request = (async () => {
       try {
-        const response = await client.footballFixtures(range.from, range.to);
+        const response = await client.footballFixtures(null, null, round);
         const fixtures = response.data.results;
         footballFixtures = fixtures;
+        const seeded = buildSchedinaFromFixtures(fixtures);
         renderSerieA();
 
         const finished = new Set(['FT', 'AET', 'PEN']);
@@ -615,20 +634,26 @@
           match.ra = String(fixture.goals.away);
           updated++;
         }
-        if (updated) {
-          renderDay();
+        if (updated) renderDay();
+        if (seeded || updated) {
           client.edit();
           if (!await client.sync('save')) {
-            throw new Error('Risultati acquisiti, ma il salvataggio Cloud non è ancora confermato.');
+            throw new Error('Calendario acquisito, ma il salvataggio Cloud non è ancora confermato.');
           }
         }
         const cacheNote = response.cache?.stale ? ' · cache condivisa non aggiornata' : '';
-        const message = updated
+        const message = seeded
+          ? fixtures.length + (fixtures.length === 1 ? ' partita caricata nella Schedina' : ' partite caricate nella Schedina') + ' e calendario salvato sul Cloud' +
+            (updated ? ' · ' + updated + ' risultati ufficiali acquisiti' : '') +
+            (preserved ? ' · ' + preserved + ' risultati già presenti preservati' : '') + cacheNote + '.'
+          : updated
           ? updated + (updated === 1 ? ' risultato aggiornato e salvato sul Cloud' : ' risultati aggiornati e salvati sul Cloud') +
             (preserved ? ' · ' + preserved + (preserved === 1 ? ' risultato già presente preservato' : ' risultati già presenti preservati') : '') + cacheNote + '.'
           : matched
             ? 'Risultati già presenti: ' + preserved + (preserved === 1 ? ' dato preservato senza sovrascrittura' : ' dati preservati senza sovrascrittura') + cacheNote + '.'
-            : 'Nessuna partita conclusa corrispondente alle squadre e alle date della giornata.';
+            : fixtures.length
+              ? fixtures.length + (fixtures.length === 1 ? ' partita trovata per la giornata ' : ' partite trovate per la giornata ') + state.md + '.'
+              : 'API-Football non ha restituito partite per la giornata ' + state.md + '. Verifica stagione e turno configurati.';
         setFootballStatus(message + ' · Tabellone Serie A aggiornato.');
       } catch (error) {
         setFootballStatus(error.message || 'Aggiornamento risultati non riuscito.');
