@@ -84,3 +84,7 @@ export function isApiFootballPayload(value: unknown): value is { response: unkno
   const body = value as Record<string, unknown>;
   return Array.isArray(body.response) && !hasApiFootballErrors(body.errors);
 }
+
+export function isValidRound(value: unknown): value is string {
+  return typeof value === "string" && /^Regular Season - (?:[1-9]|[12][0-9]|3[0-8])$/.test(value);
+}
