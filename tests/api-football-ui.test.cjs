@@ -14,7 +14,7 @@ const edge = fs.readFileSync(path.join(root, 'supabase', 'functions', 'football-
 
 test('API-Football is called from the authenticated Edge Function, not directly from the browser', () => {
   assert.match(html, /id="football-refresh-btn"/);
-  assert.match(app, /async function refreshFootballResults\(\)/);
+  assert.match(app, /async function refreshFootballResults\(options = \{\}\)/);
   assert.match(sync, /async footballFixtures\(from, to\)/);
   assert.match(sync, /functions\/v1\/football-data/);
   assert.match(edge, /Deno\.env\.get\("API_FOOTBALL_KEY"\)/);
