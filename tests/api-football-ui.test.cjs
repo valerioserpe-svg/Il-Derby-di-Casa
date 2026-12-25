@@ -46,3 +46,12 @@ test('Serie A shows the complete API-Football matchday and shares automatic refr
   assert.match(app, /footballFixtures = fixtures/);
   assert.match(app, /setFootballStatus\(message \+ ' · Tabellone Serie A aggiornato\.'/);
 });
+
+test('Serie A requests the active API-Football round even when the Schedina has no matches', () => {
+  assert.match(app, /function buildSchedinaFromFixtures\(fixtures\)/);
+  assert.match(app, /const round = 'Regular Season - ' \+ Number\(state\.md\)/);
+  assert.match(app, /client\.footballFixtures\(null, null, round\)/);
+  assert.match(sync, /async footballFixtures\(from, to, round = ''\)/);
+  assert.match(edge, /isValidRound\(round\)/);
+  assert.match(edge, /providerUrl\.searchParams\.set\("round", round as string\)/);
+});
