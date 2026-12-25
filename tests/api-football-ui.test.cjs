@@ -33,7 +33,7 @@ test('the browser refresh UI is covered by the browser smoke test and cache is v
   const browser = fs.readFileSync(path.join(root, 'tests', 'browser.cjs'), 'utf8');
   assert.match(browser, /football-refresh-btn/);
   assert.match(browser, /Il risultato ufficiale deve essere salvato nel Cloud/);
-  assert.match(worker, /const cacheName = prefix \+ 'v51';/);
+  assert.match(worker, /const cacheName = prefix \+ 'v52';/);
 });
 
 test('Serie A shows the complete API-Football matchday and shares automatic refresh with the Schedina', () => {
@@ -60,7 +60,7 @@ test('Serie A retries after a transient Cloud sync lock instead of waiting ten m
   assert.match(app, /footballRetryTimer = setTimeout\([\s\S]*1800\)/);
   assert.match(app, /Sincronizzazione Cloud in corso: riprovo automaticamente/);
   assert.match(app, /clearTimeout\(footballRetryTimer\)/);
-  assert.match(worker, /const cacheName = prefix \+ 'v51';/);
+  assert.match(worker, /const cacheName = prefix \+ 'v52';/);
 });
 
 test('API-Football failures expose safe provider diagnostics without exposing credentials', () => {
@@ -71,4 +71,15 @@ test('API-Football failures expose safe provider diagnostics without exposing cr
   assert.match(sync, /providerStatus: result\?\.provider_status/);
   assert.match(app, /Verificare chiave API-Football e abilitazione del campionato/);
   assert.doesNotMatch(edge + app + sync, /API_FOOTBALL_KEY\s*[:=]\s*["'][^"']+/);
+});
+
+test('API-Football plan restrictions load the official 17th matchday fallback without overwriting existing predictions', () => {
+  assert.match(edge, /provider_plan_restricted/);
+  assert.match(app, /function officialSerieARound17Fixtures\(\)/);
+  assert.match(app, /2027-01-02T12:30:00\+01:00/);
+  assert.match(app, /2027-01-03T20:45:00\+01:00/);
+  assert.match(app, /footballFixtures = officialSerieARound17Fixtures\(\)/);
+  assert.match(app, /if \(state\.md16\.length \|\| !fixtures\.length\) return false/);
+  assert.match(app, /Aggiornamento automatico dei risultati sospeso/);
+  assert.match(worker, /const cacheName = prefix \+ 'v52';/);
 });

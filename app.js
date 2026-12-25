@@ -10,6 +10,7 @@
   const hour = new Intl.DateTimeFormat('it-IT', { timeZone: 'Europe/Rome', hour: '2-digit', minute: '2-digit' });
   const now = () => client.demoTime ?? Date.now();
   let state, toastTimer, closeTick, deadline;
+  let footballProviderBlocked = false;
   let footballFixtures = [], footballRefreshPromise = null, footballAutoRefreshTimer = null, footballRetryTimer = null;
   let closeCompetitionArmed = false, closeCompetitionTimer = null;
   const modal = $('sync-modal');
@@ -564,6 +565,29 @@
     return parts.day + '/' + parts.month + ' ' + parts.hour + ':' + parts.minute;
   }
 
+  // Calendario ufficiale della 17ª giornata: fallback locale se il piano API-Football
+  // non autorizza la lettura del turno. Orari Europe/Rome (CET).
+  function officialSerieARound17Fixtures() {
+    const matches = [
+      [170201, '2027-01-02T12:30:00+01:00', 'Cagliari', 'Genoa'],
+      [170202, '2027-01-02T15:00:00+01:00', 'Fiorentina', 'Lazio'],
+      [170203, '2027-01-02T15:00:00+01:00', 'Torino', 'Venezia'],
+      [170204, '2027-01-02T18:00:00+01:00', 'Roma', 'Frosinone'],
+      [170205, '2027-01-02T20:45:00+01:00', 'Monza', 'Milan'],
+      [170206, '2027-01-03T12:30:00+01:00', 'Inter', 'Sassuolo'],
+      [170207, '2027-01-03T15:00:00+01:00', 'Como', 'Lecce'],
+      [170208, '2027-01-03T15:00:00+01:00', 'Udinese', 'Atalanta'],
+      [170209, '2027-01-03T18:00:00+01:00', 'Parma', 'Napoli'],
+      [170210, '2027-01-03T20:45:00+01:00', 'Bologna', 'Juventus']
+    ];
+    return matches.map(([id, date, home, away]) => ({
+      id, date, timestamp: Date.parse(date) / 1000,
+      home: { name: home }, away: { name: away },
+      goals: { home: null, away: null },
+      status: { short: 'NS', long: 'Not Started' }
+    }));
+  }
+
   function buildSchedinaFromFixtures(fixtures) {
     if (state.md16.length || !fixtures.length) return false;
     const matches = fixtures.map(fixture => ({
@@ -587,6 +611,8 @@
     const button = $('football-refresh-btn');
     const serieaButton = $('seriea-refresh-btn');
     const silent = options?.silent === true;
+    if (options?.silent === true && footballProviderBlocked) return;
+    if (options?.silent !== true) footballProviderBlocked = false;
     if (footballRefreshPromise) return footballRefreshPromise;
     if (client.busy) {
       setFootballStatus('Sincronizzazione Cloud in corso: riprovo automaticamente tra pochi secondi.');
@@ -664,6 +690,21 @@
               : 'API-Football non ha restituito partite per la giornata ' + state.md + '. Verifica stagione e turno configurati.';
         setFootballStatus(message + ' · Tabellone Serie A aggiornato.');
       } catch (error) {
+        if (Number(state.md) === 17 && error.diagnosticCode === 'provider_plan_restricted') {
+          footballProviderBlocked = true;
+          footballFixtures = officialSerieARound17Fixtures();
+          const seeded = buildSchedinaFromFixtures(footballFixtures);
+          renderSerieA();
+          if (seeded) {
+            client.edit();
+            if (!await client.sync('save')) {
+              setFootballStatus('Calendario ufficiale della 17ª giornata caricato, ma il salvataggio Cloud è da ripetere.');
+              return;
+            }
+          }
+          setFootballStatus('Calendario ufficiale della 17ª giornata caricato (' + footballFixtures.length + ' partite, 2–3 gennaio 2027). Aggiornamento automatico dei risultati sospeso: il piano API-Football non autorizza questa richiesta. I pronostici sono disponibili.');
+          return;
+        }
         let message = error.message || 'Aggiornamento risultati non riuscito.';
         if (error.diagnosticCode === 'provider_http_error') {
           const status = Number(error.providerStatus);
@@ -696,9 +737,9 @@
       setFootballStatus('Sessione non attiva: esegui nuovamente l’accesso per caricare le partite.');
       return;
     }
-    refreshFootballResults({ silent: true });
+    if (!footballProviderBlocked) refreshFootballResults({ silent: true });
     footballAutoRefreshTimer = setInterval(() => {
-      if (document.visibilityState === 'visible' && client.active) refreshFootballResults({ silent: true });
+      if (!footballProviderBlocked && document.visibilityState === 'visible' && client.active) refreshFootballResults({ silent: true });
     }, 600000);
   }
 
