@@ -33,7 +33,7 @@ test('the browser refresh UI is covered by the browser smoke test and cache is v
   const browser = fs.readFileSync(path.join(root, 'tests', 'browser.cjs'), 'utf8');
   assert.match(browser, /football-refresh-btn/);
   assert.match(browser, /Il risultato ufficiale deve essere salvato nel Cloud/);
-  assert.match(worker, /const cacheName = prefix \+ 'v49';/);
+  assert.match(worker, /const cacheName = prefix \+ 'v50';/);
 });
 
 test('Serie A shows the complete API-Football matchday and shares automatic refresh with the Schedina', () => {
