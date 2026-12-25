@@ -1,6 +1,6 @@
 # Il Derby di Casa
 
-## Stato del progetto — 25 dicembre 2026 (rilascio PWA v51, fix API-Football #77 + retry)
+## Stato del progetto — 25 dicembre 2026 (rilascio PWA v52, fix API-Football #77 + retry)
 
 - Repository: `valerioserpe-svg/Il-Derby-di-Casa`
 - Produzione GitHub Pages: branch `main`, commit `6be4113fbe652828d071fb4a6fb4268f0b0c2b5f`; workflow CI e Pages completati con esito positivo.
