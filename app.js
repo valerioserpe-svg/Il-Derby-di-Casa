@@ -929,8 +929,8 @@
 
   function footballStatusLabel(short, long) {
     const labels = {
-      TBD: 'Da definire', NS: 'In programma', 1H: '1° tempo', HT: 'Intervallo',
-      2H: '2° tempo', ET: 'Supplementari', BT: 'Intervallo supp.', P: 'Rigori',
+      TBD: 'Da definire', NS: 'In programma', '1H': '1° tempo', HT: 'Intervallo',
+      '2H': '2° tempo', ET: 'Supplementari', BT: 'Intervallo supp.', P: 'Rigori',
       SUSP: 'Sospesa', INT: 'Interrotta', FT: 'Terminata', AET: 'Terminata d.t.s.',
       PEN: 'Terminata ai rigori', PST: 'Rinviata', CANC: 'Annullata',
       ABD: 'Abbandonata', AWD: 'A tavolino', WO: 'Walkover'
@@ -1300,7 +1300,6 @@
   function refresh() {
     if (document.visibilityState !== 'visible' || !client.active) return;
     applyLocks();
-    if (footballAutoRefreshTimer) refreshFootballResults({ silent: true });
     if (!$('tab-home').hidden) renderHome();
     client.sync();
   }
