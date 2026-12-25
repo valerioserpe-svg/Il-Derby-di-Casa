@@ -1,5 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { hasApiFootballErrors, isApiFootballPayload, isValidDateRange, normalizeFixture, staleFallback, type ApiFootballFixture } from "./logic.ts";
+import { hasApiFootballErrors, isApiFootballPayload, isValidDateRange, isValidRound, normalizeFixture, staleFallback, type ApiFootballFixture } from "./logic.ts";
 
 const ROOM = "derby-casa-2627";
 const SESSION_SECONDS = 12 * 60 * 60;
@@ -59,13 +59,16 @@ Deno.serve(async (req: Request) => {
     } catch {
       return respond({ error: "Corpo JSON non valido." }, 400);
     }
+    const round = body.round;
+    const byRound = isValidRound(round);
     const fromInput = body.from ?? body.date;
     const toInput = body.to ?? body.date;
-    if (body.action !== "fixtures" || !isValidDateRange(fromInput, toInput)) {
-      return respond({ error: "Richiesta non valida: usa una data o un intervallo YYYY-MM-DD di massimo sette giorni." }, 400);
+    const byDate = isValidDateRange(fromInput, toInput);
+    if (body.action !== "fixtures" || (!byRound && !byDate)) {
+      return respond({ error: "Richiesta non valida: usa un turno Regular Season - N oppure una data/intervallo YYYY-MM-DD di massimo sette giorni." }, 400);
     }
-    const from = fromInput as string;
-    const to = toInput as string;
+    const from = byDate ? fromInput as string : null;
+    const to = byDate ? toInput as string : null;
 
     const league = Number(Deno.env.get("API_FOOTBALL_LEAGUE_ID") || "135");
     const season = Number(Deno.env.get("API_FOOTBALL_SEASON") || "2026");
@@ -74,7 +77,9 @@ Deno.serve(async (req: Request) => {
     }
 
     const db = createClient(url, service, { auth: { persistSession: false } });
-    const cacheKey = `fixtures:serie-a:${league}:${season}:${from}:${to}:Europe-Rome`;
+    const cacheKey = byRound
+      ? `fixtures:serie-a:${league}:${season}:round:${round}:Europe-Rome`
+      : `fixtures:serie-a:${league}:${season}:${from}:${to}:Europe-Rome`;
     const { data: cached, error: cacheReadError } = await db
       .from("football_api_cache")
       .select("payload,fetched_at,expires_at")
@@ -113,8 +118,11 @@ Deno.serve(async (req: Request) => {
     }
 
     const providerUrl = new URL("https://v3.football.api-sports.io/fixtures");
-    providerUrl.searchParams.set("from", from);
-    providerUrl.searchParams.set("to", to);
+    if (byRound) providerUrl.searchParams.set("round", round as string);
+    else {
+      providerUrl.searchParams.set("from", from as string);
+      providerUrl.searchParams.set("to", to as string);
+    }
     providerUrl.searchParams.set("league", String(league));
     providerUrl.searchParams.set("season", String(season));
     providerUrl.searchParams.set("timezone", "Europe/Rome");
@@ -159,8 +167,7 @@ Deno.serve(async (req: Request) => {
       .map(item => normalizeFixture(item))
       .filter(Boolean);
     const payload = {
-      from,
-      to,
+      ...(byRound ? { round } : { from, to }),
       league: { id: league, name: "Serie A", season, timezone: "Europe/Rome" },
       results: fixtures,
       provider: "API-Football",

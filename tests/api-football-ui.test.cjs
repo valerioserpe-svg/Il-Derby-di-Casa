@@ -15,7 +15,7 @@ const edge = fs.readFileSync(path.join(root, 'supabase', 'functions', 'football-
 test('API-Football is called from the authenticated Edge Function, not directly from the browser', () => {
   assert.match(html, /id="football-refresh-btn"/);
   assert.match(app, /async function refreshFootballResults\(options = \{\}\)/);
-  assert.match(sync, /async footballFixtures\(from, to\)/);
+  assert.match(sync, /async footballFixtures\(from, to, round = ''\)/);
   assert.match(sync, /functions\/v1\/football-data/);
   assert.match(edge, /Deno\.env\.get\("API_FOOTBALL_KEY"\)/);
   assert.match(edge, /x-apisports-key/);
@@ -33,7 +33,7 @@ test('the browser refresh UI is covered by the browser smoke test and cache is v
   const browser = fs.readFileSync(path.join(root, 'tests', 'browser.cjs'), 'utf8');
   assert.match(browser, /football-refresh-btn/);
   assert.match(browser, /Il risultato ufficiale deve essere salvato nel Cloud/);
-  assert.match(worker, /const cacheName = prefix \+ 'v49';/);
+  assert.match(worker, /const cacheName = prefix \+ 'v50';/);
 });
 
 test('Serie A shows the complete API-Football matchday and shares automatic refresh with the Schedina', () => {
@@ -45,4 +45,13 @@ test('Serie A shows the complete API-Football matchday and shares automatic refr
   assert.match(app, /}, 600000\)/);
   assert.match(app, /footballFixtures = fixtures/);
   assert.match(app, /setFootballStatus\(message \+ ' · Tabellone Serie A aggiornato\.'/);
+});
+
+test('Serie A requests the active API-Football round even when the Schedina has no matches', () => {
+  assert.match(app, /function buildSchedinaFromFixtures\(fixtures\)/);
+  assert.match(app, /const round = 'Regular Season - ' \+ Number\(state\.md\)/);
+  assert.match(app, /client\.footballFixtures\(null, null, round\)/);
+  assert.match(sync, /async footballFixtures\(from, to, round = ''\)/);
+  assert.match(edge, /isValidRound\(round\)/);
+  assert.match(edge, /providerUrl\.searchParams\.set\("round", round as string\)/);
 });

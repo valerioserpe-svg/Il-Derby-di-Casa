@@ -148,7 +148,7 @@ const DerbySync = (() => {
       return result;
     }
 
-    async footballFixtures(from, to) {
+    async footballFixtures(from, to, round = '') {
       if (!this.active || !this.token) throw new Error('Sessione non attiva. Accedi di nuovo.');
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), 15000);
@@ -163,7 +163,7 @@ const DerbySync = (() => {
           },
           redirect: 'error',
           signal: controller.signal,
-          body: JSON.stringify({ action: 'fixtures', from, to })
+          body: JSON.stringify(round ? { action: 'fixtures', round } : { action: 'fixtures', from, to })
         });
         raw = await response.text();
       } catch {

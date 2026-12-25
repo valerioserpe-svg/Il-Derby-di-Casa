@@ -52,7 +52,7 @@ test('l’HTML carica una sola pipeline di bootstrap nell’ordine corretto', ()
 });
 
 test('il service worker usa una versione cache esplicita e aggiornata', () => {
-  assert.ok(worker.includes("const cacheName = prefix + 'v49';"));
+  assert.ok(worker.includes("const cacheName = prefix + 'v50';"));
 });
 
 
@@ -120,5 +120,5 @@ test('la nuova icona premium è dichiarata per favicon, PWA e cache offline', ()
   assert.match(html, /rel="apple-touch-icon" href="\.\/apple-touch-icon\.png"/);
   assert.match(worker, /'icon\.svg'/);
   assert.match(worker, /'apple-touch-icon\.png'/);
-  assert.match(worker, /const cacheName = prefix \+ 'v49';/);
+  assert.match(worker, /const cacheName = prefix \+ 'v50';/);
 });
