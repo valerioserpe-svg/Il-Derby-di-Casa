@@ -4,10 +4,10 @@
 // il percorso, per non cancellare cache di altre app sullo stesso dominio.
 const scope = self.registration.scope;
 const prefix = 'derby-casa:' + scope + ':';
-const cacheName = prefix + 'v47';
+const cacheName = prefix + 'v48';
 const files = [
   'index.html',
-  'manifest.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
+  'manifest.json', 'icon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
   'stadio.svg', 'stadio-prossimo-turno.svg', 'albo-trophy.svg', 'supercoppa-lazio-celebration.svg', 'champion-stadium.svg', 'inter.woff2', 'barlow.woff2',
   'style.css', 'config.js', 'rules.js', 'sync.js', 'app.js',
   'historical/albo-storico-serie-a-2026-27.json'

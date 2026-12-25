@@ -52,7 +52,7 @@ test('l’HTML carica una sola pipeline di bootstrap nell’ordine corretto', ()
 });
 
 test('il service worker usa una versione cache esplicita e aggiornata', () => {
-  assert.ok(worker.includes("const cacheName = prefix + 'v47';"));
+  assert.ok(worker.includes("const cacheName = prefix + 'v48';"));
 });
 
 
@@ -112,4 +112,13 @@ test('il popup Sync usa un set canonico di regole per dialog e pannello, scrolla
   assert.match(section, /max-height:\s*min\(84vh,\s*84dvh\)/);
   assert.match(section, /overscroll-behavior:\s*contain/);
   assert.match(section, /@media \(max-height:\s*620px\)/);
+});
+
+
+test('la nuova icona premium è dichiarata per favicon, PWA e cache offline', () => {
+  assert.match(html, /rel="icon" type="image\/svg\+xml" href="\.\/icon\.svg"/);
+  assert.match(html, /rel="apple-touch-icon" href="\.\/apple-touch-icon\.png"/);
+  assert.match(worker, /'icon\.svg'/);
+  assert.match(worker, /'apple-touch-icon\.png'/);
+  assert.match(worker, /const cacheName = prefix \+ 'v48';/);
 });
