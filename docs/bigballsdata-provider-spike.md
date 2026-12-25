@@ -21,10 +21,10 @@ I termini correnti consentono su tutti i piani, Free incluso, di costruire prodo
 - Il browser continua a chiamare esclusivamente Supabase Edge Function `football-data`.
 - La chiave `BBS_API_KEY` resta solo nei Supabase Edge Function Secrets; non inserirla nel repository, nel client o in chat.
 - L'Edge Function richiede la sessione Derby già validata, legge la cache condivisa e applica il rate limit server-side.
-- La chiamata iniziale candidata è `GET https://api.bigballsdata.com/v1/matches?sport=football&league=seriea&limit=200&page=1`, con header `Authorization: Bearer ...`. La paginazione va verificata sulla risposta reale e completata solo se la risposta segnala altre pagine.
+- La chiamata iniziale candidata è `GET https://api.bigballsdata.com/v1/matches?sport=football&league=seriea&season=2026&limit=200&page=1`, con header `Authorization: Bearer ...`. La documentazione OpenAPI conferma `seriea` e `serie-a` come codici riconosciuti, `season` come anno d'inizio della stagione, `limit` massimo 200 e `page` come alias di `offset`. La lista non espone un filtro `round`: il turno va letto dal campo `round` e filtrato nel backend. Per una stagione intera si prevedono al massimo due pagine da 200 righe; la risposta è sempre `data: []` anche quando non ci sono risultati. La chiamata `/v1/scores?sport=football&league=seriea` è il feed separato dei punteggi live, con righe agganciate a `match_id`; va valutata come seconda chiamata solo se la lista matches non riflette la freschezza necessaria.
 - I match vanno normalizzati nel contratto attuale della PWA. Gli ID del provider sono UUID, mentre la Schedina attuale richiede un ID intero: lo spike usa un hash deterministico positivo solo come chiave applicativa; il UUID originale va conservato nei metadati server/cache e non usato per join testuali.
 - Non associare partite solo per nomi: preferire UUID del provider una volta salvato il mapping. Per la prima importazione controllare le 10 partite della giornata e confrontare squadre, kickoff, turno e stato con il calendario già presente.
-- Refresh orario automatico e refresh manuale sono compatibili con la quota gratuita; per il primo test non attivare ancora Cron. Durante una partita, se si vuole aggiornamento più frequente, usare un intervallo prudente (ad esempio 5 minuti) solo dopo aver verificato quota e metadati di freschezza. Il provider documenta score polling upstream a 15 secondi, ma il piano Free non include WebSocket push.
+- Refresh orario automatico e refresh manuale sono compatibili con la quota gratuita: due pagine ogni ora consumerebbero circa 48 chiamate/giorno, lasciando margine per i refresh manuali entro il tetto Free di 1.000/giorno. Per il primo test non attivare ancora Cron. Il provider dichiara polling upstream dei live score a 15 secondi, ma non offre WebSocket push nel piano Free; la PWA farà polling REST con cache condivisa e backoff. Non assumere che la frequenza upstream sia una garanzia di latenza o uno SLA.
 - I risultati non devono sovrascrivere valori già inseriti manualmente. Il calcolo punti deve restare affidato alle regole Derby esistenti e alla logica di chiusura giornata, non al provider.
 
 ## Stato dello spike
@@ -32,7 +32,7 @@ I termini correnti consentono su tutti i piani, Free incluso, di costruire prodo
 - Aggiunto un normalizzatore isolato con test unitari basati sugli esempi ufficiali.
 - Non collegato all'Edge Function attiva e non distribuito.
 - Nessuna modifica ai dati Supabase, ai punteggi, al calendario o alla PWA.
-- Test con risposta reale bloccato finché non viene creata una chiave API gratuita; le chiavi Big Balls sono live e consumano quota reale anche durante i test.
+- Test con risposta reale bloccato finché non viene creata una chiave API gratuita; le chiavi Big Balls sono live e consumano quota reale anche durante i test. La documentazione OpenAPI ufficiale è stata verificata: `/v1/matches` è Free, ha `season`, `date`, `status`, `limit` e `offset`, ma non ha un filtro round.
 
 ## Criteri per passare alla fase d'integrazione
 
