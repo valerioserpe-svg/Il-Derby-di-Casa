@@ -4,7 +4,7 @@
 
 - Repository: `valerioserpe-svg/Il-Derby-di-Casa`
 - Produzione GitHub Pages: branch `main`, commit `6be4113fbe652828d071fb4a6fb4268f0b0c2b5f`; workflow CI e Pages completati con esito positivo.
-- Supabase produzione: `jnxwcjzmfnqkscmlwebk`, `ACTIVE_HEALTHY`; Edge Function `derby-auth` v31. `football-data` non è ancora distribuita in produzione.
+- Supabase produzione: `jnxwcjzmfnqkscmlwebk`, `ACTIVE_HEALTHY`; Edge Function `derby-auth` v31 e `football-data` v1 (deploy completato il 25/12).
 - Supabase test: `zpzoneiujrmffibwefwv`, `ACTIVE_HEALTHY`; Edge Function `football-data` v3 e `derby-auth` v74.
 - PR #74: nuova identità premium (favicon SVG e Apple Touch Icon 180×180), manifest e service worker v48. PR unita; CI, smoke test Chromium e GitHub Pages superati.
 - Backup sorgenti: artifact GitHub Actions `17817808466`, commit `6be4113fbe652828d071fb4a6fb4268f0b0c2b5f`.
@@ -20,10 +20,19 @@
 - UI Schedina, client autenticato `sync.js`, normalizzazione fixture e Edge Function server-side sono già presenti su `main`.
 - Il sorgente `supabase/functions/football-data/index.ts` e `logic.ts` coincide byte per byte con la versione test v3 distribuita.
 - Le migration API-Football/quota sono presenti sia in produzione sia in test; le versioni delle migration non sono identiche e vanno mantenute tracciate, senza applicare duplicati.
-- Produzione non ha ancora la funzione `football-data`; la sua presenza nel progetto test non equivale a un rilascio live.
+- `football-data` è ora distribuita anche in produzione (v1), con lo stesso SHA-256 del sorgente test v3 (`6305220c…b069b`). La presenza `ACTIVE` conferma il deploy, non ancora una chiamata live al provider.
 - I log del progetto test nelle ultime 24 ore non mostrano invocazioni Edge Function: i test CI coprono UI, sessione, normalizzazione, quota e tipi, ma non costituiscono un test live del provider.
-- Prima del deploy in produzione verificare, senza condividere i valori, che siano configurati `API_FOOTBALL_KEY` e `DERBY_SESSION_SECRET` nel progetto di produzione e che il secondo coincida con quello usato da `derby-auth`. Il codice non deve mai contenere o esporre questi segreti.
-- Dopo il deploy: prova autenticata reale su una giornata con partite concluse, verifica mapping squadre/data, stati FT/AET/PEN, cache 10 minuti, cooldown globale, limite 80 richieste/giorno, fallback stale e protezione dei risultati già inseriti manualmente.
+- Verificare che `API_FOOTBALL_KEY` e `DERBY_SESSION_SECRET` siano configurati nel progetto produzione e che il secondo coincida con quello usato da `derby-auth`. I valori non vanno mai condivisi né inseriti nel repository.
+- La produzione ha ancora cache e contatore quota a zero subito dopo il deploy: non è stata ancora eseguita una richiesta autenticata live. Il test CI verifica normalizzazione, sessione, quota e tipi, ma non sostituisce la prova del provider.
+- Collaudo live residuo: richiesta autenticata su una giornata con partite concluse; mapping squadre/data; stati FT/AET/PEN; cache 10 minuti; cooldown globale; limite 80 richieste/giorno; fallback stale; protezione dei risultati inseriti manualmente.
+
+## Aggiornamento deploy API-Football — 25 dicembre 2026
+
+- Distribuita in produzione la Edge Function `football-data` v1 usando esclusivamente i sorgenti versionati su `main` (`index.ts`, `logic.ts`, `test_helpers.ts`).
+- Supabase conferma `status: ACTIVE` e SHA-256 `6305220c7bf4e7b4dc7d8d4eccc6eb21ba31059e3ca69ed6dd9ad1629b1b069b`, uguale alla funzione v3 nell'ambiente test.
+- `verify_jwt=false` è intenzionale: la funzione valida il token di sessione Derby tramite HMAC prima di eseguire query o chiamate al provider.
+- Non è stato eseguito alcun test live autenticato dal browser in questa sessione; la verifica finale dipende dalla presenza dei due secrets di produzione e da una sessione valida.
+- Il database produzione mantiene `derby_state` con 1 record; cache e usage API-Football sono a 0 subito dopo il deploy. Nessun dato di gara o punteggio è stato aggiornato.
 
 ## Audit Supabase
 
@@ -34,11 +43,10 @@
 
 ## Checkpoint successivo
 
-1. Confermare i nomi dei secrets nel progetto Supabase produzione (mai inviare i valori).
-2. Distribuire `football-data` in produzione con i file versionati in `supabase/functions/football-data/`.
-3. Eseguire il test live autenticato e verificare i log del provider.
-4. Provare la PWA aggiornata su iPhone principale e iPhone 12 mini; se l'icona precedente resta nella Home Screen, rimuovere e reinstallare la PWA.
-5. Solo dopo esito positivo, chiudere il rilascio API-Football e preparare la distribuzione.
+1. Verificare i secrets `API_FOOTBALL_KEY` e `DERBY_SESSION_SECRET` in produzione, senza comunicarne i valori.
+2. Eseguire il test live autenticato e verificare i log del provider.
+3. Provare la PWA aggiornata su iPhone principale e iPhone 12 mini; se l'icona precedente resta nella Home Screen, rimuovere e reinstallare la PWA.
+4. Solo dopo esito positivo, chiudere il rilascio API-Football e preparare la distribuzione.
 
 ---
 
