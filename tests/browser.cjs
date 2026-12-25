@@ -86,7 +86,7 @@ async function main() {
     await page.route('**/functions/v1/football-data', async route => {
       const body = route.request().postDataJSON();
       assert.equal(body.action, 'fixtures');
-      assert.equal(body.round, 'Regular Season - 17');
+      assert.equal(body.round, 'Regular Season - 16');
       return route.fulfill({
         status: 200,
         contentType: 'application/json',
