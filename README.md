@@ -1,6 +1,6 @@
 # Il Derby di Casa
 
-## Stato del progetto — 25 dicembre 2026 (rilascio PWA v48, PR #74)
+## Stato del progetto — 25 dicembre 2026 (rilascio PWA v51, fix API-Football #77 + retry)
 
 - Repository: `valerioserpe-svg/Il-Derby-di-Casa`
 - Produzione GitHub Pages: branch `main`, commit `6be4113fbe652828d071fb4a6fb4268f0b0c2b5f`; workflow CI e Pages completati con esito positivo.
@@ -67,3 +67,13 @@
 - Aumentato lo spazio inferiore del contenuto mobile per la barra di navigazione fissa.
 - Aggiunti test regressione CSS e controllo browser desktop per overflow orizzontale.
 - Cache PWA v47; nessuna modifica a dati o logica applicativa.
+
+
+## Verifica supplementare API-Football — 25 dicembre 2026
+
+- In produzione Supabase, stanza `derby-casa-2627`: giornata attiva 17; `md16` contiene 0 partite.
+- Tabelle `football_api_cache` e `football_api_usage` risultano entrambe a 0 righe; nessuna richiesta API-Football registrata.
+- La Edge Function `football-data` è ACTIVE v4; nei log produzione non risultano invocazioni a `/functions/v1/football-data` dopo il deploy. Quindi non è ancora possibile attribuire il vuoto a un errore del provider: il browser non ha prodotto una richiesta osservabile.
+- Il codice frontend avvia il refresh entrando in Schedina/Serie A, ma una sincronizzazione Cloud concorrente poteva far saltare il primo tentativo e rinviare la nuova prova al timer da 10 minuti. Aggiunto retry breve con stato visibile e cleanup al logout.
+- Audit Supabase: RLS attivo sulle tre tabelle API/state senza policy (accesso server-side previsto); un indice non usato, non rimosso.
+- Secrets server richiesti dalla Edge Function: `API_FOOTBALL_KEY`, `DERBY_SESSION_SECRET`, URL e service role. I valori non sono leggibili tramite gli strumenti collegati; va verificata la sola presenza in Supabase Dashboard > Edge Functions > Secrets, senza condividerli.

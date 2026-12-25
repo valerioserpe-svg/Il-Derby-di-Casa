@@ -33,7 +33,7 @@ test('the browser refresh UI is covered by the browser smoke test and cache is v
   const browser = fs.readFileSync(path.join(root, 'tests', 'browser.cjs'), 'utf8');
   assert.match(browser, /football-refresh-btn/);
   assert.match(browser, /Il risultato ufficiale deve essere salvato nel Cloud/);
-  assert.match(worker, /const cacheName = prefix \+ 'v50';/);
+  assert.match(worker, /const cacheName = prefix \+ 'v51';/);
 });
 
 test('Serie A shows the complete API-Football matchday and shares automatic refresh with the Schedina', () => {
@@ -54,4 +54,11 @@ test('Serie A requests the active API-Football round even when the Schedina has 
   assert.match(sync, /async footballFixtures\(from, to, round = ''\)/);
   assert.match(edge, /isValidRound\(round\)/);
   assert.match(edge, /providerUrl\.searchParams\.set\("round", round as string\)/);
+});
+
+test('Serie A retries after a transient Cloud sync lock instead of waiting ten minutes', () => {
+  assert.match(app, /footballRetryTimer = setTimeout\([\s\S]*1800\)/);
+  assert.match(app, /Sincronizzazione Cloud in corso: riprovo automaticamente/);
+  assert.match(app, /clearTimeout\(footballRetryTimer\)/);
+  assert.match(worker, /const cacheName = prefix \+ 'v51';/);
 });

@@ -10,7 +10,7 @@
   const hour = new Intl.DateTimeFormat('it-IT', { timeZone: 'Europe/Rome', hour: '2-digit', minute: '2-digit' });
   const now = () => client.demoTime ?? Date.now();
   let state, toastTimer, closeTick, deadline;
-  let footballFixtures = [], footballRefreshPromise = null, footballAutoRefreshTimer = null;
+  let footballFixtures = [], footballRefreshPromise = null, footballAutoRefreshTimer = null, footballRetryTimer = null;
   let closeCompetitionArmed = false, closeCompetitionTimer = null;
   const modal = $('sync-modal');
 
@@ -167,7 +167,9 @@
   function lock(message = '') {
     stopClose();
     if (footballAutoRefreshTimer) clearInterval(footballAutoRefreshTimer);
+    if (footballRetryTimer) clearTimeout(footballRetryTimer);
     footballAutoRefreshTimer = null;
+    footballRetryTimer = null;
     footballFixtures = [];
     footballRefreshPromise = null;
     client.stop();
@@ -587,7 +589,13 @@
     const silent = options?.silent === true;
     if (footballRefreshPromise) return footballRefreshPromise;
     if (client.busy) {
-      if (!silent) setFootballStatus('Attendi il completamento della sincronizzazione Cloud.');
+      setFootballStatus('Sincronizzazione Cloud in corso: riprovo automaticamente tra pochi secondi.');
+      if (!footballRetryTimer && client.active) {
+        footballRetryTimer = setTimeout(() => {
+          footballRetryTimer = null;
+          if (document.visibilityState === 'visible' && client.active) refreshFootballResults({ silent: true });
+        }, 1800);
+      }
       return;
     }
     const round = 'Regular Season - ' + Number(state.md);
@@ -670,7 +678,15 @@
   }
 
   function startFootballAutoRefresh() {
+    if (footballRetryTimer) {
+      clearTimeout(footballRetryTimer);
+      footballRetryTimer = null;
+    }
     if (footballAutoRefreshTimer) return;
+    if (!client.active) {
+      setFootballStatus('Sessione non attiva: esegui nuovamente l’accesso per caricare le partite.');
+      return;
+    }
     refreshFootballResults({ silent: true });
     footballAutoRefreshTimer = setInterval(() => {
       if (document.visibilityState === 'visible' && client.active) refreshFootballResults({ silent: true });
