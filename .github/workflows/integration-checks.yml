@@ -50,6 +50,8 @@ jobs:
         run: deno test --no-lock supabase/functions/derby-auth/volante_test.ts
       - name: Testa normalizzazione e validazione API-Football
         run: deno test --no-lock supabase/functions/football-data/logic_test.ts
+      - name: Testa normalizzazione provider Big Balls (spike isolato)
+        run: deno test --no-lock supabase/functions/football-data/bigballs_test.ts
       - name: Testa sessioni protette API-Football
         run: deno test --no-lock supabase/functions/football-data/index_test.ts
       - name: Verifica tipi Edge Function
