@@ -1,0 +1,96 @@
+# Allineamento Supabase TEST
+
+**Data verifica:** 27 dicembre 2026  
+**Repository:** `valerioserpe-svg/Il-Derby-di-Casa`  
+**Main verificato:** `f6b0ef2e9d897c4e53e7280f102952f47bc97141`
+
+## Progetto e perimetro
+
+- TEST: `zpzoneiujrmffibwefwv` (`Il-derby-di-casa-test`), stato `ACTIVE_HEALTHY`.
+- Produzione: `jnxwcjzmfnqkscmlwebk`; nessuna modifica effettuata.
+- Configurazione locale `supabase/config.toml`: continua a puntare a produzione. Il deploy TEST è stato indirizzato esplicitamente al project ID TEST, senza cambiare la configurazione locale.
+
+## Edge Functions
+
+| Funzione | Versione TEST | Stato |
+|---|---:|---|
+| `derby-auth` | 75 | Attiva, file confrontati con main e identici |
+| `football-data` | 4 | Attiva, distribuita da main con Big Balls |
+
+Il deploy di `football-data` ha incluso esattamente:
+
+- `index.ts`
+- `bigballs.ts`
+- `logic.ts`
+- `test_helpers.ts`
+
+La versione 4 non contiene più il vecchio provider API-Football. Non è stato eseguito alcun aggiornamento della funzione in produzione.
+
+## Database TEST: snapshot read-only
+
+Tabelle presenti nello schema `public`:
+
+| Tabella | RLS | Righe osservate |
+|---|---|---:|
+| `derby_state` | attivo | 1 |
+| `football_api_cache` | attivo | 0 |
+| `football_api_usage` | attivo | 1 |
+| `login_rate_limits` | attivo | 0 nello snapshot iniziale |
+
+La riga `derby_state` presente nello snapshot aveva:
+
+- `room_code = derby-casa-2627`;
+- `updated_at = 2026-12-23 08:24:47 UTC`;
+- zero partite in `md16`;
+- zero righe in `albo`.
+
+Questo dataset TEST non è una copia rappresentativa dell'archivio completo. Non sono stati copiati dati di produzione, aggiunti seed o modificati risultati.
+
+## Privilegi e RPC
+
+Verifiche SQL read-only:
+
+- RLS attivo su tutte e quattro le tabelle.
+- Nessuna policy pubblica sulle tabelle.
+- `public.claim_login_attempt`: esecuzione negata ad `anon` e `authenticated`, concessa a `service_role`.
+- `public.claim_football_api_request`: esecuzione negata ad `anon` e `authenticated`, concessa a `service_role`.
+
+Le funzioni Edge usano il backend server-side; il browser non riceve privilegi di scrittura diretta sulle tabelle.
+
+## Drift del registro migrazioni
+
+Il registro migrazioni TEST e i nomi file attualmente presenti in Git non coincidono completamente.
+
+Registro TEST osservato:
+
+- `20261223203825 api_football_cache`
+- `20261223210703 harden_football_quota`
+- `20261224092512 restore_quota_rpc_public_service_role`
+- `20261224092658 lock_derby_state_to_service_role`
+- `20261224130511 restrict_rls_auto_enable_rpc_execution`
+- `20261226204509 login_rate_limits`
+
+File presenti in `supabase/migrations` su main:
+
+- `20261223000100_api_football_cache.sql`
+- `20261223000200_harden_football_quota.sql`
+- `20261224092512_restore_quota_rpc_public_service_role.sql`
+- `20261224092658_lock_derby_state_to_service_role.sql`
+- `20261226000100_login_rate_limits.sql`
+
+Il registro TEST include una voce `restrict_rls_auto_enable_rpc_execution` non presente nella cartella migrations di main; i timestamp dei primi due e dell'ultimo record differiscono dai prefissi dei file correnti. Le tabelle e le RPC richieste sono già presenti e i privilegi verificati risultano corretti.
+
+**Decisione:** nessuna migrazione è stata riapplicata. Prima di un futuro cambiamento DDL va riconciliato il registro con la storia Git, ricostruendo la migration mancante e verificando i checksum/DDL effettivi. Non eseguire `supabase db push` alla cieca.
+
+## Secrets e limiti del collaudo
+
+Non sono stati letti o stampati valori di secrets. La distribuzione della funzione non prova che `BBS_API_KEY` sia presente o accettata dal provider. Un test di configurazione con sessione non valida può confermare soltanto che la funzione raggiunge il ramo di verifica sessione, non la validità della chiave upstream.
+
+Per certificare Big Balls servono una sessione TEST valida e una richiesta autenticata di fixtures; il test deve verificare dieci partite e mantenere invariato il fingerprint di `derby_state`.
+
+## Modifiche effettuate durante l'allineamento
+
+- Distribuita solo `football-data` v4 nel progetto TEST.
+- Nessuna migrazione SQL applicata.
+- Nessuna modifica a `derby_state`, cache o quota.
+- Nessun deploy o aggiornamento in produzione.
