@@ -94,3 +94,31 @@ Per certificare Big Balls servono una sessione TEST valida e una richiesta auten
 - Nessuna migrazione SQL applicata.
 - Nessuna modifica a `derby_state`, cache o quota.
 - Nessun deploy o aggiornamento in produzione.
+
+
+## Diagnostica backend HTTP TEST (27 dicembre 2026)
+
+Una smoke request HTTP effettiva, con codici deliberatamente errati e sessione non valida, ha restituito:
+
+| Flusso | HTTP | Interpretazione |
+|---|---:|---|
+| Login condiviso | 401 | Il codice errato viene rifiutato dal flusso configurato |
+| `participant_login` Valerio | 503 | Flusso personale disabilitato, coerente con la scelta di un solo codice condiviso |
+| `participant_login` Clarissa | 503 | Flusso personale disabilitato, coerente con la scelta di un solo codice condiviso |
+| Login amministratore | 503 | `DERBY_ADMIN_CODE` non risulta configurato nel progetto TEST |
+| `football-data` con sessione non valida | 503 | Configurazione server Big Balls incompleta; il controllo non ha raggiunto il provider |
+
+Per `football-data`, la funzione richiede `BBS_API_KEY`, `DERBY_SESSION_SECRET`, `SUPABASE_URL` e una service key server-side. Il login condiviso conferma che i secrets comuni di autenticazione sono presenti; la causa più probabile del 503 è quindi `BBS_API_KEY` mancante, ma il valore non è stato letto e la presenza non è dimostrabile dal solo status HTTP.
+
+La diagnostica non ha eseguito login validi, non ha invocato Big Balls e non ha scritto su `derby_state`. Le richieste errate aggiornano soltanto il contatore tecnico `login_rate_limits`.
+
+## Azioni necessarie per completare il collaudo live
+
+Configurare nel progetto TEST, esclusivamente da Supabase Dashboard > Edge Functions > Secrets:
+
+- `DERBY_ADMIN_CODE`: codice amministratore TEST separato dal codice condiviso.
+- `BBS_API_KEY`: chiave privata del provider Big Balls.
+
+Non inserire i valori nel repository o in chat. Dopo la configurazione, eseguire un login amministrativo positivo e una richiesta fixtures autenticata su un turno completo, verificando dieci partite e l'invarianza di `derby_state.updated_at`.
+
+Il progetto ChatGPT collegato non espone un'azione per creare o aggiornare Edge Function Secrets; per questo i due secrets non sono stati impostati automaticamente. Il test backend automatico è ora opt-in per evitare che ogni PR accumuli tentativi nel rate limiter.
