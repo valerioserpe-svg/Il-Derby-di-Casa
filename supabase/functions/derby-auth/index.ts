@@ -20,19 +20,8 @@ const reply = (data: unknown, status = 200, origin: string | null = null) => new
 const b64 = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes)).replace(/=/g, "").replace(/\+/g, "-").replace(/\//g, "_");
 const unb64 = (s: string) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - s.length % 4) % 4)), c => c.charCodeAt(0));
 async function key(secret: string) { return crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign", "verify"]); }
-async function safeCodeEqual(input: unknown, expected: string): Promise<boolean> {
-  const encoder = new TextEncoder();
-  const actualBytes = encoder.encode(typeof input === "string" ? input : "");
-  const expectedBytes = encoder.encode(expected);
-  const [actualDigest, expectedDigest] = await Promise.all([
-    crypto.subtle.digest("SHA-256", actualBytes),
-    crypto.subtle.digest("SHA-256", expectedBytes),
-  ]);
-  const actual = new Uint8Array(actualDigest), wanted = new Uint8Array(expectedDigest);
-  let diff = typeof input === "string" && actualBytes.length === expectedBytes.length ? 0 : 1;
-  for (let i = 0; i < wanted.length; i++) diff |= actual[i] ^ wanted[i];
-  return diff === 0;
-}
+import { safeCodeEqual } from "./auth.ts";
+
 async function sign(secret: string, role: "player" | "admin", participant: Participant | null) {
   const payload = b64(new TextEncoder().encode(JSON.stringify({ room: ROOM, role, participant, exp: Math.floor(Date.now()/1000)+SESSION_SECONDS })));
   const sig = await crypto.subtle.sign("HMAC", await key(secret), new TextEncoder().encode(payload));
