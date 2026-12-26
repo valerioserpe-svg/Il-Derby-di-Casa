@@ -96,8 +96,8 @@ Deno.serve(async (req: Request) => {
       return respond({data});
     }
     if (body.action==="use_volante") {
-      // La sessione condivisa autorizza il bonus per il partecipante selezionato.
-      // Le vecchie sessioni personali restano valide per compatibilità.
+      // La sessione condivisa abilita il bonus per il partecipante selezionato.
+      // Le vecchie sessioni personali restano valide e limitate al proprio titolare.
       if (who.role!=="player" || !participant(body.participant) ||
           (who.participant !== null && body.participant !== who.participant) || !validPick(body.pick)) {
         return respond({error:"Sessione o segno non valido"},403);
