@@ -154,9 +154,9 @@ test('index.html non contiene righe vuote o composte solo da spazi', () => {
 
 test('i nomi delle squadre sono assegnati al DOM tramite textContent', () => {
   const renderDay = app.slice(app.indexOf('function renderDay()'), app.indexOf('function footballDateFromKickoff'));
-  assert.ok(renderDay.includes("card.querySelector('h3').textContent = title"));
+  assert.ok(renderDay.includes("node('h3', title, 'match-title')"));
   assert.ok(!renderDay.includes('${m.home}') && !renderDay.includes('${m.away}'));
-  assert.ok(!/innerHTML\\s*=\\s*`[^\`]*\\$\\{[^}]*m\\.(?:home|away|id)[^}]*\\}/.test(renderDay));
+  assert.doesNotMatch(renderDay, /innerHTML\s*=/);
 });
 
 test('la PWA controlla gli aggiornamenti quando torna visibile e offre una scelta esplicita', () => {
@@ -192,26 +192,26 @@ test('le card Schedina sono costruite con nodi DOM e non con HTML interpolato', 
   const renderDay = app.slice(app.indexOf('function renderDay()'), app.indexOf('function footballDateFromKickoff'));
   assert.doesNotMatch(renderDay, /innerHTML\s*=/);
   assert.match(renderDay, /document\.createElement\('input'\)/);
-  assert.match(renderDay, /card\.querySelector\('h3'\)\.textContent = title/);
-  assert.match(renderDay, /input\.value = m\[key\]/);
+  assert.match(renderDay, /node\('h3', title, 'match-title'\)/);
+  assert.match(renderDay, /input\.value = m\[key\] \?\? ''/);
   assert.ok(renderDay.includes("input.setAttribute('aria-label'"));
 });
 
-test('Schedina mantiene dieci partite e i data-field originali con marcatori collassabili', () => {
+test('Schedina mantiene tutte le chiavi data originali e i dettagli richiudibili', () => {
   const renderDay = app.slice(app.indexOf('function renderDay()'), app.indexOf('function footballDateFromKickoff'));
-  assert.match(renderDay, /data-field = 'vh'/);
-  assert.match(renderDay, /data-field = 'vScorers'/);
+  assert.match(renderDay, /\[who \+ 'h', who \+ 'a'\]/);
+  assert.match(renderDay, /who \+ 'Scorers'/);
+  assert.match(renderDay, /\['rh','ra'\]/);
   assert.match(renderDay, /data-field = 'rScorers'/);
   assert.match(renderDay, /data-field = 'rOwnGoals'/);
-  assert.match(renderDay, /details/);
-  assert.match(renderDay, /summary/);
-  assert.match(renderDay, /matches-list/);
+  assert.match(renderDay, /document\.createElement\('details'\)/);
+  assert.match(renderDay, /document\.createElement\('summary'\)/);
 });
 
-test('controlli gol rapidi mantengono input data-field e delega eventi esistenti', () => {
+test('i controlli rapidi riutilizzano la delega eventi e le validazioni esistenti', () => {
   const renderDay = app.slice(app.indexOf('function renderDay()'), app.indexOf('function footballDateFromKickoff'));
-  assert.match(renderDay, /data-field = 'rh'/);
-  assert.match(renderDay, /data-field = who \+ field/);
+  assert.match(renderDay, /data-goal-step-for/);
+  assert.match(app, /dispatchEvent\(new Event\(prediction \? 'change' : 'input'/);
   assert.match(app, /oninput = \$\('matches-list'\)\.onchange = editMatch/);
   assert.match(app, /function editMatch\(event\)/);
   assert.match(app, /function commitMatchChange\(input, match, key, value\)/);
