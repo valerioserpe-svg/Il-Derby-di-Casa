@@ -7,14 +7,24 @@
 - Gli URL `media.api-sports.io` ancora presenti nell'interfaccia sono riferimenti a immagini degli stemmi e non indicano la fonte dei risultati sportivi.
 - Le note seguenti relative a API-Football descrivono esclusivamente la migrazione storica e non sono istruzioni operative correnti.
 
-## Stato del progetto — aggiornato 26 dicembre 2026 (PWA v54, Big Balls e Derby Auth v34)
+## Stato operativo corrente — verificato 26 dicembre 2026
 
-- Repository: `valerioserpe-svg/Il-Derby-di-Casa`
-- Produzione GitHub Pages: branch `main`, commit `6be4113fbe652828d071fb4a6fb4268f0b0c2b5f`; workflow CI e Pages completati con esito positivo.
-- Supabase produzione: `jnxwcjzmfnqkscmlwebk`, `ACTIVE_HEALTHY`; Edge Function `derby-auth` v31 e `football-data` v1 (deploy completato il 25/12).
-- Supabase test: `zpzoneiujrmffibwefwv`, `ACTIVE_HEALTHY`; Edge Function `football-data` v3 e `derby-auth` v74.
-- PR #74: nuova identità premium (favicon SVG e Apple Touch Icon 180×180), manifest e service worker v48. PR unita; CI, smoke test Chromium e GitHub Pages superati.
-- Backup sorgenti: artifact GitHub Actions `17817808466`, commit `6be4113fbe652828d071fb4a6fb4268f0b0c2b5f`.
+- Repository: `valerioserpe-svg/Il-Derby-di-Casa`; branch di rilascio `main`.
+- Frontend PWA: Service Worker `v57`; mantenere l'incremento della cache a ogni modifica degli asset pubblicati.
+- Fonte dati Serie A: Big Balls Sports Data tramite Edge Function server-side `football-data`; il browser non deve chiamare direttamente il provider.
+- Supabase produzione: progetto `jnxwcjzmfnqkscmlwebk`, stato `ACTIVE_HEALTHY`; Edge Function `derby-auth` v34 e `football-data` v10.
+- Supabase test: progetto `zpzoneiujrmffibwefwv`, stato `ACTIVE_HEALTHY`.
+- Le tabelle applicative e di cache verificate hanno RLS attivo. L'accesso previsto alle tabelle è server-side; non aggiungere policy pubbliche senza un audit del modello di autorizzazione.
+- La RPC `claim_football_api_request(integer, integer)` non concede `EXECUTE` ad `anon` o `authenticated`; l'accesso è riservato a `service_role` e `postgres`.
+- La configurazione Sentry esclude gli eventi generati su host locali di test e mantiene `sendDefaultPii: false`; verificare gli eventi sul dominio distribuito prima di modificare il filtro.
+- Audit tecnico dettagliato: [docs/OPERATIONS_AUDIT_2026-12-26.md](docs/OPERATIONS_AUDIT_2026-12-26.md).
+- Non effettuare merge di PR storiche o duplicate senza verificare il diff rispetto alla `main` corrente. La PR #104 (filtro Sentry) e le PR #107/#109 (rendering DOM sicuro Schedina) hanno contenuti già presenti nella mainline verificata; non riproporre i loro diff senza una nuova analisi.
+
+### Storico checkpoint (conservato)
+
+- Il precedente checkpoint PWA v54 e Supabase `derby-auth` v31 / `football-data` v1 descriveva lo stato del 25 dicembre 2026 ed è superato dalle versioni correnti sopra riportate.
+- PR #74: identità premium (favicon SVG e Apple Touch Icon 180×180), manifest e Service Worker v48; PR unita con CI, smoke test Chromium e GitHub Pages superati.
+- Backup sorgenti del checkpoint precedente: artifact GitHub Actions `17817808466`, commit `6be4113fbe652828d071fb4a6fb4268f0b0c2b5f`.
 
 ## Codex e punteggi
 
