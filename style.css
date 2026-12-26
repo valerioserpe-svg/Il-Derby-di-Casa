@@ -124,7 +124,7 @@ nav svg {width:17px}
 .dashboard {grid-template-columns:1.37fr 1fr;gap:20px}
 .panel {background:white;border-radius:19px;border:1px solid var(--line);padding:22px;box-shadow:var(--shadow)}
 .notice {border-radius:13px;border:1px solid #efcc86;padding:13px 15px;font-size:.9rem;font-weight:600;background:#fff6e2;color:#714208;margin-bottom:16px}
-#close-banner {position:sticky;top:calc(87px + env(safe-area-inset-top));z-index:3;display:flex;align-items:center;gap:12px;justify-content:space-between;box-shadow:var(--shadow)}
+#close-banner {position:relative;display:flex;align-items:center;gap:12px;justify-content:space-between;box-shadow:var(--shadow);margin-bottom:16px}
 #close-banner .actions {flex-shrink:0}
 .actions {gap:8px;flex-wrap:wrap}
 .actions button {font-size:.84rem;padding:8px 13px}
@@ -167,6 +167,82 @@ nav svg {width:17px}
 .records strong,.history-score {font-size:1.45rem;white-space:nowrap}
 .records svg:last-child {width:16px;color:var(--muted)}
 .records button:last-child svg:first-child {color:#b16f0e}
+
+
+/* Schedina · linguaggio visivo Supercoppa, in formato compatto */
+.match-card {
+  padding:15px;
+  color:#f3f7fb;
+  background:linear-gradient(155deg,#10283a,#0a1c2b);
+  border:1px solid #24445a;
+  border-radius:17px;
+  box-shadow:0 10px 24px #06172522;
+}
+.match-card .match-card-head {display:block;padding-bottom:11px}
+.match-info {min-width:0}
+.match-meta {display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.match-competition {display:inline-flex;align-items:center;border:1px solid #476176;border-radius:99px;background:#172f43;color:#c5d8e6;font-size:.65rem;font-weight:850;letter-spacing:.11em;padding:4px 8px}
+.match-card .match-head input.kick {width:118px;min-height:30px;padding:4px 2px;background:transparent;color:#bfd0de;border-color:#58758b;font-size:.76rem}
+.match-card .match-title {margin:7px 0 0;color:#fff;font:700 1.28rem/1.2 Barlow,Inter,sans-serif;letter-spacing:.01em;overflow-wrap:anywhere}
+.match-status {margin-left:auto;white-space:nowrap;background:#173f39;color:#8de0bb;border:1px solid #28775d;border-radius:99px;padding:4px 9px;font-size:.66rem;font-weight:800}
+.match-card .badge[data-state="locked"] {background:#43391f;color:#f6d78e;border-color:#80652d}
+.match-card .badge[data-state="done"] {background:#174638;color:#9be2bf;border-color:#2b7e5d}
+.match-players {display:grid;grid-template-columns:1fr;gap:8px;margin:0}
+.match-card .player-row {display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:0;padding:10px 11px;border:1px solid;border-radius:12px;min-width:0}
+.match-card .player-row.v {background:linear-gradient(110deg,#103c33,#12362f);border-color:#27745b}
+.match-card .player-row.c {background:linear-gradient(110deg,#12354c,#102e43);border-color:#326b91}
+.match-player-head {display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.match-player-identity {display:flex;align-items:baseline;gap:8px;min-width:0;flex-wrap:wrap}
+.match-player-name {font-size:.91rem;font-weight:850;color:#fff}
+.match-player-identity .pts {font-size:.74rem;font-weight:850;color:#8fe0b8;white-space:nowrap;font-variant-numeric:tabular-nums}
+.player-row.c .match-player-identity .pts {color:#8bcdf3}
+.goal-stepper {display:inline-flex;align-items:center;justify-content:flex-end;gap:4px;flex-shrink:0}
+.goal-stepper .goal {width:38px;height:40px;min-height:40px;padding:0;text-align:center;border:1px solid #c8d8e5;border-radius:8px;background:#f7fafc;color:#10283a;font-size:1.04rem;font-weight:850;font-variant-numeric:tabular-nums}
+.goal-stepper .goal:disabled {background:#e2e8ee;color:#526477;opacity:1;-webkit-text-fill-color:#526477}
+.goal-step {display:inline-flex;align-items:center;justify-content:center;width:34px;min-width:34px;height:40px;min-height:40px;padding:0;border:1px solid #658197;border-radius:9px;background:#1a3b50;color:#f4f8fb;font-size:1.15rem;font-weight:850;line-height:1}
+.player-row.v .goal-step {border-color:#338568;background:#165440}
+.player-row.c .goal-step {border-color:#477fa3;background:#174666}
+.goal-step:disabled {opacity:.38;cursor:not-allowed}
+.goal-step:focus-visible,.match-details-summary:focus-visible {outline:3px solid #f4cb70;outline-offset:2px}
+.goal-separator {color:#a7bac9;font-weight:850}
+.match-card .match-details {margin:0;padding:0;border:0;background:transparent;color:#c7d7e3}
+.match-details-summary {display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:2px 3px;color:#b9d1df;font-size:.72rem;font-weight:750;list-style:none}
+.match-details-summary::-webkit-details-marker {display:none}
+.match-details-summary::before {content:"＋";display:inline-grid;place-items:center;width:19px;height:19px;border:1px solid #55738a;border-radius:6px;color:#d9e7f0;font-weight:850}
+details[open]>.match-details-summary::before {content:"−"}
+.match-player-details .match-details-body {padding:8px 2px 2px}
+.match-field-label {display:grid;gap:5px;color:#c8d8e4;font-size:.73rem;font-weight:750}
+.match-card .scorers {width:100%;min-height:42px;padding:9px 10px;border:1px solid #526c80;border-radius:9px;background:#f5f8fa;color:#10283a;font-size:16px}
+.match-card .scorers::placeholder {color:#64798b}
+.match-result-row {display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;padding:10px 11px;border:1px solid #3b5365;border-radius:12px;background:#071722}
+.match-result-label {display:grid;gap:2px;min-width:0}
+.match-result-label strong {font-size:.82rem;color:#f2f6f9}
+.match-result-caption {font-size:.65rem;color:#9eb3c3}
+.match-result-row .goal-step {background:#203b4d;border-color:#587387}
+.match-result-row .match-referee {display:none}
+.match-referee {display:block;margin-top:7px!important;padding-top:2px!important}
+.match-referee .match-details-summary {color:#c2d5e2}
+.match-referee .match-details-body {display:grid;grid-template-columns:1fr;gap:9px;padding:9px 2px 3px}
+.match-error {margin-top:5px!important;color:#ffb5a8;font-size:.75rem}
+@media(max-width:540px) {
+  .match-card {padding:12px}
+  .match-card .match-title {font-size:1.18rem}
+  .match-card .player-row {padding:9px}
+  .match-player-head {gap:6px}
+  .match-player-name {font-size:.87rem}
+  .goal-stepper {gap:3px}
+  .goal-stepper .goal {width:35px;height:40px}
+  .goal-step {width:31px;min-width:31px}
+  .match-result-row {gap:6px;padding:9px}
+}
+@media(max-width:370px) {
+  .match-card {padding:10px}
+  .match-card .player-row {padding:8px}
+  .match-player-identity {gap:5px}
+  .goal-stepper .goal {width:33px}
+  .goal-step {width:29px;min-width:29px}
+  .match-details-summary {font-size:.68rem}
+}
 
 /* Schede partita e Supercoppa */
 .split {align-items:center;grid-template-columns:1.24fr 1fr}
@@ -269,7 +345,7 @@ dialog .actions button {flex-grow:1}
   .scoreboard {padding:24px}
   .next {padding:22px}
   .scorepair>div {flex-direction:row;justify-content:space-between;padding:10px}
-  #close-banner {top:calc(72px + env(safe-area-inset-top));flex-wrap:wrap;gap:6px;font-size:.82rem}
+  #close-banner {flex-wrap:wrap;gap:6px;font-size:.82rem}
   #close-banner button {min-height:37px}
   .tools {gap:9px}
   .tools .actions {width:100%}
