@@ -122,3 +122,21 @@ test('la nuova icona premium è dichiarata per favicon, PWA e cache offline', ()
   assert.match(worker, /'apple-touch-icon\.png'/);
   assert.match(worker, /const cacheName = prefix \+ 'v52';/);
 });
+
+
+test('controlli Pronostico Volante, admin e Cloud hanno nomi accessibili', () => {
+  for (const id of ['volante-player','volante-code','volante-match','volante-pick','admin-code','admin-player','admin-match','admin-home','admin-away','admin-scorers','admin-reason','sb-autosave']) {
+    const control = new RegExp('<(?:input|select|textarea)\\b(?=[^>]*\\bid="' + id + '")[^>]*aria-label="[^"]+"', 's');
+    assert.match(html, control, 'Nome accessibile mancante: ' + id);
+  }
+});
+
+test('controlli principali hanno dimensione touch minima e focus visibile', () => {
+  assert.match(css, /:is\(input:not\(\[type="checkbox"\]\), select, textarea\)\s*\{\s*min-height:\s*44px/s);
+  assert.match(css, /:focus-visible\s*\{\s*outline:\s*3px solid #075985/s);
+});
+
+test('rispetta la preferenza di movimento ridotto', () => {
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
+  assert.match(css, /animation-duration:\s*\.01ms/);
+});
