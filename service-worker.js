@@ -1,13 +1,12 @@
 'use strict';
 
-// Cambiare la versione a ogni rilascio del frontend. Il prefisso include
-// il percorso, per non cancellare cache di altre app sullo stesso dominio.
+// Incrementare a ogni rilascio del frontend per aggiornare anche le icone PWA.
 const scope = self.registration.scope;
 const prefix = 'derby-casa:' + scope + ':';
-const cacheName = prefix + 'v52';
+const cacheName = prefix + 'v53';
 const files = [
   'index.html',
-  'manifest.json', 'icon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
+  'manifest.json', 'icon.svg', 'icon-192.png', 'apple-touch-icon.png',
   'stadio.svg', 'stadio-prossimo-turno.svg', 'albo-trophy.svg', 'supercoppa-lazio-celebration.svg', 'champion-stadium.svg', 'inter.woff2', 'barlow.woff2',
   'style.css', 'config.js', 'rules.js', 'sync.js', 'app.js',
   'historical/albo-storico-serie-a-2026-27.json'
@@ -26,8 +25,6 @@ self.addEventListener('activate', event => {
     for (const key of await caches.keys()) {
       if (key.startsWith(prefix) && key !== cacheName) await caches.delete(key);
     }
-    // La v1 poteva contenere i pronostici nel vecchio HTML.
-    // Elimina solo le sue voci di questo percorso, non cache altrui.
     const legacy = 'derby-casa-shell-v1';
     if (await caches.has(legacy)) {
       const cache = await caches.open(legacy);
@@ -49,9 +46,6 @@ self.addEventListener('fetch', event => {
   if (!files.includes(asset)) return;
   event.respondWith((async () => {
     const cache = await caches.open(cacheName);
-
-    // L'HTML di navigazione viene verificato prima in rete, così i rilasci
-    // arrivano senza richiedere la cancellazione manuale della cache.
     if (request.mode === 'navigate') {
       try {
         const response = await fetch(request);
@@ -63,9 +57,6 @@ self.addEventListener('fetch', event => {
         throw error;
       }
     }
-
-    // Gli asset statici restano cache-first; la cache viene aggiornata
-    // tramite il cambio versione e il successivo install del service worker.
     const cachedAsset = await cache.match(asset);
     if (cachedAsset) return cachedAsset;
     const response = await fetch(request);
