@@ -187,3 +187,12 @@ test('Sentry ignora soltanto gli eventi prodotti su host locali di test', () => 
   assert.match(html, /return event;/);
   assert.match(html, /sendDefaultPii:\s*false/);
 });
+
+test('le card Schedina sono costruite con nodi DOM e non con HTML interpolato', () => {
+  const renderDay = app.slice(app.indexOf('function renderDay()'), app.indexOf('function footballDateFromKickoff'));
+  assert.doesNotMatch(renderDay, /innerHTML\s*=/);
+  assert.match(renderDay, /document\.createElement\('input'\)/);
+  assert.match(renderDay, /card\.querySelector\('h3'\)\.textContent = title/);
+  assert.match(renderDay, /input\.value = m\[key\]/);
+  assert.ok(renderDay.includes("input.setAttribute('aria-label'"));
+});
