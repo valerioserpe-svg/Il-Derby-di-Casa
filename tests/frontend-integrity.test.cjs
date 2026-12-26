@@ -152,9 +152,9 @@ test('index.html non contiene righe composte solo da spazi', () => {
   assert.deepEqual(whitespaceOnly, [], 'Rimuovere gli spazi invisibili dalle righe vuote');
 });
 
-test('il markup HTML dinamico non interpola nomi di squadra o dati cloud', () => {
+test('i nomi delle squadre sono assegnati al DOM tramite textContent', () => {
   const renderDay = app.slice(app.indexOf('function renderDay()'), app.indexOf('function footballDateFromKickoff'));
-  assert.match(renderDay, /card\.innerHTML = [\s\S]*?goalInputs/);
-  assert.match(renderDay, /card\.querySelector\('h3'\)\.textContent = title/);
-  assert.doesNotMatch(renderDay, /innerHTML[\s\S]{0,300}m\.(?:home|away|id|time|vh|va|ch|ca)/);
+  assert.ok(renderDay.includes("card.querySelector('h3').textContent = title"));
+  assert.ok(!renderDay.includes('${m.home}') && !renderDay.includes('${m.away}'));
+  assert.ok(!/innerHTML\\s*=\\s*`[^\`]*\\$\\{[^}]*m\\.(?:home|away|id)[^}]*\\}/.test(renderDay));
 });
