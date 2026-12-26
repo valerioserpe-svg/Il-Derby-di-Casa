@@ -216,6 +216,27 @@ async function main() {
     // Il Volante è disponibile solo sulle partite iniziate e non terminate.
     browserPhase = 'volante: selettore partita live';
     await page.locator('button[data-tab="schedina"]').click();
+    browserPhase = 'schedina: stepper gol e referto';
+    assert.equal(await page.locator('#matches-list .match').count(), 2);
+    const firstMatch = page.locator('#matches-list .match').first();
+    assert.equal(await firstMatch.locator('.player-row').count(), 2);
+    assert.equal(await firstMatch.locator('.match-player-details[open]').count(), 0);
+    assert.equal(await firstMatch.locator('.match-referee[open]').count(), 0);
+    const realHome = firstMatch.locator('[data-field="rh"]');
+    await firstMatch.locator('button[data-goal-step-for="rh"][data-goal-step="1"]').click();
+    assert.equal(await realHome.inputValue(), '1', 'Il pulsante + deve incrementare il risultato reale');
+    await firstMatch.locator('button[data-goal-step-for="rh"][data-goal-step="-1"]').click();
+    assert.equal(await realHome.inputValue(), '0', 'Il pulsante − deve decrementare il risultato reale');
+    await realHome.fill('');
+    assert.equal(await realHome.inputValue(), '', 'Il test ripristina il campo reale vuoto');
+    await firstMatch.locator('.match-player-details > summary').click();
+    assert.equal(await firstMatch.locator('.match-player-details').evaluate(el => el.open), true);
+    await firstMatch.locator('.match-player-details > summary').click();
+    assert.equal(await firstMatch.locator('.match-player-details').evaluate(el => el.open), false);
+    await firstMatch.locator('.match-referee > summary').click();
+    assert.equal(await firstMatch.locator('.match-referee').evaluate(el => el.open), true);
+    await firstMatch.locator('.match-referee > summary').click();
+    assert.equal(await firstMatch.locator('.match-referee').evaluate(el => el.open), false);
     // A 360px viewport verifies Schedina readability without horizontal overflow.
     const originalViewport = page.viewportSize();
     await page.setViewportSize({ width: 360, height: 800 });
