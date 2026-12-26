@@ -1,7 +1,7 @@
 import { assertEquals, assertRejects } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import {
   fetchBigBallsSeason, isBigBallsMatchesPayload, normalizeBigBallsMatch,
-  normalizeBigBallsMatches, selectBigBallsDateRange, selectBigBallsRound,
+  normalizeBigBallsMatches, selectBigBallsDateRange, selectBigBallsRound, isCompleteSerieARound,
 } from "./bigballs.ts";
 
 const sample = {
@@ -73,4 +73,13 @@ Deno.test("fetches both pages for a full season and stops at the short final pag
 Deno.test("rejects provider authentication and pagination failures without returning partial fixtures", async () => {
   await assertRejects(() => fetchBigBallsSeason("test-key", async () => new Response("{}", { status: 401 })));
   await assertRejects(() => fetchBigBallsSeason("test-key", async () => new Response(JSON.stringify({ data: Array(200).fill(sample) }), { status: 200 }), 1));
+});
+
+Deno.test("accepts a round only when it contains ten unique Serie A fixtures", () => {
+  const ten = Array.from({ length: 10 }, (_, i) => normalizeBigBallsMatch({
+    ...sample, id: `round-17-${i}`, round: "Regular Season - 17",
+  })!);
+  assertEquals(isCompleteSerieARound(ten), true);
+  assertEquals(isCompleteSerieARound(ten.slice(0, 9)), false);
+  assertEquals(isCompleteSerieARound([...ten.slice(0, 9), ten[0]]), false);
 });
