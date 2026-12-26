@@ -52,7 +52,7 @@ test('l’HTML carica una sola pipeline di bootstrap nell’ordine corretto', ()
 });
 
 test('il service worker usa una versione cache esplicita e aggiornata', () => {
-  assert.ok(worker.includes("const cacheName = prefix + 'v55';"));
+  assert.ok(worker.includes("const cacheName = prefix + 'v56';"));
 });
 
 
@@ -120,7 +120,7 @@ test('la nuova icona premium è dichiarata per favicon, PWA e cache offline', ()
   assert.match(html, /rel="apple-touch-icon" href="\.\/apple-touch-icon\.png"/);
   assert.match(worker, /'icon\.svg'/);
   assert.match(worker, /'apple-touch-icon\.png'/);
-  assert.match(worker, /const cacheName = prefix \+ 'v55';/);
+  assert.match(worker, /const cacheName = prefix \+ 'v56';/);
 });
 
 
@@ -157,4 +157,23 @@ test('i nomi delle squadre sono assegnati al DOM tramite textContent', () => {
   assert.ok(renderDay.includes("card.querySelector('h3').textContent = title"));
   assert.ok(!renderDay.includes('${m.home}') && !renderDay.includes('${m.away}'));
   assert.ok(!/innerHTML\\s*=\\s*`[^\`]*\\$\\{[^}]*m\\.(?:home|away|id)[^}]*\\}/.test(renderDay));
+});
+
+test('la PWA controlla gli aggiornamenti quando torna visibile e offre una scelta esplicita', () => {
+  assert.match(html, /id="pwa-update-banner"[^>]*role="status"[^>]*aria-live="polite"/);
+  assert.match(html, /id="pwa-update-now"[^>]*>Aggiorna app</);
+  assert.match(html, /id="pwa-update-later"[^>]*>Più tardi</);
+  assert.match(app, /registration\.update\(\)/);
+  assert.match(app, /addEventListener\('visibilitychange', checkForUpdate\)/);
+  assert.match(app, /addEventListener\('focus', checkForUpdate\)/);
+  assert.match(app, /addEventListener\('controllerchange'/);
+  assert.match(app, /if \(client\.dirty\)/);
+  assert.match(app, /if \(!navigator\.onLine\)/);
+  assert.match(app, /if \(reg\.waiting && hadController\)/);
+});
+
+test('la cache PWA cambia versione quando viene aggiornato il frontend', () => {
+  assert.match(worker, /const cacheName = prefix \+ 'v56'/);
+  assert.match(worker, /'app\.js'/);
+  assert.match(worker, /'style\.css'/);
 });

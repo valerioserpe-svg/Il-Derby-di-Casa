@@ -1362,9 +1362,59 @@
     if (client.active) status('error', 'Sei offline. Le modifiche restano sul dispositivo.');
   });
   if (client.token) enter();
-  if ('serviceWorker' in navigator && location.protocol !== 'file:' && !client.demoTime) {
-    navigator.serviceWorker.register('./service-worker.js').catch(() => {
+  function registerPwaUpdates() {
+    if (!('serviceWorker' in navigator) || location.protocol === 'file:' || client.demoTime) return;
+
+    const banner = $('pwa-update-banner');
+    const updateButton = $('pwa-update-now');
+    const laterButton = $('pwa-update-later');
+    let registration = null;
+    let hadController = Boolean(navigator.serviceWorker.controller);
+
+    const showUpdate = () => {
+      if (banner) banner.hidden = false;
+    };
+    const checkForUpdate = () => {
+      if (!registration || document.visibilityState !== 'visible') return;
+      registration.update().catch(() => {});
+    };
+
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (hadController) showUpdate();
+      hadController = true;
+    });
+
+    updateButton?.addEventListener('click', () => {
+      if (client.dirty) {
+        notify('Prima salva le modifiche locali, poi aggiorna l’app.');
+        return;
+      }
+      if (!navigator.onLine) {
+        notify('Connettiti a Internet per aggiornare l’app.');
+        return;
+      }
+      location.reload();
+    });
+    laterButton?.addEventListener('click', () => {
+      if (banner) banner.hidden = true;
+    });
+
+    navigator.serviceWorker.register('./service-worker.js').then(reg => {
+      registration = reg;
+      if (reg.waiting && hadController) showUpdate();
+      reg.addEventListener('updatefound', () => {
+        const installing = reg.installing;
+        installing?.addEventListener('statechange', () => {
+          if (installing.state === 'installed' && hadController) showUpdate();
+        });
+      });
+      checkForUpdate();
+      document.addEventListener('visibilitychange', checkForUpdate);
+      window.addEventListener('focus', checkForUpdate);
+    }).catch(() => {
       console.warn('Installazione offline non disponibile.');
     });
   }
+
+  registerPwaUpdates();
 })();
