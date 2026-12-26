@@ -1,6 +1,13 @@
 # Il Derby di Casa
 
-## Stato del progetto — 25 dicembre 2026 (rilascio PWA v52, fix API-Football #77 + retry)
+## Fonte dati Serie A — Big Balls
+
+- Il provider corrente dei calendari e dei risultati Serie A è **Big Balls Sports Data** tramite la Edge Function server-side `football-data`.
+- La PWA non chiama direttamente API-Football; le richieste sono autenticate con la sessione Derby e gestite tramite cache e quota interna.
+- Gli URL `media.api-sports.io` ancora presenti nell'interfaccia sono riferimenti a immagini degli stemmi e non indicano la fonte dei risultati sportivi.
+- Le note seguenti relative a API-Football descrivono esclusivamente la migrazione storica e non sono istruzioni operative correnti.
+
+## Stato del progetto — aggiornato 26 dicembre 2026 (PWA v54, Big Balls e Derby Auth v34)
 
 - Repository: `valerioserpe-svg/Il-Derby-di-Casa`
 - Produzione GitHub Pages: branch `main`, commit `6be4113fbe652828d071fb4a6fb4268f0b0c2b5f`; workflow CI e Pages completati con esito positivo.
@@ -15,18 +22,18 @@
 - L'adapter legacy preserva i punteggi storici. La regola più rigorosa `calcMatch` resta separata e non va attivata senza una decisione esplicita sul ricalcolo dello storico.
 - Il branch `integration/unificazione-codex` è divergente da main (16 commit avanti e 15 indietro al 25/12). Non fare merge integrale: contiene versioni meno recenti di alcuni fix UI, del badge Cloud e dell'import risultati, e non include l'icona v48. Main contiene già i miglioramenti più recenti e i test di confine Codex.
 
-## API-Football: stato reale e prossimi passi
+## Storico migrazione provider (API-Football — superato)
 
 - UI Schedina, client autenticato `sync.js`, normalizzazione fixture e Edge Function server-side sono già presenti su `main`.
 - Il sorgente `supabase/functions/football-data/index.ts` e `logic.ts` coincide byte per byte con la versione test v3 distribuita.
 - Le migration API-Football/quota sono presenti sia in produzione sia in test; le versioni delle migration non sono identiche e vanno mantenute tracciate, senza applicare duplicati.
 - `football-data` è ora distribuita anche in produzione (v1), con lo stesso SHA-256 del sorgente test v3 (`6305220c…b069b`). La presenza `ACTIVE` conferma il deploy, non ancora una chiamata live al provider.
 - I log del progetto test nelle ultime 24 ore non mostrano invocazioni Edge Function: i test CI coprono UI, sessione, normalizzazione, quota e tipi, ma non costituiscono un test live del provider.
-- Verificare che `API_FOOTBALL_KEY` e `DERBY_SESSION_SECRET` siano configurati nel progetto produzione e che il secondo coincida con quello usato da `derby-auth`. I valori non vanno mai condivisi né inseriti nel repository.
+- Verificare che `API_FOOTBALL_KEY (storico, non più provider corrente)` e `DERBY_SESSION_SECRET` siano configurati nel progetto produzione e che il secondo coincida con quello usato da `derby-auth`. I valori non vanno mai condivisi né inseriti nel repository.
 - La produzione ha ancora cache e contatore quota a zero subito dopo il deploy: non è stata ancora eseguita una richiesta autenticata live. Il test CI verifica normalizzazione, sessione, quota e tipi, ma non sostituisce la prova del provider.
 - Collaudo live residuo: richiesta autenticata su una giornata con partite concluse; mapping squadre/data; stati FT/AET/PEN; cache 10 minuti; cooldown globale; limite 80 richieste/giorno; fallback stale; protezione dei risultati inseriti manualmente.
 
-## Aggiornamento deploy API-Football — 25 dicembre 2026
+## Storico deploy API-Football — 25 dicembre 2026
 
 - Distribuita in produzione la Edge Function `football-data` v1 usando esclusivamente i sorgenti versionati su `main` (`index.ts`, `logic.ts`, `test_helpers.ts`).
 - Supabase conferma `status: ACTIVE` e SHA-256 `6305220c7bf4e7b4dc7d8d4eccc6eb21ba31059e3ca69ed6dd9ad1629b1b069b`, uguale alla funzione v3 nell'ambiente test.
@@ -43,10 +50,10 @@
 
 ## Checkpoint successivo
 
-1. Verificare i secrets `API_FOOTBALL_KEY` e `DERBY_SESSION_SECRET` in produzione, senza comunicarne i valori.
+1. Verificare i secrets `API_FOOTBALL_KEY (storico, non più provider corrente)` e `DERBY_SESSION_SECRET` in produzione, senza comunicarne i valori.
 2. Eseguire il test live autenticato e verificare i log del provider.
 3. Provare la PWA aggiornata su iPhone principale e iPhone 12 mini; se l'icona precedente resta nella Home Screen, rimuovere e reinstallare la PWA.
-4. Solo dopo esito positivo, chiudere il rilascio API-Football e preparare la distribuzione.
+4. Solo dopo esito positivo, chiudere la migrazione storica API-Football e preparare la distribuzione.
 
 ---
 
@@ -69,19 +76,19 @@
 - Cache PWA v47; nessuna modifica a dati o logica applicativa.
 
 
-## Verifica supplementare API-Football — 25 dicembre 2026
+## Storico verifica API-Football — 25 dicembre 2026
 
 - In produzione Supabase, stanza `derby-casa-2627`: giornata attiva 17; `md16` contiene 0 partite.
 - Tabelle `football_api_cache` e `football_api_usage` risultano entrambe a 0 righe; nessuna richiesta API-Football registrata.
 - La Edge Function `football-data` è ACTIVE v4; nei log produzione non risultano invocazioni a `/functions/v1/football-data` dopo il deploy. Quindi non è ancora possibile attribuire il vuoto a un errore del provider: il browser non ha prodotto una richiesta osservabile.
 - Il codice frontend avvia il refresh entrando in Schedina/Serie A, ma una sincronizzazione Cloud concorrente poteva far saltare il primo tentativo e rinviare la nuova prova al timer da 10 minuti. Aggiunto retry breve con stato visibile e cleanup al logout.
 - Audit Supabase: RLS attivo sulle tre tabelle API/state senza policy (accesso server-side previsto); un indice non usato, non rimosso.
-- Secrets server richiesti dalla Edge Function: `API_FOOTBALL_KEY`, `DERBY_SESSION_SECRET`, URL e service role. I valori non sono leggibili tramite gli strumenti collegati; va verificata la sola presenza in Supabase Dashboard > Edge Functions > Secrets, senza condividerli.
+- Secrets server richiesti dalla Edge Function: `API_FOOTBALL_KEY (storico, non più provider corrente)`, `DERBY_SESSION_SECRET`, URL e service role. I valori non sono leggibili tramite gli strumenti collegati; va verificata la sola presenza in Supabase Dashboard > Edge Functions > Secrets, senza condividerli.
 
 
 ---
 
-## Stato produzione e prossimi passi — 25 dicembre 2026
+## Storico stato produzione API-Football — 25 dicembre 2026
 
 ### Stato verificato
 - Il commit `4399d8093837085d0ef8caa68c48c1f3247e08e7` è su `main`.
@@ -100,7 +107,7 @@
 
 ### Prossimi passi
 1. Conservare il fallback e i dati già sincronizzati; nessun redesign grafico in questa fase.
-2. Quando è disponibile una chiave API-Football con copertura stagione 2026, aggiornarla nei Supabase Edge Function Secrets senza inserirla in GitHub o in chat.
+2. Non riattivare API-Football per la stagione 2026/27: il provider operativo è Big Balls.
 3. Eseguire una singola richiesta autenticata per `Regular Season - 17`; verificare risposta, cache, quota e log.
 4. Verificare che gli stati e i risultati aggiornati dal provider si riflettano nella Serie A e nella Schedina su entrambi gli iPhone.
 5. Collaudare il calcolo punteggi e la chiusura giornata prima della distribuzione.
