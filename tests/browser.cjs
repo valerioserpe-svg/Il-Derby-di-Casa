@@ -84,6 +84,7 @@ async function main() {
   try {
     await page.route('https://cdn.tailwindcss.com', route =>
       route.fulfill({ status: 200, contentType: 'application/javascript', body: 'document.head.insertAdjacentHTML("beforeend", "<style>.hidden{display:none!important}</style>"); window.tailwind = window.tailwind || {};' }));
+    let footballResultsEnabled = false;
     await page.route('**/functions/v1/football-data', async route => {
       const body = route.request().postDataJSON();
       assert.equal(body.action, 'fixtures');
@@ -97,10 +98,10 @@ async function main() {
             results: [{
               id: 7001,
               date: '2026-12-20T19:45:00+01:00',
-              status: { short: 'FT', long: 'Match Finished' },
+              status: footballResultsEnabled ? { short: 'FT', long: 'Match Finished' } : { short: '2H', long: 'Second Half' },
               home: { name: 'Lazio' },
               away: { name: 'Roma' },
-              goals: { home: 2, away: 1 }
+              goals: footballResultsEnabled ? { home: 2, away: 1 } : { home: 0, away: 0 }
             }, {
               id: 7002,
               date: '2026-12-20T20:45:00+01:00',
@@ -315,6 +316,7 @@ async function main() {
     assert.equal(await page.locator('#historic-valerio-points').count(), 0, 'Lo storico non deve duplicare i totali della classifica');
     assert.equal(await page.locator('#historic-albo-meta').count(), 0, 'Lo storico non deve mostrare il riepilogo ridondante');
 
+    footballResultsEnabled = true;
     await page.locator('#football-refresh-btn').click();
     await page.waitForFunction(() =>
       document.getElementById('m-1-rh')?.value === '2' &&
