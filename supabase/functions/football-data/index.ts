@@ -1,5 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { isValidDateRange, isValidRound, staleFallback } from "./logic.ts";
+import { isCacheFresh, isValidDateRange, isValidRound, staleFallback } from "./logic.ts";
 import {
   fetchBigBallsSeason,
   normalizeBigBallsMatches,
@@ -86,7 +86,7 @@ Deno.serve(async (req: Request) => {
     if (cacheReadError) throw cacheReadError;
 
     const now = Date.now();
-    const cacheFresh = cached && Date.parse(cached.expires_at) > now;
+    const cacheFresh = isCacheFresh(cached, now);
     if (cacheFresh) {
       return respond({ data: cached.payload, cache: { hit: true, stale: false, fetched_at: cached.fetched_at } });
     }
