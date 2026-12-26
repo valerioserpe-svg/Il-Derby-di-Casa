@@ -550,24 +550,6 @@
     applyLocks();
   }
 
-        const title = m.home + ' – ' + m.away;
-      card.querySelector('h3').textContent = title;
-      for (const input of card.querySelectorAll('[data-field]')) {
-        const key = input.dataset.field;
-        input.id = card.id + '-' + key;
-        input.dataset.id = m.id;
-        input.value = m[key];
-        const description = key === 'time' ? 'Orario' :
-          key === 'rScorers' ? 'Risultato reale · marcatori dei gol regolari' :
-          key === 'rOwnGoals' ? 'Risultato reale · autogol' :
-          names[key[0]] + ' · ' + (key.endsWith('Scorers') ? 'Marcatori' : 'Gol ' + (key[1] === 'h' ? m.home : m.away));
-        input.setAttribute('aria-label', description + ' · ' + title);
-      }
-      list.append(card);
-    }
-    updateDay();
-    applyLocks();
-  }
 
   function footballDateFromKickoff(value) {
     const match = /^(\d{1,2})\/(\d{1,2})/.exec(String(value || ''));
