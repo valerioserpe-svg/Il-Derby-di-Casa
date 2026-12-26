@@ -1,11 +1,3 @@
-export type ApiFootballFixture = {
-  fixture?: { id?: number; date?: string; timestamp?: number; status?: { short?: string; long?: string; elapsed?: number | null }; venue?: { name?: string | null } };
-  league?: { id?: number; name?: string; season?: number; round?: string };
-  teams?: { home?: { id?: number; name?: string; logo?: string | null }; away?: { id?: number; name?: string; logo?: string | null } };
-  goals?: { home?: number | null; away?: number | null };
-  score?: { halftime?: { home?: number | null; away?: number | null }; fulltime?: { home?: number | null; away?: number | null } };
-};
-
 export function isIsoDate(value: unknown): value is string {
   if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const parsed = new Date(value + "T00:00:00.000Z");
