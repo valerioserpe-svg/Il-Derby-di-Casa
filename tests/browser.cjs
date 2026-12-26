@@ -42,13 +42,13 @@ async function main() {
     md: 16,
     md16: [{
       id: 1,
-      home: 'Lazio', away: 'Roma', time: '01/01 19:45',
+      home: 'Lazio', away: 'Roma', time: '20/12 19:45',
       vh: '2', va: '1', vScorers: '',
       ch: '1', ca: '1', cScorers: '',
       rh: '', ra: '', rScorers: '', rOwnGoals: ''
     }, {
       id: 2,
-      home: 'Juventus', away: 'Milan', time: '01/01 20:45',
+      home: 'Juventus', away: 'Milan', time: '20/12 20:45',
       vh: '0', va: '1', vScorers: '',
       ch: '0', ca: '1', cScorers: '',
       rh: '2', ra: '1', rScorers: 'Manual', rOwnGoals: ''
@@ -95,14 +95,14 @@ async function main() {
             round: 'Regular Season - 16',
             results: [{
               id: 7001,
-              date: '2027-01-01T19:45:00+01:00',
+              date: '2026-12-20T19:45:00+01:00',
               status: { short: 'FT', long: 'Match Finished' },
               home: { name: 'Lazio' },
               away: { name: 'Roma' },
               goals: { home: 2, away: 1 }
             }, {
               id: 7002,
-              date: '2027-01-01T20:45:00+01:00',
+              date: '2026-12-20T20:45:00+01:00',
               status: { short: 'FT', long: 'Match Finished' },
               home: { name: 'Juventus' },
               away: { name: 'Milan' },
@@ -128,6 +128,47 @@ async function main() {
         state.supercoppa.champion = 'Lazio';
         return route.fulfill({ status: 200, contentType: 'application/json',
           body: JSON.stringify({ success: true, closedAt: state.supercoppa.closedAt, champion: 'Lazio' }) });
+      }
+      if (body.action === 'use_volante') {
+        assert.equal(route.request().headers()['authorization'], 'Bearer browser-test-token');
+        const participant = body.participant;
+        const match = state.md16.find(item => String(item.id) === String(body.match_id));
+        if (!match) return route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ error: 'Partita non trovata' }) });
+        if (!state.volante || state.volante.day !== state.md) state.volante = { day: state.md, uses: { v: [], c: [] } };
+        const uses = state.volante.uses[participant];
+        if (uses.length >= 2 || uses.some(entry => String(entry.matchId) === String(match.id))) {
+          return route.fulfill({ status: 409, contentType: 'application/json', body: JSON.stringify({ error: 'Utilizzi esauriti o già usati su questa partita' }) });
+        }
+        const entry = { id: 'volante-' + (uses.length + 1), matchId: match.id, pick: body.pick,
+          usedAt: new Date().toISOString(), participant };
+        uses.push(entry);
+        return route.fulfill({ status: 200, contentType: 'application/json',
+          body: JSON.stringify({ success: true, entry, remaining: 2 - uses.length }) });
+      }
+      if (body.action === 'admin_login') {
+        if (body.code !== 'browser-admin-code') {
+          return route.fulfill({ status: 401, contentType: 'application/json', body: JSON.stringify({ error: 'Codice amministratore non valido' }) });
+        }
+        return route.fulfill({ status: 200, contentType: 'application/json',
+          body: JSON.stringify({ token: 'browser-admin-token', role: 'admin', expires_in: 43200 }) });
+      }
+      if (body.action === 'admin_correct') {
+        assert.equal(route.request().headers()['authorization'], 'Bearer browser-admin-token');
+        const match = state.md16.find(item => String(item.id) === String(body.match_id));
+        if (!match) return route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ error: 'Partita non trovata' }) });
+        if (!body.reason || body.reason.trim().length < 5) {
+          return route.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ error: 'Motivo non valido' }) });
+        }
+        const previous = {};
+        for (const [key, value] of Object.entries(body.patch || {})) {
+          previous[key] = match[key] ?? '';
+          match[key] = value;
+        }
+        const correction = { id: 'correction-1', day: state.md, matchId: match.id, participant: body.participant,
+          reason: body.reason.trim(), previous, next: body.patch, correctedAt: new Date().toISOString() };
+        state.adminCorrections = [...(state.adminCorrections || []), correction];
+        return route.fulfill({ status: 200, contentType: 'application/json',
+          body: JSON.stringify({ success: true, correction }) });
       }
       if (body.action === 'save') {
         saveCount += 1;
@@ -168,6 +209,49 @@ async function main() {
     assert.equal(await page.locator('#home-v-wins').textContent(), '7 vittorie');
     assert.equal(await page.locator('#home-c-wins').textContent(), '5 vittorie');
     assert.equal(await page.locator('#home-played-badge').textContent(), '12 giornate');
+
+    // Il Volante è disponibile solo sulle partite iniziate e non terminate.
+    await page.locator('button[data-tab="schedina"]').click();
+    await page.waitForFunction(() => document.querySelectorAll('#volante-match option').length === 1 &&
+      document.querySelector('#volante-match option')?.value === '1');
+    assert.equal(await page.locator('#volante-submit').isEnabled(), true);
+    await page.locator('#volante-player').selectOption('v');
+    await page.locator('#volante-pick').selectOption('1');
+    await page.locator('#volante-submit').click();
+    await page.waitForFunction(() => document.getElementById('volante-remaining')?.textContent.includes('Valerio 1/2'));
+    assert.match(await page.locator('#volante-history').textContent(), /Valerio · Lazio – Roma · 1/);
+    assert.deepEqual(state.volante.uses.v.map(entry => entry.matchId), [1]);
+
+    // Il server rifiuta il riutilizzo dello stesso bonus sulla stessa partita.
+    await page.locator('#volante-submit').click();
+    await page.waitForFunction(() => document.getElementById('volante-status')?.textContent.includes('Utilizzi esauriti'));
+    assert.equal(state.volante.uses.v.length, 1);
+
+    // L'altro partecipante mantiene i propri utilizzi indipendenti.
+    await page.locator('#volante-player').selectOption('c');
+    await page.locator('#volante-pick').selectOption('X');
+    await page.locator('#volante-submit').click();
+    await page.waitForFunction(() => document.getElementById('volante-remaining')?.textContent.includes('Clarissa 1/2'));
+    assert.equal(state.volante.uses.c.length, 1);
+    assert.equal(await page.locator('#volante-history p').count(), 2);
+
+    // Le rettifiche admin richiedono un codice valido e una motivazione.
+    await page.locator('summary').filter({ hasText: 'Strumenti amministrativi' }).click();
+    await page.locator('#admin-match').selectOption('1');
+    await page.locator('#admin-home').fill('3');
+    await page.locator('#admin-away').fill('0');
+    await page.locator('#admin-code').fill('browser-admin-code');
+    await page.locator('#admin-correct-submit').click();
+    await page.waitForFunction(() => document.getElementById('admin-status')?.textContent.includes('obbligatorio'));
+    assert.equal(state.adminCorrections?.length || 0, 0, 'Senza motivazione non va registrata alcuna rettifica');
+
+    await page.locator('#admin-reason').fill('Correzione punteggio ufficiale');
+    await page.locator('#admin-correct-submit').click();
+    await page.waitForFunction(() => document.getElementById('admin-status')?.textContent.includes('Correzione registrata'));
+    assert.equal(state.md16[0].vh, '3');
+    assert.equal(state.md16[0].va, '0');
+    assert.equal(state.adminCorrections.length, 1);
+    assert.match(await page.locator('#admin-history').textContent(), /Correzione punteggio ufficiale/);
     // Il riquadro Classifica generale è un collegamento accessibile all'Albo d'Oro.
     const standingsLink = page.locator('#home-standings-to-albo');
     assert.equal(await standingsLink.count(), 1);
