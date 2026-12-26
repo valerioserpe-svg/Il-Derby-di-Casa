@@ -229,9 +229,9 @@ async function main() {
     assert.equal(await realHome.inputValue(), '0', 'Il pulsante − deve decrementare il risultato reale');
     await realHome.fill('');
     assert.equal(await realHome.inputValue(), '', 'Il test ripristina il campo reale vuoto');
-    await firstMatch.locator('.match-player-details > summary').click();
+    await firstMatch.locator('.match-player-details > summary').first().click();
     assert.equal(await firstMatch.locator('.match-player-details').evaluate(el => el.open), true);
-    await firstMatch.locator('.match-player-details > summary').click();
+    await firstMatch.locator('.match-player-details > summary').first().click();
     assert.equal(await firstMatch.locator('.match-player-details').evaluate(el => el.open), false);
     await firstMatch.locator('.match-referee > summary').click();
     assert.equal(await firstMatch.locator('.match-referee').evaluate(el => el.open), true);
