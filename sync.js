@@ -203,9 +203,8 @@ const DerbySync = (() => {
     }
 
     async useVolante(participant, matchId, pick) {
-      const token = storage.read('sessionStorage', 'derby_participant_' + participant);
-      if (!token) throw new Error('Prima autentica il partecipante con il suo codice personale.');
-      return this.call('use_volante', { participant, match_id: matchId, pick }, token);
+      if (!this.active || !this.token) throw new Error('Accedi con il codice condiviso prima di registrare il Pronostico Volante.');
+      return this.call('use_volante', { participant, match_id: matchId, pick });
     }
 
     async adminCorrect(matchId, participant, patch, reason) {
