@@ -32,6 +32,8 @@ async function main() {
     round: 'Regular Season - 16',
   }, 'invalid-derby-session-token');
 
+  process.stdout.write('TEST auth/backend status: ' + JSON.stringify(Object.fromEntries(Object.entries(outcomes).map(([key, value]) => [key, value.status]))) + '\\n');
+
   // Product configuration: one shared player code; participant-specific codes
   // are intentionally disabled. Admin remains a separate protected flow.
   assert.equal(outcomes.shared.status, 401,
