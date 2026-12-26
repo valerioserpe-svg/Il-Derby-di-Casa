@@ -500,6 +500,44 @@ async function main() {
     assert.match(await page.locator('#albo-detail-table').textContent(), /Lazio/);
     assert.equal((await page.locator('button[data-tab="coppe"]').textContent()).trim(), 'Tornei');
 
+    // Tornei: hub, Supercoppa interattiva e vista predisposta della Coppa Italia.
+    await page.locator('button[data-tab="coppe"]').click();
+    await page.locator('#cup-view-hub:not(.hidden)').waitFor();
+    assert.match(await page.locator('#cup-winners-title').textContent(), /Le nostre vittorie/);
+    assert.match(await page.locator('#cup-view-hub').textContent(), /Supercoppa Italiana/);
+    const cupButtons = page.locator('#cup-view-hub button');
+    const cupButtonCount = await cupButtons.count();
+    assert.ok(cupButtonCount >= 2, 'Il hub Tornei deve presentare le competizioni navigabili');
+    await page.locator('#cup-view-hub button').filter({ hasText: 'Coppa Italia' }).click();
+    await page.locator('#cup-view-italia:not(.hidden)').waitFor();
+    assert.match(await page.locator('#cup-view-italia').textContent(), /Calendario, squadre e pronostici verranno configurati/);
+    await page.locator('#cup-view-italia button.cup-back').click();
+    await page.locator('#cup-view-hub:not(.hidden)').waitFor();
+    await page.locator('#cup-view-hub button').filter({ hasText: 'Supercoppa Italiana' }).click();
+    await page.locator('#cup-view-supercoppa:not(.hidden)').waitFor();
+    assert.equal(await page.locator('#sc-form article').count(), 4);
+    await page.locator('#cup-view-supercoppa button.cup-back').click();
+    await page.locator('#cup-view-hub:not(.hidden)').waitFor();
+
+    // Serie A: verifica la fonte Big Balls e la presenza di fixtures renderizzate.
+    await page.locator('button[data-tab="seriea"]').click();
+    await page.locator('#tab-seriea:not(.hidden)').waitFor();
+    assert.match(await page.locator('#tab-seriea').textContent(), /Fonte: Big Balls/);
+    await page.waitForFunction(() => document.querySelectorAll('#seriea-fixtures article').length > 0);
+    assert.match(await page.locator('#seriea-fixtures').textContent(), /Lazio/);
+
+    // Regole e Bacheca Badge: navigazione bidirezionale e cinque riconoscimenti.
+    await page.locator('button[data-tab="regole"]').click();
+    await page.locator('#tab-regole:not(.hidden)').waitFor();
+    assert.match(await page.locator('#tab-regole').textContent(), /Regolamento Definitivo/);
+    await page.locator('#tab-regole button').filter({ hasText: 'Bacheca dei Badge' }).click();
+    await page.locator('#tab-badge:not(.hidden)').waitFor();
+    assert.match(await page.locator('#badge-day').textContent(), /16ª/);
+    assert.equal(await page.locator('#badge-board article').count(), 5);
+    await page.locator('#tab-badge button').filter({ hasText: 'Torna al Regolamento' }).click();
+    await page.locator('#tab-regole:not(.hidden)').waitFor();
+
+
     // Every bottom-navigation destination must update aria-current and
     // receive the visible active treatment (the nav sits outside #app-shell).
     const navTabs = page.locator('.derby-nav button[data-tab]');
