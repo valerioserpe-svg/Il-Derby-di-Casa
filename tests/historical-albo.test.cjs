@@ -42,7 +42,7 @@ test('dettagli storici sono collegati all’interfaccia e precaricati nella cach
   for (const id of ['albo-storico', 'historic-albo-list', 'historic-albo-detail', 'historic-albo-detail-rows']) assert.match(html, new RegExp('id="' + id + '"'));
   assert.match(html, /historical\/albo-storico-serie-a-2026-27\.json/);
   assert.match(worker, /historical\/albo-storico-serie-a-2026-27\.json/);
-  assert.match(worker, /const cacheName = prefix \+ 'v53';/);
+  assert.match(worker, /const cacheName = prefix \+ 'v54';/);
 });
 
 test('l’Albo mostra un solo archivio interattivo, senza la lista legacy duplicata', () => {
