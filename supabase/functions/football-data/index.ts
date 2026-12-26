@@ -91,9 +91,11 @@ Deno.serve(async (req: Request) => {
       return respond({ data: cached.payload, cache: { hit: true, stale: false, fetched_at: cached.fetched_at } });
     }
 
-    // One logical refresh can make at most two upstream requests (200 rows/page).
-    // Keep the existing shared limiter conservative: <=1 refresh/minute and <=80/day (the existing database quota table caps this at 80),
-    // i.e. at most 160 provider calls against the documented Free quota of 1,000/day.
+    // One logical refresh fetches up to five pages of 200 rows each.
+    // Pagination stops early when the provider returns a page shorter than 200 rows.
+    // The shared limiter caps refreshes at one per minute and 80 per day; the
+    // worst-case provider-call ceiling is therefore 400 calls per refresh day.
+    // Keep this internal ceiling below any provider plan limit configured for the key.
     const { data: quota, error: quotaError } = await db.rpc("claim_football_api_request", {
       p_min_interval_seconds: 60,
       p_daily_limit: 80,
