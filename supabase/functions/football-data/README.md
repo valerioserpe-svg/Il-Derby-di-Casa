@@ -1,56 +1,77 @@
-# API-Football — stato integrazione
+# Big Balls Sports Data — integrazione Serie A
 
-## Stato al 25 dicembre 2026
+## Stato al 27 dicembre 2026
 
-L'integrazione frontend e il sorgente server-side sono già presenti su `main`:
-- Pulsante Schedina `Aggiorna risultati Serie A`.
-- Chiamata autenticata via `sync.js` a `/functions/v1/football-data`.
-- Edge Function server-side, normalizzazione fixture e test Deno.
-- Importazione esclusivamente di risultati conclusi (FT/AET/PEN).
-- I risultati manuali o parziali già presenti vengono preservati e non sovrascritti.
+Il provider corrente del progetto è **Big Balls Sports Data**. Non utilizzare API-Football per questa integrazione.
 
-La funzione è distribuita nel progetto Supabase di test (`zpzoneiujrmffibwefwv`, v3). Il codice di `index.ts` e `logic.ts` coincide con quello tracciato nel repository. La funzione non è ancora distribuita nel progetto di produzione (`jnxwcjzmfnqkscmlwebk`).
+- Frontend: pulsante Schedina `Aggiorna risultati Serie A`.
+- Endpoint: `POST /functions/v1/football-data`, chiamato da `sync.js` con sessione Derby firmata.
+- Sorgente server-side: `index.ts`, `bigballs.ts`, `logic.ts`, `test_helpers.ts`.
+- Stagione predefinita: 2026 (stagione 2026/27).
+- Fuso orario: `Europe/Rome`.
+
+## Ambiente TEST
+
+Progetto Supabase: `zpzoneiujrmffibwefwv`.
+
+- `derby-auth`: v75, sorgente verificato identico a `main`.
+- `football-data`: v4, distribuita il 27 dicembre 2026 con i quattro file correnti di `main`.
+- `verify_jwt=false`: la funzione applica comunque la propria verifica HMAC della sessione Derby.
+- Nessuna migrazione o scrittura a `derby_state` è stata eseguita durante l'allineamento.
+
+La distribuzione del codice non dimostra da sola che la chiave Big Balls sia valida. Una richiesta autenticata di fixtures resta necessaria per certificare la risposta live del provider.
 
 ## Secrets obbligatori
 
-Configurare esclusivamente in Supabase Edge Function Secrets:
-- `API_FOOTBALL_KEY`: chiave privata API-Football.
-- `DERBY_SESSION_SECRET`: stesso segreto HMAC usato da `derby-auth` nel medesimo progetto.
+Configurare esclusivamente in Supabase Edge Function Secrets del progetto TEST:
 
-Non inserire mai le chiavi nel frontend, in GitHub o in chat. Per la verifica è sufficiente controllare la presenza dei nomi, senza mostrare i valori.
+- `BBS_API_KEY`: chiave privata Big Balls.
+- `DERBY_SESSION_SECRET`: segreto HMAC condiviso con `derby-auth`.
+- `SUPABASE_URL`: URL del progetto TEST.
+- `SUPABASE_SECRET_KEYS` (chiave `default`) oppure `SUPABASE_SERVICE_ROLE_KEY`: accesso server-side al database.
 
-Variabili opzionali:
-- `API_FOOTBALL_LEAGUE_ID`: default `135` (Serie A).
-- `API_FOOTBALL_SEASON`: default `2026` (stagione 2026/27).
+Variabile opzionale:
+
+- `BBS_SERIE_A_SEASON`: anno iniziale della stagione, default `2026`.
+
+Non inserire mai questi valori nel frontend, in GitHub o in chat. Non stampare i valori nei log.
 
 ## Contratto
 
-POST `/functions/v1/football-data` con Bearer token della sessione Derby:
+Richiesta per turno:
+
+```json
+{ "action": "fixtures", "round": "Regular Season - 16" }
+```
+
+Richiesta per intervallo date:
+
 ```json
 { "action": "fixtures", "from": "2026-12-23", "to": "2026-12-27" }
 ```
-Intervallo massimo: sette giorni. Il backend normalizza orari in `Europe/Rome`.
+
+L'intervallo date è limitato a sette giorni. Per un turno Regular Season il backend richiede tutte e dieci le partite; un turno incompleto non viene pubblicato né messo in cache come risultato valido.
 
 ## Protezioni
 
-- Sessione Derby firmata HMAC e valida (scadenza 12 ore).
+- Sessione Derby firmata HMAC, con scadenza di 12 ore.
 - API key letta esclusivamente lato Edge Function.
-- Cache condivisa Postgres, TTL 10 minuti.
-- Una sola richiesta upstream ogni 10 minuti a livello globale.
-- Massimo 80 richieste upstream al giorno.
-- Lock e contatore transazionale per evitare richieste concorrenti.
-- Fallback sulla cache scaduta in caso di provider/quota indisponibile.
-- Il backend non modifica pronostici né risultati in `derby_state`.
+- Cache Postgres condivisa, TTL 10 minuti.
+- Refresh upstream con cooldown globale di 60 secondi e limite interno di 80 richieste al giorno.
+- Paginazione limitata a cinque pagine da 200 record.
+- Fallback sulla cache scaduta in caso di provider o quota indisponibile.
+- Importazione esclusivamente di risultati conclusi (FT/AET/PEN).
+- Il backend non aggiorna `derby_state`, pronostici, risultati manuali o archivio storico.
 
-## Attivazione in produzione
+## Collaudo live richiesto
 
-1. Verificare che `API_FOOTBALL_KEY` e `DERBY_SESSION_SECRET` siano presenti nei secrets del progetto produzione e che il segreto HMAC coincida con quello usato da `derby-auth`.
-2. Distribuire `football-data` dal sorgente versionato in questo repository, includendo `index.ts`, `logic.ts` e `test_helpers.ts`.
-3. Verificare che le migration già applicate in produzione siano allineate al codice; non riapplicare migration con versioni duplicate.
-4. Eseguire una richiesta autenticata su una giornata con partite concluse.
-5. Verificare mapping squadre/data, risultati FT/AET/PEN, cache, cooldown, quota giornaliera, fallback stale e mancata sovrascrittura dei risultati manuali.
-6. Controllare i log Edge Function e il comportamento sui due iPhone prima di dichiarare completata l'integrazione live.
+1. Verificare che i nomi dei secrets siano configurati nel progetto TEST, senza leggerne o stamparne i valori.
+2. Ottenere una sessione Derby TEST valida tramite uno dei login configurati.
+3. Richiedere un turno di Serie A e verificare dieci fixture, identificativi, squadre, orari e stati.
+4. Verificare la risposta per turni incompleti, sessione non valida, cache, cooldown e quota.
+5. Confrontare `derby_state.updated_at` e il fingerprint JSON prima/dopo: devono restare invariati.
+6. Verificare che i risultati manuali già presenti non vengano sovrascritti.
 
-## Test già eseguiti
+## Produzione
 
-La CI GitHub verifica la sintassi, i test Node/browser, i test Deno di normalizzazione/sessione e i tipi della Edge Function. Questi test non dimostrano da soli che la chiave API sia valida né sostituiscono la prova live autenticata.
+La funzione in produzione non è stata modificata. Non distribuire questa versione su produzione senza una decisione esplicita e un controllo separato di secrets, migrazioni, backup e test live.
