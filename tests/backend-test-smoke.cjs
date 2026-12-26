@@ -21,27 +21,33 @@ async function post(functionName, body, token = publishableKey) {
 
 async function main() {
   const invalid = 'derby-ci-invalid-credential-never-a-real-code';
-  const checks = [
-    ['login condiviso', 'derby-auth', { action: 'login', code: invalid }],
-    ['login Valerio', 'derby-auth', { action: 'participant_login', participant: 'v', code: invalid }],
-    ['login Clarissa', 'derby-auth', { action: 'participant_login', participant: 'c', code: invalid }],
-    ['login amministratore', 'derby-auth', { action: 'admin_login', code: invalid }],
-  ];
-  for (const [label, fn, body] of checks) {
-    const result = await post(fn, body);
-    assert.equal(result.status, 401, label + ': expected configured credentials to reject an invalid code; got HTTP ' + result.status);
-  }
+  const outcomes = {};
 
-  const football = await post('football-data', {
+  outcomes.shared = await post('derby-auth', { action: 'login', code: invalid });
+  outcomes.participantV = await post('derby-auth', { action: 'participant_login', participant: 'v', code: invalid });
+  outcomes.participantC = await post('derby-auth', { action: 'participant_login', participant: 'c', code: invalid });
+  outcomes.admin = await post('derby-auth', { action: 'admin_login', code: invalid });
+  outcomes.footballSession = await post('football-data', {
     action: 'fixtures',
     round: 'Regular Season - 16',
   }, 'invalid-derby-session-token');
-  assert.equal(
-    football.status,
-    401,
-    'football-data should have its server secrets configured and reject an invalid Derby session before any provider request; got HTTP ' + football.status,
-  );
-  process.stdout.write('TEST backend smoke: 4 invalid-login rejections + invalid football session rejection passed. No provider request or derby_state write was made.\n');
+
+  // Product configuration: one shared player code; participant-specific codes
+  // are intentionally disabled. Admin remains a separate protected flow.
+  assert.equal(outcomes.shared.status, 401,
+    'shared login must reject an invalid code; got HTTP ' + outcomes.shared.status);
+  for (const key of ['participantV', 'participantC']) {
+    assert.equal(outcomes[key].status, 503,
+      key + ' must remain disabled while the product uses one shared access code; got HTTP ' + outcomes[key].status);
+    assert.equal(outcomes[key].body?.error, 'Accesso personale non configurato',
+      key + ' should be disabled by missing optional personal-code configuration, not by a rate-limiter failure');
+  }
+  assert.equal(outcomes.admin.status, 401,
+    'admin login must reject an invalid code; got HTTP ' + outcomes.admin.status);
+  assert.equal(outcomes.footballSession.status, 401,
+    'football-data must have server secrets configured and reject an invalid Derby session before any provider request; got HTTP ' + outcomes.footballSession.status);
+
+  process.stdout.write('TEST backend smoke: shared login and admin reject invalid codes; personal-code login remains disabled as requested; football-data rejects an invalid session before any provider request. No provider request or derby_state write was made.\n');
 }
 
 main().catch(error => {
