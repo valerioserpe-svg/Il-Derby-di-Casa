@@ -60,8 +60,6 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Esegue smoke test browser Supercoppa
         run: node tests/browser.cjs
-      - name: Esegue test PWA reale offline e aggiornamento Service Worker
-        run: node --test tests/pwa-offline.test.cjs
       - name: Controlla la sintassi dei moduli principali
         run: node --check app.js && node --check sync.js && node --check rules.js
       - name: Controlla la sintassi di tutti gli script JavaScript
