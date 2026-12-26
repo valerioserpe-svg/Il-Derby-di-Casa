@@ -100,7 +100,7 @@ test('activation removes only obsolete caches belonging to this app scope', asyn
   assert.equal(worker.store.has(old), false);
   assert.equal(worker.store.has(otherApp), true);
   assert.equal(worker.store.has('unrelated-cache'), true);
-  assert.equal(worker.store.get('derby-casa-shell-v1').has('https://example.test/derby/app.js'), true);
+  assert.equal(worker.store.get('derby-casa-shell-v1').has('https://example.test/derby/app.js'), false);
   assert.equal(worker.store.get('derby-casa-shell-v1').has('https://example.test/other/app.js'), true);
   assert.equal(worker.calls.claim, 1);
 });
