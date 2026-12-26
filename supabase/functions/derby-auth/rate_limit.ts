@@ -1,7 +1,7 @@
 export type LoginAction = "login" | "participant_login" | "admin_login";
 
 type RpcClient = {
-  rpc: (name: string, args: Record<string, unknown>) => Promise<{ data: any; error: unknown }>;
+  rpc: (name: string, args: Record<string, unknown>) => any;
 };
 
 export function clientIp(request: Request): string | null {
