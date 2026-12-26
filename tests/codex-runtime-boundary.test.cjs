@@ -18,7 +18,7 @@ test('il runtime modulare carica rules prima di app.js e ne usa l adapter', () =
   assert.ok(appIndex > rulesIndex, 'app.js deve partire dopo rules.js');
   assert.match(fs.readFileSync(path.join(root, 'app.js'), 'utf8'), /const R = DerbyRules/);
   assert.match(worker, /'rules\.js'/);
-  assert.match(worker, /const cacheName = prefix \+ 'v54';/);
+  assert.match(worker, /const cacheName = prefix \+ 'v55';/);
 });
 
 test('l’adapter Codex mantiene il punteggio storico esatto e per differenza reti', () => {
