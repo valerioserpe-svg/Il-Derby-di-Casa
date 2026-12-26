@@ -3,12 +3,12 @@
 // Incrementare a ogni rilascio del frontend per aggiornare anche le icone PWA.
 const scope = self.registration.scope;
 const prefix = 'derby-casa:' + scope + ':';
-const cacheName = prefix + 'v57';
+const cacheName = prefix + 'v58';
 const files = [
   'index.html',
   'manifest.json', 'icon.svg', 'icon-192.png', 'apple-touch-icon.png',
   'stadio.svg', 'stadio-prossimo-turno.svg', 'albo-trophy.svg', 'supercoppa-lazio-celebration.svg', 'champion-stadium.svg', 'inter.woff2', 'barlow.woff2',
-  'style.css', 'config.js', 'rules.js', 'sync.js', 'app.js',
+  'style.css', 'tailwind.generated.css', 'config.js', 'rules.js', 'sync.js', 'app.js',
   'historical/albo-storico-serie-a-2026-27.json'
 ].map(path => new URL(path, scope).href);
 
