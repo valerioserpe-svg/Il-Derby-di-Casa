@@ -532,7 +532,7 @@ async function main() {
     assert.match(await page.locator('#tab-regole').textContent(), /Regolamento Definitivo/);
     await page.locator('#tab-regole button').filter({ hasText: 'Bacheca dei Badge' }).click();
     await page.locator('#tab-badge:not(.hidden)').waitFor();
-    assert.match(await page.locator('#badge-day').textContent(), /16ª/);
+    assert.equal(await page.locator('#badge-day').textContent(), '17ª');
     assert.equal(await page.locator('#badge-board article').count(), 5);
     await page.locator('#tab-badge button').filter({ hasText: 'Torna al Regolamento' }).click();
     await page.locator('#tab-regole:not(.hidden)').waitFor();
