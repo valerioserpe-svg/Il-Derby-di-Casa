@@ -200,7 +200,10 @@ test('sync client coalesces overlapping save requests into one queued follow-up'
       if (reads === 1) return gate.promise;
       return structuredClone(client.base);
     }
-    if (action === 'save') return { success: true };
+    if (action === 'save') {
+      client.base = structuredClone(client.state);
+      return { success: true };
+    }
   };
   const first = client.sync('save');
   await Promise.resolve();
