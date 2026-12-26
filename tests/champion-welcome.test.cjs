@@ -45,3 +45,17 @@ test('PWA cache is updated for the champion welcome screen', () => {
   assert.match(html, /champion-stadium/);
   assert.match(worker, /champion-stadium/);
 });
+
+test('champion welcome is a keyboard-contained modal and restores focus', () => {
+  assert.match(html, /aria-describedby="champion-welcome-message"/);
+  assert.match(html, /aria-modal="true"[^>]*role="dialog"[^>]*tabindex="-1"/);
+  assert.match(app, /championWelcomeReturnFocus/);
+  assert.match(app, /function dismissChampionWelcome\(\)/);
+  assert.match(app, /event\.key === 'Escape'/);
+  assert.match(app, /event\.key !== 'Tab'/);
+  assert.match(app, /event\.shiftKey/);
+  assert.match(app, /focusable\[0\]/);
+  assert.match(app, /focusable\[focusable\.length - 1\]/);
+  assert.match(app, /target\.focus\(\{ preventScroll: true \}\)/);
+  assert.match(app, /champion-welcome-enter'\)\.onclick = \(\) => \{\s*dismissChampionWelcome\(\)/);
+});

@@ -25,6 +25,7 @@
   }
 
   let pendingPredictionChange = null;
+  let championWelcomeReturnFocus = null;
 
   function requestPredictionChange({ owner, field, current, next, apply }) {
     text('prediction-confirm-owner', 'Stai modificando il pronostico di ' + owner + (field ? ' · ' + field : '') + '.');
@@ -1111,6 +1112,50 @@
     return null;
   }
 
+  function dismissChampionWelcome() {
+    const overlay = $('champion-welcome');
+    if (!overlay || overlay.classList.contains('hidden')) return;
+    const award = overlay.dataset.award || 'champion';
+    const champion = $('champion-welcome-title').textContent;
+    sessionStorage.setItem('derby-champion-welcome-seen:' + award + ':' + champion, '1');
+    overlay.classList.add('hidden');
+    const target = championWelcomeReturnFocus;
+    championWelcomeReturnFocus = null;
+    if (target?.isConnected && !target.closest('.hidden') && target.getClientRects().length) {
+      target.focus({ preventScroll: true });
+    } else {
+      document.querySelector('.derby-nav button[aria-current="page"]')?.focus({ preventScroll: true });
+    }
+  }
+
+  document.addEventListener('keydown', event => {
+    const overlay = $('champion-welcome');
+    if (!overlay || overlay.classList.contains('hidden')) return;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      dismissChampionWelcome();
+      return;
+    }
+    if (event.key !== 'Tab') return;
+    const focusable = [...overlay.querySelectorAll(
+      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+    )].filter(element => element.getClientRects().length);
+    if (!focusable.length) {
+      event.preventDefault();
+      overlay.focus({ preventScroll: true });
+      return;
+    }
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && (document.activeElement === first || !overlay.contains(document.activeElement))) {
+      event.preventDefault();
+      last.focus({ preventScroll: true });
+    } else if (!event.shiftKey && (document.activeElement === last || !overlay.contains(document.activeElement))) {
+      event.preventDefault();
+      first.focus({ preventScroll: true });
+    }
+  });
+
   function showChampionWelcomeIfNeeded() {
     const award=resolveChampionWelcome(),overlay=$('champion-welcome');
     if(!overlay||!award)return;
@@ -1124,6 +1169,7 @@
     $('champion-welcome-subtitle').textContent=award.subtitle;
     $('champion-welcome-date').textContent=award.date;
     $('champion-welcome-message').textContent=award.message;
+    championWelcomeReturnFocus = document.querySelector('.derby-nav button[aria-current="page"]') || document.activeElement;
     overlay.dataset.award=award.key;
     overlay.classList.remove('hidden');
     $('champion-welcome-enter').focus({preventScroll:true});
@@ -1300,11 +1346,7 @@
   $('historic-albo-active-day-open').onclick = showActiveDayReadOnly;
   $('albo-detail-close').onclick = () => $('albo-detail').classList.add('hidden');
   $('champion-welcome-enter').onclick = () => {
-    const overlay = $('champion-welcome');
-    const award = overlay.dataset.award || 'champion';
-    const champion = $('champion-welcome-title').textContent;
-    sessionStorage.setItem('derby-champion-welcome-seen:' + award + ':' + champion, '1');
-    overlay.classList.add('hidden');
+    dismissChampionWelcome();
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     $('app-shell').querySelector('main')?.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   };
