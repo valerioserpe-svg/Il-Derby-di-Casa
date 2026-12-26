@@ -1220,7 +1220,7 @@
   }
 
   $('volante-submit').onclick = async () => {
-    const who = $('volante-player').value, code = $('volante-code').value.trim();
+    const who = $('volante-player').value;
     const matchId = $('volante-match').value, pick = $('volante-pick').value;
     if (!matchId) return notify('Non ci sono partite disponibili per il bonus.');
     $('volante-submit').disabled = true;
@@ -1228,7 +1228,6 @@
       if (client.dirty && !(await client.sync('save'))) throw new Error('Prima sincronizza le modifiche locali e riprova.');
       await client.participantLogin(who, code);
       const result = await client.useVolante(who, matchId, pick);
-      $('volante-code').value = '';
       await client.sync('reload');
       renderLiveActions();
       text('volante-status', 'Bonus registrato. Utilizzi residui: ' + result.remaining + ' su 2.');
