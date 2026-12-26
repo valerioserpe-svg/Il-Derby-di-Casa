@@ -1226,7 +1226,6 @@
     $('volante-submit').disabled = true;
     try {
       if (client.dirty && !(await client.sync('save'))) throw new Error('Prima sincronizza le modifiche locali e riprova.');
-      await client.participantLogin(who, code);
       const result = await client.useVolante(who, matchId, pick);
       await client.sync('reload');
       renderLiveActions();
