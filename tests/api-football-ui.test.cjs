@@ -82,6 +82,6 @@ test('an incomplete Big Balls round is never published or cached and existing pr
   assert.match(edge, /if \(byRound && !isCompleteSerieARound\(fixtures\)\)/);
   assert.match(edge, /football_api_cache/);
   assert.match(app, /if \(state\.md16\.length \|\| !fixtures\.length\) return false/);
-  assert.match(app, /Aggiornamento automatico dei risultati sospeso/);
+  assert.doesNotMatch(app, /API-Football|api-football|provider_plan_restricted/);
   assert.match(provider, /new Set\(fixtures\.map\(fixture => fixture\.source_id\)\)/);
 });
