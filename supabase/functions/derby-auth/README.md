@@ -1,39 +1,45 @@
-# Edge Function derby-auth — integrazione in preparazione
+# Edge Function derby-auth — autenticazione Derby
 
-Questa versione è destinata esclusivamente al branch di integrazione. Non distribuirla sulla funzione attiva prima dei test su una copia dei dati.
+## Stato al 27 dicembre 2026
+
+La funzione TEST è alla versione 75 e il suo sorgente coincide con `main`.
 
 ## Secrets richiesti
 
-Mantieni i secrets già presenti:
-- `DERBY_ACCESS_CODE`: accesso condiviso all'app esistente.
+Configurare esclusivamente in Supabase Edge Function Secrets:
+
+- `DERBY_ACCESS_CODE`: codice condiviso di accesso all'app.
 - `DERBY_SESSION_SECRET`: segreto HMAC per firmare le sessioni.
 - `SUPABASE_URL`: fornito dall'ambiente Supabase.
-- `SUPABASE_SERVICE_ROLE_KEY`: fornito dall'ambiente Supabase, solo lato server.
+- `SUPABASE_SECRET_KEYS` (chiave `default`) oppure `SUPABASE_SERVICE_ROLE_KEY`: accesso server-side al database.
 
-Aggiungi in Supabase Edge Function Secrets:
-- `DERBY_VALERIO_CODE`: codice personale di Valerio.
-- `DERBY_CLARISSA_CODE`: codice personale di Clarissa.
-- `DERBY_ADMIN_CODE`: codice amministratore distinto dagli altri.
+`DERBY_ADMIN_CODE` è il codice amministrativo separato, necessario solo per il flusso di rettifica amministrativa.
+
+Il prodotto utilizza un unico codice condiviso per l'accesso dei partecipanti. I codici personali `DERBY_VALERIO_CODE` e `DERBY_CLARISSA_CODE` non vanno configurati finché resta valida questa scelta: il vecchio endpoint `participant_login` risponde 503 quando tali secrets non sono presenti. L'interfaccia corrente non richiama quel flusso.
 
 Non inserire mai questi valori nel repository, nel frontend o in chat.
 
 ## Azioni
 
-- `login`: mantiene l'accesso condiviso esistente.
-- `participant_login`: crea una sessione personale per `v` o `c`.
-- `admin_login`: crea una sessione amministrativa.
-- `get` e `save`: lettura/salvataggio della stanza, mantenendo server-managed i registri dei bonus e delle correzioni.
+- `login`: accesso condiviso dei partecipanti.
+- `participant_login`: endpoint legacy opzionale, disabilitato se mancano i due codici personali.
+- `admin_login`: sessione amministrativa separata.
+- `get` e `save`: lettura/salvataggio della stanza con compare-and-swap e registri server-managed.
 - `use_volante`: registra un utilizzo durante una partita iniziata e non terminata; massimo due per partecipante e giornata, una sola volta per partita.
 - `admin_correct`: modifica il pronostico della giornata attiva e registra valore precedente, valore nuovo, motivo e timestamp.
 
-## Limiti da verificare prima del rilascio
+## Protezioni
 
-- Il controllo compare-and-swap riduce le sovrascritture concorrenti; non sostituisce un test di carico o una transazione SQL dedicata.
-- La correzione amministrativa è limitata alle partite della giornata attiva; non modifica le giornate storiche archiviate.
-- Il parser del calcio d'inizio usa il calendario della stagione 2026/27.
+- Rate limiting HMAC per ogni flusso di accesso.
+- Il limiter usa RPC riservate a `service_role`.
+- I codici e i secrets non sono mai restituiti al client.
+- Sessioni HMAC con scadenza 12 ore.
+- Compare-and-swap per ridurre le sovrascritture concorrenti.
+- La rettifica amministrativa non modifica giornate storiche archiviate.
 - Il bonus volante viene conteggiato nel punteggio solo quando è disponibile il risultato finale della partita.
-- Testare accessi individuali, scadenza sessioni, doppio invio, conflitti tra dispositivi e conservazione dei dati storici su una copia separata.
 
-## Deploy
+## Collaudo
 
-Non effettuare il deploy da questo branch finché non è stata approvata la migrazione dei secrets e completata la verifica end-to-end.
+La CI esegue test Deno sul rate limiting e sulle regole. Il test backend su TEST usa esclusivamente codici errati e sessioni non valide: verifica i rami di rifiuto e la presenza della configurazione server senza eseguire un login reale o inviare richieste al provider.
+
+Per certificare il login positivo servono credenziali TEST approvate. Non usare credenziali di produzione nei test.
