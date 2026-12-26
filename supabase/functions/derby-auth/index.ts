@@ -20,6 +20,8 @@ const reply = (data: unknown, status = 200, origin: string | null = null) => new
 const b64 = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes)).replace(/=/g, "").replace(/\+/g, "-").replace(/\//g, "_");
 const unb64 = (s: string) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - s.length % 4) % 4)), c => c.charCodeAt(0));
 async function key(secret: string) { return crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign", "verify"]); }
+import { safeCodeEqual } from "./auth.ts";
+
 async function sign(secret: string, role: "player" | "admin", participant: Participant | null) {
   const payload = b64(new TextEncoder().encode(JSON.stringify({ room: ROOM, role, participant, exp: Math.floor(Date.now()/1000)+SESSION_SECONDS })));
   const sig = await crypto.subtle.sign("HMAC", await key(secret), new TextEncoder().encode(payload));
@@ -67,7 +69,7 @@ Deno.serve(async (req: Request) => {
     if (body.action==="login") {
       const expected=Deno.env.get("DERBY_ACCESS_CODE");
       if (!expected) return respond({error:"Accesso condiviso non configurato"},503);
-      if (typeof body.code!=="string" || body.code!==expected) return respond({error:"Codice di accesso non valido"},401);
+      if (!await safeCodeEqual(body.code,expected)) return respond({error:"Codice di accesso non valido"},401);
       return respond({token:await sign(secret,"player",null),expires_in:SESSION_SECONDS});
     }
     if (body.action==="participant_login") {
@@ -75,13 +77,13 @@ Deno.serve(async (req: Request) => {
       const env=body.participant==="v" ? "DERBY_VALERIO_CODE" : "DERBY_CLARISSA_CODE";
       const expected=Deno.env.get(env);
       if (!expected) return respond({error:"Accesso personale non configurato"},503);
-      if (body.code!==expected) return respond({error:"Codice personale non valido"},401);
+      if (!await safeCodeEqual(body.code,expected)) return respond({error:"Codice personale non valido"},401);
       return respond({token:await sign(secret,"player",body.participant),participant:body.participant,expires_in:SESSION_SECONDS});
     }
     if (body.action==="admin_login") {
       const expected=Deno.env.get("DERBY_ADMIN_CODE");
       if (!expected) return respond({error:"Accesso amministratore non configurato"},503);
-      if (typeof body.code!=="string" || body.code!==expected) return respond({error:"Codice amministratore non valido"},401);
+      if (!await safeCodeEqual(body.code,expected)) return respond({error:"Codice amministratore non valido"},401);
       return respond({token:await sign(secret,"admin",null),role:"admin",expires_in:SESSION_SECONDS});
     }
     const auth=req.headers.get("Authorization")||"";
@@ -96,8 +98,8 @@ Deno.serve(async (req: Request) => {
       return respond({data});
     }
     if (body.action==="use_volante") {
-      // La sessione condivisa autorizza il bonus per il partecipante selezionato.
-      // Le vecchie sessioni personali restano valide per compatibilità.
+      // La sessione condivisa abilita il bonus per il partecipante selezionato.
+      // Le vecchie sessioni personali restano valide e limitate al proprio titolare.
       if (who.role!=="player" || !participant(body.participant) ||
           (who.participant !== null && body.participant !== who.participant) || !validPick(body.pick)) {
         return respond({error:"Sessione o segno non valido"},403);
