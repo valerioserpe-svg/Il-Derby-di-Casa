@@ -120,7 +120,7 @@ test('la nuova icona premium è dichiarata per favicon, PWA e cache offline', ()
   assert.match(html, /rel="apple-touch-icon" href="\.\/apple-touch-icon\.png"/);
   assert.match(worker, /'icon\.svg'/);
   assert.match(worker, /'apple-touch-icon\.png'/);
-  assert.match(worker, /const cacheName = prefix \+ 'v53';/);
+  assert.match(worker, /const cacheName = prefix \+ 'v54';/);
 });
 
 
