@@ -222,7 +222,7 @@ async function main() {
     await page.evaluate(() => window.dispatchEvent(new Event('resize')));
     const schedinaLayout = await page.evaluate(() => {
       const match = document.querySelector('#matches-list .match');
-      const labels = [...(match?.querySelectorAll('.predictions .line > span:first-child') || [])];
+      const labels = [...(match?.querySelectorAll('.match-player-name') || [])];
       return {
         bodyWidth: document.body.scrollWidth,
         viewportWidth: window.innerWidth,
