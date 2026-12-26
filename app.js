@@ -468,83 +468,126 @@
     const list = $('matches-list');
     list.replaceChildren();
     for (const m of matches) {
-      const card = node('article', '', 'panel match');
+      const card = node('article', '', 'panel match match-card');
       card.id = 'm-' + m.id;
-      const head = node('div', '', 'match-head');
-      const info = node('div');
-      const line = node('div', '', 'line');
+      const title = m.home + ' – ' + m.away;
+
+      const head = node('div', '', 'match-head match-card-head');
+      const info = node('div', '', 'match-info');
+      const meta = node('div', '', 'match-meta');
+      meta.append(node('span', 'SERIE A', 'match-competition'));
       const kickoff = document.createElement('input');
       kickoff.className = 'kick';
       kickoff.dataset.field = 'time';
       kickoff.title = 'Ora italiana · gg/mm hh:mm';
-      line.append(kickoff, node('span', '', 'badge'));
-      info.append(line, node('h3'));
-      const result = node('div', 'Risultato', 'result');
-      const resultGoals = document.createElement('div');
-      resultGoals.className = 'goals';
-      for (const [index, field] of ['rh','ra'].entries()) {
-        if (index) resultGoals.append(node('span', ':'));
-        const input = document.createElement('input');
-        input.className = 'goal';
-        input.dataset.field = field;
-        input.type = 'text';
-        input.inputMode = 'numeric';
-        input.placeholder = '–';
-        resultGoals.append(input);
-      }
-      result.append(resultGoals);
-      head.append(info, result);
+      kickoff.placeholder = 'Data e orario';
+      meta.append(kickoff);
+      const statusBadge = node('span', '', 'badge match-status');
+      meta.append(statusBadge);
+      const heading = node('h3', title, 'match-title');
+      info.append(meta, heading);
+      head.append(info);
 
-      const predictions = node('div', '', 'predictions');
-      for (const who of ['v','c']) {
-        const player = node('div', '', who);
-        const playerLine = node('div', '', 'line');
-        playerLine.append(node('span', names[who]), node('span', '', 'pts'));
-        const goals = document.createElement('div');
-        goals.className = 'goals';
-        for (const [index, field] of ['h','a'].entries()) {
-          if (index) goals.append(node('span', ':'));
+      const buildGoalStepper = (fields, owner, sideNames) => {
+        const stepper = node('div', '', 'goal-stepper');
+        for (const [index, field] of fields.entries()) {
+          if (index) stepper.append(node('span', ':', 'goal-separator'));
+          const label = owner + ' · ' + (index === 0 ? sideNames[0] : sideNames[1]) + ' · ' + title;
+          const down = node('button', '−', 'goal-step goal-step-down');
+          down.type = 'button';
+          down.dataset.goalStepFor = field;
+          down.dataset.goalStep = '-1';
+          down.setAttribute('aria-label', 'Diminuisci ' + label);
           const input = document.createElement('input');
           input.className = 'goal';
-          input.dataset.field = who + field;
+          input.dataset.field = field;
           input.type = 'text';
           input.inputMode = 'numeric';
+          input.pattern = '[0-9]*';
           input.placeholder = '–';
-          goals.append(input);
+          input.autocomplete = 'off';
+          input.setAttribute('aria-label', label);
+          const up = node('button', '+', 'goal-step goal-step-up');
+          up.type = 'button';
+          up.dataset.goalStepFor = field;
+          up.dataset.goalStep = '1';
+          up.setAttribute('aria-label', 'Aumenta ' + label);
+          stepper.append(down, input, up);
         }
+        return stepper;
+      };
+
+      const predictions = node('div', '', 'predictions match-players');
+      for (const who of ['v','c']) {
+        const player = node('section', '', 'player-row ' + who);
+        const playerHead = node('div', '', 'match-player-head');
+        const playerIdentity = node('div', '', 'match-player-identity');
+        playerIdentity.append(
+          node('strong', names[who], 'match-player-name'),
+          node('span', '0 pt', 'pts')
+        );
+        playerHead.append(playerIdentity, buildGoalStepper(
+          [who + 'h', who + 'a'], names[who], [m.home, m.away]
+        ));
+
+        const scorerDetails = document.createElement('details');
+        scorerDetails.className = 'match-details match-player-details';
+        const scorerSummary = node('summary', '＋ Marcatori', 'match-details-summary');
+        const scorerWrap = node('div', '', 'match-details-body');
+        const scorerLabel = node('label', 'Marcatori ' + names[who], 'match-field-label');
         const scorers = document.createElement('textarea');
         scorers.rows = 1;
         scorers.dataset.field = who + 'Scorers';
         scorers.className = 'scorers';
-        scorers.placeholder = 'Marcatori';
-        player.append(playerLine, goals, scorers);
+        scorers.placeholder = 'Nomi separati da virgola';
+        scorerLabel.append(scorers);
+        scorerWrap.append(scorerLabel);
+        scorerDetails.append(scorerSummary, scorerWrap);
+        player.append(playerHead, scorerDetails);
         predictions.append(player);
       }
-      const regularLabel = node('label', 'Marcatori reali (solo gol regolari)');
+
+      const resultRow = node('section', '', 'match-result-row');
+      const resultTitle = node('div', '', 'match-result-label');
+      resultTitle.append(node('strong', 'Risultato reale'), node('span', 'Referto ufficiale', 'match-result-caption'));
+      resultRow.append(resultTitle, buildGoalStepper(
+        ['rh','ra'], 'Risultato reale', [m.home, m.away]
+      ));
+
+      const referee = document.createElement('details');
+      referee.className = 'match-details match-referee';
+      const refereeSummary = node('summary', 'Referto · Marcatori reali e autogol', 'match-details-summary');
+      const refereeBody = node('div', '', 'match-details-body match-referee-fields');
+      const regularLabel = node('label', 'Marcatori reali · gol regolari', 'match-field-label');
       const regularInput = document.createElement('input');
       regularInput.dataset.field = 'rScorers';
       regularInput.className = 'scorers';
+      regularInput.type = 'text';
       regularInput.placeholder = 'Nomi separati da virgola';
       regularLabel.append(regularInput);
-      const ownLabel = node('label', 'Autogol');
+      const ownLabel = node('label', 'Autogol', 'match-field-label');
       const ownInput = document.createElement('input');
       ownInput.dataset.field = 'rOwnGoals';
       ownInput.className = 'scorers';
-      ownInput.placeholder = 'Nome del giocatore · separa con virgole';
+      ownInput.type = 'text';
+      ownInput.placeholder = 'Nomi separati da virgola';
       ownLabel.append(ownInput);
-      card.append(head, predictions, regularLabel, ownLabel, node('p', '', 'error'));
-      const title = m.home + ' – ' + m.away;
-      card.querySelector('h3').textContent = title;
+      refereeBody.append(regularLabel, ownLabel);
+      referee.append(refereeSummary, refereeBody);
+
+      card.append(head, predictions, resultRow, referee, node('p', '', 'error match-error'));
       for (const input of card.querySelectorAll('[data-field]')) {
         const key = input.dataset.field;
         input.id = card.id + '-' + key;
         input.dataset.id = m.id;
-        input.value = m[key];
-        const description = key === 'time' ? 'Orario' :
-          key === 'rScorers' ? 'Risultato reale · marcatori dei gol regolari' :
-          key === 'rOwnGoals' ? 'Risultato reale · autogol' :
-          names[key[0]] + ' · ' + (key.endsWith('Scorers') ? 'Marcatori' : 'Gol ' + (key[1] === 'h' ? m.home : m.away));
-        input.setAttribute('aria-label', description + ' · ' + title);
+        input.value = m[key] ?? '';
+        if (!input.getAttribute('aria-label')) {
+          const description = key === 'time' ? 'Orario' :
+            key === 'rScorers' ? 'Risultato reale · marcatori dei gol regolari' :
+            key === 'rOwnGoals' ? 'Risultato reale · autogol' :
+            names[key[0]] + ' · ' + (key.endsWith('Scorers') ? 'Marcatori' : 'Gol ' + (key[1] === 'h' ? m.home : m.away));
+          input.setAttribute('aria-label', description + ' · ' + title);
+        }
       }
       list.append(card);
     }
@@ -761,6 +804,9 @@
         const input = $(id + '-' + key);
         if (locked && !input.disabled) input.value = m[key];
         input.disabled = locked;
+        $(id).querySelectorAll('[data-goal-step-for="' + key + '"]').forEach(button => {
+          button.disabled = locked;
+        });
       }
       const badge = $(id).querySelector('.badge');
       badge.dataset.state = R.finished(m) ? 'done' : locked ? 'locked' : 'open';
@@ -840,7 +886,23 @@
       return;
     }
     commitMatchChange(input, m, key, next);
-  }  $('matches-list').oninput = $('matches-list').onchange = editMatch;
+  }
+
+  $('matches-list').onclick = event => {
+    const button = event.target.closest('button[data-goal-step-for]');
+    if (!button || button.disabled) return;
+    const card = button.closest('.match');
+    const input = [...(card?.querySelectorAll('[data-field]') || [])]
+      .find(field => field.dataset.field === button.dataset.goalStepFor);
+    if (!input || input.disabled) return;
+    const current = R.toInt(input.value) ?? 0;
+    const value = Math.max(0, current + Number(button.dataset.goalStep));
+    if (value === current) return;
+    input.value = String(value);
+    const prediction = ['vh','va','vScorers','ch','ca','cScorers'].includes(input.dataset.field);
+    input.dispatchEvent(new Event(prediction ? 'change' : 'input', { bubbles: true }));
+  };
+  $('matches-list').oninput = $('matches-list').onchange = editMatch;
 
   function stopClose() {
     clearInterval(closeTick);

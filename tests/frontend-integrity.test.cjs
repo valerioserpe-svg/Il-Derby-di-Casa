@@ -52,7 +52,7 @@ test('l’HTML carica una sola pipeline di bootstrap nell’ordine corretto', ()
 });
 
 test('il service worker usa una versione cache esplicita e aggiornata', () => {
-  assert.ok(worker.includes("const cacheName = prefix + 'v56';"));
+  assert.ok(worker.includes("const cacheName = prefix + 'v57';"));
 });
 
 
@@ -120,7 +120,7 @@ test('la nuova icona premium è dichiarata per favicon, PWA e cache offline', ()
   assert.match(html, /rel="apple-touch-icon" href="\.\/apple-touch-icon\.png"/);
   assert.match(worker, /'icon\.svg'/);
   assert.match(worker, /'apple-touch-icon\.png'/);
-  assert.match(worker, /const cacheName = prefix \+ 'v56';/);
+  assert.match(worker, /const cacheName = prefix \+ 'v57';/);
 });
 
 
@@ -154,9 +154,9 @@ test('index.html non contiene righe vuote o composte solo da spazi', () => {
 
 test('i nomi delle squadre sono assegnati al DOM tramite textContent', () => {
   const renderDay = app.slice(app.indexOf('function renderDay()'), app.indexOf('function footballDateFromKickoff'));
-  assert.ok(renderDay.includes("card.querySelector('h3').textContent = title"));
+  assert.ok(renderDay.includes("node('h3', title, 'match-title')"));
   assert.ok(!renderDay.includes('${m.home}') && !renderDay.includes('${m.away}'));
-  assert.ok(!/innerHTML\\s*=\\s*`[^\`]*\\$\\{[^}]*m\\.(?:home|away|id)[^}]*\\}/.test(renderDay));
+  assert.doesNotMatch(renderDay, /innerHTML\s*=/);
 });
 
 test('la PWA controlla gli aggiornamenti quando torna visibile e offre una scelta esplicita', () => {
@@ -173,7 +173,7 @@ test('la PWA controlla gli aggiornamenti quando torna visibile e offre una scelt
 });
 
 test('la cache PWA cambia versione quando viene aggiornato il frontend', () => {
-  assert.match(worker, /const cacheName = prefix \+ 'v56'/);
+  assert.match(worker, /const cacheName = prefix \+ 'v57'/);
   assert.match(worker, /'app\.js'/);
   assert.match(worker, /'style\.css'/);
 });
@@ -192,7 +192,39 @@ test('le card Schedina sono costruite con nodi DOM e non con HTML interpolato', 
   const renderDay = app.slice(app.indexOf('function renderDay()'), app.indexOf('function footballDateFromKickoff'));
   assert.doesNotMatch(renderDay, /innerHTML\s*=/);
   assert.match(renderDay, /document\.createElement\('input'\)/);
-  assert.match(renderDay, /card\.querySelector\('h3'\)\.textContent = title/);
-  assert.match(renderDay, /input\.value = m\[key\]/);
+  assert.match(renderDay, /node\('h3', title, 'match-title'\)/);
+  assert.match(renderDay, /input\.value = m\[key\] \?\? ''/);
   assert.ok(renderDay.includes("input.setAttribute('aria-label'"));
 });
+
+test('Schedina mantiene tutte le chiavi data originali e i dettagli richiudibili', () => {
+  const renderDay = app.slice(app.indexOf('function renderDay()'), app.indexOf('function footballDateFromKickoff'));
+  assert.match(renderDay, /\[who \+ 'h', who \+ 'a'\]/);
+  assert.match(renderDay, /who \+ 'Scorers'/);
+  assert.match(renderDay, /\['rh','ra'\]/);
+  assert.match(renderDay, /regularInput\.dataset\.field = 'rScorers'/);
+  assert.match(renderDay, /ownInput\.dataset\.field = 'rOwnGoals'/);
+  assert.match(renderDay, /document\.createElement\('details'\)/);
+  assert.match(renderDay, /node\('summary', '＋ Marcatori'/);
+  assert.match(renderDay, /node\('summary', 'Referto · Marcatori reali e autogol'/);
+});
+
+test('i controlli rapidi riutilizzano la delega eventi e le validazioni esistenti', () => {
+  const renderDay = app.slice(app.indexOf('function renderDay()'), app.indexOf('function footballDateFromKickoff'));
+  assert.match(renderDay, /down\.dataset\.goalStepFor = field/);
+  assert.match(renderDay, /up\.dataset\.goalStepFor = field/);
+  assert.match(app, /querySelectorAll\('\[data-goal-step-for=/);
+  assert.match(app, /dispatchEvent\(new Event\(prediction \? 'change' : 'input'/);
+  assert.match(app, /oninput = \$\('matches-list'\)\.onchange = editMatch/);
+  assert.match(app, /function editMatch\(event\)/);
+  assert.match(app, /function commitMatchChange\(input, match, key, value\)/);
+});
+
+test('banner chiusura giornata scorre nel normale flusso della pagina', () => {
+  assert.match(html, /id="close-banner"/);
+  assert.doesNotMatch(css, /#close-banner\s*\{[^}]*position:\s*sticky/s);
+  assert.doesNotMatch(css, /#close-banner\s*\{[^}]*z-index:/s);
+});
+
+
+
