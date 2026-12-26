@@ -4,6 +4,14 @@ export function isIsoDate(value: unknown): value is string {
   return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
 }
 
+export function isCacheFresh(
+  cached: { expires_at?: string | null } | null | undefined,
+  now = Date.now(),
+): boolean {
+  const expiresAt = typeof cached?.expires_at === "string" ? Date.parse(cached.expires_at) : NaN;
+  return Number.isFinite(expiresAt) && expiresAt > now;
+}
+
 export function isValidDateRange(from: unknown, to: unknown): boolean {
   if (!isIsoDate(from) || !isIsoDate(to)) return false;
   const start = Date.parse(from + "T00:00:00.000Z");
