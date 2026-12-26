@@ -69,6 +69,9 @@ jobs:
         run: |
           node -e "const fs=require('node:fs'); const html=fs.readFileSync('index.html','utf8'); const scripts=[...html.matchAll(/<script\\b(?![^>]*\\bsrc=)[^>]*>([\\s\\S]*?)<\\/script>/gi)]; if (!scripts.length) throw new Error('No inline scripts found in index.html'); fs.writeFileSync('/tmp/derby-index-inline.js', scripts[scripts.length-1][1]);"
           node --check /tmp/derby-index-inline.js
+      - name: Verifica le tre modalità di login e la configurazione Big Balls su TEST
+        if: github.event_name == 'pull_request'
+        run: node tests/backend-test-smoke.cjs
       - name: Esegue tutti i test automatici
         run: node --test --test-isolation=none tests/*.test.cjs
       - uses: denoland/setup-deno@v2
