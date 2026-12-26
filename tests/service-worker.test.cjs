@@ -72,10 +72,11 @@ test('install precaches the declared local PWA assets and activates the worker',
   await runLifecycle(worker, 'install');
   const cacheNames = [...worker.store.keys()];
   assert.equal(cacheNames.length, 1);
-  assert.match(cacheNames[0], /^derby-casa:https:\/\/example\.test\/derby\/:v57$/);
+  assert.match(cacheNames[0], /^derby-casa:https:\/\/example\.test\/derby\/:v58$/);
   const cached = [...worker.store.get(cacheNames[0]).keys()];
   assert.ok(cached.includes('https://example.test/derby/index.html'));
   assert.ok(cached.includes('https://example.test/derby/app.js'));
+  assert.ok(cached.includes('https://example.test/derby/tailwind.generated.css'));
   assert.ok(cached.includes('https://example.test/derby/historical/albo-storico-serie-a-2026-27.json'));
   assert.equal(worker.calls.skipWaiting, 1);
 });
