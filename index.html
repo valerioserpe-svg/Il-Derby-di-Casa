@@ -9,38 +9,10 @@
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
   <title>Il Derby di Casa — Serie A 2026/27</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Tailwind CSS compilato localmente: disponibile anche offline. -->
+  <link rel="stylesheet" href="./tailwind.generated.css">
+  <!-- Tipografia locale Inter e Barlow. -->
   <link rel="stylesheet" href="./style.css">
-  <!-- Tipografia: Barlow per i titoli, Inter per testi e dati -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: { sans: ['Inter', 'sans-serif'] },
-          colors: {
-            valerio: {
-              50: '#f0fdf4',
-              100: '#dcfce7',
-              500: '#16a34a',
-              600: '#15803d',
-              700: '#14532d'
-            },
-            clarissa: {
-              50: '#f0f9ff',
-              100: '#e0f2fe',
-              500: '#0284c7',
-              600: '#0369a1',
-              700: '#0c4a6e'
-            }
-          }
-        }
-      }
-    };
-  </script>
   <style>
     /* Schermata celebrativa post-login: riutilizzabile per tutte le competizioni concluse. */
     #champion-welcome { background: radial-gradient(circle at 50% 20%, #1c6384 0%, #0b2b48 58%, #061a2d 100%); }
@@ -971,7 +943,7 @@
       </section>
     </main>
     <!-- Navigazione principale -->
-    <nav class="derby-nav fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md md:max-w-2xl backdrop-blur z-40 nav-safe-pb">
+    <nav class="derby-nav fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md md:max-w-2xl lg:static lg:translate-x-0 backdrop-blur z-40 nav-safe-pb">
       <button type="button" data-tab="home" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-clarissa-700 bg-clarissa-50 font-semibold transition cursor-pointer">
         <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9v11h13V9M9 20v-6h6v6"/></svg><span class="text-[10px] mt-1">Classifica</span>
       </button>

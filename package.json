@@ -1,0 +1,11 @@
+{
+  "name": "il-derby-di-casa",
+  "private": true,
+  "version": "0.0.0",
+  "scripts": {
+    "build:tailwind": "tailwindcss -c tailwind.config.cjs -i ./tailwind.input.css -o ./tailwind.generated.css --minify"
+  },
+  "devDependencies": {
+    "tailwindcss": "3.4.17"
+  }
+}

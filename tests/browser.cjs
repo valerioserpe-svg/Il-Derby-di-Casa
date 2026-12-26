@@ -481,6 +481,14 @@ async function main() {
     assert.equal(await page.locator('#sc-prize').isDisabled(), true);
     assert.equal(await page.locator('#sc-closed-banner').textContent(), '🔒 Supercoppa chiusa · Pronostici bloccati definitivamente.');
 
+    // La schermata celebrativa della Supercoppa è parte del flusso di chiusura:
+    // il test la congeda prima di navigare nell'albo storico.
+    const championWelcome = page.locator('#champion-welcome');
+    if (await championWelcome.isVisible()) {
+      await page.locator('#champion-welcome-enter').click();
+      await championWelcome.waitFor({ state: 'hidden' });
+    }
+
     // L'albo storico è consultabile senza entrare nello stato cloud corrente.
     const saveCountBeforeHistory = saveCount;
     await page.locator('button[data-tab="albo"]').click();

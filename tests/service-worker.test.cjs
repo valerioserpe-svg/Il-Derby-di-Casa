@@ -72,19 +72,21 @@ test('install precaches the declared local PWA assets and activates the worker',
   await runLifecycle(worker, 'install');
   const cacheNames = [...worker.store.keys()];
   assert.equal(cacheNames.length, 1);
-  assert.match(cacheNames[0], /^derby-casa:https:\/\/example\.test\/derby\/:v57$/);
+  assert.match(cacheNames[0], /^derby-casa:https:\/\/example\.test\/derby\/:v58$/);
   const cached = [...worker.store.get(cacheNames[0]).keys()];
   assert.ok(cached.includes('https://example.test/derby/index.html'));
   assert.ok(cached.includes('https://example.test/derby/app.js'));
+  assert.ok(cached.includes('https://example.test/derby/tailwind.generated.css'));
   assert.ok(cached.includes('https://example.test/derby/historical/albo-storico-serie-a-2026-27.json'));
   assert.equal(worker.calls.skipWaiting, 1);
 });
 
 test('activation removes only obsolete caches belonging to this app scope', async () => {
   const worker = createWorker();
-  const current = 'derby-casa:https://example.test/derby/:v57';
+  const current = 'derby-casa:https://example.test/derby/:v58';
   const old = 'derby-casa:https://example.test/derby/:v51';
   const otherApp = 'derby-casa:https://example.test/other/:v51';
+  worker.store.set(current, new Map());
   worker.store.set(old, new Map());
   worker.store.set(otherApp, new Map());
   worker.store.set('unrelated-cache', new Map());
@@ -94,6 +96,7 @@ test('activation removes only obsolete caches belonging to this app scope', asyn
     ['https://example.test/other/app.js', {}]
   ]));
   await runLifecycle(worker, 'activate');
+  assert.equal(worker.store.has(current), true);
   assert.equal(worker.store.has(old), false);
   assert.equal(worker.store.has(otherApp), true);
   assert.equal(worker.store.has('unrelated-cache'), true);
@@ -119,7 +122,7 @@ test('authenticated, cross-origin and non-GET requests bypass the service worker
 
 test('static same-origin assets use cache-first and return the cached response', async () => {
   const worker = createWorker();
-  const cacheName = 'derby-casa:https://example.test/derby/:v57';
+  const cacheName = 'derby-casa:https://example.test/derby/:v58';
   const cached = { source: 'cache' };
   worker.store.set(cacheName, new Map([['https://example.test/derby/app.js', cached]]));
   const request = { method: 'GET', url: 'https://example.test/derby/app.js', mode: 'cors', headers: new Headers() };
@@ -131,7 +134,7 @@ test('static same-origin assets use cache-first and return the cached response',
 
 test('navigation is network-first and refreshes the cached HTML on success', async () => {
   const worker = createWorker();
-  const cacheName = 'derby-casa:https://example.test/derby/:v57';
+  const cacheName = 'derby-casa:https://example.test/derby/:v58';
   worker.store.set(cacheName, new Map());
   const request = { method: 'GET', url: 'https://example.test/derby/?source=home', mode: 'navigate', headers: new Headers() };
   let response;
@@ -144,7 +147,7 @@ test('navigation is network-first and refreshes the cached HTML on success', asy
 
 test('navigation falls back to cached HTML when the network is unavailable', async () => {
   const worker = createWorker({ fetch: async () => { throw new Error('offline'); } });
-  const cacheName = 'derby-casa:https://example.test/derby/:v57';
+  const cacheName = 'derby-casa:https://example.test/derby/:v58';
   const cachedPage = { source: 'offline-cache' };
   worker.store.set(cacheName, new Map([['https://example.test/derby/index.html', cachedPage]]));
   const request = { method: 'GET', url: 'https://example.test/derby/?source=home', mode: 'navigate', headers: new Headers() };

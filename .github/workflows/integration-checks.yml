@@ -20,13 +20,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - name: Compila Tailwind localmente (v3.4.17)
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run build:tailwind
+          git diff --exit-code -- tailwind.generated.css
       - name: Prepara Chromium per il test browser
         run: |
-          npm install --no-save --no-package-lock playwright@1.62.1
+          npm install --no-save --no-package-lock playwright@1.62.1 tailwindcss@3.4.17
           npx playwright install --with-deps chromium
       - name: Esegue smoke test browser Supercoppa
         run: node tests/browser.cjs
@@ -39,6 +45,10 @@ jobs:
         run: |
           node -e "const fs=require('node:fs'); const html=fs.readFileSync('index.html','utf8'); const scripts=[...html.matchAll(/<script\\b(?![^>]*\\bsrc=)[^>]*>([\\s\\S]*?)<\\/script>/gi)]; if (!scripts.length) throw new Error('No inline scripts found in index.html'); fs.writeFileSync('/tmp/derby-index-inline.js', scripts[scripts.length-1][1]);"
           node --check /tmp/derby-index-inline.js
+      - name: Diagnostica login e configurazione Big Balls su TEST (non bloccante)
+        if: github.event_name != 'push'
+        continue-on-error: true
+        run: node tests/backend-test-smoke.cjs
       - name: Esegue tutti i test automatici
         run: node --test --test-isolation=none tests/*.test.cjs
       - uses: denoland/setup-deno@v2
@@ -55,7 +65,7 @@ jobs:
       - name: Testa sessioni protette servizio calcio
         run: deno test --no-lock supabase/functions/football-data/index_test.ts
       - name: Verifica tipi Edge Function
-        run: deno check --no-lock supabase/functions/derby-auth/index.ts && deno check --no-lock supabase/functions/football-data/index.ts && deno check --no-lock supabase/functions/football-data/bigballs.ts
+        run: deno check --no-lock --node-modules-dir=auto supabase/functions/derby-auth/index.ts && deno check --no-lock --node-modules-dir=auto supabase/functions/football-data/index.ts && deno check --no-lock --node-modules-dir=auto supabase/functions/football-data/bigballs.ts
       - name: Crea archivio ZIP dei sorgenti tracciati
         if: success()
         run: git archive --format=zip --output=derby-backup-${{ github.sha }}.zip HEAD
