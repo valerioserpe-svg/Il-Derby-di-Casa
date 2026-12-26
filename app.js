@@ -469,26 +469,88 @@
     for (const m of matches) {
       const card = node('article', '', 'panel match');
       card.id = 'm-' + m.id;
-      card.innerHTML = `
-        <div class="match-head">
-          <div>
-            <div class="line"><input class="kick" data-field="time" title="Ora italiana · gg/mm hh:mm">
-              <span class="badge"></span></div>
-            <h3></h3>
-          </div>
-          <div class="result">Risultato${goalInputs('r')}</div>
-        </div>
-        <div class="predictions">${['v', 'c'].map(who => `
-          <div class="${who}">
-            <div class="line"><span>${names[who]}</span><span class="pts"></span></div>
-            ${goalInputs(who)}
-            <textarea rows="1" data-field="${who}Scorers" class="scorers" placeholder="Marcatori"></textarea>
-          </div>`).join('')}
-        </div>
-        <label>Marcatori reali (solo gol regolari)<input data-field="rScorers" class="scorers" placeholder="Nomi separati da virgola"></label>
-        <label>Autogol<input data-field="rOwnGoals" class="scorers" placeholder="Nome del giocatore · separa con virgole"></label>
-        <p class="error" role="status"></p>`;
+      const head = node('div', '', 'match-head');
+      const info = node('div');
+      const line = node('div', '', 'line');
+      const kickoff = document.createElement('input');
+      kickoff.className = 'kick';
+      kickoff.dataset.field = 'time';
+      kickoff.title = 'Ora italiana · gg/mm hh:mm';
+      line.append(kickoff, node('span', '', 'badge'));
+      info.append(line, node('h3'));
+      const result = node('div', 'Risultato', 'result');
+      const resultGoals = document.createElement('div');
+      resultGoals.className = 'goals';
+      resultGoals.append(...['rh','ra'].map(field => {
+        const input = document.createElement('input');
+        input.className = 'goal';
+        input.dataset.field = field;
+        input.type = 'text';
+        input.inputMode = 'numeric';
+        input.placeholder = '–';
+        return input;
+      }).flatMap((input,index)=>index===0?[input,node('span',':')]:[input]));
+      result.append(resultGoals);
+      head.append(info,result);
+
+      const predictions = node('div', '', 'predictions');
+      for (const who of ['v','c']) {
+        const player = node('div', '', who);
+        const playerLine = node('div', '', 'line');
+        playerLine.append(node('span', names[who]), node('span', '', 'pts'));
+        const goals = document.createElement('div');
+        goals.className = 'goals';
+        for (const [index,field] of ['h','a'].entries()) {
+          if (index) goals.append(node('span', ':'));
+          const input = document.createElement('input');
+          input.className = 'goal';
+          input.dataset.field = who + field;
+          input.type = 'text';
+          input.inputMode = 'numeric';
+          input.placeholder = '–';
+          goals.append(input);
+        }
+        const scorers = document.createElement('textarea');
+        scorers.rows = 1;
+        scorers.dataset.field = who + 'Scorers';
+        scorers.className = 'scorers';
+        scorers.placeholder = 'Marcatori';
+        player.append(playerLine,goals,scorers);
+        predictions.append(player);
+      }
+      const regularLabel=node('label','Marcatori reali (solo gol regolari)');
+      const regularInput=document.createElement('input');
+      regularInput.dataset.field='rScorers';
+      regularInput.className='scorers';
+      regularInput.placeholder='Nomi separati da virgola';
+      regularLabel.append(regularInput);
+      const ownLabel=node('label','Autogol');
+      const ownInput=document.createElement('input');
+      ownInput.dataset.field='rOwnGoals';
+      ownInput.className='scorers';
+      ownInput.placeholder='Nome del giocatore · separa con virgole';
+      ownLabel.append(ownInput);
+      card.append(head,predictions,regularLabel,ownLabel,node('p','','error'));
       const title = m.home + ' – ' + m.away;
+      card.querySelector('h3').textContent = title;
+      for (const input of card.querySelectorAll('[data-field]')) {
+        const key = input.dataset.field;
+        input.id = card.id + '-' + key;
+        input.dataset.id = m.id;
+        input.value = m[key];
+        const description = key === 'time' ? 'Orario' :
+          key === 'rScorers' ? 'Risultato reale · marcatori dei gol regolari' :
+          key === 'rOwnGoals' ? 'Risultato reale · autogol' :
+          names[key[0]] + ' · ' + (key.endsWith('Scorers') ? 'Marcatori' : 'Gol ' + (key[1] === 'h' ? m.home : m.away));
+        input.setAttribute('aria-label', description + ' · ' + title);
+      }
+      list.append(card);
+    }
+    updateDay();
+    applyLocks();
+  }
+
+        const title = m.home + ' – ' + m.away;
       card.querySelector('h3').textContent = title;
       for (const input of card.querySelectorAll('[data-field]')) {
         const key = input.dataset.field;
