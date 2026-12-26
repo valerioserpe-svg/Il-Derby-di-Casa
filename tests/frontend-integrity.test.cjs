@@ -144,5 +144,5 @@ test('rispetta la preferenza di movimento ridotto', () => {
 
 test('la fonte risultati Serie A mostrata all’utente è Big Balls, non API-Football', () => {
   assert.match(html, /Fonte: Big Balls · Orari italiani/);
-  assert.doesNotMatch(html, /Fonte:\\s*API-Football/i);
+  assert.doesNotMatch(html, /Fonte:\s*API-Football/i);
 });
