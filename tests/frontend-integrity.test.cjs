@@ -140,3 +140,9 @@ test('rispetta la preferenza di movimento ridotto', () => {
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
   assert.match(css, /animation-duration:\s*\.01ms/);
 });
+
+
+test('la fonte risultati Serie A mostrata all’utente è Big Balls, non API-Football', () => {
+  assert.match(html, /Fonte: Big Balls · Orari italiani/);
+  assert.doesNotMatch(html, /Fonte:\\s*API-Football/i);
+});
