@@ -158,3 +158,13 @@ test('i nomi delle squadre sono assegnati al DOM tramite textContent', () => {
   assert.ok(!renderDay.includes('${m.home}') && !renderDay.includes('${m.away}'));
   assert.ok(!/innerHTML\\s*=\\s*`[^\`]*\\$\\{[^}]*m\\.(?:home|away|id)[^}]*\\}/.test(renderDay));
 });
+
+test('Sentry ignora soltanto gli eventi prodotti su host locali di test', () => {
+  assert.match(html, /beforeSend\(event\)\s*\{/);
+  assert.match(html, /host === 'localhost'/);
+  assert.match(html, /host === '127\.0\.0\.1'/);
+  assert.match(html, /host === '::1'/);
+  assert.match(html, /return null;/);
+  assert.match(html, /return event;/);
+  assert.match(html, /sendDefaultPii:\s*false/);
+});
