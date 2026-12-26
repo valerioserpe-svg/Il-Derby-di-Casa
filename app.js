@@ -1346,11 +1346,7 @@
   $('historic-albo-active-day-open').onclick = showActiveDayReadOnly;
   $('albo-detail-close').onclick = () => $('albo-detail').classList.add('hidden');
   $('champion-welcome-enter').onclick = () => {
-    const overlay = $('champion-welcome');
-    const award = overlay.dataset.award || 'champion';
-    const champion = $('champion-welcome-title').textContent;
-    sessionStorage.setItem('derby-champion-welcome-seen:' + award + ':' + champion, '1');
-    overlay.classList.add('hidden');
+    dismissChampionWelcome();
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     $('app-shell').querySelector('main')?.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   };
