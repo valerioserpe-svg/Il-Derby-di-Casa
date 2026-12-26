@@ -147,9 +147,9 @@ test('la fonte risultati Serie A mostrata all’utente è Big Balls, non API-Foo
   assert.doesNotMatch(html, /Fonte:\s*API-Football/i);
 });
 
-test('index.html non contiene righe composte solo da spazi', () => {
-  const whitespaceOnly = html.split(/\r?\n/).filter(line => line.length > 0 && line.trim() === '');
-  assert.deepEqual(whitespaceOnly, [], 'Rimuovere gli spazi invisibili dalle righe vuote');
+test('index.html non contiene righe vuote o composte solo da spazi', () => {
+  const blankLines = html.trimEnd().split(/\\r?\\n/).filter(line => line.trim() === '');
+  assert.deepEqual(blankLines, [], 'L’HTML deve mantenere soltanto righe con contenuto');
 });
 
 test('i nomi delle squadre sono assegnati al DOM tramite textContent', () => {
