@@ -15,7 +15,7 @@ test('tricolour stadium artwork is scoped only to the Supercoppa celebration', (
   assert.match(html, /id="champion-welcome-crest"/);
   assert.match(app, /award\.key==='supercoppa'/);
   assert.match(app, /media\.api-sports\.io\/football\/teams\/487\.png/);
-  assert.match(serviceWorker, /cacheName = prefix \+ 'v54'/);
+  assert.match(serviceWorker, /cacheName = prefix \+ 'v55'/);
 });
 
 test('iOS viewport keeps safe areas without disabling user zoom', () => {

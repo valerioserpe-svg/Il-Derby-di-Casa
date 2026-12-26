@@ -52,7 +52,7 @@ test('l’HTML carica una sola pipeline di bootstrap nell’ordine corretto', ()
 });
 
 test('il service worker usa una versione cache esplicita e aggiornata', () => {
-  assert.ok(worker.includes("const cacheName = prefix + 'v54';"));
+  assert.ok(worker.includes("const cacheName = prefix + 'v55';"));
 });
 
 
@@ -120,7 +120,7 @@ test('la nuova icona premium è dichiarata per favicon, PWA e cache offline', ()
   assert.match(html, /rel="apple-touch-icon" href="\.\/apple-touch-icon\.png"/);
   assert.match(worker, /'icon\.svg'/);
   assert.match(worker, /'apple-touch-icon\.png'/);
-  assert.match(worker, /const cacheName = prefix \+ 'v54';/);
+  assert.match(worker, /const cacheName = prefix \+ 'v55';/);
 });
 
 
@@ -139,4 +139,10 @@ test('controlli principali hanno dimensione touch minima e focus visibile', () =
 test('rispetta la preferenza di movimento ridotto', () => {
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
   assert.match(css, /animation-duration:\s*\.01ms/);
+});
+
+
+test('la fonte risultati Serie A mostrata all’utente è Big Balls, non API-Football', () => {
+  assert.match(html, /Fonte: Big Balls · Orari italiani/);
+  assert.doesNotMatch(html, /Fonte:\s*API-Football/i);
 });
