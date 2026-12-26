@@ -92,11 +92,11 @@ Deno.serve(async (req: Request) => {
     }
 
     // One logical refresh can make at most two upstream requests (200 rows/page).
-    // Keep the existing shared limiter conservative: <=1 refresh/minute and <=400/day,
-    // i.e. at most 800 provider calls against the documented Free quota of 1,000/day.
+    // Keep the existing shared limiter conservative: <=1 refresh/minute and <=80/day (the existing database quota table caps this at 80),
+    // i.e. at most 160 provider calls against the documented Free quota of 1,000/day.
     const { data: quota, error: quotaError } = await db.rpc("claim_football_api_request", {
       p_min_interval_seconds: 60,
-      p_daily_limit: 400,
+      p_daily_limit: 80,
     });
     if (quotaError) {
       const stale = staleFallback(cached, "quota_unavailable");
@@ -164,7 +164,7 @@ Deno.serve(async (req: Request) => {
       quota: {
         request_count: quota.request_count,
         remaining: quota.remaining,
-        daily_limit: 400,
+        daily_limit: 80,
         min_interval_seconds: 60,
       },
     };
