@@ -146,3 +146,15 @@ test('la fonte risultati Serie A mostrata all’utente è Big Balls, non API-Foo
   assert.match(html, /Fonte: Big Balls · Orari italiani/);
   assert.doesNotMatch(html, /Fonte:\s*API-Football/i);
 });
+
+test('index.html non contiene righe composte solo da spazi', () => {
+  const whitespaceOnly = html.split(/\\r?\\n/).filter(line => line.length > 0 && line.trim() === '');
+  assert.deepEqual(whitespaceOnly, [], 'Rimuovere gli spazi invisibili dalle righe vuote');
+});
+
+test('il markup HTML dinamico non interpola nomi di squadra o dati cloud', () => {
+  const renderDay = app.slice(app.indexOf('function renderDay()'), app.indexOf('function footballDateFromKickoff'));
+  assert.match(renderDay, /card\\.innerHTML = [\\s\\S]*?goalInputs/);
+  assert.match(renderDay, /card\\.querySelector\\('h3'\\)\\.textContent = title/);
+  assert.doesNotMatch(renderDay, /innerHTML[\\s\\S]{0,300}m\\.(?:home|away|id|time|vh|va|ch|ca)/);
+});
