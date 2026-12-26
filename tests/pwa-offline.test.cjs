@@ -88,11 +88,14 @@ test('PWA serves the app and compiled CSS offline, then activates an updated cac
     assert.ok(offlineCss.text.includes('.flex{'));
 
     await context.setOffline(false);
+    await page.evaluate(() => { window.__oldServiceWorkerController = navigator.serviceWorker.controller; });
     workerRevision = 'v59';
     await page.evaluate(async () => {
       const registration = await navigator.serviceWorker.getRegistration();
       await registration.update();
     });
+    await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller) &&
+      navigator.serviceWorker.controller !== window.__oldServiceWorkerController, { timeout: 20000 });
     await page.waitForFunction(async () => {
       const keys = await caches.keys();
       return keys.some(key => key.endsWith(':v59')) && !keys.some(key => key.endsWith(':v58'));
