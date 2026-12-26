@@ -16,11 +16,12 @@ const corsHeaders = (origin: string | null) => ({
 });
 type Participant = "v" | "c";
 type Claims = { room: string; role: "player" | "admin"; participant: Participant | null; exp: number };
-const reply = (data: unknown, status = 200, origin: string | null = null) => new Response(JSON.stringify(data), { status, headers: { ...corsHeaders(origin), "Content-Type": "application/json" } });
+const reply = (data: unknown, status = 200, origin: string | null = null, extra: Record<string, string> = {}) => new Response(JSON.stringify(data), { status, headers: { ...corsHeaders(origin), "Content-Type": "application/json", ...extra } });
 const b64 = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes)).replace(/=/g, "").replace(/\+/g, "-").replace(/\//g, "_");
 const unb64 = (s: string) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - s.length % 4) % 4)), c => c.charCodeAt(0));
 async function key(secret: string) { return crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign", "verify"]); }
 import { safeCodeEqual } from "./auth.ts";
+import { enforceLoginRateLimit } from "./rate_limit.ts";
 
 async function sign(secret: string, role: "player" | "admin", participant: Participant | null) {
   const payload = b64(new TextEncoder().encode(JSON.stringify({ room: ROOM, role, participant, exp: Math.floor(Date.now()/1000)+SESSION_SECONDS })));
@@ -52,7 +53,7 @@ function matchById(data: any, id: unknown) {
 }
 Deno.serve(async (req: Request) => {
   const origin = req.headers.get("Origin");
-  const respond = (data: unknown, status = 200) => reply(data, status, origin);
+  const respond = (data: unknown, status = 200, extra: Record<string, string> = {}) => reply(data, status, origin, extra);
   if (req.method === "OPTIONS") return new Response("ok", { headers:corsHeaders(origin) });
   if (req.method !== "POST") return respond({ error:"Metodo non consentito" },405);
   try {
@@ -66,6 +67,22 @@ Deno.serve(async (req: Request) => {
     service = service || Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
     if (!secret || !url || !service) return respond({error:"Configurazione server incompleta"},500);
     const body=await req.json();
+    const db=createClient(url,service,{auth:{persistSession:false}});
+    if (body.action==="login" || body.action==="participant_login" || body.action==="admin_login") {
+      try {
+        const limit = await enforceLoginRateLimit(req, body.action, secret, db);
+        if (!limit.allowed) {
+          return respond(
+            { error:"Troppi tentativi di accesso. Riprova più tardi.", retry_after_seconds:limit.retryAfterSeconds },
+            429,
+            { "Retry-After": String(limit.retryAfterSeconds) },
+          );
+        }
+      } catch (error) {
+        console.error("derby-auth rate limiter unavailable", error instanceof Error ? error.name : "unknown");
+        return respond({error:"Protezione accesso temporaneamente non disponibile"},503);
+      }
+    }
     if (body.action==="login") {
       const expected=Deno.env.get("DERBY_ACCESS_CODE");
       if (!expected) return respond({error:"Accesso condiviso non configurato"},503);
@@ -91,7 +108,6 @@ Deno.serve(async (req: Request) => {
     const who=await claims(token,secret);
     if (!who) return respond({error:"Sessione non valida o scaduta"},401);
     if (body.room_code!==ROOM) return respond({error:"Room non autorizzata"},403);
-    const db=createClient(url,service,{auth:{persistSession:false}});
     if (body.action==="get") {
       const {data,error}=await db.from("derby_state").select("data,updated_at").eq("room_code",ROOM).maybeSingle();
       if(error) throw error;
