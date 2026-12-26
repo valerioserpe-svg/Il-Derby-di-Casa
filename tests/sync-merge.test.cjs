@@ -155,3 +155,100 @@ test('sync merge rejects deletion of a match while the other device edits predic
   remote.md16[0].vh = '2';
   assert.throws(() => DerbySync.merge(base, local, remote), error => error.status === 409);
 });
+
+function deferred() {
+  let resolve, reject;
+  const promise = new Promise((res, rej) => { resolve = res; reject = rej; });
+  return { promise, resolve, reject };
+}
+
+function mockClient() {
+  const events = { statuses: [], changes: [], expired: 0,
+    status(mode, message) { this.statuses.push({ mode, message }); },
+    change(value, remote) { this.changes.push({ value, remote }); },
+    expire() { this.expired++; }
+  };
+  const client = Object.create(DerbySync.Client.prototype);
+  Object.assign(client, {
+    events, active: true, dirty: false, blocked: false, version: 0, epoch: 0,
+    busy: false, timer: null, request: null, durable: true, queued: false,
+    cfg: { autosave: true }, token: 'test-token', base: state(), state: state()
+  });
+  const calls = [];
+  client.call = async (action, payload) => {
+    calls.push({ action, payload });
+    if (action === 'get') return structuredClone(client.remote || client.base);
+    if (action === 'save') return { success: true };
+    throw new Error('Unexpected action: ' + action);
+  };
+  client.persist = () => { client.persisted = (client.persisted || 0) + 1; };
+  client.clean = () => { client.dirty = client.blocked = false; };
+  client.status = () => {};
+  client.syncCalls = calls;
+  return client;
+}
+
+test('sync client coalesces overlapping save requests without redundant follow-up when clean', async () => {
+  const client = mockClient();
+  client.dirty = true;
+  client.state.md16[0].vh = '2';
+  const gate = deferred();
+  let reads = 0;
+  client.call = async action => {
+    if (action === 'get') {
+      reads++;
+      if (reads === 1) return gate.promise;
+      return structuredClone(client.base);
+    }
+    if (action === 'save') {
+      client.base = structuredClone(client.state);
+      return { success: true };
+    }
+  };
+  const first = client.sync('save');
+  await Promise.resolve();
+  const overlapping = await client.sync('save');
+  assert.equal(overlapping, false);
+  assert.equal(client.queued, true);
+  gate.resolve(structuredClone(client.base));
+  await first;
+  assert.equal(reads, 1);
+  assert.equal(client.busy, false);
+  assert.equal(client.queued, false);
+});
+
+test('sync client preserves edits made while a save is in flight', async () => {
+  const client = mockClient();
+  client.dirty = true;
+  client.state.md16[0].vh = '2';
+  const gate = deferred();
+  let savePayload;
+  client.call = async (action, payload) => {
+    if (action === 'get') return structuredClone(client.base);
+    if (action === 'save') {
+      savePayload = payload.data;
+      await gate.promise;
+      return { success: true };
+    }
+  };
+  const pending = client.sync('save');
+  await Promise.resolve();
+  client.state.md16[1].ch = '3';
+  client.version++;
+  client.dirty = true;
+  gate.resolve();
+  await pending;
+  assert.equal(savePayload.md16[0].vh, '2');
+  assert.equal(client.dirty, true);
+  assert.equal(client.state.md16[1].ch, '3');
+});
+
+test('sync client expires and clears its session after a 401 during polling', async () => {
+  const client = mockClient();
+  client.call = async () => { throw Object.assign(new Error('expired'), { status: 401 }); };
+  const result = await client.sync('poll');
+  assert.equal(result, false);
+  assert.equal(client.active, false);
+  assert.equal(client.token, null);
+  assert.equal(client.events.expired, 1);
+});
