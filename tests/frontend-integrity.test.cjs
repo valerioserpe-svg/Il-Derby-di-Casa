@@ -165,7 +165,7 @@ test('le card Schedina sono costruite con nodi DOM e non con HTML interpolato', 
   assert.match(renderDay, /document\\.createElement\\('input'\\)/);
   assert.match(renderDay, /card\\.querySelector\\('h3'\\)\\.textContent = title/);
   assert.match(renderDay, /input\\.value = m\\[key\\]/);
-  assert.match(renderDay, /input\\.setAttribute\\('aria-label'/);
+  assert.ok(renderDay.includes("input.setAttribute('aria-label'"));
 });
 
 test('Sentry non acquisisce PII e non usa replay nella configurazione browser', () => {
