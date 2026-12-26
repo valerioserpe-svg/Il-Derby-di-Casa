@@ -73,7 +73,7 @@ test('Big Balls errors expose safe diagnostics without leaking provider credenti
   assert.match(edge, /diagnostic_code: "provider_invalid_payload"/);
   assert.match(edge, /diagnostic_code: "incomplete_round"/);
   assert.match(sync, /diagnosticCode: result\?\.diagnostic_code/);
-  assert.match(sync, /diagnosticCode: result\?\.diagnostic_code/);
+  assert.doesNotMatch(sync, /API-Football|api-football/i);
   assert.doesNotMatch(edge + provider + app + sync, /BBS_API_KEY\s*[:=]\s*["'][^"']+/);
 });
 
