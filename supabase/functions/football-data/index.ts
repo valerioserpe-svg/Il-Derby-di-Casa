@@ -116,6 +116,7 @@ Deno.serve(async (req: Request) => {
     }
 
     let sourceMatches;
+    let providerStatus = 200;
     try {
       sourceMatches = await fetchBigBallsSeason(apiKey, fetch, 5, season);
     } catch (error) {
@@ -174,7 +175,7 @@ Deno.serve(async (req: Request) => {
       payload,
       fetched_at: fetchedAt,
       expires_at: expiresAt,
-      provider_status: 200,
+      provider_status: providerStatus,
     }, { onConflict: "cache_key" });
     if (cacheWriteError) throw cacheWriteError;
 
