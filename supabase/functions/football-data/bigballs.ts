@@ -151,3 +151,8 @@ export async function fetchBigBallsSeason(
   }
   throw new Error("Paginazione Big Balls oltre il limite di sicurezza");
 }
+
+export function isCompleteSerieARound(fixtures: NormalizedFixture[]): boolean {
+  return fixtures.length === 10 && new Set(fixtures.map(fixture => fixture.source_id)).size === 10
+    && new Set(fixtures.map(fixture => fixture.id)).size === 10;
+}
