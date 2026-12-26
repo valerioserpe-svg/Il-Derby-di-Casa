@@ -1,8 +1,9 @@
 import { assertEquals, assertRejects } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import {
-  fetchBigBallsSeason, isBigBallsMatchesPayload, isCacheFresh, staleFallback, normalizeBigBallsMatch,
+  fetchBigBallsSeason, isBigBallsMatchesPayload, normalizeBigBallsMatch,
   normalizeBigBallsMatches, selectBigBallsDateRange, selectBigBallsRound, isCompleteSerieARound,
 } from "./bigballs.ts";
+import { isCacheFresh, staleFallback } from "./logic.ts";
 
 const sample = {
   id: "650e5ad2-24ce-4b56-a14d-0f3e79b7fcc6",
