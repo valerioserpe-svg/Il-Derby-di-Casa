@@ -174,7 +174,7 @@ test('Schedina con dieci partite: leggibilità mobile, input senza auto-zoom e p
     }
 
     const viewportMeta = await page.locator('meta[name="viewport"]').getAttribute('content');
-    assert.doesNotMatch(viewportMeta, /maximum-scale\\s*=\\s*1|user-scalable\\s*=\\s*no/i);
+    assert.doesNotMatch(viewportMeta, /maximum-scale\s*=\s*1|user-scalable\s*=\s*no/i);
     const cdp = await context.newCDPSession(page);
     const zoomResults = [];
     for (const scale of [1.25, 1.5, 2]) {
