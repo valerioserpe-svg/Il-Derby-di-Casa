@@ -1,0 +1,76 @@
+import { assertEquals, assertRejects } from "https://deno.land/std@0.224.0/assert/mod.ts";
+import {
+  fetchBigBallsSeason, isBigBallsMatchesPayload, normalizeBigBallsMatch,
+  normalizeBigBallsMatches, selectBigBallsDateRange, selectBigBallsRound,
+} from "./bigballs.ts";
+
+const sample = {
+  id: "650e5ad2-24ce-4b56-a14d-0f3e79b7fcc6",
+  sport: "football",
+  league: "Serie A",
+  home: { name: "Atalanta", logo_url: "https://example.test/ata.png" },
+  away: { name: "Napoli", logo_url: "https://example.test/nap.png" },
+  kickoff_utc: "2026-12-20T19:45:00.000Z",
+  status: "finished",
+  score: { home: 2, away: 2 },
+  round: "Regular Season - 16",
+};
+
+Deno.test("accepts only a valid Big Balls list envelope", () => {
+  assertEquals(isBigBallsMatchesPayload({ data: [], error: null }), true);
+  assertEquals(isBigBallsMatchesPayload({ data: "not-an-array" }), false);
+  assertEquals(isBigBallsMatchesPayload({ data: [], error: { code: "failed" } }), false);
+  assertEquals(isBigBallsMatchesPayload(null), false);
+});
+
+Deno.test("normalizes the documented Serie A match contract and retains canonical source id", () => {
+  const result = normalizeBigBallsMatch(sample);
+  assertEquals(result?.home.name, "Atalanta");
+  assertEquals(result?.away.name, "Napoli");
+  assertEquals(result?.goals, { home: 2, away: 2 });
+  assertEquals(result?.status.short, "FT");
+  assertEquals(result?.league.round, "Regular Season - 16");
+  assertEquals(result?.source_id, sample.id);
+  assertEquals(result?.date, "2026-12-20T19:45:00.000Z");
+  assertEquals(Number.isSafeInteger(result?.id), true);
+  assertEquals((result?.id ?? 0) > 0, true);
+});
+
+Deno.test("selects only the requested round and Rome-local date range", () => {
+  const fixtures = normalizeBigBallsMatches({ data: [
+    sample,
+    { ...sample, id: "second-uuid", round: "Regular Season - 17", kickoff_utc: "2027-01-02T00:30:00.000Z" },
+  ] })!;
+  assertEquals(selectBigBallsRound(fixtures, "Regular Season - 17").length, 1);
+  assertEquals(selectBigBallsDateRange(fixtures, "2027-01-02", "2027-01-02").length, 1);
+});
+
+Deno.test("rejects malformed rows and duplicate normalized ids", () => {
+  assertEquals(normalizeBigBallsMatch({ ...sample, kickoff_utc: "not-a-date" }), null);
+  assertEquals(normalizeBigBallsMatch({ ...sample, home: { name: "" } }), null);
+  assertEquals(normalizeBigBallsMatches({ data: [{ id: "bad" }] }), null);
+  assertEquals(normalizeBigBallsMatches({ data: [sample, { ...sample, id: sample.id }] }), null);
+});
+
+Deno.test("keeps a valid empty match list distinct from malformed data", () => {
+  assertEquals(normalizeBigBallsMatches({ data: [], error: null }), []);
+});
+
+Deno.test("fetches both pages for a full season and stops at the short final page", async () => {
+  const calls: string[] = [];
+  const pageOne = Array.from({ length: 200 }, (_, i) => ({ ...sample, id: `id-${i}` }));
+  const pageTwo = [{ ...sample, id: "last-match" }];
+  const fetcher: typeof fetch = async (input) => {
+    const url = new URL(String(input));
+    calls.push(url.searchParams.get("page") || "");
+    return new Response(JSON.stringify({ data: url.searchParams.get("page") === "1" ? pageOne : pageTwo, error: null }), { status: 200 });
+  };
+  const result = await fetchBigBallsSeason("test-key", fetcher);
+  assertEquals(result.length, 201);
+  assertEquals(calls, ["1", "2"]);
+});
+
+Deno.test("rejects provider authentication and pagination failures without returning partial fixtures", async () => {
+  await assertRejects(() => fetchBigBallsSeason("test-key", async () => new Response("{}", { status: 401 })));
+  await assertRejects(() => fetchBigBallsSeason("test-key", async () => new Response(JSON.stringify({ data: Array(200).fill(sample) }), { status: 200 }), 1));
+});
