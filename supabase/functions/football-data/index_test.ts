@@ -22,7 +22,8 @@ Deno.test("accepts a correctly signed Derby shared session", async () => {
 Deno.test("rejects forged, altered, expired or malformed Derby sessions", async () => {
   const token = await makeToken(secret, base);
   const [payload, signature] = token.split(".");
-  const altered = payload + "." + signature.slice(0, -1) + (signature.endsWith("A") ? "B" : "A");
+  // Change the first Base64URL character so decoded signature bytes definitely change.
+  const altered = payload + "." + (signature[0] === "A" ? "B" : "A") + signature.slice(1);
   assertEquals(await validSession(altered, secret), false);
   assertEquals(await validSession(token, "wrong-secret"), false);
   assertEquals(await validSession(await makeToken(secret, { ...base, room: "other-room" }), secret), false);
