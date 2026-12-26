@@ -188,7 +188,7 @@ function mockClient() {
   return client;
 }
 
-test('sync client coalesces overlapping save requests into one queued follow-up', async () => {
+test('sync client coalesces overlapping save requests without redundant follow-up when clean', async () => {
   const client = mockClient();
   client.dirty = true;
   client.state.md16[0].vh = '2';
@@ -212,7 +212,7 @@ test('sync client coalesces overlapping save requests into one queued follow-up'
   assert.equal(client.queued, true);
   gate.resolve(structuredClone(client.base));
   await first;
-  assert.equal(reads, 2);
+  assert.equal(reads, 1);
   assert.equal(client.busy, false);
   assert.equal(client.queued, false);
 });
