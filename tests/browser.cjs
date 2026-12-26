@@ -252,6 +252,7 @@ async function main() {
     assert.equal(state.md16[0].va, '0');
     assert.equal(state.adminCorrections.length, 1);
     assert.match(await page.locator('#admin-history').textContent(), /Correzione punteggio ufficiale/);
+    await page.locator('button[data-tab="home"]').click();
     // Il riquadro Classifica generale è un collegamento accessibile all'Albo d'Oro.
     const standingsLink = page.locator('#home-standings-to-albo');
     assert.equal(await standingsLink.count(), 1);
