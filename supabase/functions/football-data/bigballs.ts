@@ -129,12 +129,15 @@ export async function fetchBigBallsSeason(
   apiKey: string,
   fetcher: typeof fetch = fetch,
   maxPages = 5,
+  season = 2026,
 ): Promise<BigBallsMatch[]> {
   const matches: BigBallsMatch[] = [];
   for (let page = 1; page <= maxPages; page++) {
     const url = new URL("https://api.bigballsdata.com/v1/matches");
     url.searchParams.set("sport", "football");
     url.searchParams.set("league", "seriea");
+    // Big Balls defines season as the competition's start year (2026 = 2026-27).
+    url.searchParams.set("season", String(season));
     url.searchParams.set("limit", "200");
     url.searchParams.set("page", String(page));
     const response = await fetcher(url, {
