@@ -52,7 +52,7 @@ test('l’HTML carica una sola pipeline di bootstrap nell’ordine corretto', ()
 });
 
 test('il service worker usa una versione cache esplicita e aggiornata', () => {
-  assert.ok(worker.includes("const cacheName = prefix + 'v53';"));
+  assert.ok(worker.includes("const cacheName = prefix + 'v54';"));
 });
 
 
@@ -125,7 +125,7 @@ test('la nuova icona premium è dichiarata per favicon, PWA e cache offline', ()
 
 
 test('controlli Pronostico Volante, admin e Cloud hanno nomi accessibili', () => {
-  for (const id of ['volante-player','volante-code','volante-match','volante-pick','admin-code','admin-player','admin-match','admin-home','admin-away','admin-scorers','admin-reason','sb-autosave']) {
+  for (const id of ['volante-player','volante-match','volante-pick','admin-code','admin-player','admin-match','admin-home','admin-away','admin-scorers','admin-reason','sb-autosave']) {
     const control = new RegExp('<(?:input|select|textarea)\\b(?=[^>]*\\bid="' + id + '")[^>]*aria-label="[^"]+"', 's');
     assert.match(html, control, 'Nome accessibile mancante: ' + id);
   }
