@@ -508,7 +508,7 @@ async function main() {
     const cupButtons = page.locator('#cup-view-hub button');
     const cupButtonCount = await cupButtons.count();
     assert.ok(cupButtonCount >= 2, 'Il hub Tornei deve presentare le competizioni navigabili');
-    await page.locator('#cup-view-hub button').filter({ hasText: 'Coppa Italia' }).click();
+    await page.locator('#cup-view-hub button[onclick="showCupView('italia')"]').click();
     await page.locator('#cup-view-italia:not(.hidden)').waitFor();
     assert.match(await page.locator('#cup-view-italia').textContent(), /Calendario, squadre e pronostici verranno configurati/);
     await page.locator('#cup-view-italia button.cup-back').click();
