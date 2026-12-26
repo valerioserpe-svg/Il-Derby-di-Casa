@@ -85,7 +85,7 @@ test('PWA serves the app and compiled CSS offline, then activates an updated cac
       return { ok: response.ok, text: await response.text() };
     });
     assert.equal(offlineCss.ok, true);
-    assert.match(offlineCss.text, /\\.flex\\s*\\{/);
+    assert.ok(offlineCss.text.includes('.flex{'));
 
     await context.setOffline(false);
     workerRevision = 'v59';
