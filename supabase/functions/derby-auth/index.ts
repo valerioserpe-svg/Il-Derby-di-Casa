@@ -1,6 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { canCloseSupercoppa } from "./competition.ts";
-import { checkVolanteUse, kickoffTimestamp } from "./volante.ts";
+import { canUseVolanteSession, checkVolanteUse, kickoffTimestamp } from "./volante.ts";
 
 const ROOM = "derby-casa-2627";
 const SESSION_SECONDS = 12 * 60 * 60;
@@ -100,8 +100,7 @@ Deno.serve(async (req: Request) => {
     if (body.action==="use_volante") {
       // La sessione condivisa abilita il bonus per il partecipante selezionato.
       // Le vecchie sessioni personali restano valide e limitate al proprio titolare.
-      if (who.role!=="player" || !participant(body.participant) ||
-          (who.participant !== null && body.participant !== who.participant) || !validPick(body.pick)) {
+      if (!canUseVolanteSession(who.role, who.participant, body.participant, body.pick)) {
         return respond({error:"Sessione o segno non valido"},403);
       }
       const {data:current,error}=await db.from("derby_state").select("data,updated_at").eq("room_code",ROOM).maybeSingle();
