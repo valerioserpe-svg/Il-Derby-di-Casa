@@ -117,7 +117,7 @@ Deno.serve(async (req: Request) => {
 
     let sourceMatches;
     try {
-      sourceMatches = await fetchBigBallsSeason(apiKey);
+      sourceMatches = await fetchBigBallsSeason(apiKey, fetch, 5, season);
     } catch (error) {
       const message = error instanceof Error ? error.message : "Big Balls non disponibile";
       const stale = staleFallback(cached, message.includes("429") ? "provider_rate_limited" : "provider_unavailable");
