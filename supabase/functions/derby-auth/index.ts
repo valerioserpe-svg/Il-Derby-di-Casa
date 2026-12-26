@@ -96,7 +96,12 @@ Deno.serve(async (req: Request) => {
       return respond({data});
     }
     if (body.action==="use_volante") {
-      if (who.role!=="player" || !participant(who.participant) || body.participant!==who.participant || !validPick(body.pick)) return respond({error:"Autenticazione personale o segno non valido"},403);
+      // La sessione condivisa autorizza il bonus per il partecipante selezionato.
+      // Le vecchie sessioni personali restano valide per compatibilità.
+      if (who.role!=="player" || !participant(body.participant) ||
+          (who.participant !== null && body.participant !== who.participant) || !validPick(body.pick)) {
+        return respond({error:"Sessione o segno non valido"},403);
+      }
       const {data:current,error}=await db.from("derby_state").select("data,updated_at").eq("room_code",ROOM).maybeSingle();
       if(error) throw error;
       if(!current?.data) return respond({error:"Nessuna giornata attiva"},404);
@@ -107,8 +112,8 @@ Deno.serve(async (req: Request) => {
       const volante=state.volante?.day===state.md ? state.volante : {day:state.md,uses:{v:[],c:[]}};
       if(!volante.uses || typeof volante.uses!=="object" || Array.isArray(volante.uses)) volante.uses={};
       for(const p of ["v","c"]) if(!Array.isArray(volante.uses[p])) volante.uses[p]=[];
-      const uses=volante.uses[who.participant];
-      const entry={id:crypto.randomUUID(),matchId:match.id,pick:body.pick,usedAt:new Date().toISOString(),participant:who.participant};
+      const uses=volante.uses[body.participant];
+      const entry={id:crypto.randomUUID(),matchId:match.id,pick:body.pick,usedAt:new Date().toISOString(),participant:body.participant};
       uses.push(entry); state.volante=volante;
       if(!await cas(db,current,state)) return respond({error:"Modifica simultanea: ricarica e riprova"},409);
       return respond({success:true,entry,remaining:decision.remaining-1});
