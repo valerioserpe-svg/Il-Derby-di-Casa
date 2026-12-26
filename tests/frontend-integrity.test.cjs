@@ -177,3 +177,12 @@ test('la cache PWA cambia versione quando viene aggiornato il frontend', () => {
   assert.match(worker, /'app\.js'/);
   assert.match(worker, /'style\.css'/);
 });
+
+test('le card Schedina sono costruite con nodi DOM e non con HTML interpolato', () => {
+  const renderDay = app.slice(app.indexOf('function renderDay()'), app.indexOf('function footballDateFromKickoff'));
+  assert.doesNotMatch(renderDay, /innerHTML\s*=/);
+  assert.match(renderDay, /document\.createElement\('input'\)/);
+  assert.match(renderDay, /card\.querySelector\('h3'\)\.textContent = title/);
+  assert.match(renderDay, /input\.value = m\[key\]/);
+  assert.ok(renderDay.includes("input.setAttribute('aria-label'"));
+});
