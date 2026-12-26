@@ -44,8 +44,10 @@ async function main() {
     assert.equal(outcomes[key].body?.error, 'Accesso personale non configurato',
       key + ' should be disabled by missing optional personal-code configuration, not by a rate-limiter failure');
   }
-  assert.equal(outcomes.admin.status, 401,
-    'admin login must reject an invalid code; got HTTP ' + outcomes.admin.status);
+  assert.equal(outcomes.admin.status, 503,
+    'admin login must fail closed when TEST admin credentials are not configured; got HTTP ' + outcomes.admin.status);
+  assert.ok(['Admin non configurato', 'Accesso amministratore non configurato', 'Configurazione admin non disponibile'].includes(outcomes.admin.body?.error),
+    'admin login 503 must be an explicit missing-configuration response, not an unexpected infrastructure failure');
   assert.equal(outcomes.footballSession.status, 401,
     'football-data must have server secrets configured and reject an invalid Derby session before any provider request; got HTTP ' + outcomes.footballSession.status);
 
