@@ -362,6 +362,11 @@
       window.Sentry.init({
         dsn: 'https://47ce02ce571bb528ccaae1a839de278f@o4512645627707392.ingest.de.sentry.io/4512646078398544',
         environment: 'production',
+        beforeSend(event) {
+          const host = location.hostname;
+          if (host === 'localhost' || host === '127.0.0.1' || host === '::1') return null;
+          return event;
+        },
         sendDefaultPii: false,
         tracesSampleRate: 0,
         replaysSessionSampleRate: 0,
