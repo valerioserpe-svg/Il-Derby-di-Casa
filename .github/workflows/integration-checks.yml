@@ -65,7 +65,7 @@ jobs:
       - name: Testa sessioni protette servizio calcio
         run: deno test --no-lock supabase/functions/football-data/index_test.ts
       - name: Verifica tipi Edge Function
-        run: deno check --no-lock supabase/functions/derby-auth/index.ts && deno check --no-lock supabase/functions/football-data/index.ts && deno check --no-lock supabase/functions/football-data/bigballs.ts
+        run: deno check --no-lock --node-modules-dir=auto supabase/functions/derby-auth/index.ts && deno check --no-lock --node-modules-dir=auto supabase/functions/football-data/index.ts && deno check --no-lock --node-modules-dir=auto supabase/functions/football-data/bigballs.ts
       - name: Crea archivio ZIP dei sorgenti tracciati
         if: success()
         run: git archive --format=zip --output=derby-backup-${{ github.sha }}.zip HEAD
