@@ -158,3 +158,22 @@ test('i nomi delle squadre sono assegnati al DOM tramite textContent', () => {
   assert.ok(!renderDay.includes('${m.home}') && !renderDay.includes('${m.away}'));
   assert.ok(!/innerHTML\\s*=\\s*`[^\`]*\\$\\{[^}]*m\\.(?:home|away|id)[^}]*\\}/.test(renderDay));
 });
+
+test('la PWA controlla gli aggiornamenti quando torna visibile e offre una scelta esplicita', () => {
+  assert.match(html, /id="pwa-update-banner"[^>]*role="status"[^>]*aria-live="polite"/);
+  assert.match(html, /id="pwa-update-now"[^>]*>Aggiorna app</);
+  assert.match(html, /id="pwa-update-later"[^>]*>Più tardi</);
+  assert.match(app, /registration\.update\(\)/);
+  assert.match(app, /addEventListener\('visibilitychange', checkForUpdate\)/);
+  assert.match(app, /addEventListener\('focus', checkForUpdate\)/);
+  assert.match(app, /addEventListener\('controllerchange'/);
+  assert.match(app, /if \(client\.dirty\)/);
+  assert.match(app, /if \(!navigator\.onLine\)/);
+  assert.match(app, /if \(reg\.waiting && hadController\)/);
+});
+
+test('la cache PWA cambia versione quando viene aggiornato il frontend', () => {
+  assert.match(worker, /const cacheName = prefix \+ 'v56'/);
+  assert.match(worker, /'app\.js'/);
+  assert.match(worker, /'style\.css'/);
+});
