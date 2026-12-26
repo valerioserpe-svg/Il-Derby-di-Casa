@@ -93,7 +93,7 @@ test('an incomplete Big Balls round is never published or cached and existing pr
 
 test('Big Balls cache hit is checked before consuming refresh quota and uses a 60-second TTL', () => {
   const cacheRead = edge.indexOf('.from("football_api_cache")');
-  const quotaClaim = edge.indexOf('.rpc("claim_football_api_request")');
+  const quotaClaim = edge.indexOf('.rpc("claim_football_api_request"');
   assert.ok(cacheRead >= 0 && quotaClaim > cacheRead, 'La cache deve essere controllata prima della quota');
   assert.match(edge, /isCacheFresh\(cached, now\)/);
   assert.match(edge, /Date\.now\(\) \+ 60000/);
