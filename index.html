@@ -67,7 +67,6 @@
       -webkit-text-size-adjust: 100%;
     }
     body { -webkit-text-size-adjust: 100%; }
-
     /* Fuochi d'artificio CSS: leggeri, senza immagini o dipendenze esterne. */
     #champion-welcome .champion-photo .champion-fireworks {
       position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none;
@@ -91,12 +90,10 @@
       100% { opacity: 0; transform: scale(1.12) rotate(18deg); }
     }
     @media (prefers-reduced-motion: reduce) { #champion-welcome * { animation: none !important; transition: none !important; } }
-
     /* Sfondo stadio della schermata di accesso */
     #login-screen {
       background: #092343 url('./stadio.svg') center / 100% 100% no-repeat;
     }
-
     /* Tipografia di base: i pesi delle utility e dei componenti sono definiti
        dalle regole specifiche più sotto, senza appiattire la gerarchia globale. */
     body, button, input, textarea, select { font-family: 'Inter', sans-serif; }
@@ -132,7 +129,6 @@
     .nav-safe-pb {
       padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
     }
-
     .nav-icon{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
     .cup-hub-hero,.cup-italia-hero{background:linear-gradient(135deg,#102b46 0%,#075985 100%)}
     .cup-hub-card{display:flex;align-items:center;gap:14px;min-height:108px;text-align:left;transition:transform .15s,border-color .15s}
@@ -181,7 +177,6 @@
     .rules-score-row:nth-of-type(4):before{background:#1299d0}
     .rules-score-row:nth-of-type(5):before,.rules-score-row:nth-of-type(6):before{background:#64748b}
     @media(max-width:390px){.cup-crest{width:72px;height:72px;border-radius:18px}.sc-row{grid-template-columns:70px minmax(0,1fr);gap:6px}.sc-options{gap:4px}.sc-choice{font-size:10px;padding:7px 3px}.rules-score-row{gap:9px;padding:12px}.rules-score-value{flex-basis:52px;min-width:52px;min-height:42px;font-size:14px}.rules-score-title{font-size:12px}.rules-score-description{font-size:10.5px}}
-
     /* Derby visual refresh: editorial sport, light typography, calm surfaces */
     :root {
       color-scheme: light;
@@ -320,7 +315,6 @@
     @media (prefers-reduced-motion: reduce) {
       #app-shell *, #app-shell *::before, #app-shell *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
     }
-
     /* Tipografia Derby: Barlow per gerarchia e Inter per lettura/dati */
     #app-shell h1, #app-shell h2, #app-shell h3,
     #login-screen h1,
@@ -382,14 +376,12 @@
     <symbol id="i-Eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
     <symbol id="i-EyeOff" viewBox="0 0 24 24"><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c6.5 0 10 7 10 7a15 15 0 0 1-3.2 4.1M6.2 6.2C3.5 8 2 12 2 12s3.5 7 10 7a10.7 10.7 0 0 0 4-.8"/></symbol>
   </svg>
-
   <!-- Toast notification bar (replaces alert/confirm) -->
   <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[60] pointer-events-none opacity-0 transition-all duration-300 max-w-[92vw]">
     <div id="toast-inner" class="px-4 py-2.5 rounded-2xl shadow-lg text-xs font-bold text-white bg-slate-900 flex items-center gap-2">
       <span id="toast-text">Messaggio</span>
     </div>
   </div>
-
   <!-- Confirmation banner for changing an already saved prediction -->
   <div id="prediction-confirm" class="fixed inset-0 z-[90] hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="prediction-confirm-title">
     <div class="w-full max-w-sm rounded-2xl bg-white p-5 shadow-2xl border border-slate-200 space-y-4">
@@ -411,7 +403,6 @@
       </div>
     </div>
   </div>
-
   <!-- Access gate: the app remains hidden until the server validates the session -->
   <div id="login-screen" class="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950 px-5 py-8">
     <form id="login-form" class="w-full max-w-sm rounded-3xl bg-white p-6 shadow-2xl space-y-4">
@@ -436,7 +427,6 @@
       </button>
     </form>
   </div>
-
   <section id="champion-welcome" class="hidden fixed inset-0 z-[80] flex flex-col items-center justify-center overflow-y-auto px-5 py-7 text-white" aria-labelledby="champion-welcome-title" aria-modal="true" role="dialog">
     <div class="w-full max-w-md text-center">
       <p class="text-[11px] font-extrabold tracking-[.28em] uppercase text-sky-200">Il Derby di Casa · Albo dei vincitori</p>
@@ -455,10 +445,8 @@
       <p class="mt-4 text-[10px] leading-relaxed text-sky-200/80">Una celebrazione firmata Il Derby di Casa.</p>
     </div>
   </section>
-
   <!-- Main mobile-first app container -->
   <div id="app-shell" class="hidden w-full max-w-md md:max-w-2xl mx-auto bg-slate-50 min-h-screen flex flex-col shadow-xl relative">
-
     <!-- Header -->
     <header class="sticky top-0 z-30 bg-gradient-to-r from-slate-900 via-sky-900 to-sky-700 text-white shadow-md px-4 py-3 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
@@ -468,7 +456,6 @@
           <p class="text-[11px] font-medium text-sky-100 truncate">Lo sport ci sfida. La vita ci unisce.</p>
         </div>
       </div>
-
       <!-- Sync badge and modal trigger -->
       <button id="open-sync-btn" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-white/30 bg-white/15 hover:bg-white/25 active:scale-95 transition shrink-0 cursor-pointer" aria-label="Impostazioni Sync Supabase">
         <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-300"></span>
@@ -478,10 +465,8 @@
         </svg>
       </button>
     </header>
-
     <!-- Main scrollable views -->
     <main class="flex-1 px-4 pt-4 safe-pb space-y-4">
-
       <!-- Banner chiusura automatica giornata -->
       <div id="close-banner" class="hidden rounded-2xl bg-amber-50 border border-amber-200 p-3.5 space-y-2" role="status" aria-live="polite">
         <p class="text-sm font-extrabold text-amber-950">Conferma chiusura della giornata</p>
@@ -491,7 +476,6 @@
           <button id="close-wait-btn" type="button" class="flex-1 text-[11px] font-bold text-amber-800 bg-white border border-amber-300 px-3 py-2 rounded-xl active:scale-95 transition cursor-pointer">Aspetta</button>
         </div>
       </div>
-
       <!-- Tab 1: Classifica -->
       <section id="tab-home" class="tab-panel space-y-4">
         <button type="button" id="home-standings-to-albo" data-go="albo" aria-label="Apri l'Albo d'Oro e consulta lo storico del Derby" class="block w-full text-left rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 focus-visible:ring-offset-2 cursor-pointer">
@@ -500,7 +484,6 @@
               <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Classifica Generale</span>
               <span id="home-played-badge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">11 giornate giocate</span>
             </div>
-
             <div class="grid grid-cols-2 gap-3">
               <!-- Valerio -->
               <div class="rounded-2xl bg-valerio-50 border border-valerio-100 p-3.5 text-center space-y-1">
@@ -515,7 +498,6 @@
                   </span>
                 </div>
               </div>
-
               <!-- Clarissa -->
               <div class="rounded-2xl bg-clarissa-50 border border-clarissa-100 p-3.5 text-center space-y-1">
                 <div class="inline-flex items-center gap-1.5 text-xs font-bold text-clarissa-700 uppercase tracking-wide">
@@ -530,7 +512,6 @@
                 </div>
               </div>
             </div>
-
             <!-- Comparison bar -->
             <div class="space-y-1.5">
               <div class="flex justify-between text-[11px] font-bold">
@@ -548,7 +529,6 @@
           </div>
   <span class="sr-only">Apri Albo d'Oro</span>
 </button>
-
         <!-- Matchday 16 callout -->
         <div class="home-stadium-card rounded-2xl p-4 text-white space-y-3">
           <div class="flex items-center justify-between gap-2">
@@ -568,7 +548,6 @@
             </button>
           </div>
         </div>
-
         <!-- Quick summary tiles -->
         <div class="grid grid-cols-3 gap-2.5">
           <div class="bg-white rounded-2xl p-3 border border-slate-200/80 text-center">
@@ -597,11 +576,9 @@
               Risultati ufficiali condivisi · aggiornamento ogni 10 minuti
             </p>
           </div>
-
           <div id="fixtures" class="space-y-2" aria-live="polite"></div>
         </section>
       </section>
-
       <!-- Tab 2: Schedina (16ª Giornata) -->
       <section id="tab-schedina" class="tab-panel hidden space-y-4">
         <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200 space-y-3">
@@ -615,7 +592,6 @@
             </button>
             <button id="admin-frosinone-fix" type="button" class="hidden rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-[11px] font-bold text-amber-900">Rettifica Frosinone-Lazio</button>
           </div>
-
           <div class="grid grid-cols-2 gap-2.5">
             <div class="rounded-xl bg-valerio-50 border border-valerio-100 px-3 py-2 flex items-center justify-between">
               <span class="text-xs font-bold text-valerio-700">Valerio</span>
@@ -626,19 +602,16 @@
               <span id="live-c-total" class="text-xl font-extrabold text-clarissa-700">0 pt</span>
             </div>
           </div>
-
           <div class="flex items-center gap-2">
             <label for="md16-prize" class="text-[11px] font-bold text-slate-600 whitespace-nowrap">Posta in palio:</label>
             <input id="md16-prize" type="text" placeholder="Decidete la posta in palio della prossima giornata"
               class="flex-1 text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-clarissa-500" />
           </div>
-
           <div class="flex items-center gap-2 pt-1">
             <button id="close-md-btn" type="button" class="flex-1 text-[11px] font-bold text-white bg-slate-800 hover:bg-slate-900 px-3 py-2 rounded-xl active:scale-95 transition cursor-pointer">Chiudi giornata</button>
             <button id="undo-close-btn" type="button" class="hidden flex-1 text-[11px] font-bold text-slate-700 bg-slate-100 border border-slate-200 px-3 py-2 rounded-xl active:scale-95 transition cursor-pointer">Annulla ultima chiusura</button>
           </div>
         </div>
-
         <p id="day-progress" class="text-xs text-slate-500" role="status" aria-live="polite">Calendario da inserire</p>
         <div id="new-md-form" class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
           <div>
@@ -650,7 +623,6 @@
           <button id="new-md-btn" type="button" class="w-full rounded-xl bg-clarissa-600 px-3 py-2.5 text-xs font-bold text-white">Aggiungi partite</button>
         </div>
         <div id="matches-list" class="space-y-3"></div>
-
         <section class="rounded-2xl border border-sky-200 bg-white p-4 shadow-sm space-y-3" aria-labelledby="volante-title">
           <div>
             <span class="text-[10px] font-bold uppercase tracking-wider text-sky-700">Bonus speciale</span>
@@ -674,7 +646,6 @@
             <div id="volante-history" class="mt-2 space-y-1 text-xs text-slate-500"></div>
           </div>
         </section>
-
         <details class="rounded-2xl border border-amber-200 bg-amber-50 p-4">
           <summary class="text-sm font-bold text-amber-900">Strumenti amministrativi · Rettifica pronostici</summary>
           <div class="mt-3 space-y-3">
@@ -710,7 +681,6 @@
           </div>
         </details>
       </section>
-
       <!-- Tab Serie A: calendario completo della giornata ufficiale -->
       <section id="tab-seriea" class="tab-panel hidden space-y-4">
         <div class="bg-gradient-to-br from-slate-900 to-sky-900 rounded-2xl p-4 text-white shadow-sm space-y-2">
@@ -733,7 +703,6 @@
           <div id="seriea-fixtures" class="space-y-2"></div>
         </div>
       </section>
-
       <!-- Tab 3: Albo d'Oro -->
       <section id="tab-albo" class="tab-panel hidden space-y-4">
         <div hidden class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
@@ -747,9 +716,7 @@
               <div id="albo-c-wins" class="text-xs font-extrabold text-clarissa-700">C: 4V</div>
             </div>
           </div>
-
           <div id="albo-list" class="divide-y divide-slate-100"></div>
-
         </div>
       <section id="albo-storico" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-3" aria-labelledby="albo-storico-title">
         <div>
@@ -785,9 +752,7 @@
         </section>
         <p id="historic-albo-source-note" class="text-[10px] leading-relaxed text-slate-400">Fonte: “Il Derby di Casa – Riepilogo Punteggi”, aggiornato alla 15ª giornata. Le giornate successive provengono dall’archivio del Derby.</p>
       </section>
-
       </section>
-
       <!-- Area Tornei -->
       <section id="tab-coppe" class="tab-panel hidden space-y-4">
         <div id="cup-view-hub" class="space-y-4">
@@ -844,7 +809,6 @@
             <svg class="cup-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
           </button>
         </div>
-
         <div id="cup-view-supercoppa" class="hidden space-y-4">
           <button type="button" onclick="showCupView('hub')" class="cup-back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg> Tutte le competizioni</button>
           <div class="cup-match-hero rounded-2xl p-4 text-white shadow-sm">
@@ -866,7 +830,6 @@
             </div>
             <p class="text-center text-[11px] text-slate-300 mt-3">Pronostica il risultato e prova a conquistare gli 8 punti in palio.</p>
           </div>
-
           <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
             <div class="grid grid-cols-2 gap-2.5">
               <div class="rounded-xl bg-valerio-50 border border-valerio-100 px-3 py-3 text-center">
@@ -899,7 +862,6 @@
             <div id="sc-form" class="space-y-3"></div>
           </div>
         </div>
-
         <div id="cup-view-italia" class="hidden space-y-4">
           <button type="button" onclick="showCupView('hub')" class="cup-back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg> Tutte le competizioni</button>
           <div class="cup-italia-hero rounded-2xl p-5 text-white shadow-sm">
@@ -914,7 +876,6 @@
           </div>
         </div>
       </section>
-
       <!-- Tab 5: Regolamento -->
       <section id="tab-regole" class="tab-panel hidden space-y-4">
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-4">
@@ -931,11 +892,9 @@
             </span>
             <svg class="h-5 w-5 shrink-0 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
           </button>
-
           <div class="space-y-2.5">
             <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Punteggio base per singola partita</h3>
             <p class="text-[11px] text-slate-500 leading-relaxed">Per ogni partita si assegna soltanto il punteggio base più alto raggiunto. I punti delle diverse partite si sommano.</p>
-
             <div class="rules-score-row">
               <div class="rules-score-copy">
                 <div class="rules-score-title">Pareggio esatto</div>
@@ -972,7 +931,6 @@
               <span class="rules-score-value rules-score-value--zero">0 pt</span>
             </div>
           </div>
-
           <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3.5 space-y-1">
             <div class="text-xs font-extrabold text-valerio-700 flex items-center justify-between">
               <span>Bonus Marcatori</span>
@@ -982,7 +940,6 @@
               Ogni marcatore della squadra pronosticata correttamente vale <strong>+2 pt</strong>, solo se hai indovinato l'esito (1/X/2), anche senza risultato esatto. Gli autogol sono conteggiati separatamente e non danno bonus marcatori.
             </p>
           </div>
-
         </div>
       </section>
       <!-- Bacheca dei cinque badge: calcolo solo sui dati della giornata attiva -->
@@ -1000,9 +957,7 @@
         <div id="badge-board" class="grid grid-cols-1 gap-3" aria-live="polite"></div>
         <p class="rounded-xl border border-slate-200 bg-slate-50 p-3 text-[11px] leading-relaxed text-slate-500">Nessun badge viene assegnato alle 12 giornate precedenti. Alcuni riconoscimenti resteranno in attesa finché non saranno disponibili dati verificabili: non vengono stimati né ricostruiti.</p>
       </section>
-
     </main>
-
     <!-- Navigazione principale -->
     <nav class="derby-nav fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md md:max-w-2xl backdrop-blur z-40 nav-safe-pb">
       <button type="button" data-tab="home" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-clarissa-700 bg-clarissa-50 font-semibold transition cursor-pointer">
@@ -1025,7 +980,6 @@
       </button>
     </nav>
   </div>
-
   <!-- Supabase Sync Modal -->
   <dialog id="sync-modal" aria-labelledby="sync-modal-title" class="fixed inset-0 z-50 m-0 max-h-none max-w-none border-0 bg-transparent p-0 backdrop:bg-slate-900/60">
     <div class="mx-auto my-0 sm:my-8 w-full max-w-md rounded-t-3xl sm:rounded-3xl bg-white shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto p-5 space-y-4">
@@ -1036,14 +990,12 @@
         </div>
         <button id="close-sync-btn" type="button" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 font-bold cursor-pointer">✕</button>
       </div>
-
       <div id="modal-status-box" class="rounded-xl p-3 text-xs font-semibold bg-slate-50 border border-slate-200 text-slate-700 flex items-center justify-between gap-2">
         <span id="modal-status-text">Modalità: Offline / Locale (localStorage)</span>
         <span id="modal-last-sync" class="text-[10px] text-slate-500 shrink-0"></span>
       </div>
       <p id="sync-warning" hidden class="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800" role="alert"></p>
       <p id="modal-message" class="text-xs text-slate-600" role="status" aria-live="polite"></p>
-
       <form id="settings" class="space-y-3">
         <details open>
           <summary class="text-xs font-bold text-slate-700">Configurazione connessione</summary>
@@ -1063,7 +1015,6 @@
           <input id="sb-room" type="text" placeholder="derby-casa-2627"
             class="w-full text-xs font-bold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-valerio-500" />
         </div>
-
         <label class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
           <div>
             <div class="text-xs font-bold text-slate-800">Salvataggio automatico</div>
@@ -1072,7 +1023,6 @@
           <input id="sb-autosave" type="checkbox" class="w-4 h-4 accent-valerio-500" checked / aria-label="Attiva o disattiva il salvataggio automatico su Supabase">
         </label>
       </div>
-
           <div class="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2.5 text-[10px] leading-relaxed text-slate-500">
             La configurazione e i permessi del database sono gestiti in modo protetto su Supabase.
           </div>
@@ -1083,7 +1033,6 @@
           </div>
         </details>
       </form>
-
       <div class="grid grid-cols-2 gap-2 pt-1 border-t border-slate-100">
         <button id="sb-push-btn" type="button" class="bg-valerio-50 hover:bg-valerio-100 text-valerio-700 border border-valerio-100 font-bold text-xs py-2.5 rounded-xl transition active:scale-95 cursor-pointer">
           Salva ora su Cloud
@@ -1094,7 +1043,6 @@
       </div>
     </div>
   </dialog>
-
   <script src="./config.js"></script>
   <script src="./rules.js"></script>
   <script src="./sync.js"></script>
