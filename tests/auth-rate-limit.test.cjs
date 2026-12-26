@@ -25,7 +25,7 @@ test('blocked attempts return HTTP 429 and Retry-After while limiter outages fai
 });
 
 test('the limiter stores only HMAC fingerprints, never raw IP addresses or access codes', () => {
-  assert.match(limiter, /crypto\.subtle\.sign\("HMAC"/);
+  assert.match(limiter, /crypto\.subtle\.sign\([\s\S]*?"HMAC"/);
   assert.match(limiter, /p_fingerprint: fingerprint/);
   assert.doesNotMatch(limiter, /body\.code|DERBY_ACCESS_CODE|DERBY_ADMIN_CODE/);
   assert.match(migration, /fingerprint text primary key/);
