@@ -86,7 +86,7 @@ Deno.serve(async (req: Request) => {
     if (cacheReadError) throw cacheReadError;
 
     const now = Date.now();
-    const cacheFresh = isCacheFresh(cached, now);
+    const cacheFresh = cached !== null && isCacheFresh(cached, now);
     if (cacheFresh) {
       return respond({ data: cached.payload, cache: { hit: true, stale: false, fetched_at: cached.fetched_at } });
     }
