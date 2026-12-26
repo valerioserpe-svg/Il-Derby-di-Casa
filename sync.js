@@ -182,7 +182,7 @@ const DerbySync = (() => {
           diagnosticCode: result?.diagnostic_code
         });
       }
-      if (!Array.isArray(result?.data?.results)) throw new Error('Risposta API-Football non valida.');
+      if (!Array.isArray(result?.data?.results)) throw new Error('Risposta del servizio risultati non valida.');
       return result;
     }
 
