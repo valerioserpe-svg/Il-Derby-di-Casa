@@ -135,3 +135,23 @@ test('sync merge blocks concurrent structural matchday changes', () => {
   remote.md = 19;
   assert.throws(() => DerbySync.merge(base, local, remote), error => error.status === 409);
 });
+
+test('sync merge preserves local admin-independent corrections alongside remote predictions', () => {
+  const base = state();
+  const local = structuredClone(base);
+  const remote = structuredClone(base);
+  local.md16[0].rScorers = 'Rossi';
+  remote.md16[0].vh = '2';
+  const merged = DerbySync.merge(base, local, remote);
+  assert.equal(merged.md16[0].rScorers, 'Rossi');
+  assert.equal(merged.md16[0].vh, '2');
+});
+
+test('sync merge rejects deletion of a match while the other device edits predictions', () => {
+  const base = state();
+  const local = structuredClone(base);
+  const remote = structuredClone(base);
+  local.md16 = local.md16.filter(m => m.id !== 'm1');
+  remote.md16[0].vh = '2';
+  assert.throws(() => DerbySync.merge(base, local, remote), error => error.status === 409);
+});
