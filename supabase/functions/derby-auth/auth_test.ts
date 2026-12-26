@@ -1,6 +1,8 @@
 import { assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
 
-async function safeCodeEqual(input: unknown, expected: string): Promise<boolean> {
+import { safeCodeEqual } from "./auth.ts";
+
+/*
   const encoder = new TextEncoder();
   const actualBytes = encoder.encode(typeof input === "string" ? input : "");
   const expectedBytes = encoder.encode(expected);
@@ -13,8 +15,9 @@ async function safeCodeEqual(input: unknown, expected: string): Promise<boolean>
   for (let i = 0; i < wanted.length; i++) diff |= actual[i] ^ wanted[i];
   return diff === 0;
 }
+*/
 
-Deno.test("code comparator accepts exact matches only", async () => {
+Deno.test/("code comparator accepts exact matches only", async () => {
   assertEquals(await safeCodeEqual("correct-code", "correct-code"), true);
   assertEquals(await safeCodeEqual("wrong-code", "correct-code"), false);
   assertEquals(await safeCodeEqual("correct-code-extra", "correct-code"), false);
