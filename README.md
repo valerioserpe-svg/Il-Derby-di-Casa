@@ -22,14 +22,14 @@
 - L'adapter legacy preserva i punteggi storici. La regola più rigorosa `calcMatch` resta separata e non va attivata senza una decisione esplicita sul ricalcolo dello storico.
 - Il branch `integration/unificazione-codex` è divergente da main (16 commit avanti e 15 indietro al 25/12). Non fare merge integrale: contiene versioni meno recenti di alcuni fix UI, del badge Cloud e dell'import risultati, e non include l'icona v48. Main contiene già i miglioramenti più recenti e i test di confine Codex.
 
-## Storico migrazione provider (API-Football — superato)
+## Archivio storico — migrazione dal provider API-Football (non operativo)
 
 - UI Schedina, client autenticato `sync.js`, normalizzazione fixture e Edge Function server-side sono già presenti su `main`.
 - Il sorgente `supabase/functions/football-data/index.ts` e `logic.ts` coincide byte per byte con la versione test v3 distribuita.
 - Le migration API-Football/quota sono presenti sia in produzione sia in test; le versioni delle migration non sono identiche e vanno mantenute tracciate, senza applicare duplicati.
 - `football-data` è ora distribuita anche in produzione (v1), con lo stesso SHA-256 del sorgente test v3 (`6305220c…b069b`). La presenza `ACTIVE` conferma il deploy, non ancora una chiamata live al provider.
 - I log del progetto test nelle ultime 24 ore non mostrano invocazioni Edge Function: i test CI coprono UI, sessione, normalizzazione, quota e tipi, ma non costituiscono un test live del provider.
-- Verificare che `API_FOOTBALL_KEY (storico, non più provider corrente)` e `DERBY_SESSION_SECRET` siano configurati nel progetto produzione e che il secondo coincida con quello usato da `derby-auth`. I valori non vanno mai condivisi né inseriti nel repository.
+- Verificare che `API_FOOTBALL_KEY` e `DERBY_SESSION_SECRET` siano configurati nel progetto produzione e che il secondo coincida con quello usato da `derby-auth`. I valori non vanno mai condivisi né inseriti nel repository.
 - La produzione ha ancora cache e contatore quota a zero subito dopo il deploy: non è stata ancora eseguita una richiesta autenticata live. Il test CI verifica normalizzazione, sessione, quota e tipi, ma non sostituisce la prova del provider.
 - Collaudo live residuo: richiesta autenticata su una giornata con partite concluse; mapping squadre/data; stati FT/AET/PEN; cache 10 minuti; cooldown globale; limite 80 richieste/giorno; fallback stale; protezione dei risultati inseriti manualmente.
 
@@ -48,12 +48,12 @@
 - È segnalato un indice non usato su `football_api_cache.expires_at`; non rimuoverlo prima di avere misure reali dopo l'attivazione.
 - Nessuna modifica ai dati storici o ai punteggi è stata effettuata dal rilascio dell'icona.
 
-## Checkpoint successivo
+## Checkpoint storico (superato dalla migrazione a Big Balls)
 
-1. Verificare i secrets `API_FOOTBALL_KEY (storico, non più provider corrente)` e `DERBY_SESSION_SECRET` in produzione, senza comunicarne i valori.
-2. Eseguire il test live autenticato e verificare i log del provider.
-3. Provare la PWA aggiornata su iPhone principale e iPhone 12 mini; se l'icona precedente resta nella Home Screen, rimuovere e reinstallare la PWA.
-4. Solo dopo esito positivo, chiudere la migrazione storica API-Football e preparare la distribuzione.
+1. Verifica storica dei secrets richiesti dalla precedente integrazione API-Football; non è un'istruzione operativa corrente.
+2. Collaudo storico della precedente integrazione API-Football.
+3. Collaudo PWA storico, da considerare separato dalle verifiche correnti.
+4. La migrazione a Big Balls ha sostituito il provider precedente.
 
 ---
 
@@ -83,7 +83,7 @@
 - La Edge Function `football-data` è ACTIVE v4; nei log produzione non risultano invocazioni a `/functions/v1/football-data` dopo il deploy. Quindi non è ancora possibile attribuire il vuoto a un errore del provider: il browser non ha prodotto una richiesta osservabile.
 - Il codice frontend avvia il refresh entrando in Schedina/Serie A, ma una sincronizzazione Cloud concorrente poteva far saltare il primo tentativo e rinviare la nuova prova al timer da 10 minuti. Aggiunto retry breve con stato visibile e cleanup al logout.
 - Audit Supabase: RLS attivo sulle tre tabelle API/state senza policy (accesso server-side previsto); un indice non usato, non rimosso.
-- Secrets server richiesti dalla Edge Function: `API_FOOTBALL_KEY (storico, non più provider corrente)`, `DERBY_SESSION_SECRET`, URL e service role. I valori non sono leggibili tramite gli strumenti collegati; va verificata la sola presenza in Supabase Dashboard > Edge Functions > Secrets, senza condividerli.
+- Secrets server richiesti dalla Edge Function: `API_FOOTBALL_KEY`, `DERBY_SESSION_SECRET`, URL e service role. I valori non sono leggibili tramite gli strumenti collegati; va verificata la sola presenza in Supabase Dashboard > Edge Functions > Secrets, senza condividerli.
 
 
 ---
