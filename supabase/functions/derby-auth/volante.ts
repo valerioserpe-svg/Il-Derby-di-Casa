@@ -12,6 +12,18 @@ type ExistingVolante = {
   uses?: Record<string, unknown>;
 };
 
+export function canUseVolanteSession(
+  role: unknown,
+  sessionParticipant: unknown,
+  selectedParticipant: unknown,
+  pick: unknown,
+): boolean {
+  const validParticipant = selectedParticipant === "v" || selectedParticipant === "c";
+  const validPick = pick === "1" || pick === "X" || pick === "2";
+  return role === "player" && validParticipant &&
+    (sessionParticipant === null || sessionParticipant === selectedParticipant) && validPick;
+}
+
 export type VolanteDecision =
   | { allowed: true; remaining: number }
   | { allowed: false; status: number; message: string };
