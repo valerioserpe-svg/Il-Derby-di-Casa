@@ -86,3 +86,52 @@ test('sync merge does not mutate base, local, or remote snapshots', () => {
   DerbySync.merge(base, local, remote);
   assert.deepEqual([base, local, remote].map(JSON.stringify), before);
 });
+
+test('sync merge keeps remote-only data when local state has no change', () => {
+  const base = state();
+  const local = structuredClone(base);
+  const remote = structuredClone(base);
+  remote.md16[0].rh = '2';
+  const merged = DerbySync.merge(base, local, remote);
+  assert.equal(merged.md16[0].rh, '2');
+});
+
+test('sync merge combines simultaneous edits to distinct fields of the same match', () => {
+  const base = state();
+  const local = structuredClone(base);
+  const remote = structuredClone(base);
+  local.md16[0].vh = '2';
+  remote.md16[0].ch = '3';
+  const merged = DerbySync.merge(base, local, remote);
+  assert.equal(merged.md16[0].vh, '2');
+  assert.equal(merged.md16[0].ch, '3');
+});
+
+test('sync merge blocks competing edits to the same real score field', () => {
+  const base = state();
+  const local = structuredClone(base);
+  const remote = structuredClone(base);
+  local.md16[0].rh = '1';
+  remote.md16[0].rh = '2';
+  assert.throws(() => DerbySync.merge(base, local, remote), error => error.status === 409);
+});
+
+test('sync merge preserves a local day-prize edit alongside a remote prediction', () => {
+  const base = state();
+  const local = structuredClone(base);
+  const remote = structuredClone(base);
+  local.md16Prize.v = '10';
+  remote.md16[1].ch = '3';
+  const merged = DerbySync.merge(base, local, remote);
+  assert.equal(merged.md16Prize.v, '10');
+  assert.equal(merged.md16[1].ch, '3');
+});
+
+test('sync merge blocks concurrent structural matchday changes', () => {
+  const base = state();
+  const local = structuredClone(base);
+  const remote = structuredClone(base);
+  local.md = 18;
+  remote.md = 19;
+  assert.throws(() => DerbySync.merge(base, local, remote), error => error.status === 409);
+});
