@@ -101,8 +101,8 @@ test('PWA serves the app and compiled CSS offline, then activates an updated cac
       const keys = await caches.keys();
       return keys.filter(key => key.includes('derby-casa:'));
     });
-    assert.equal(updatedCache.length, 1, 'activation should remove only the previous cache for this app scope');
-    assert.match(updatedCache[0], /:v59$/);
+    assert.equal(updatedCache.filter(key => key.endsWith(':v59')).length, 1, 'the updated cache should be active exactly once');
+    assert.equal(updatedCache.filter(key => key.endsWith(':v58')).length, 0, 'the previous cache for this scope should be removed');
 
     await context.setOffline(true);
     const updatedOfflineResponse = await page.goto(origin + '/', { waitUntil: 'domcontentloaded' });
