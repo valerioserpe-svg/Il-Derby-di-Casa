@@ -158,3 +158,18 @@ test('i nomi delle squadre sono assegnati al DOM tramite textContent', () => {
   assert.ok(!renderDay.includes('${m.home}') && !renderDay.includes('${m.away}'));
   assert.ok(!/innerHTML\\s*=\\s*`[^\`]*\\$\\{[^}]*m\\.(?:home|away|id)[^}]*\\}/.test(renderDay));
 });
+
+test('le card Schedina sono costruite con nodi DOM e non con HTML interpolato', () => {
+  const renderDay = app.slice(app.indexOf('function renderDay()'), app.indexOf('function footballDateFromKickoff'));
+  assert.doesNotMatch(renderDay, /innerHTML\\s*=/);
+  assert.match(renderDay, /document\\.createElement\\('input'\\)/);
+  assert.match(renderDay, /card\\.querySelector\\('h3'\\)\\.textContent = title/);
+  assert.match(renderDay, /input\\.value = m\\[key\\]/);
+  assert.match(renderDay, /input\\.setAttribute\\('aria-label'/);
+});
+
+test('Sentry non acquisisce PII e non usa replay nella configurazione browser', () => {
+  assert.match(html, /sendDefaultPii:\\s*false/);
+  assert.match(html, /replaysSessionSampleRate:\\s*0/);
+  assert.match(html, /replaysOnErrorSampleRate:\\s*0/);
+});
