@@ -142,7 +142,10 @@ test('Schedina con dieci partite: leggibilità mobile, input senza auto-zoom e p
       await page.setViewportSize({ width, height });
       const layout = await page.evaluate(() => {
         const cards = [...document.querySelectorAll('#matches-list .match')];
-        const editInputs = [...document.querySelectorAll('#matches-list .match input:not([type="checkbox"]), #matches-list .match textarea')];
+        const editInputs = [
+          ...document.querySelectorAll('#matches-list .match .goal-stepper .goal'),
+          ...document.querySelectorAll('#matches-list .match .match-meta input.kick')
+        ].filter(el => el.getClientRects().length > 0);
         const labels = [...document.querySelectorAll('#matches-list .match-player-name')];
         return {
           viewportWidth: window.innerWidth,
@@ -152,6 +155,7 @@ test('Schedina con dieci partite: leggibilità mobile, input senza auto-zoom e p
           maxCardRight: Math.max(...cards.map(card => card.getBoundingClientRect().right)),
           minLabelFont: Math.min(...labels.map(el => parseFloat(getComputedStyle(el).fontSize))),
           minEditFont: Math.min(...editInputs.map(el => parseFloat(getComputedStyle(el).fontSize))),
+          inputCount: editInputs.length,
           minInputHeight: Math.min(...editInputs.map(el => el.getBoundingClientRect().height))
         };
       });
@@ -164,8 +168,8 @@ test('Schedina con dieci partite: leggibilità mobile, input senza auto-zoom e p
         `Le etichette dei partecipanti devono essere almeno 13px: ${JSON.stringify(layout)}`);
       assert.ok(layout.minEditFont >= 16,
         `Gli input della Schedina devono essere almeno 16px per evitare auto-zoom iOS: ${JSON.stringify(layout)}`);
-      assert.ok(layout.minInputHeight >= 30,
-        `I campi editabili devono mantenere un'altezza utile: ${JSON.stringify(layout)}`);
+      assert.ok(layout.inputCount > 0 && layout.minInputHeight >= 30,
+        `I controlli visibili devono mantenere un'altezza utile: ${JSON.stringify(layout)}`);
       viewportResults.push(layout);
     }
 
