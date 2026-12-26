@@ -6,6 +6,26 @@
   font: 15px/1.5 Inter, system-ui, sans-serif;
   color:var(--ink); background:var(--paper); font-variant-numeric:tabular-nums;
 }
+
+/* Semantic design tokens — additive aliases; existing selectors remain unchanged. */
+:root {
+  --derby-color-ink: var(--ink);
+  --derby-color-muted: var(--muted);
+  --derby-color-primary: var(--blue);
+  --derby-color-line: var(--line);
+  --derby-color-surface: var(--paper);
+  --derby-color-valerio: var(--green);
+  --derby-color-clarissa: var(--sky);
+  --derby-shadow-card: var(--shadow);
+  --derby-space-1: 4px;
+  --derby-space-2: 8px;
+  --derby-space-3: 12px;
+  --derby-space-4: 16px;
+  --derby-space-5: 24px;
+  --derby-radius-control: 10px;
+  --derby-radius-card: 17px;
+  --derby-radius-panel: 20px;
+}
 * {box-sizing:border-box;min-width:0}
 [hidden],.icons,:empty:is(.error,#modal-message) {display:none!important}
 body,h1,h2,h3,p,dl,dd {margin:0}
