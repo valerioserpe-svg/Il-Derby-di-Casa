@@ -565,29 +565,6 @@
     return parts.day + '/' + parts.month + ' ' + parts.hour + ':' + parts.minute;
   }
 
-  // Calendario ufficiale della 17ª giornata: fallback locale se il piano API-Football
-  // non autorizza la lettura del turno. Orari Europe/Rome (CET).
-  function officialSerieARound17Fixtures() {
-    const matches = [
-      [170201, '2027-01-02T12:30:00+01:00', 'Cagliari', 'Genoa'],
-      [170202, '2027-01-02T15:00:00+01:00', 'Fiorentina', 'Lazio'],
-      [170203, '2027-01-02T15:00:00+01:00', 'Torino', 'Venezia'],
-      [170204, '2027-01-02T18:00:00+01:00', 'Roma', 'Frosinone'],
-      [170205, '2027-01-02T20:45:00+01:00', 'Monza', 'Milan'],
-      [170206, '2027-01-03T12:30:00+01:00', 'Inter', 'Sassuolo'],
-      [170207, '2027-01-03T15:00:00+01:00', 'Como', 'Lecce'],
-      [170208, '2027-01-03T15:00:00+01:00', 'Udinese', 'Atalanta'],
-      [170209, '2027-01-03T18:00:00+01:00', 'Parma', 'Napoli'],
-      [170210, '2027-01-03T20:45:00+01:00', 'Bologna', 'Juventus']
-    ];
-    return matches.map(([id, date, home, away]) => ({
-      id, date, timestamp: Date.parse(date) / 1000,
-      home: { name: home }, away: { name: away },
-      goals: { home: null, away: null },
-      status: { short: 'NS', long: 'Not Started' }
-    }));
-  }
-
   function buildSchedinaFromFixtures(fixtures) {
     if (state.md16.length || !fixtures.length) return false;
     const matches = fixtures.map(fixture => ({
@@ -631,7 +608,7 @@
     }
     if (button) button.disabled = true;
     if (serieaButton) serieaButton.disabled = true;
-    if (!silent) setFootballStatus('Consultazione API-Football…');
+    if (!silent) setFootballStatus('Consultazione risultati Serie A…');
 
     const request = (async () => {
       try {
@@ -687,32 +664,17 @@
             ? 'Risultati già presenti: ' + preserved + (preserved === 1 ? ' dato preservato senza sovrascrittura' : ' dati preservati senza sovrascrittura') + cacheNote + '.'
             : fixtures.length
               ? fixtures.length + (fixtures.length === 1 ? ' partita trovata per la giornata ' : ' partite trovate per la giornata ') + state.md + '.'
-              : 'API-Football non ha restituito partite per la giornata ' + state.md + '. Verifica stagione e turno configurati.';
+              : 'Il provider non ha restituito partite per la giornata ' + state.md + '. Verifica stagione e turno configurati.';
         setFootballStatus(message + ' · Tabellone Serie A aggiornato.');
       } catch (error) {
-        if (Number(state.md) === 17 && error.diagnosticCode === 'provider_plan_restricted') {
-          footballProviderBlocked = true;
-          footballFixtures = officialSerieARound17Fixtures();
-          const seeded = buildSchedinaFromFixtures(footballFixtures);
-          renderSerieA();
-          if (seeded) {
-            client.edit();
-            if (!await client.sync('save')) {
-              setFootballStatus('Calendario ufficiale della 17ª giornata caricato, ma il salvataggio Cloud è da ripetere.');
-              return;
-            }
-          }
-          setFootballStatus('Calendario ufficiale della 17ª giornata caricato (' + footballFixtures.length + ' partite, 2–3 gennaio 2027). Aggiornamento automatico dei risultati sospeso: il piano API-Football non autorizza questa richiesta. I pronostici sono disponibili.');
-          return;
-        }
+        const diagnostic = error.diagnosticCode || '';
         let message = error.message || 'Aggiornamento risultati non riuscito.';
-        if (error.diagnosticCode === 'provider_http_error') {
-          const status = Number(error.providerStatus);
-          message += status ? ' (risposta provider HTTP ' + status + ').' : '';
-          if (status === 401 || status === 403) message += ' Verificare chiave API-Football e abilitazione del campionato.';
-          else if (status === 429) message += ' Limite richieste del provider raggiunto.';
-        } else if (error.diagnosticCode) {
-          message += ' [diagnostica: ' + error.diagnosticCode + ']';
+        if (diagnostic === 'provider_unauthorized') {
+          message += ' Verificare la configurazione server della chiave Big Balls.';
+        } else if (diagnostic === 'provider_rate_limited') {
+          message += ' Limite richieste del provider raggiunto; riprovare più tardi.';
+        } else if (diagnostic) {
+          message += ' [diagnostica: ' + diagnostic + ']';
         }
         setFootballStatus(message);
       } finally {

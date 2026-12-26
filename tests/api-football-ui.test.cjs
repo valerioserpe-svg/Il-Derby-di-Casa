@@ -11,18 +11,21 @@ const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
 const sync = fs.readFileSync(path.join(root, 'sync.js'), 'utf8');
 const worker = fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8');
 const edge = fs.readFileSync(path.join(root, 'supabase', 'functions', 'football-data', 'index.ts'), 'utf8');
+const provider = fs.readFileSync(path.join(root, 'supabase', 'functions', 'football-data', 'bigballs.ts'), 'utf8');
 
-test('API-Football is called from the authenticated Edge Function, not directly from the browser', () => {
+test('Big Balls is called only from the authenticated Edge Function, never from the browser', () => {
   assert.match(html, /id="football-refresh-btn"/);
   assert.match(app, /async function refreshFootballResults\(options = \{\}\)/);
   assert.match(sync, /async footballFixtures\(from, to, round = ''\)/);
   assert.match(sync, /functions\/v1\/football-data/);
-  assert.match(edge, /Deno\.env\.get\("API_FOOTBALL_KEY"\)/);
-  assert.match(edge, /x-apisports-key/);
-  assert.doesNotMatch(html + app + sync, /API_FOOTBALL_KEY|x-apisports-key/);
+  assert.match(edge, /Deno\.env\.get\("BBS_API_KEY"\)/);
+  assert.match(provider, /https:\/\/api\.bigballsdata\.com\/v1\/matches/);
+  assert.match(provider, /Authorization: `Bearer \$\{apiKey\}`/);
+  assert.doesNotMatch(html + app + sync, /BBS_API_KEY|api\.bigballsdata\.com/);
+  assert.doesNotMatch(edge + provider, /API_FOOTBALL_KEY|x-apisports-key/);
 });
 
-test('API-Football imports only finished real scores and saves them through the Cloud client', () => {
+test('official scores are imported only for completed matches and saved through the Cloud client', () => {
   assert.match(app, /new Set\(\['FT', 'AET', 'PEN'\]\)/);
   assert.match(app, /fixture\.goals\.home/);
   assert.match(app, /fixture\.goals\.away/);
@@ -36,7 +39,7 @@ test('the browser refresh UI is covered by the browser smoke test and cache is v
   assert.match(worker, /const cacheName = prefix \+ 'v52';/);
 });
 
-test('Serie A shows the complete API-Football matchday and shares automatic refresh with the Schedina', () => {
+test('Serie A shows the complete matchday and shares automatic refresh with the Schedina', () => {
   assert.match(html, /id="seriea-refresh-btn"/);
   assert.match(html, /id="seriea-refresh-status"/);
   assert.match(app, /function renderSerieA\(\)/);
@@ -47,13 +50,15 @@ test('Serie A shows the complete API-Football matchday and shares automatic refr
   assert.match(app, /setFootballStatus\(message \+ ' · Tabellone Serie A aggiornato\.'/);
 });
 
-test('Serie A requests the active API-Football round even when the Schedina has no matches', () => {
+test('Serie A asks for the selected round even when the Schedina has no matches', () => {
   assert.match(app, /function buildSchedinaFromFixtures\(fixtures\)/);
   assert.match(app, /const round = 'Regular Season - ' \+ Number\(state\.md\)/);
   assert.match(app, /client\.footballFixtures\(null, null, round\)/);
   assert.match(sync, /async footballFixtures\(from, to, round = ''\)/);
   assert.match(edge, /isValidRound\(round\)/);
-  assert.match(edge, /providerUrl\.searchParams\.set\("round", round as string\)/);
+  assert.match(provider, /searchParams\.set\("league", "seriea"\)/);
+  assert.match(edge, /selectBigBallsRound\(normalized, round as string\)/);
+  assert.match(edge, /isCompleteSerieARound\(fixtures\)/);
 });
 
 test('Serie A retries after a transient Cloud sync lock instead of waiting ten minutes', () => {
@@ -63,23 +68,25 @@ test('Serie A retries after a transient Cloud sync lock instead of waiting ten m
   assert.match(worker, /const cacheName = prefix \+ 'v52';/);
 });
 
-test('API-Football failures expose safe provider diagnostics without exposing credentials', () => {
-  assert.match(edge, /diagnostic_code: "provider_http_error"/);
-  assert.match(edge, /provider_status: providerResponse\.status/);
-  assert.match(edge, /provider_payload_error/);
+test('Big Balls errors expose safe diagnostics without leaking provider credentials', () => {
+  assert.match(edge, /diagnostic_code: status === 503 \? "provider_unauthorized"/);
+  assert.match(edge, /diagnostic_code: "provider_invalid_payload"/);
+  assert.match(edge, /diagnostic_code: "incomplete_round"/);
   assert.match(sync, /diagnosticCode: result\?\.diagnostic_code/);
-  assert.match(sync, /providerStatus: result\?\.provider_status/);
-  assert.match(app, /Verificare chiave API-Football e abilitazione del campionato/);
-  assert.doesNotMatch(edge + app + sync, /API_FOOTBALL_KEY\s*[:=]\s*["'][^"']+/);
+  assert.doesNotMatch(sync, /API-Football|api-football/i);
+  assert.doesNotMatch(edge + provider + app + sync, /BBS_API_KEY\s*[:=]\s*["'][^"']+/);
 });
 
-test('API-Football plan restrictions load the official 17th matchday fallback without overwriting existing predictions', () => {
-  assert.match(edge, /provider_plan_restricted/);
-  assert.match(app, /function officialSerieARound17Fixtures\(\)/);
-  assert.match(app, /2027-01-02T12:30:00\+01:00/);
-  assert.match(app, /2027-01-03T20:45:00\+01:00/);
-  assert.match(app, /footballFixtures = officialSerieARound17Fixtures\(\)/);
+test('API-Football legacy implementation has been removed', () => {
+  const logic = fs.readFileSync(path.join(root, 'supabase', 'functions', 'football-data', 'logic.ts'), 'utf8');
+  assert.doesNotMatch(edge + provider + app + sync + logic, /API_FOOTBALL_KEY|x-apisports-key|v3\\.football\\.api-sports\\.io|API-Football|api-football/i);
+});
+
+test('an incomplete Big Balls round is never published or cached and existing predictions remain untouched', () => {
+  assert.match(edge, /Il provider non ha restituito tutte le 10 partite/);
+  assert.match(edge, /if \(byRound && !isCompleteSerieARound\(fixtures\)\)/);
+  assert.match(edge, /football_api_cache/);
   assert.match(app, /if \(state\.md16\.length \|\| !fixtures\.length\) return false/);
-  assert.match(app, /Aggiornamento automatico dei risultati sospeso/);
-  assert.match(worker, /const cacheName = prefix \+ 'v52';/);
+  assert.doesNotMatch(app, /API-Football|api-football|provider_plan_restricted/);
+  assert.match(provider, /new Set\(fixtures\.map\(fixture => fixture\.source_id\)\)/);
 });
