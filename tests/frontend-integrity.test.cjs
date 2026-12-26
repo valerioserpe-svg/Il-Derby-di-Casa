@@ -177,3 +177,13 @@ test('la cache PWA cambia versione quando viene aggiornato il frontend', () => {
   assert.match(worker, /'app\.js'/);
   assert.match(worker, /'style\.css'/);
 });
+
+test('Sentry ignora soltanto gli eventi prodotti su host locali di test', () => {
+  assert.match(html, /beforeSend\(event\)\s*\{/);
+  assert.match(html, /host === 'localhost'/);
+  assert.match(html, /host === '127\.0\.0\.1'/);
+  assert.match(html, /host === '::1'/);
+  assert.match(html, /return null;/);
+  assert.match(html, /return event;/);
+  assert.match(html, /sendDefaultPii:\s*false/);
+});
