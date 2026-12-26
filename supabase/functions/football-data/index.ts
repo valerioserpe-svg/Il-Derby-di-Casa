@@ -116,7 +116,6 @@ Deno.serve(async (req: Request) => {
     }
 
     let sourceMatches;
-    let providerStatus = 200;
     try {
       sourceMatches = await fetchBigBallsSeason(apiKey, fetch, 5, season);
     } catch (error) {
