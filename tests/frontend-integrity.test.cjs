@@ -196,3 +196,29 @@ test('le card Schedina sono costruite con nodi DOM e non con HTML interpolato', 
   assert.match(renderDay, /input\.value = m\[key\]/);
   assert.ok(renderDay.includes("input.setAttribute('aria-label'"));
 });
+
+test('Schedina mantiene dieci partite e i data-field originali con marcatori collassabili', () => {
+  const renderDay = app.slice(app.indexOf('function renderDay()'), app.indexOf('function footballDateFromKickoff'));
+  assert.match(renderDay, /data-field = 'vh'/);
+  assert.match(renderDay, /data-field = 'vScorers'/);
+  assert.match(renderDay, /data-field = 'rScorers'/);
+  assert.match(renderDay, /data-field = 'rOwnGoals'/);
+  assert.match(renderDay, /details/);
+  assert.match(renderDay, /summary/);
+  assert.match(renderDay, /matches-list/);
+});
+
+test('controlli gol rapidi mantengono input data-field e delega eventi esistenti', () => {
+  const renderDay = app.slice(app.indexOf('function renderDay()'), app.indexOf('function footballDateFromKickoff'));
+  assert.match(renderDay, /data-field = 'rh'/);
+  assert.match(renderDay, /data-field = who \+ field/);
+  assert.match(app, /oninput = \$\('matches-list'\)\.onchange = editMatch/);
+  assert.match(app, /function editMatch\(event\)/);
+  assert.match(app, /function commitMatchChange\(input, match, key, value\)/);
+});
+
+test('banner chiusura giornata scorre nel normale flusso della pagina', () => {
+  assert.match(html, /id="close-banner"/);
+  assert.doesNotMatch(css, /#close-banner\s*\{[^}]*position:\s*sticky/s);
+  assert.doesNotMatch(css, /#close-banner\s*\{[^}]*z-index:/s);
+});
