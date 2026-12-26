@@ -216,6 +216,28 @@ async function main() {
     // Il Volante è disponibile solo sulle partite iniziate e non terminate.
     browserPhase = 'volante: selettore partita live';
     await page.locator('button[data-tab="schedina"]').click();
+    // A 360px viewport verifies Schedina readability without horizontal overflow.
+    const originalViewport = page.viewportSize();
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.evaluate(() => window.dispatchEvent(new Event('resize')));
+    const schedinaLayout = await page.evaluate(() => {
+      const match = document.querySelector('#matches-list .match');
+      const labels = [...(match?.querySelectorAll('.predictions .line > span:first-child') || [])];
+      return {
+        bodyWidth: document.body.scrollWidth,
+        viewportWidth: window.innerWidth,
+        labelFontSizes: labels.map(label => parseFloat(getComputedStyle(label).fontSize)),
+        matchWidth: match?.getBoundingClientRect().width || 0
+      };
+    });
+    assert.ok(schedinaLayout.labelFontSizes.every(size => size >= 13),
+      'Le etichette dei partecipanti devono essere almeno 13px su mobile: ' + JSON.stringify(schedinaLayout));
+    assert.ok(schedinaLayout.bodyWidth <= schedinaLayout.viewportWidth,
+      'La Schedina non deve generare overflow orizzontale a 360px: ' + JSON.stringify(schedinaLayout));
+    assert.ok(schedinaLayout.matchWidth <= schedinaLayout.viewportWidth,
+      'La card della partita deve rimanere entro la larghezza del viewport');
+    await page.setViewportSize(originalViewport);
+    await page.evaluate(() => window.dispatchEvent(new Event('resize')));
     await page.waitForFunction(() => document.querySelectorAll('#volante-match option').length === 1 &&
       document.querySelector('#volante-match option')?.value === '1');
     assert.equal(await page.locator('#volante-submit').isEnabled(), true);
