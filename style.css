@@ -245,6 +245,10 @@ details[open]>.match-details-summary::before {content:"−"}
 .match-referee .match-details-body {display:grid;grid-template-columns:1fr;gap:9px;padding:9px 2px 3px}
 .match-error {margin-top:5px!important;color:#ffb5a8;font-size:.75rem}
 @media(max-width:540px) {
+  /* Evita l'auto-zoom di Safari quando si modifica la Schedina su iPhone. */
+  .match-card .match-head input.kick,
+  .match-card .goal-stepper .goal,
+  .match-card .scorers {font-size:16px;}
   .match-card {padding:12px}
   .match-card .match-title {font-size:1.18rem}
   .match-card .player-row {padding:9px}
