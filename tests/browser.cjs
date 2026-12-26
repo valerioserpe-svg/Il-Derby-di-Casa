@@ -78,6 +78,7 @@ async function main() {
   const context = await browser.newContext({ serviceWorkers: 'block' });
   const page = await context.newPage();
   const pageErrors = [];
+  let browserPhase = 'bootstrap';
   page.on('pageerror', error => pageErrors.push(error.message));
 
   try {
@@ -201,6 +202,7 @@ async function main() {
     await page.goto('http://127.0.0.1:' + address.port + '/', { waitUntil: 'domcontentloaded' });
     try {
       await page.locator('#app-shell:not(.hidden)').waitFor({ timeout: 10000 });
+    browserPhase = 'bootstrap: punteggi Home e archivio';
     await page.waitForFunction(() =>
       document.getElementById('home-v-points')?.textContent === '121' &&
       document.getElementById('home-c-points')?.textContent === '134' &&
@@ -211,23 +213,27 @@ async function main() {
     assert.equal(await page.locator('#home-played-badge').textContent(), '12 giornate');
 
     // Il Volante è disponibile solo sulle partite iniziate e non terminate.
+    browserPhase = 'volante: selettore partita live';
     await page.locator('button[data-tab="schedina"]').click();
     await page.waitForFunction(() => document.querySelectorAll('#volante-match option').length === 1 &&
       document.querySelector('#volante-match option')?.value === '1');
     assert.equal(await page.locator('#volante-submit').isEnabled(), true);
     await page.locator('#volante-player').selectOption('v');
     await page.locator('#volante-pick').selectOption('1');
+    browserPhase = 'volante: registrazione Valerio';
     await page.locator('#volante-submit').click();
     await page.waitForFunction(() => document.getElementById('volante-remaining')?.textContent.includes('Valerio 1/2'));
     assert.match(await page.locator('#volante-history').textContent(), /Valerio · Lazio – Roma · 1/);
     assert.deepEqual(state.volante.uses.v.map(entry => entry.matchId), [1]);
 
     // Il server rifiuta il riutilizzo dello stesso bonus sulla stessa partita.
+    browserPhase = 'volante: rifiuto duplicato';
     await page.locator('#volante-submit').click();
     await page.waitForFunction(() => document.getElementById('volante-status')?.textContent.includes('Utilizzi esauriti'));
     assert.equal(state.volante.uses.v.length, 1);
 
     // L'altro partecipante mantiene i propri utilizzi indipendenti.
+    browserPhase = 'volante: registrazione Clarissa';
     await page.locator('#volante-player').selectOption('c');
     await page.locator('#volante-pick').selectOption('X');
     await page.locator('#volante-submit').click();
@@ -236,6 +242,7 @@ async function main() {
     assert.equal(await page.locator('#volante-history p').count(), 2);
 
     // Le rettifiche admin richiedono un codice valido e una motivazione.
+    browserPhase = 'admin: apertura modulo e validazione motivazione';
     await page.locator('summary').filter({ hasText: 'Strumenti amministrativi' }).click();
     await page.locator('#admin-match').selectOption('1');
     await page.locator('#admin-home').fill('3');
@@ -245,6 +252,7 @@ async function main() {
     await page.waitForFunction(() => document.getElementById('admin-status')?.textContent.includes('obbligatorio'));
     assert.equal(state.adminCorrections?.length || 0, 0, 'Senza motivazione non va registrata alcuna rettifica');
 
+    browserPhase = 'admin: salvataggio e audit trail';
     await page.locator('#admin-reason').fill('Correzione punteggio ufficiale');
     await page.locator('#admin-correct-submit').click();
     await page.waitForFunction(() => document.getElementById('admin-status')?.textContent.includes('Correzione registrata'));
@@ -327,13 +335,18 @@ async function main() {
     assert.match(await page.locator('#football-refresh-status').textContent(), /1 risultato aggiornato/);
     } catch (error) {
       const diagnostic = {
+        browserPhase,
+        volanteMatchOptions: await page.locator('#volante-match option').allTextContents().catch(() => []),
+        volanteRemaining: await page.locator('#volante-remaining').textContent().catch(() => null),
+        volanteStatus: await page.locator('#volante-status').textContent().catch(() => null),
+        adminStatus: await page.locator('#admin-status').textContent().catch(() => null),
         pageErrors,
         loginMessage: await page.locator('#login-message').textContent().catch(() => null),
         syncStatus: await page.locator('#sync-badge-text').textContent().catch(() => null),
         appShellClass: await page.locator('#app-shell').getAttribute('class').catch(() => null),
         appShellHidden: await page.locator('#app-shell').getAttribute('hidden').catch(() => null)
       };
-      throw new Error('Bootstrap modulare non avviato: ' + JSON.stringify(diagnostic) + ' · ' + error.message);
+      throw new Error('Test browser fallito in fase "' + browserPhase + '": ' + JSON.stringify(diagnostic) + ' · ' + error.message);
     }
 
     await page.locator("button[onclick*=\"showCupView('supercoppa')\"]").first().click();
