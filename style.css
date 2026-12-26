@@ -552,3 +552,41 @@ dialog .actions button {flex-grow:1}
     transition-duration: .01ms !important;
   }
 }
+
+/* Invito esplicito all'aggiornamento PWA: accessibile e non invasivo. */
+
+.pwa-update-banner {
+  position: fixed;
+  z-index: 109;
+  left: max(12px, env(safe-area-inset-left));
+  right: max(12px, env(safe-area-inset-right));
+  bottom: calc(78px + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid #c8d8e8;
+  border-radius: 14px;
+  background: #fff;
+  color: #10243a;
+  box-shadow: 0 8px 28px rgba(8, 35, 67, .2);
+  font-size: .9rem;
+  line-height: 1.4;
+}
+.pwa-update-banner[hidden] { display: none !important; }
+.pwa-update-banner p { margin: 0; font-weight: 650; }
+.pwa-update-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.pwa-update-actions button {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid #c8d8e8;
+  border-radius: 10px;
+  font-weight: 700;
+}
+#pwa-update-now { color: #fff; background: #0c4a6e; border-color: #0c4a6e; }
+#pwa-update-later { color: #10243a; background: #f5f8fb; }
+@media (min-width: 821px) {
+  .pwa-update-banner { left: auto; right: 24px; bottom: 24px; max-width: 520px; }
+}
