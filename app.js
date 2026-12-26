@@ -804,6 +804,9 @@
         const input = $(id + '-' + key);
         if (locked && !input.disabled) input.value = m[key];
         input.disabled = locked;
+        $(id).querySelectorAll('[data-goal-step-for="' + key + '"]').forEach(button => {
+          button.disabled = locked;
+        });
       }
       const badge = $(id).querySelector('.badge');
       badge.dataset.state = R.finished(m) ? 'done' : locked ? 'locked' : 'open';
@@ -883,7 +886,23 @@
       return;
     }
     commitMatchChange(input, m, key, next);
-  }  $('matches-list').oninput = $('matches-list').onchange = editMatch;
+  }
+
+  $('matches-list').onclick = event => {
+    const button = event.target.closest('button[data-goal-step-for]');
+    if (!button || button.disabled) return;
+    const card = button.closest('.match');
+    const input = [...(card?.querySelectorAll('[data-field]') || [])]
+      .find(field => field.dataset.field === button.dataset.goalStepFor);
+    if (!input || input.disabled) return;
+    const current = R.toInt(input.value) ?? 0;
+    const value = Math.max(0, current + Number(button.dataset.goalStep));
+    if (value === current) return;
+    input.value = String(value);
+    const prediction = ['vh','va','vScorers','ch','ca','cScorers'].includes(input.dataset.field);
+    input.dispatchEvent(new Event(prediction ? 'change' : 'input', { bubbles: true }));
+  };
+  $('matches-list').oninput = $('matches-list').onchange = editMatch;
 
   function stopClose() {
     clearInterval(closeTick);
