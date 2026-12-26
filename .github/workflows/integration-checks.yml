@@ -45,8 +45,8 @@ jobs:
         run: |
           node -e "const fs=require('node:fs'); const html=fs.readFileSync('index.html','utf8'); const scripts=[...html.matchAll(/<script\\b(?![^>]*\\bsrc=)[^>]*>([\\s\\S]*?)<\\/script>/gi)]; if (!scripts.length) throw new Error('No inline scripts found in index.html'); fs.writeFileSync('/tmp/derby-index-inline.js', scripts[scripts.length-1][1]);"
           node --check /tmp/derby-index-inline.js
-      - name: Diagnostica login e configurazione Big Balls su TEST (non bloccante)
-        if: github.event_name != 'push'
+      - name: Diagnostica login e configurazione Big Balls su TEST (opt-in)
+        if: github.event_name == 'workflow_dispatch' && vars.RUN_TEST_BACKEND_SMOKE == 'true'
         continue-on-error: true
         run: node tests/backend-test-smoke.cjs
       - name: Esegue tutti i test automatici
