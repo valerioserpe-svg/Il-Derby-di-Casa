@@ -44,6 +44,8 @@ jobs:
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
+      - name: Testa rate limiting login
+        run: deno test --no-lock supabase/functions/derby-auth/rate_limit_test.ts
       - name: Testa la regola di chiusura Supercoppa
         run: deno test --no-lock supabase/functions/derby-auth/competition_test.ts
       - name: Testa i vincoli del Pronostico Volante
