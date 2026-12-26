@@ -202,15 +202,17 @@ test('Schedina mantiene tutte le chiavi data originali e i dettagli richiudibili
   assert.match(renderDay, /\[who \+ 'h', who \+ 'a'\]/);
   assert.match(renderDay, /who \+ 'Scorers'/);
   assert.match(renderDay, /\['rh','ra'\]/);
-  assert.match(renderDay, /data-field = 'rScorers'/);
-  assert.match(renderDay, /data-field = 'rOwnGoals'/);
+  assert.match(renderDay, /regularInput\.dataset\.field = 'rScorers'/);
+  assert.match(renderDay, /ownInput\.dataset\.field = 'rOwnGoals'/);
   assert.match(renderDay, /document\.createElement\('details'\)/);
   assert.match(renderDay, /document\.createElement\('summary'\)/);
 });
 
 test('i controlli rapidi riutilizzano la delega eventi e le validazioni esistenti', () => {
   const renderDay = app.slice(app.indexOf('function renderDay()'), app.indexOf('function footballDateFromKickoff'));
-  assert.match(renderDay, /data-goal-step-for/);
+  assert.match(renderDay, /down\.dataset\.goalStepFor = field/);
+  assert.match(renderDay, /up\.dataset\.goalStepFor = field/);
+  assert.match(app, /querySelectorAll\('\[data-goal-step-for=/);
   assert.match(app, /dispatchEvent\(new Event\(prediction \? 'change' : 'input'/);
   assert.match(app, /oninput = \$\('matches-list'\)\.onchange = editMatch/);
   assert.match(app, /function editMatch\(event\)/);
