@@ -205,7 +205,8 @@ test('Schedina mantiene tutte le chiavi data originali e i dettagli richiudibili
   assert.match(renderDay, /regularInput\.dataset\.field = 'rScorers'/);
   assert.match(renderDay, /ownInput\.dataset\.field = 'rOwnGoals'/);
   assert.match(renderDay, /document\.createElement\('details'\)/);
-  assert.match(renderDay, /document\.createElement\('summary'\)/);
+  assert.match(renderDay, /node\('summary', '＋ Marcatori'/);
+  assert.match(renderDay, /node\('summary', 'Referto · Marcatori reali e autogol'/);
 });
 
 test('i controlli rapidi riutilizzano la delega eventi e le validazioni esistenti', () => {
