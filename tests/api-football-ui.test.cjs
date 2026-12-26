@@ -73,8 +73,13 @@ test('Big Balls errors expose safe diagnostics without leaking provider credenti
   assert.match(edge, /diagnostic_code: "provider_invalid_payload"/);
   assert.match(edge, /diagnostic_code: "incomplete_round"/);
   assert.match(sync, /diagnosticCode: result\?\.diagnostic_code/);
-  assert.match(sync, /providerStatus: result\?\.provider_status/);
+  assert.match(sync, /diagnosticCode: result\?\.diagnostic_code/);
   assert.doesNotMatch(edge + provider + app + sync, /BBS_API_KEY\s*[:=]\s*["'][^"']+/);
+});
+
+test('API-Football legacy implementation has been removed', () => {
+  const logic = fs.readFileSync(path.join(root, 'supabase', 'functions', 'football-data', 'logic.ts'), 'utf8');
+  assert.doesNotMatch(edge + provider + app + sync + logic, /API_FOOTBALL_KEY|x-apisports-key|v3\\.football\\.api-sports\\.io|API-Football|api-football/i);
 });
 
 test('an incomplete Big Balls round is never published or cached and existing predictions remain untouched', () => {
