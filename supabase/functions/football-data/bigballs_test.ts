@@ -1,6 +1,6 @@
 import { assertEquals, assertRejects } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import {
-  fetchBigBallsSeason, isBigBallsMatchesPayload, normalizeBigBallsMatch,
+  fetchBigBallsSeason, isBigBallsMatchesPayload, isCacheFresh, staleFallback, normalizeBigBallsMatch,
   normalizeBigBallsMatches, selectBigBallsDateRange, selectBigBallsRound, isCompleteSerieARound,
 } from "./bigballs.ts";
 
@@ -82,4 +82,35 @@ Deno.test("accepts a round only when it contains ten unique Serie A fixtures", (
   assertEquals(isCompleteSerieARound(ten), true);
   assertEquals(isCompleteSerieARound(ten.slice(0, 9)), false);
   assertEquals(isCompleteSerieARound([...ten.slice(0, 9), ten[0]]), false);
+});
+
+Deno.test("uses the cache only while its expiry is strictly in the future", () => {
+  const now = Date.parse("2026-12-26T12:00:00.000Z");
+  assertEquals(isCacheFresh({ expires_at: "2026-12-26T12:00:01.000Z" }, now), true);
+  assertEquals(isCacheFresh({ expires_at: "2026-12-26T12:00:00.000Z" }, now), false);
+  assertEquals(isCacheFresh({ expires_at: "2026-12-26T11:59:59.000Z" }, now), false);
+  assertEquals(isCacheFresh({ expires_at: "invalid" }, now), false);
+  assertEquals(isCacheFresh(null, now), false);
+});
+
+Deno.test("stale cache fallback preserves the last payload and identifies the failure reason", () => {
+  const cached = { payload: { results: [{ id: 1 }] }, fetched_at: "2026-12-26T11:00:00.000Z" };
+  assertEquals(staleFallback(cached, "provider_unavailable"), {
+    data: cached.payload,
+    cache: { hit: true, stale: true, fetched_at: cached.fetched_at },
+    provider_error: "provider_unavailable",
+  });
+  assertEquals(staleFallback(null, "provider_unavailable"), null);
+});
+
+Deno.test("pagination fails closed after exactly five full pages instead of requesting a sixth", async () => {
+  const calls: number[] = [];
+  const fullPage = Array.from({ length: 200 }, (_, i) => ({ ...sample, id: "page-" + calls.length + "-" + i }));
+  const fetcher: typeof fetch = async input => {
+    const page = Number(new URL(String(input)).searchParams.get("page"));
+    calls.push(page);
+    return new Response(JSON.stringify({ data: fullPage, error: null }), { status: 200 });
+  };
+  await assertRejects(() => fetchBigBallsSeason("test-key", fetcher, 5, 2026));
+  assertEquals(calls, [1, 2, 3, 4, 5]);
 });
