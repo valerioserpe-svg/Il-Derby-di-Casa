@@ -3,6 +3,7 @@ import { isValidDateRange, isValidRound, staleFallback } from "./logic.ts";
 import {
   fetchBigBallsSeason,
   normalizeBigBallsMatches,
+  isCompleteSerieARound,
   selectBigBallsDateRange,
   selectBigBallsRound,
 } from "./bigballs.ts";
@@ -142,7 +143,7 @@ Deno.serve(async (req: Request) => {
 
     // Serie A has ten matches per regular-season round. Never cache or publish
     // a partial round: it could hide a missing fixture from the Schedina.
-    if (byRound && fixtures.length !== 10) {
+    if (byRound && !isCompleteSerieARound(fixtures)) {
       const stale = staleFallback(cached, "incomplete_round");
       if (stale) return respond(stale);
       return respond({
