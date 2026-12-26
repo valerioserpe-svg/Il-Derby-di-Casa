@@ -123,7 +123,7 @@ Deno.serve(async (req: Request) => {
       const message = error instanceof Error ? error.message : "Big Balls non disponibile";
       const stale = staleFallback(cached, message.includes("429") ? "provider_rate_limited" : "provider_unavailable");
       if (stale) return respond(stale);
-      const status = message.includes("429") ? 429 : message.includes("401") ? 503 : 502;
+      const status = message.includes("429") ? 429 : message.includes("401") || message.includes("403") ? 503 : 502;
       console.warn("football-data Big Balls request failed", status);
       return respond({
         error: status === 503 ? "La chiave Big Balls non è stata accettata." : status === 429 ? "Limite richieste Big Balls raggiunto." : "Big Balls non raggiungibile o risposta non valida.",
