@@ -107,7 +107,7 @@ Deno.serve(async (req: Request) => {
       if(!current?.data) return respond({error:"Nessuna giornata attiva"},404);
       const state=structuredClone(current.data), match=matchById(state,body.match_id);
       if(!match) return respond({error:"Partita non trovata"},404);
-      const decision=checkVolanteUse(match,who.participant,state.volante,state.md,Date.now());
+      const decision=checkVolanteUse(match,body.participant,state.volante,state.md,Date.now());
       if(!decision.allowed) return respond({error:decision.message},decision.status);
       const volante=state.volante?.day===state.md ? state.volante : {day:state.md,uses:{v:[],c:[]}};
       if(!volante.uses || typeof volante.uses!=="object" || Array.isArray(volante.uses)) volante.uses={};
