@@ -174,7 +174,7 @@ Deno.serve(async (req: Request) => {
       payload,
       fetched_at: fetchedAt,
       expires_at: expiresAt,
-      provider_status: providerStatus,
+      provider_status: 200,
     }, { onConflict: "cache_key" });
     if (cacheWriteError) throw cacheWriteError;
 
