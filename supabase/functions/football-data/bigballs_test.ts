@@ -93,24 +93,26 @@ Deno.test("rejects provider authentication and pagination failures without retur
 
 
 Deno.test("sends the production-compatible Big Balls request contract", async () => {
-  let captured: { url: URL; method: string | undefined; authorization: string | null } | null = null;
+  const captured: Array<{ url: URL; method: string | undefined; authorization: string | null }> = [];
   const fetcher: typeof fetch = async (input, init) => {
-    captured = {
+    captured.push({
       url: new URL(String(input)),
       method: init?.method,
       authorization: new Headers(init?.headers).get("Authorization"),
-    };
+    });
     return new Response(JSON.stringify({ data: [], error: null }), { status: 200 });
   };
   await fetchBigBallsSeason("test-key", fetcher, 1, 2026);
-  assertEquals(captured?.url.searchParams.get("sport"), "football");
-  assertEquals(captured?.url.searchParams.get("league"), "seriea");
-  assertEquals(captured?.url.searchParams.get("season"), "2026");
-  assertEquals(captured?.url.searchParams.get("limit"), "200");
-  assertEquals(captured?.url.searchParams.get("page"), "1");
-  assertEquals(captured?.url.searchParams.get("offset"), null);
-  assertEquals(captured?.method, "GET");
-  assertEquals(captured?.authorization, "Bearer test-key");
+  assertEquals(captured.length, 1);
+  const request = captured[0];
+  assertEquals(request.url.searchParams.get("sport"), "football");
+  assertEquals(request.url.searchParams.get("league"), "seriea");
+  assertEquals(request.url.searchParams.get("season"), "2026");
+  assertEquals(request.url.searchParams.get("limit"), "200");
+  assertEquals(request.url.searchParams.get("page"), "1");
+  assertEquals(request.url.searchParams.get("offset"), null);
+  assertEquals(request.method, "GET");
+  assertEquals(request.authorization, "Bearer test-key");
 });
 
 Deno.test("classifies provider HTTP, malformed JSON and invalid payload failures", async () => {
