@@ -99,6 +99,15 @@ test('football-data round-select diagnostics include requested round and sanitiz
   assert.match(edge, /slice\(0, 80\)/);
 });
 
+test('football-data round diagnostics capture field names only, never raw match values', () => {
+  assert.match(edge, /raw_match_shape:/);
+  assert.match(edge, /top_level_keys: Object\\.keys\\(firstRawMatch\\)/);
+  assert.match(edge, /home_keys: rawHome \\? Object\\.keys\\(rawHome\\)/);
+  assert.match(edge, /possible_round_fields:/);
+  assert.match(edge, /matchday/);
+  assert.match(edge, /matchweek/);
+});
+
 test('API-Football legacy implementation has been removed', () => {
   const logic = fs.readFileSync(path.join(root, 'supabase', 'functions', 'football-data', 'logic.ts'), 'utf8');
   assert.doesNotMatch(edge + provider + app + sync + logic, /API_FOOTBALL_KEY|x-apisports-key|v3\\.football\\.api-sports\\.io|API-Football|api-football/i);
