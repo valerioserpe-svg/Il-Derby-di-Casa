@@ -179,7 +179,8 @@ const DerbySync = (() => {
           status: response.status,
           retryAfter: result?.retry_after_seconds,
           providerStatus: result?.provider_status,
-          diagnosticCode: result?.diagnostic_code
+          diagnosticCode: result?.diagnostic_code,
+          roundIndexProgress: result?.round_index_progress
         });
       }
       if (!Array.isArray(result?.data?.results)) throw new Error('Risposta del servizio risultati non valida.');
