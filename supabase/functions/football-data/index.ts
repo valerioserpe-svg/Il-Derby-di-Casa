@@ -12,7 +12,6 @@ import { validSession } from "./test_helpers.ts";
 const ROOM = "derby-casa-2627";
 const ALLOWED_ORIGINS = new Set([
   "https://valerioserpe-svg.github.io",
-  "https://il-derby-di-casa-test.netlify.app",
 ]);
 const corsHeaders = (origin: string | null) => ({
   "Access-Control-Allow-Origin": origin && ALLOWED_ORIGINS.has(origin) ? origin : "https://valerioserpe-svg.github.io",
