@@ -1,6 +1,6 @@
 import { assertEquals, assertRejects } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import {
-  bigBallsRoundNumber, fetchBigBallsSeason, isBigBallsMatchesPayload, normalizeBigBallsMatch,
+  fetchBigBallsSeason, isBigBallsMatchesPayload, normalizeBigBallsMatch,
   normalizeBigBallsMatches, selectBigBallsDateRange, selectBigBallsRound, isCompleteSerieARound,
 } from "./bigballs.ts";
 import { isCacheFresh, staleFallback } from "./logic.ts";
@@ -37,13 +37,15 @@ Deno.test("normalizes the documented Serie A match contract and retains canonica
   assertEquals((result?.id ?? 0) > 0, true);
 });
 
-Deno.test("normalizes documented and common provider round labels without confusing 1 and 16", () => {
-  assertEquals(bigBallsRoundNumber("Regular Season - 1"), 1);
-  assertEquals(bigBallsRoundNumber("Matchday 1"), 1);
-  assertEquals(bigBallsRoundNumber("Giornata 16"), 16);
-  assertEquals(bigBallsRoundNumber("16"), 16);
-  assertEquals(bigBallsRoundNumber("Regular Season - 16"), 16);
-  assertEquals(bigBallsRoundNumber("Group Stage"), null);
+Deno.test("selects provider rounds by exact canonical label, as production does", () => {
+  const fixtures = normalizeBigBallsMatches({ data: [
+    { ...sample, id: "round-16", round: "Regular Season - 16" },
+    { ...sample, id: "round-17", round: "Regular Season - 17" },
+    { ...sample, id: "round-alias", round: "Giornata 16" },
+  ] })!;
+  assertEquals(selectBigBallsRound(fixtures, "Regular Season - 16").map(f => f.source_id), ["round-16"]);
+  assertEquals(selectBigBallsRound(fixtures, "Giornata 16").map(f => f.source_id), ["round-alias"]);
+  assertEquals(selectBigBallsRound(fixtures, "Regular Season - 1").length, 0);
 });
 
 Deno.test("selects only the requested round and Rome-local date range", () => {
@@ -111,7 +113,7 @@ Deno.test("sends the production-compatible Big Balls request contract", async ()
   assertEquals(captured?.authorization, "Bearer test-key");
 });
 
-Deno.test("classifies provider HTTP and malformed JSON failures as rejected fetches", async () => {
+Deno.test("classifies provider HTTP, malformed JSON and invalid payload failures", async () => {
   for (const status of [401, 403, 429, 500, 503]) {
     await assertRejects(
       () => fetchBigBallsSeason("test-key", async () => new Response("provider error", { status })),
@@ -121,6 +123,11 @@ Deno.test("classifies provider HTTP and malformed JSON failures as rejected fetc
   }
   await assertRejects(
     () => fetchBigBallsSeason("test-key", async () => new Response("{invalid-json", { status: 200 })),
+  );
+  await assertRejects(
+    () => fetchBigBallsSeason("test-key", async () => new Response(JSON.stringify({ data: "invalid" }), { status: 200 })),
+    Error,
+    "Big Balls payload non valido",
   );
 });
 
