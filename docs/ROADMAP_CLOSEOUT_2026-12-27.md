@@ -139,3 +139,58 @@ La parte implementativa dei sei cantieri è consolidata; la chiusura operativa c
 - Restano da certificare: login amministratore positivo, round-trip Big Balls autenticato con 10 fixtures, verifica cache/quota e invarianza di `derby_state.updated_at`, restore su dataset sintetico isolato.
 
 **Stato della roadmap:** implementazione Big Balls aggiornata, test automatici verdi e deploy TEST effettuato; collaudo provider live ancora aperto. Gli altri criteri non vengono marcati come completati senza evidenze.
+
+
+## Audit comparativo finale — 27 dicembre 2026, post-PR #127
+
+### Giudizio di allineamento
+
+Il progetto è **in linea con l'impostazione della roadmap del 26/12**: consolidamento incrementale, nessuna riscrittura, protezione dello storico e verifica prima del rilascio. Non risultano merge di redesign o refactoring fuori perimetro. La correzione Big Balls (PR #127) è coerente con la Fase 2 e non altera il frontend di produzione né i dati di gioco.
+
+La roadmap non è però chiudibile: i test automatici verdi non sostituiscono i collaudi autenticati reali né il recovery rappresentativo.
+
+### Stato per fase della roadmap originaria
+
+| Fase | Stato | Evidenza | Residuo |
+|---|---|---|---|
+| 1. Sicurezza e accessi | **Parziale** | Test Deno rate limit/sessione; ACL RPC e tabelle TEST verificati read-only; CI verde | Login admin valido, audit log/Sentry e verifica end-to-end ruoli/azioni privilegiate |
+| 2. Dati calcistici Big Balls | **Parziale** | PR #127 merged; provider slug, offset, mapping round testati; function TEST v9 | Round-trip autenticato, 10 fixture, cache, 429/fallback/concorrenza e quota effettiva chiave |
+| 3. Stabilità PWA | **Completata lato codice/CI** | Tailwind locale, font locali, SW v58; smoke browser CI verde | Prova installata e offline su dispositivi fisici iOS/Android |
+| 4. Restyling grafico | **Direzione approvata / consolidamento parziale** | Direzione visuale documentata e implementazioni circoscritte già presenti | Restyling complessivo non da anticipare; mantenere interventi per componenti e previa verifica visuale |
+| 5. Collaudo e rilascio | **Aperta** | CI run #648 e #649 success | Multi-device reale, login reale, provider live, recovery test rappresentativo, backup/rollback verificati |
+
+### Confronto con l'analisi tecnica del 26/12
+
+| Criticità dell'analisi | Valutazione corrente |
+|---|---|
+| Tailwind CDN/runtime | Risolta nel codice corrente: CSS locale generato e controllato in CI |
+| Login/rate limiting | Implementato e unit-tested; manca collaudo con credenziali valide e controllo operativo dei log |
+| Paginazione/provider | Corretto su serie-a e offset; test automatici verdi; live provider ancora non certificato |
+| Cache provider | Il codice attuale usa TTL 60 secondi; runbook allineato al comportamento del codice. Il TTL non va confuso con il cooldown upstream, anch'esso 60 secondi |
+| Frontend concentrato/handler inline | Debito tecnico ancora presente (10 handler inline rilevati nell'archivio caricato il 26/12). Non è un blocco P0; refactoring modulare incrementale P2, senza riscrittura |
+| Stato in singolo JSON | Scelta ancora accettabile per la scala dichiarata; non normalizzare ora. Preservare compare-and-swap e rollback |
+| Riproducibilità | Pipeline CI usa Node 24, Tailwind 3.4.17, Playwright 1.62.1 e Deno v2; mantenere manifest e lockfile correnti e aggiornare l'archivio baseline |
+| Osservabilità/privacy | sendDefaultPii: false e separazione environment TEST risultano documentate; audit dei payload eventi effettivi non eseguito |
+
+### Compatibilità delle quote Big Balls
+
+La documentazione ufficiale Big Balls consultata il 27/12 riporta per il piano Free 1.000 richieste/giorno e 100 richieste/minuto. L'Edge Function può effettuare fino a cinque chiamate upstream per refresh; con 80 refresh logici/giorno il tetto teorico è 400 richieste/giorno, quindi sotto il tetto Free pubblicato. Il piano effettivo della chiave TEST e gli header quota reali restano da verificare. Riferimenti: https://bigballsdata.com/docs/rate-limits e https://bigballsdata.com/openapi.json.
+
+### Verifiche ambiente aggiornate
+
+- TEST Supabase ACTIVE_HEALTHY; derby-auth v79, football-data v9.
+- Produzione Supabase ACTIVE_HEALTHY; derby-auth v34, football-data v10; nessun deploy eseguito durante questo audit.
+- CI run #648 (merge PR #127) e #649 (documentazione): success. La diagnostica backend opt-in è rimasta skipped.
+- derby_state.updated_at TEST resta 2026-12-27 10:07:28.931+00; tabella cache provider vuota; contatore quota interno 3. Non abbiamo attribuito i claim a una specifica chiamata provider.
+- ACL RPC e tabelle TEST coerenti con accesso server-side; i finding RLS no-policy sono informativi e attesi con questo modello.
+- Il drift migration TEST/main resta aperto; nessuna migration è stata applicata.
+
+### Azioni residue ordinate per priorità
+
+1. **P0 — Collaudo auth TEST:** invalid credentials devono essere respinti con 401, admin configurato; completare poi un login valido con codice TEST nel browser.
+2. **P0/P1 — Big Balls live TEST:** sessione valida, 10 fixtures, confronto dati sorgente, cache, cooldown, header quota, fallback e invarianza fingerprint derby_state.
+3. **P1 — Recovery sandbox:** costruire un dataset interamente sintetico e isolato; provare restore, rollback e verifica Albo/Supercoppa senza dati personali o di produzione.
+4. **P1 — Migration drift:** ricostruire la migration mancante dal DB/registro e dai commit storici, senza riapplicare schema o alterare permessi finché il diff non è verificato.
+5. **P2 — Refactoring incrementale frontend:** ridurre handler inline e script incorporati con test visuali/regressione; non anticipare un redesign complessivo.
+
+**Sicurezza operativa:** nessun dato applicativo è stato scritto durante questo audit. Non sono stati modificati punteggi, storico, Albo d'Oro, Supercoppa o dati Supabase di produzione. La chiusura resta subordinata alle prove live e recovery sopra elencate.
