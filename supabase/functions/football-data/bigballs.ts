@@ -108,8 +108,31 @@ export function normalizeBigBallsMatches(payload: unknown, season = 2026): Norma
   return fixtures;
 }
 
+export function bigBallsRoundNumber(value: unknown): number | null {
+  if (typeof value !== "string" || !value.trim()) return null;
+  const raw = value.trim();
+  if (/^\\d{1,2}$/.test(raw)) {
+    const number = Number(raw);
+    return number >= 1 && number <= 38 ? number : null;
+  }
+  const patterns = [
+    /(?:regular\\s*season|match\\s*day|matchday|giornata|round|serie\\s*a)\\s*[-:#]?\\s*(\\d{1,2})\\b/i,
+    /\\b(\\d{1,2})(?:st|nd|rd|th)\\s*(?:match\\s*day|matchday|round)\\b/i,
+  ];
+  for (const pattern of patterns) {
+    const match = raw.match(pattern);
+    if (match) {
+      const number = Number(match[1]);
+      if (number >= 1 && number <= 38) return number;
+    }
+  }
+  return null;
+}
+
 export function selectBigBallsRound(fixtures: NormalizedFixture[], round: string): NormalizedFixture[] {
-  return fixtures.filter(fixture => fixture.league.round === round);
+  const requested = bigBallsRoundNumber(round);
+  if (requested === null) return [];
+  return fixtures.filter(fixture => bigBallsRoundNumber(fixture.league.round) === requested);
 }
 
 function romeDate(isoDate: string): string {
@@ -135,11 +158,11 @@ export async function fetchBigBallsSeason(
   for (let page = 1; page <= maxPages; page++) {
     const url = new URL("https://api.bigballsdata.com/v1/matches");
     url.searchParams.set("sport", "football");
-    url.searchParams.set("league", "seriea");
+    url.searchParams.set("league", "serie-a");
     // Big Balls defines season as the competition's start year (2026 = 2026-27).
     url.searchParams.set("season", String(season));
     url.searchParams.set("limit", "200");
-    url.searchParams.set("page", String(page));
+    url.searchParams.set("offset", String((page - 1) * 200));
     const response = await fetcher(url, {
       method: "GET",
       headers: { Authorization: `Bearer ${apiKey}` },
