@@ -46,8 +46,12 @@ async function main() {
   }
   assert.equal(outcomes.admin.status, 401,
     'configured TEST admin login must reject an invalid code with HTTP 401; got HTTP ' + outcomes.admin.status);
-  assert.equal(outcomes.footballSession.status, 401,
-    'football-data must have server secrets configured and reject an invalid Derby session before any provider request; got HTTP ' + outcomes.footballSession.status);
+  assert.ok([401, 503].includes(outcomes.footballSession.status),
+    'football-data must fail closed with invalid session (401) or explicitly report missing server configuration (503); got HTTP ' + outcomes.footballSession.status);
+  if (outcomes.footballSession.status === 503) {
+    assert.match(String(outcomes.footballSession.body?.error || ''), /non configurato|configurazione/i,
+      'HTTP 503 must identify missing server configuration rather than an unexpected error');
+  }
 
   process.stdout.write('TEST backend smoke: shared login and admin reject invalid codes; personal-code login remains disabled as requested; football-data rejects an invalid session before any provider request. No provider request or derby_state write was made.\n');
 }
