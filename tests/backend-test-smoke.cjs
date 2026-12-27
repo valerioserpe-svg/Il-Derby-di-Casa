@@ -3,9 +3,10 @@
 const assert = require('node:assert/strict');
 
 const projectUrl = 'https://zpzoneiujrmffibwefwv.supabase.co';
-const publishableKey = 'sb_publishable_zTypyU2eXiXoZW25W3nL2Q_mttZniOI';
+const publishableKey = process.env.SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_ANON_KEY;
 
 async function post(functionName, body, token = publishableKey) {
+  assert.ok(publishableKey, 'Set SUPABASE_PUBLISHABLE_KEY or SUPABASE_ANON_KEY to the current TEST public key');
   const response = await fetch(projectUrl + '/functions/v1/' + functionName, {
     method: 'POST',
     headers: {
