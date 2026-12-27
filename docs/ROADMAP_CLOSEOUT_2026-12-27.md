@@ -117,3 +117,25 @@ I punti 1–3 richiedono credenziali/chiavi già presenti nel progetto TEST e un
 ### Chiusura roadmap e MagicPath
 
 La parte implementativa dei sei cantieri è consolidata; la chiusura operativa complessiva resta **condizionata** ai quattro criteri sopra. Il canvas MagicPath non è stato aggiornato perché il precedente tentativo ha restituito il limite quota 50/50. La roadmap GitHub è il registro tecnico verificabile fino al ripristino della quota MagicPath.
+
+
+## Aggiornamento operativo — 27 dicembre 2026, dopo PR #127
+
+### Big Balls — correzione integrata e deploy TEST
+
+- PR #127, `Fix mapping and pagination for Big Balls Serie A fixtures`, **merged** in `main` con squash.
+- Commit di merge: `92bd5cd3daff3c7aa2a0ce3cf5f95f553dba40d8`.
+- CI sulla revisione finale della PR: run #647, **success**. Smoke browser, sintassi, suite Node, test Deno e type-check Edge Function completati con successo; la diagnostica backend live è rimasta `skipped` perché opt-in.
+- Correzioni: identificativo campionato `serie-a`, paginazione con `offset` e normalizzazione delle etichette di giornata prima della selezione.
+- Edge Function `football-data` distribuita esclusivamente su Supabase TEST `zpzoneiujrmffibwefwv`, versione 9, stato `ACTIVE`.
+- `derby-auth` TEST resta alla versione 79. Nessun deploy su produzione.
+
+### Evidenze e limiti aggiornati
+
+- Il progetto Supabase TEST risulta `ACTIVE_HEALTHY`.
+- La tabella `football_api_cache` risulta vuota al controllo successivo al deploy; non è stata simulata una risposta provider.
+- Non è stata ancora eseguita una richiesta autenticata live al provider Big Balls. Chiave e segreti non sono stati letti né riportati.
+- Il controllo tentato sui log ha usato un nome tabella non disponibile; non viene considerato evidenza di assenza di errori.
+- Restano da certificare: login amministratore positivo, round-trip Big Balls autenticato con 10 fixtures, verifica cache/quota e invarianza di `derby_state.updated_at`, restore su dataset sintetico isolato.
+
+**Stato della roadmap:** implementazione Big Balls aggiornata, test automatici verdi e deploy TEST effettuato; collaudo provider live ancora aperto. Gli altri criteri non vengono marcati come completati senza evidenze.
