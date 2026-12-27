@@ -77,7 +77,7 @@ Deno.test("fetches both pages for a full season and stops at the short final pag
   };
   const result = await fetchBigBallsSeason("test-key", fetcher, 5, 2026);
   assertEquals(result.length, 201);
-  assertEquals(calls, ["0:2026:serie-a", "200:2026:serie-a"]);
+  assertEquals(calls, ["0:2026:seriea", "200:2026:seriea"]);
 });
 
 Deno.test("rejects provider authentication and pagination failures without returning partial fixtures", async () => {
