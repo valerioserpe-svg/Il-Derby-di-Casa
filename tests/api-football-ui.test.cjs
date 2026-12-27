@@ -99,6 +99,13 @@ test('football-data round-select diagnostics include requested round and sanitiz
   assert.match(edge, /slice\(0, 80\)/);
 });
 
+test('football client retries internal quota cooldown responses automatically', () => {
+  assert.match(app, /error\.status === 429 && !diagnostic && Number\(error\.retryAfter\) > 0/);
+  assert.match(app, /Il servizio sta rispettando il limite interno/);
+  assert.match(app, /Math\.max\(1000, Number\(error\.retryAfter\) \* 1000\)/);
+  assert.match(app, /footballRoundIndexRetries < 5/);
+});
+
 test('football client exposes round-index progress for bounded automatic retries', () => {
   assert.ok(sync.includes('roundIndexProgress: result?.round_index_progress'));
   assert.match(app, /diagnostic === 'round_index_building'/);

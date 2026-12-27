@@ -764,6 +764,20 @@
           message += ' Verificare la configurazione server della chiave Big Balls.';
         } else if (diagnostic === 'provider_rate_limited') {
           message += ' Limite richieste del provider raggiunto; riprovare più tardi.';
+        } else if (error.status === 429 && !diagnostic && Number(error.retryAfter) > 0) {
+          if (client.active && footballRoundIndexRetries < 5) {
+            footballRoundIndexRetries++;
+            message += ' Il servizio sta rispettando il limite interno: riprovo automaticamente tra ' +
+              Math.ceil(Number(error.retryAfter)) + ' secondi.';
+            if (!footballRetryTimer) {
+              footballRetryTimer = setTimeout(() => {
+                footballRetryTimer = null;
+                if (document.visibilityState === 'visible' && client.active) refreshFootballResults({ silent: true });
+              }, Math.max(1000, Number(error.retryAfter) * 1000));
+            }
+          } else {
+            message += ' Raggiunto il numero massimo di tentativi automatici; riprova più tardi.';
+          }
         } else if (diagnostic === 'round_index_building') {
           const progress = error.roundIndexProgress;
           const progressText = progress && Number.isFinite(progress.completed) && Number.isFinite(progress.total)
