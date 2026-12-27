@@ -188,7 +188,7 @@ Deno.serve(async (req: Request) => {
       const roundLabelCounts = new Map<string, number>();
       for (const fixture of normalized) {
         const label = typeof fixture.league.round === "string"
-          ? fixture.league.round.replace(/[\\r\\n\\t]/g, " ").trim().slice(0, 80)
+          ? fixture.league.round.replace(/[\r\n\t]/g, " ").trim().slice(0, 80)
           : "(missing)";
         roundLabelCounts.set(label || "(missing)", (roundLabelCounts.get(label || "(missing)") || 0) + 1);
       }
