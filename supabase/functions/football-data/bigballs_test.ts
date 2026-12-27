@@ -73,7 +73,7 @@ Deno.test("fetches both pages for a full season and stops at the short final pag
   const fetcher: typeof fetch = async (input) => {
     const url = new URL(String(input));
     calls.push(`${url.searchParams.get("offset")}:${url.searchParams.get("season")}:${url.searchParams.get("league")}`);
-    return new Response(JSON.stringify({ data: url.searchParams.get("page") === "1" ? pageOne : pageTwo, error: null }), { status: 200 });
+    return new Response(JSON.stringify({ data: url.searchParams.get("offset") === "0" ? pageOne : pageTwo, error: null }), { status: 200 });
   };
   const result = await fetchBigBallsSeason("test-key", fetcher, 5, 2026);
   assertEquals(result.length, 201);
