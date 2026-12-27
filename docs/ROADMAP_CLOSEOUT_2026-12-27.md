@@ -344,3 +344,11 @@ La roadmap resta **parzialmente aperta** sui test live autenticati e sul recover
 - PR #134 integrata in `main` con commit squash `0b43caf746e18e1c049955357346b3c393d854c6`; CI post-merge #675 e GitHub Pages #144 risultano success.
 - Adapter Big Balls TEST `football-data` v10 allineato al sorgente in main; produzione `football-data` v10 non modificata.
 - La chiusura integrale della roadmap resta subordinata a: diagnosi del 502; una singola sincronizzazione TEST che restituisca dieci partite; verifica cache/quota; recovery su dataset sintetico isolato; prova PWA fisica/offline e sincronizzazione due dispositivi.
+
+
+## Diagnosi selezione turno Serie A — 27 dicembre 2026, ore 21:52 CET
+
+- Dopo il deploy TEST `football-data` v11, una richiesta autenticata ha raggiunto Big Balls e normalizzato 220 partite in 744 ms. La selezione del turno richiesto (`Regular Season - 1`) ha però restituito zero partite (`round_select`, `incomplete_round`). Questo esclude un errore di trasporto/provider fetch per quella richiesta; non dimostra ancora il formato dei valori `round` restituiti dal provider.
+- Nuova diagnostica proposta: registrare il turno richiesto e una distribuzione minimizzata delle etichette turno (max 12 etichette, ciascuna troncata a 80 caratteri, con conteggi), senza squadre, ID, date o payload.
+- La selezione resta esatta e non viene indebolita con euristiche prima di osservare le etichette reali. Nessun fallback a una giornata diversa, nessuna scrittura dati e nessuna chiamata provider aggiuntiva in questa fase.
+- PR #136 subordinata a CI verde. Dopo merge e deploy TEST, una sola richiesta utente consentirà di identificare la forma delle etichette e implementare una normalizzazione deterministica coperta da test.
