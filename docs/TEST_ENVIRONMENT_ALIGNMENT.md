@@ -190,3 +190,23 @@ Resta il drift documentato tra il registro TEST e i file versionati in supabase/
 - Un tentativo di interrogare i log con una tabella non disponibile è stato scartato; non è prova di assenza di errori nei log.
 
 **Conclusione:** TEST e produzione sono entrambi attivi e con RLS/RPC ACL coerenti. La parte automatizzata è verde. La certificazione live e il riallineamento migration history sono ancora aperti. Nessun dato di gara o record derby_state è stato modificato.
+
+## Migration ledger reconciliation — 27 dicembre 2026, verifica read-only
+
+La migrazione TEST `20261224130511 restrict_rls_auto_enable_rpc_execution` era presente nel registro Supabase ma mancava come file nel repository. Il testo SQL è stato recuperato direttamente da `supabase_migrations.schema_migrations.statements` in sola lettura e confrontato con lo stato effettivo del database.
+
+Il file ripristinato in Git è:
+
+`supabase/migrations/20261224130511_restrict_rls_auto_enable_rpc_execution.sql`
+
+Contenuto verificato:
+- revoca `EXECUTE` su `public.rls_auto_enable()` a `PUBLIC`, `anon` e `authenticated`;
+- non rimuove né disabilita l'event trigger `ensure_rls`.
+
+Verifica TEST read-only del 27/12:
+- `public.rls_auto_enable()` esiste ed è `SECURITY DEFINER`;
+- ACL effettiva: solo il proprietario `postgres` dispone di `EXECUTE`;
+- `anon` e `authenticated` non possono eseguirla;
+- event trigger `ensure_rls`, evento `ddl_command_end`, risulta attivo (`O`).
+
+**Nessuna migrazione è stata applicata**: il record versione `20261224130511` era già nel ledger TEST. Il ripristino è esclusivamente nel controllo versione. Non eseguire `db push` per forzare l'applicazione di una migrazione già registrata.
