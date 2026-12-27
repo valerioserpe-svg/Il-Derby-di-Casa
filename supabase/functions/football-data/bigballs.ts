@@ -185,10 +185,17 @@ export async function fetchBigBallsMatchRounds(
         if (!response.ok) return { id, ok: false as const };
         const payload = await response.json();
         if (!payload || typeof payload !== "object" || Array.isArray(payload)) return { id, ok: false as const };
-        const data = (payload as Record<string, unknown>).data;
+        const body = payload as Record<string, unknown>;
+        if (body.error !== null && body.error !== undefined) return { id, ok: false as const };
+        const data = body.data;
         if (!data || typeof data !== "object" || Array.isArray(data)) return { id, ok: false as const };
-        const round = (data as Record<string, unknown>).round;
-        return { id, ok: true as const, round: typeof round === "string" && round.trim() ? round.trim() : null };
+        const detail = data as Record<string, unknown>;
+        if (detail.id !== id) return { id, ok: false as const };
+        const round = detail.round;
+        if (typeof round !== "string" || !/^Regular Season - (?:[1-9]|[12][0-9]|3[0-8])$/.test(round.trim())) {
+          return { id, ok: true as const, round: null };
+        }
+        return { id, ok: true as const, round: round.trim() };
       } catch {
         return { id, ok: false as const };
       }
