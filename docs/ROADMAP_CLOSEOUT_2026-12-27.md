@@ -303,3 +303,13 @@ La roadmap resta **parzialmente aperta** sui test live autenticati e sul recover
 - La correzione non modifica parsing round, soglia delle 10 partite, cache, quota, schema, dati applicativi o secrets.
 - Il fix è proposto via PR e deve superare la CI prima di essere integrato. Nessun deploy Supabase eseguito; nessuna modifica a produzione.
 - Il round-trip live autenticato resta necessario per certificare che la chiave TEST riceva effettivamente i dieci incontri e che cache/quota funzionino correttamente.
+
+
+### Verifica differenze TEST rispetto alla funzione Big Balls distribuita in produzione — 27 dicembre 2026
+
+- Confronto diretto read-only dei sorgenti Edge Function `football-data` nei due progetti Supabase: produzione `jnxwcjzmfnqkscmlwebk` e TEST `zpzoneiujrmffibwefwv`.
+- La funzione di produzione usa `league=seriea` e paginazione `page=1,2,...`. Il ramo TEST già inviava la chiave campionato `seriea` dopo il primo intervento, ma continuava a usare `offset=0,200,...`. La divergenza residua sulla paginazione è stata quindi corretta per replicare il comportamento effettivamente distribuito e funzionante.
+- I test ora asseriscono il contratto di richiesta completo (`sport=football`, `league=seriea`, `season`, `limit=200`, `page`), verificano che `offset` non venga inviato e coprono HTTP 401/403/429/500/503, JSON non valido e propagazione timeout senza retry.
+- Il parser flessibile dei turni in TEST è mantenuto: non altera la query provider e consente di gestire etichette equivalenti senza compromettere la selezione numerica.
+- Sentry: progetto `il-derby-di-casa` accessibile, nessun issue unresolved trovato nella finestra di 30 giorni. Questo non sostituisce il test live della funzione.
+- La modifica resta confinata al branch e alla PR #134. Nessun deploy Supabase, nessuna migration, nessuna scrittura DB, nessuna modifica a secrets o produzione.
