@@ -89,7 +89,7 @@ test('football-data logs safe stage diagnostics without exposing provider or aut
   assert.match(edge, /stage: "provider_normalize"/);
   assert.match(edge, /stage: "round_select"/);
   assert.match(edge, /stage: "cache_write"/);
-  assert.doesNotMatch(edge, /console\\.(?:log|warn|error)\\([^\\n]*(?:apiKey|secret|service|token|sourceMatches|fixtures)/);
+  assert.doesNotMatch(edge, /console\\.(?:log|warn|error)/);
 });
 
 test('API-Football legacy implementation has been removed', () => {
