@@ -261,3 +261,35 @@ Questo addendum prevale sui precedenti riferimenti a branch, versioni e CI quand
 5. Eseguire, quando possibile senza costi, un collaudo fisico PWA/offline e sincronizzazione da due dispositivi.
 
 La roadmap resta **parzialmente aperta** sui test live autenticati e sul recovery reale. La build, il refactoring handler, i test CI e la pubblicazione GitHub Pages sono completati. Nessun dato di gioco, storico, Albo d'Oro o Supercoppa è stato modificato da questo aggiornamento.
+
+
+## Audit autonomo supplementare — 27 dicembre 2026, ore 16:15 CET
+
+### Stato GitHub e pipeline
+- Il commit principale verificato resta `2d07f20cca31c8bc75159e9b96ef1dbd244a59fe`.
+- La run di integrazione #663 (ID `52115070391`) risulta completata con esito **success**. Tailwind locale, smoke browser Chromium Supercoppa, sintassi JavaScript, suite Node, test Deno, type-check Edge Functions e generazione/pubblicazione ZIP risultano superati.
+- La diagnostica backend opt-in è esplicitamente **skipped**: la CI verde non dimostra un login reale né una chiamata Big Balls autenticata.
+
+### Audit Supabase read-only
+- TEST `zpzoneiujrmffibwefwv`: `ACTIVE_HEALTHY`; produzione `jnxwcjzmfnqkscmlwebk`: `ACTIVE_HEALTHY`. Nessun deploy o intervento sulla produzione.
+- TEST Edge Functions: `derby-auth` v79 e `football-data` v9, entrambe ACTIVE.
+- Le sei migration version registrate in TEST corrispondono alle sei migration presenti nel repository; non è stata applicata alcuna migration.
+- Le quattro tabelle pubbliche esaminate hanno RLS attivo. Gli advisor riportano quattro finding informativi `RLS Enabled No Policy`, coerenti con il modello server-side/service-role documentato; non sono stati rilevati finding warning/critical nell'output di questo audit.
+- Advisor performance: un indice `football_api_cache_expires_at_idx` risulta inutilizzato nel campione osservato. È un'indicazione informativa, non una ragione sufficiente per rimuoverlo senza misurazioni e revisione del carico.
+- Snapshot read-only: una riga `derby_state`; `updated_at = 2026-12-27 10:07:28.931+00`; payload 560 byte secondo `pg_column_size(data)`; cache Big Balls 0 righe; contatore quota interno 3; 59 righe nel rate-limit. Non sono stati letti o esportati fingerprint, codici o secrets e non è stata modificata alcuna riga.
+
+### Analisi accesso e limiti diagnostici
+- L'utente segnala di non riuscire ad accedere. Il percorso `derby-auth` richiede la configurazione server `DERBY_SESSION_SECRET`, URL Supabase e service key; per il login condiviso richiede inoltre `DERBY_ACCESS_CODE`. Il login amministratore richiede `DERBY_ADMIN_CODE`. I secrets non sono stati letti, quindi non è possibile certificare che siano presenti o corretti.
+- Il rate limiter è applicato prima dei tre flussi login e può restituire 503 se la protezione non è disponibile; credenziali errate restituiscono 401. Non è stato eseguito alcun tentativo con codici reali.
+- La telemetria Edge disponibile termina alle 12:22 UTC e non fornisce evidenza di un tentativo di accesso successivo. Un tentativo di interrogazione dei log con un campo non supportato è stato scartato e non viene usato come evidenza.
+- La revisione statica conferma che le Edge Functions ammettono l'origine GitHub Pages `https://valerioserpe-svg.github.io`. Non si modifica la allow-list senza verificare l'URL effettivo da cui viene aperta l'app.
+- Non è possibile attribuire il blocco a un secret mancante, CORS, codice errato o rate limit senza un evento di login osservabile. Non si azzerano i rate limit e non si ruotano secrets alla cieca.
+
+### Decisioni e residui
+1. Login valido: **bloccato** dall'impossibilità attuale di accedere; non certificato.
+2. Big Balls live con 10 fixtures: **bloccato** perché richiede una sessione Derby valida; nessuna richiesta provider artificiale.
+3. Recovery reale: **non eseguito**. Il TEST attuale non contiene un archivio storico rappresentativo; il round-trip JSONB sintetico precedente non equivale a restore.
+4. PWA fisica e sincronizzazione due dispositivi: **non certificate**; CI browser non sostituisce i dispositivi reali.
+5. Restyling/Figma: nessun cambiamento grafico introdotto senza brief o destinazione Figma verificabile; la priorità rimane ripristinare l'accesso e chiudere i test d'integrazione.
+
+**Garanzie di questo ciclo:** nessuna scrittura DB, nessun deploy Edge Function, nessuna migration, nessuna modifica a secrets, nessun accesso o modifica ai dati Supabase di produzione. Nessuna risorsa a pagamento creata.
