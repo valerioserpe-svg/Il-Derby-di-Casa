@@ -322,3 +322,6 @@ La roadmap resta **parzialmente aperta** sui test live autenticati e sul recover
 - Sentry progetto `il-derby-di-casa`: nessun issue unresolved trovato negli ultimi 30 giorni al controllo del 27 dicembre 2026; il risultato non prova l'assenza di errori non acquisiti da Sentry.
 - Nessuna chiamata live Big Balls, nessun consumo quota, nessun deploy Supabase, nessuna migration, nessuna modifica DB o secrets. Produzione invariata.
 - Merge subordinato a CI completa verde e verifica dei check sul commit finale.
+
+
+- La prima esecuzione CI ha individuato un'asserzione statica obsoleta in `tests/api-football-ui.test.cjs`: il test continuava a richiedere `serie-a` e `offset` anche dopo l'allineamento al contratto di produzione. Aggiornata l'asserzione a `seriea` e `page`, aggiunto il controllo che `offset` non venga inviato. La suite va rieseguita integralmente; il merge resta sospeso fino a esito verde.
