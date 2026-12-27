@@ -106,6 +106,18 @@ test('football client exposes round-index progress for bounded automatic retries
   assert.match(app, /Math\\.max\\(1000, Number\\(error\\.retryAfter\\) \\* 1000 \\|\\| 60000\\)/);
 });
 
+test('Big Balls matchday metadata is resolved from canonical match details, not list rows', () => {
+  assert.match(provider, /fetchBigBallsMatchRounds/);
+  assert.match(provider, /api\\.bigballsdata\\.com\\/v1\\/matches\\//);
+  assert.match(edge, /round-index:serie-a:bigballs/);
+  assert.match(edge, /dailyDetailBudget = 600/);
+  assert.match(edge, /slice\\(0, Math\\.min\\(60, remainingDetailBudget\\)\\)/);
+  assert.match(edge, /diagnostic_code: "round_index_building"/);
+  assert.match(app, /footballRoundIndexRetries < 5/);
+  assert.match(sync, /roundIndexProgress: result\\?\\.round_index_progress/);
+  assert.doesNotMatch(edge, /round.*(?:guess|infer).*date/i);
+});
+
 test('API-Football legacy implementation has been removed', () => {
   const logic = fs.readFileSync(path.join(root, 'supabase', 'functions', 'football-data', 'logic.ts'), 'utf8');
   assert.doesNotMatch(edge + provider + app + sync + logic, /API_FOOTBALL_KEY|x-apisports-key|v3\\.football\\.api-sports\\.io|API-Football|api-football/i);
