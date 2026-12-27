@@ -203,7 +203,7 @@ Deno.serve(async (req: Request) => {
     const utcDay = new Date().toISOString().slice(0, 10);
     const detailCallsToday = savedIndex.detail_calls_day === utcDay
       ? Math.max(0, Number(savedIndex.detail_calls_today) || 0) : 0;
-    const dailyDetailBudget = 600;
+    // 240 detail calls cover the 220-match Serie A index with a small retry buffer,\n    // while preserving at least 360 calls/day for the shared Free-plan key.\n    const dailyDetailBudget = 240;
     const missingRoundIds = normalized
       .map(fixture => fixture.source_id)
       .filter(id => !Object.prototype.hasOwnProperty.call(savedRounds, id));
