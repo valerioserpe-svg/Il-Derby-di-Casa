@@ -352,3 +352,12 @@ La roadmap resta **parzialmente aperta** sui test live autenticati e sul recover
 - Nuova diagnostica proposta: registrare il turno richiesto e una distribuzione minimizzata delle etichette turno (max 12 etichette, ciascuna troncata a 80 caratteri, con conteggi), senza squadre, ID, date o payload.
 - La selezione resta esatta e non viene indebolita con euristiche prima di osservare le etichette reali. Nessun fallback a una giornata diversa, nessuna scrittura dati e nessuna chiamata provider aggiuntiva in questa fase.
 - PR #136 subordinata a CI verde. Dopo merge e deploy TEST, una sola richiesta utente consentirà di identificare la forma delle etichette e implementare una normalizzazione deterministica coperta da test.
+
+
+## Follow-up diagnosi schema Big Balls — 27 dicembre 2026
+
+- Log della versione TEST v12 (21:08:05 UTC) confermano 220 record normalizzati, ma `round` assente su tutti i 220. Il filtro del turno non può quindi funzionare con lo schema corrente osservato.
+- La documentazione pubblica Big Balls mostra `round` nell'esempio di dettaglio match, ma ciò non dimostra che la list response corrente restituisca lo stesso campo. La documentazione della lista conferma la risposta a righe ma non garantisce esplicitamente il campo turno su ogni riga.
+- PR #137 aggiunge diagnostica privacy-safe della forma del primo record: nomi dei campi di primo livello e dei nodi home/away/league/competition, tipo del campo round e presenza di possibili alias. Nessun valore delle partite, nomi squadre, ID, date o payload viene registrato.
+- Non viene introdotta alcuna inferenza della giornata da date o ordine delle partite: sarebbe insicura per rinvii, turni spezzati e calendari asimmetrici.
+- Dopo merge e deploy TEST, una singola richiesta consentirà di decidere se il provider espone un alias utilizzabile o se occorre integrare un endpoint ufficiale di dettaglio/round. Nessuna chiamata provider aggiuntiva in questa fase.
