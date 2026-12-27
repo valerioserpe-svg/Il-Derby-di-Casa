@@ -122,3 +122,15 @@ Configurare nel progetto TEST, esclusivamente da Supabase Dashboard > Edge Funct
 Non inserire i valori nel repository o in chat. Dopo la configurazione, eseguire un login amministrativo positivo e una richiesta fixtures autenticata su un turno completo, verificando dieci partite e l'invarianza di `derby_state.updated_at`.
 
 Il progetto ChatGPT collegato non espone un'azione per creare o aggiornare Edge Function Secrets; per questo i due secrets non sono stati impostati automaticamente. Il test backend automatico è ora opt-in per evitare che ogni PR accumuli tentativi nel rate limiter.
+
+
+## Addendum — 27 dicembre 2026, 12:15 UTC
+
+- PR #126 è stata integrata in `main` con squash commit `6093ef5fbac7b8ce6463a7f8ad502a1bbe212398`.
+- In `test/app.js` le chiavi sessionStorage della schermata celebrativa sono state rinominate con namespace TEST, evitando interferenze tra `/` e `/test/` sullo stesso origin.
+- In `test/index.html` Sentry usa `environment: test`, isolando la telemetria della copia TEST.
+- CI run #640 della PR: success.
+- Nessun deploy o cambiamento a Supabase produzione è stato eseguito da questa correzione.
+- La verifica diretta del database TEST del 27/12 mostra ancora `derby_state.updated_at = 2026-12-27 10:07:28.931+00`, `md16` vuoto e `albo` vuoto. La lettura è stata read-only; non sono stati aggiunti seed o modificati dati.
+- Le Edge Functions TEST risultano `derby-auth` v78 e `football-data` v7. I log consultati mostrano richieste a `derby-auth` con risposta HTTP 200 al livello Edge, ma questo non certifica un login applicativo valido né l'autenticazione Big Balls.
+- Restano da eseguire il login admin positivo, il round-trip fixtures Big Balls autenticato con 10 partite e verifica invarianza di `derby_state`, e il restore su dataset sintetico isolato. Non sostituire tali prove con test unitari o richieste anonime.
