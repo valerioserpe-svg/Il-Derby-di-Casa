@@ -1,0 +1,42 @@
+# Direzione grafica di riferimento
+
+**Stato:** linea guida per gli interventi incrementali su `main`, aggiornata il 26 dicembre 2026.
+
+## Identità visiva
+
+La direzione unica è quella già implementata in `style.css` e nell'interfaccia corrente: navy come base, blu per navigazione e azioni, superfici chiare per la lettura, verde e azzurro per distinguere i due partecipanti. Non introdurre un secondo tema completo o una riscrittura parallela.
+
+| Ruolo | Token CSS | Valore attuale |
+|---|---|---|
+| Testo e identità primaria | `--derby-color-ink` / `--ink` | `#0b2546` |
+| Azione primaria | `--derby-color-primary` / `--blue` | `#095dbf` |
+| Accento Valerio | `--derby-color-valerio` / `--green` | `#087557` |
+| Accento Clarissa | `--derby-color-clarissa` / `--sky` | `#1261bf` |
+| Superficie | `--derby-color-surface` / `--paper` | `#f0f5fa` |
+| Bordi | `--derby-color-line` / `--line` | `#dae3ee` |
+
+## Tipografia e densità
+
+- **Inter** per interfaccia, etichette e dati numerici.
+- **Barlow** per titoli e gerarchie editoriali.
+- Font WOFF2 locali come fallback affidabile per l'uso PWA.
+- Numeri e punteggi con cifre tabulari.
+- Controlli editabili su mobile a 16 px o più, per evitare l'ingrandimento automatico durante il focus su iOS.
+
+## Componenti
+
+- **Home e classifica:** superfici chiare, punteggi ben allineati e una sola informazione primaria per blocco.
+- **Schedina:** card compatte navy ispirate al linguaggio Supercoppa, una card per partita, righe distinte per partecipante, controllo del risultato ben leggibile. La densità deve restare gestibile anche con dieci partite.
+- **Albo d'Oro:** consultazione storica chiara e non modificabile; l'archivio statico resta separato dallo stato cloud.
+- **Supercoppa e competizioni:** trattamento celebrativo dedicato, distinto dalla navigazione e dalla compilazione quotidiana.
+- **Navigazione e modali:** gerarchia e feedback coerenti, target touch adeguati, safe area rispettata.
+
+## Regole di evoluzione
+
+1. Riutilizzare i token `--derby-*` e i componenti esistenti prima di introdurre nuove variabili.
+2. Modificare una schermata o un componente alla volta; accompagnare ogni modifica con test browser e regressioni.
+3. Non integrare in blocco i branch storici di redesign completo. Estrarre soltanto dettagli o componenti che superano revisione e test sulla struttura corrente.
+4. Preservare punteggi, lock orari, marcatori, salvataggi, sincronizzazione e storico.
+5. Validare almeno 320, 360, 390 e 430 px, zoom, tastiera e safe area prima di dichiarare concluso un intervento mobile.
+
+Questa guida descrive la direzione già presente nel prodotto; non introduce una nuova palette o un redesign integrale.
