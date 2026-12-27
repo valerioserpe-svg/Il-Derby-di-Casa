@@ -313,3 +313,12 @@ La roadmap resta **parzialmente aperta** sui test live autenticati e sul recover
 - Il parser flessibile dei turni in TEST è mantenuto: non altera la query provider e consente di gestire etichette equivalenti senza compromettere la selezione numerica.
 - Sentry: progetto `il-derby-di-casa` accessibile, nessun issue unresolved trovato nella finestra di 30 giorni. Questo non sostituisce il test live della funzione.
 - La modifica resta confinata al branch e alla PR #134. Nessun deploy Supabase, nessuna migration, nessuna scrittura DB, nessuna modifica a secrets o produzione.
+
+
+### Allineamento Big Balls TEST alla funzione di produzione — 27 dicembre 2026, ore 18:16 CET
+
+- Confronto diretto dei sorgenti distribuiti: produzione usa `league=seriea`, `page=1..N` e seleziona il turno confrontando l'etichetta `round` esatta. TEST viene riallineato allo stesso adapter, senza euristiche non presenti in produzione.
+- Test Deno: contratto query completo, assenza di `offset`, paginazione sequenziale, selezione per etichetta esatta, HTTP 401/403/429/500/503, JSON e payload non validi, timeout senza retry, overflow paginazione e round completi/incompleti.
+- Sentry progetto `il-derby-di-casa`: nessun issue unresolved trovato negli ultimi 30 giorni al controllo del 27 dicembre 2026; il risultato non prova l'assenza di errori non acquisiti da Sentry.
+- Nessuna chiamata live Big Balls, nessun consumo quota, nessun deploy Supabase, nessuna migration, nessuna modifica DB o secrets. Produzione invariata.
+- Merge subordinato a CI completa verde e verifica dei check sul commit finale.
