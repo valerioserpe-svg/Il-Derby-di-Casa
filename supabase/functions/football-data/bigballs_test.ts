@@ -1,6 +1,6 @@
 import { assertEquals, assertRejects } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import {
-  fetchBigBallsSeason, isBigBallsMatchesPayload, normalizeBigBallsMatch,
+  bigBallsRoundNumber, fetchBigBallsSeason, isBigBallsMatchesPayload, normalizeBigBallsMatch,
   normalizeBigBallsMatches, selectBigBallsDateRange, selectBigBallsRound, isCompleteSerieARound,
 } from "./bigballs.ts";
 import { isCacheFresh, staleFallback } from "./logic.ts";
@@ -37,6 +37,15 @@ Deno.test("normalizes the documented Serie A match contract and retains canonica
   assertEquals((result?.id ?? 0) > 0, true);
 });
 
+Deno.test("normalizes documented and common provider round labels without confusing 1 and 16", () => {
+  assertEquals(bigBallsRoundNumber("Regular Season - 1"), 1);
+  assertEquals(bigBallsRoundNumber("Matchday 1"), 1);
+  assertEquals(bigBallsRoundNumber("Giornata 16"), 16);
+  assertEquals(bigBallsRoundNumber("16"), 16);
+  assertEquals(bigBallsRoundNumber("Regular Season - 16"), 16);
+  assertEquals(bigBallsRoundNumber("Group Stage"), null);
+});
+
 Deno.test("selects only the requested round and Rome-local date range", () => {
   const fixtures = normalizeBigBallsMatches({ data: [
     sample,
@@ -63,12 +72,12 @@ Deno.test("fetches both pages for a full season and stops at the short final pag
   const pageTwo = [{ ...sample, id: "last-match" }];
   const fetcher: typeof fetch = async (input) => {
     const url = new URL(String(input));
-    calls.push(`${url.searchParams.get("page")}:${url.searchParams.get("season")}`);
+    calls.push(`${url.searchParams.get("offset")}:${url.searchParams.get("season")}:${url.searchParams.get("league")}`);
     return new Response(JSON.stringify({ data: url.searchParams.get("page") === "1" ? pageOne : pageTwo, error: null }), { status: 200 });
   };
   const result = await fetchBigBallsSeason("test-key", fetcher, 5, 2026);
   assertEquals(result.length, 201);
-  assertEquals(calls, ["1:2026", "2:2026"]);
+  assertEquals(calls, ["0:2026:serie-a", "200:2026:serie-a"]);
 });
 
 Deno.test("rejects provider authentication and pagination failures without returning partial fixtures", async () => {
@@ -108,7 +117,7 @@ Deno.test("pagination fails closed after exactly five full pages instead of requ
   const calls: number[] = [];
   const fullPage = Array.from({ length: 200 }, (_, i) => ({ ...sample, id: "page-" + calls.length + "-" + i }));
   const fetcher: typeof fetch = async input => {
-    const page = Number(new URL(String(input)).searchParams.get("page"));
+    const page = Number(new URL(String(input)).searchParams.get("offset")) / 200 + 1;
     calls.push(page);
     return new Response(JSON.stringify({ data: fullPage, error: null }), { status: 200 });
   };
