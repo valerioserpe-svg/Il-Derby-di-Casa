@@ -215,3 +215,49 @@ La documentazione ufficiale Big Balls consultata il 27/12 riporta per il piano F
 - PR #131 rende il backend smoke indipendente da una publishable key hardcoded, usando una secret GitHub TEST-only opzionale per il workflow opt-in. Non contiene access code o session secret.
 - Refactoring P2 avviato in un ramo separato: dieci handler HTML inline sostituiti con action markers e delega eventi; test aggiunto per prevenire regressioni. Non è ancora integrato.
 - Restano da certificare login positivo, Big Balls end-to-end con sessione valida, restore/rollback su database isolato e device fisici iOS/Android. Non è stata creata alcuna risorsa Supabase a pagamento.
+
+
+## Aggiornamento verificato — 27 dicembre 2026, post-PR #132
+
+Questo addendum prevale sui precedenti riferimenti a branch, versioni e CI quando non sono più attuali.
+
+### Repository, refactoring e pubblicazione
+
+- PR #129 **merged**: `e2e99770f331f4562a059372ad84ef16c6d0288b`.
+- PR #130 **merged**: `e78dcc321242ef96a1dbb337bad8faeaaf6debd0`.
+- PR #131 **merged**: `95f979d5ef0d4697fdaf40234261de04ffe9ea62`.
+- PR #132 **merged** con squash: `db187d796ae421bae5d985d00d8cf83cf6cae0ef`. La PR rimuove i dieci handler HTML inline rilevati, introduce `data-derby-action` e un listener delegato in `app.js`, aggiunge il test statico dedicato e aggiorna lo smoke browser affinché apra prima la sezione Tornei.
+- La scansione statica del branch PR #132 ha rilevato zero attributi handler inline residui negli elementi esaminati.
+- CI PR #132 run #661 (ID `52114664866`) **success** sul commit head `5afd8967de38663385f2473e6f749813e6beae33`. Lo smoke browser Supercoppa, sintassi JS, suite Node, test Deno, type-check Edge Functions e creazione/pubblicazione ZIP sono riusciti. La diagnostica backend live è rimasta `skipped` per configurazione opt-in.
+- CI post-merge run #662 (ID `52114873702`) **success** sul commit `db187d796ae421bae5d985d00d8cf83cf6cae0ef`.
+- GitHub Pages deployment run #141 (ID `52114872188`) **success** sullo stesso commit. La pubblicazione Pages è quindi confermata.
+- PR #132 ha avuto tre esecuzioni CI fallite (#658–#660) prima della correzione: i test browser usavano prima un selettore inline ormai rimosso e poi cercavano la card Supercoppa mentre il relativo hub Tornei era nascosto. Il test è stato corretto aprendo l'hub tramite navigazione prima di selezionare la card. La run #661 finale ha superato lo smoke browser.
+
+### Stato aggiornato delle sei aree
+
+| Area | Stato verificato | Residuo non certificato |
+|---|---|---|
+| Big Balls | Implementazione TEST e test automatici di mapping, selezione e paginazione superati; `football-data` TEST v9 ACTIVE nell'ultimo audit disponibile | Nessun round-trip live autenticato con 10 fixtures verificato; nessun controllo completo di quota upstream/cache dopo una risposta live |
+| Autenticazione | Implementazione e test automatici rate-limit/sessioni superati; `derby-auth` TEST v79 ACTIVE nell'ultimo audit disponibile | Login amministratore positivo con credenziali reali non eseguito |
+| PWA | Test automatici offline/service worker e build CI verdi | Installazione/offline su dispositivi fisici non attestata da questo ciclo |
+| Schedina, responsive e zoom | Smoke browser e suite automatica CI verdi; test responsive/zoom esistenti inclusi nella suite | Collaudo manuale su telefoni fisici non eseguito |
+| Direzione visuale | Direzione UI documentata e mantenuta; nessun redesign non approvato introdotto | Ulteriori ritocchi visuali restano evolutivi e soggetti a verifica dedicata |
+| Storico, Supercoppa, sync e recovery | Smoke browser Supercoppa, suite automatica Node/Deno, test sync e storico verdi | Restore reale non provato; restore end-to-end richiede dataset TEST rappresentativo e isolato |
+
+### Ambiente e sicurezza
+
+- Il refactoring #132 è frontend-only. Non ha modificato Edge Functions, schema, migration, secrets o righe Supabase.
+- Nessun deploy Supabase o migration è stato eseguito in questo ciclo.
+- L'ultimo audit Supabase read-only disponibile indica TEST `zpzoneiujrmffibwefwv` con `derby-auth` v79 e `football-data` v9 attive, produzione `jnxwcjzmfnqkscmlwebk` con v34/v10 attive. Queste versioni non sono state modificate da PR #129–#132.
+- Le verifiche ACL/RLS/RPC TEST riportate negli addendum precedenti restano il riferimento osservato. Non è stato eseguito alcun test che richieda accesso a credenziali segrete.
+- La CI usa l'infrastruttura GitHub Actions e il workflow genera/pubblica un archivio ZIP dei sorgenti tracciati. Non è stato richiesto alcun upgrade o servizio a pagamento.
+
+### Limiti e prossime attività gratuite
+
+1. Eseguire il login amministratore positivo nell'ambiente TEST tramite un browser autorizzato e il codice inserito direttamente nell'interfaccia, senza trasmetterlo in chat.
+2. Eseguire un round-trip Big Balls autenticato nel solo ambiente TEST, verificando 10 fixtures, mapping del turno, cache, quota e invarianza di `derby_state.updated_at`.
+3. Preparare una strategia di recovery su dataset sintetico locale o su risorsa già disponibile e gratuita. Non creare un progetto/branch Supabase che richieda conferma di costo; non copiare dati produzione.
+4. Migliorare il runbook per documentare esportazione, conservazione e verifica manuale del backup. L'app non offre ancora import JSON e non è stata provata una restore completa.
+5. Eseguire, quando possibile senza costi, un collaudo fisico PWA/offline e sincronizzazione da due dispositivi.
+
+La roadmap resta **parzialmente aperta** sui test live autenticati e sul recovery reale. La build, il refactoring handler, i test CI e la pubblicazione GitHub Pages sono completati. Nessun dato di gioco, storico, Albo d'Oro o Supercoppa è stato modificato da questo aggiornamento.
