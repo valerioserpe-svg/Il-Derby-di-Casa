@@ -1224,7 +1224,7 @@
     if (!overlay || overlay.classList.contains('hidden')) return;
     const award = overlay.dataset.award || 'champion';
     const champion = $('champion-welcome-title').textContent;
-    sessionStorage.setItem('derby-champion-welcome-seen:' + award + ':' + champion, '1');
+    sessionStorage.setItem('derby-test-champion-welcome-seen:' + award + ':' + champion, '1');
     overlay.classList.add('hidden');
     const target = championWelcomeReturnFocus;
     championWelcomeReturnFocus = null;
@@ -1266,7 +1266,7 @@
   function showChampionWelcomeIfNeeded() {
     const award=resolveChampionWelcome(),overlay=$('champion-welcome');
     if(!overlay||!award)return;
-    const key='derby-champion-welcome-seen:'+award.key+':'+award.champion;
+    const key='derby-test-champion-welcome-seen:'+award.key+':'+award.champion;
     if(sessionStorage.getItem(key)==='1')return;
     const crest=$('champion-welcome-crest');
     if(crest){const cup=award.key==='supercoppa';crest.src=cup?'https://media.api-sports.io/football/teams/487.png':'./icon-192.png';crest.alt=cup?'Stemma della S.S. Lazio':'Logo Il Derby di Casa';}
