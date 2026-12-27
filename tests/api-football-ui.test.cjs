@@ -139,3 +139,13 @@ test('Big Balls cache hit is checked before consuming refresh quota and uses a 6
   assert.match(edge, /isCacheFresh\(cached, now\)/);
   assert.match(edge, /Date\.now\(\) \+ 60000/);
 });
+
+test('long matchday enrichment timeout applies only to football fixtures', () => {
+  assert.match(sync, /async call\(action, payload = \{\}, tokenOverride = undefined\)[\\s\\S]*?controller\.abort\(\), 15000/);
+  assert.match(sync, /async footballFixtures\(from, to, round = ''\)[\\s\\S]*?controller\.abort\(\), 90000/);
+});
+test('Big Balls enrichment leaves shared free quota headroom', () => {
+  assert.match(edge, /dailyDetailBudget = 240/);
+  assert.match(provider, /detail\.id !== id/);
+  assert.match(provider, /body\.error !== null && body\.error !== undefined/);
+});
