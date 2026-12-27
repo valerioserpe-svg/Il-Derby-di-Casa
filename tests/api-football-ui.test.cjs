@@ -89,7 +89,7 @@ test('football-data logs safe stage diagnostics without exposing provider or aut
   assert.match(edge, /stage: "provider_normalize"/);
   assert.match(edge, /stage: "round_select"/);
   assert.match(edge, /stage: "cache_write"/);
-  assert.doesNotMatch(edge, /console\\.(?:log|warn|error)/);
+  assert.doesNotMatch(edge, /console\.(?:log|warn|error)/);
 });
 
 test('football-data round-select diagnostics include requested round and sanitized label counts', () => {
@@ -100,10 +100,10 @@ test('football-data round-select diagnostics include requested round and sanitiz
 });
 
 test('football client exposes round-index progress for bounded automatic retries', () => {
-  assert.match(sync, /roundIndexProgress: result\\?\\.round_index_progress/);
+  assert.ok(sync.includes('roundIndexProgress: result?.round_index_progress'));
   assert.match(app, /diagnostic === 'round_index_building'/);
   assert.match(app, /footballRoundIndexRetries < 5/);
-  assert.match(app, /Math\\.max\\(1000, Number\\(error\\.retryAfter\\) \\* 1000 \\|\\| 60000\\)/);
+  assert.ok(app.includes('Math.max(1000, Number(error.retryAfter) * 1000 || 60000)'));
 });
 
 test('Big Balls matchday metadata is resolved from canonical match details, not list rows', () => {
