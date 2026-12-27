@@ -1,0 +1,17 @@
+{
+  "name": "Il Derby di Casa — TEST",
+  "short_name": "Derby TEST",
+  "description": "Ambiente di collaudo isolato de Il Derby di Casa.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#061735",
+  "theme_color": "#092a57",
+  "icons": [
+    {"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"},
+    {"src":"./icon-192.png","sizes":"192x192","type":"image/png","purpose":"any maskable"}
+  ],
+  "id": "./",
+  "lang": "it"
+}
