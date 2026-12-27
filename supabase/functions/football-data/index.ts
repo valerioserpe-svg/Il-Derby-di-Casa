@@ -179,6 +179,8 @@ Deno.serve(async (req: Request) => {
       return respond({ error: "Big Balls ha restituito partite non valide o identificativi duplicati.", diagnostic_code: "provider_invalid_payload" }, 502);
     }
 
+    let enrichedFixtures = normalized;
+    if (byRound) {
     // The Big Balls list endpoint omits `round`; the documented match-detail
     // endpoint includes it. Build a persistent canonical-id -> round index in
     // bounded batches so we never infer matchdays from dates or list ordering.
@@ -268,10 +270,11 @@ Deno.serve(async (req: Request) => {
         missing_round_count: missingRoundMetadata.length,
       }, 502);
     }
-    const enrichedFixtures = normalized.map(fixture => ({
+    enrichedFixtures = normalized.map(fixture => ({
       ...fixture,
       league: { ...fixture.league, round: savedRounds[fixture.source_id] as string },
     }));
+    }
 
     const fixtures = byRound
       ? selectBigBallsRound(enrichedFixtures, round as string)
