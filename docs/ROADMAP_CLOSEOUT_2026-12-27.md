@@ -352,3 +352,14 @@ La roadmap resta **parzialmente aperta** sui test live autenticati e sul recover
 - Nuova diagnostica proposta: registrare il turno richiesto e una distribuzione minimizzata delle etichette turno (max 12 etichette, ciascuna troncata a 80 caratteri, con conteggi), senza squadre, ID, date o payload.
 - La selezione resta esatta e non viene indebolita con euristiche prima di osservare le etichette reali. Nessun fallback a una giornata diversa, nessuna scrittura dati e nessuna chiamata provider aggiuntiva in questa fase.
 - PR #136 subordinata a CI verde. Dopo merge e deploy TEST, una sola richiesta utente consentirà di identificare la forma delle etichette e implementare una normalizzazione deterministica coperta da test.
+
+
+## Correzione strutturale giornata Serie A — 27 dicembre 2026
+
+- Root cause verificata tramite log TEST v12: 220/220 record della lista `/v1/matches` non contengono `round`. La documentazione Big Balls Quickstart mostra che il list payload non espone il campo `round` nel record d'esempio; la pagina Serie A mostra invece `round` nel dettaglio match `/v1/matches/{id}` (esempio Atalanta–Napoli). Riferimenti: https://bigballsdata.com/docs/quickstart e https://bigballsdata.com/serie-a-api.
+- Nuovo ramo `fix/bigballs-round-detail-index`: recupero `round` dall'endpoint ufficiale di dettaglio usando il canonical match UUID, mai da date o posizione nella lista.
+- L'indice `source_id -> round` viene persistito nella tabella cache esistente per 30 giorni. L'arricchimento è limitato a 60 dettagli per refresh e 600 dettagli al giorno; la lista stessa continua a usare il limite logico interno esistente. Il limite lascia margine rispetto al piano provider Free documentato (100 richieste/minuto, 1.000/giorno).
+- La prima indicizzazione di 220 record richiede più richieste distanziate dal cooldown già esistente. La UI riprova automaticamente fino a cinque volte, rispettando `retry_after_seconds`; timeout client portato a 70 secondi per la batch bounded.
+- I dettagli con `round` assente vengono marcati null e non classificati per supposizione; errori temporanei restano ritentabili. Se i dettagli ufficiali non contengono round, il servizio fallisce in modo esplicito senza mostrare giornate inventate.
+- Test Deno aggiunti per parsing dettaglio, errori temporanei, round null e cap batch; test statici per cache index, budget giornaliero e retry UI.
+- Nessun deploy o chiamata provider eseguiti da questa PR; nessuna modifica a produzione, DB schema, secrets o dati storici. CI richiesta prima del deploy TEST.
