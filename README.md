@@ -7,16 +7,16 @@
 - Gli URL `media.api-sports.io` ancora presenti nell'interfaccia sono riferimenti a immagini degli stemmi e non indicano la fonte dei risultati sportivi.
 - Le note seguenti relative a API-Football descrivono esclusivamente la migrazione storica e non sono istruzioni operative correnti.
 
-## Stato operativo corrente — verificato 26 dicembre 2026
+## Stato operativo corrente — verificato 27 dicembre 2026
 
 - Repository: `valerioserpe-svg/Il-Derby-di-Casa`; branch di rilascio `main`.
 - Frontend PWA: Service Worker `v58` with local Tailwind CSS 3.4.17; mantenere l'incremento della cache a ogni modifica degli asset pubblicati.
 - Fonte dati Serie A: Big Balls Sports Data tramite Edge Function server-side `football-data`; il browser non deve chiamare direttamente il provider.
 - Supabase produzione: progetto `jnxwcjzmfnqkscmlwebk`, stato `ACTIVE_HEALTHY`; Edge Function `derby-auth` v34 e `football-data` v10.
-- Supabase test: progetto `zpzoneiujrmffibwefwv`, stato `ACTIVE_HEALTHY`.
+- Supabase test: progetto `zpzoneiujrmffibwefwv`, stato `ACTIVE_HEALTHY`; le Edge Functions osservate sono `derby-auth` v79 e `football-data` v8 ACTIVE. I secrets `BBS_API_KEY` e `DERBY_ADMIN_CODE` sono stati inseriti dall'utente il 27/12; il round-trip live Big Balls e il login admin positivo restano da certificare.
 - Le tabelle applicative e di cache verificate hanno RLS attivo. L'accesso previsto alle tabelle è server-side; non aggiungere policy pubbliche senza un audit del modello di autorizzazione.
 - La RPC `claim_football_api_request(integer, integer)` non concede `EXECUTE` ad `anon` o `authenticated`; l'accesso è riservato a `service_role` e `postgres`.
-- La configurazione Sentry esclude gli eventi generati su host locali di test e mantiene `sendDefaultPii: false`; verificare gli eventi sul dominio distribuito prima di modificare il filtro.
+- La configurazione Sentry mantiene `sendDefaultPii: false`; gli eventi della copia `/test/` sono etichettati `environment: test` e lo stato celebrativo usa chiavi sessionStorage separate dalla produzione. Verificare gli eventi sul dominio distribuito prima di modificare i filtri.
 - Audit tecnico dettagliato: [docs/OPERATIONS_AUDIT_2026-12-26.md](docs/OPERATIONS_AUDIT_2026-12-26.md).
 - Non effettuare merge di PR storiche o duplicate senza verificare il diff rispetto alla `main` corrente. La PR #104 (filtro Sentry) e le PR #107/#109 (rendering DOM sicuro Schedina) hanno contenuti già presenti nella mainline verificata; non riproporre i loro diff senza una nuova analisi.
 
