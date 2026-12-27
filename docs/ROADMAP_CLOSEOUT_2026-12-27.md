@@ -80,3 +80,40 @@ Questi quattro punti richiedono un flusso autenticato reale o un dataset TEST ad
 ## MagicPath
 
 Il tentativo di aggiornare/chiudere la roadmap nel canvas MagicPath è stato bloccato dal limite quota dell'account (50/50 chiamate esterne utilizzate). Nessuna modifica al canvas è stata effettuata. Questo documento GitHub conserva il closeout tecnico e lo stato verificabile fino al ripristino della quota MagicPath.
+
+
+## Aggiornamento finale — 27 dicembre 2026, 12:15 UTC
+
+Questo addendum prevale sui valori di branch/PR/CI riportati sopra quando sono in conflitto.
+
+### Correzione ambiente TEST e telemetria
+
+- PR #126 **merged** in `main` (squash commit `6093ef5fbac7b8ce6463a7f8ad502a1bbe212398`).
+- Il namespace delle chiavi `sessionStorage` della schermata celebrativa è ora distinto in `/test/`: lo stato della celebrazione TEST non può più sopprimere quello produzione sullo stesso origin.
+- Sentry della copia TEST è etichettato `environment: test`, non `production`.
+- Workflow `Controlli di integrazione`, run #640 sulla PR #126: **success**.
+- Modifica circoscritta a `test/app.js` e `test/index.html`; nessuna modifica al frontend root, ai dati Supabase o alle Edge Functions di produzione.
+
+### Stato aggiornato dei sei cantieri
+
+| Cantiere | Implementazione | Collaudo residuo |
+|---|---|---|
+| Big Balls | Codice provider, paginazione, validazione round completo, cache/quota e test automatici presenti; funzione TEST attiva v7 | Una richiesta autenticata live con chiave TEST valida e risposta completa di 10 partite |
+| Autenticazione | Login condiviso/admin, sessioni e rate limiting implementati e testati; funzione TEST attiva v78 | Login amministratore positivo con codice TEST reale; i login personali restano disabilitati per scelta progettuale |
+| PWA | Asset locali, CSS compilato, offline e Service Worker verificati | Nessun blocco tecnico noto |
+| Schedina e zoom | Layout responsive e test browser per 10 partite superati | Nessun blocco tecnico noto |
+| Direzione visuale | Direzione UI documentata e consolidata | Eventuali ulteriori modifiche sono evolutive, non necessarie alla chiusura tecnica |
+| Storico, Supercoppa, sync e recovery | Test automatici su albo, competizioni, merge/conflitti e procedure recovery superati | Restore end-to-end su dataset sintetico isolato; non usare dati produzione |
+
+### Criteri non certificati (non dichiarare completati)
+
+1. Login amministratore positivo nel sito TEST.
+2. Round-trip Big Balls autenticato, con 10 partite e verifica cache/quota.
+3. Verifica post-chiamata che `derby_state.updated_at` resti invariato.
+4. Restore su dataset sintetico rappresentativo e isolato.
+
+I punti 1–3 richiedono credenziali/chiavi già presenti nel progetto TEST e un flusso autenticato reale. Il solo esito CI non è una prova di integrazione provider. Il punto 4 richiede un ambiente dati isolato. Non sono stati modificati risultati, storico, Albo d'Oro o Supercoppa.
+
+### Chiusura roadmap e MagicPath
+
+La parte implementativa dei sei cantieri è consolidata; la chiusura operativa complessiva resta **condizionata** ai quattro criteri sopra. Il canvas MagicPath non è stato aggiornato perché il precedente tentativo ha restituito il limite quota 50/50. La roadmap GitHub è il registro tecnico verificabile fino al ripristino della quota MagicPath.
