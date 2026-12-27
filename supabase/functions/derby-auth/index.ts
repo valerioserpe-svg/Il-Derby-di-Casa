@@ -5,10 +5,9 @@ import { canUseVolanteSession, checkVolanteUse, kickoffTimestamp } from "./volan
 const ROOM = "derby-casa-2627";
 const SESSION_SECONDS = 12 * 60 * 60;
 const PRODUCTION_ORIGIN = "https://valerioserpe-svg.github.io";
-const TEST_ORIGIN = "https://il-derby-di-casa-test.netlify.app";
 const corsHeaders = (origin: string | null) => ({
-  // Consenti l'origine GitHub Pages e la Netlify di test; fail closed sugli altri domini.
-  "Access-Control-Allow-Origin": origin === PRODUCTION_ORIGIN || origin === TEST_ORIGIN
+  // Consenti esclusivamente l’origine GitHub Pages; Netlify non è più un’origine TEST.
+  "Access-Control-Allow-Origin": origin === PRODUCTION_ORIGIN
       ? origin : PRODUCTION_ORIGIN,
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
