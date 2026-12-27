@@ -325,3 +325,6 @@ La roadmap resta **parzialmente aperta** sui test live autenticati e sul recover
 
 
 - La prima esecuzione CI ha individuato un'asserzione statica obsoleta in `tests/api-football-ui.test.cjs`: il test continuava a richiedere `serie-a` e `offset` anche dopo l'allineamento al contratto di produzione. Aggiornata l'asserzione a `seriea` e `page`, aggiunto il controllo che `offset` non venga inviato. La suite va rieseguita integralmente; il merge resta sospeso fino a esito verde.
+
+
+- La verifica Deno ha poi intercettato un errore di narrowing TypeScript nel nuovo test del contratto HTTP (assegnazione a variabile nullable dentro il mock fetch). Il test è stato corretto usando un array di cattura tipizzato e una lettura esplicita dopo la chiamata. La CI va rieseguita sul nuovo head; nessuna modifica alla logica runtime è stata necessaria per questo errore.
