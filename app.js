@@ -12,6 +12,7 @@
   let state, toastTimer, closeTick, deadline;
   let footballProviderBlocked = false;
   let footballFixtures = [], footballRefreshPromise = null, footballAutoRefreshTimer = null, footballRetryTimer = null;
+  let footballRoundIndexRetries = 0;
   let closeCompetitionArmed = false, closeCompetitionTimer = null;
   const modal = $('sync-modal');
 
@@ -702,6 +703,7 @@
     const request = (async () => {
       try {
         const response = await client.footballFixtures(null, null, round);
+        footballRoundIndexRetries = 0;
         const fixtures = response.data.results;
         footballFixtures = fixtures;
         const seeded = buildSchedinaFromFixtures(fixtures);
@@ -762,6 +764,26 @@
           message += ' Verificare la configurazione server della chiave Big Balls.';
         } else if (diagnostic === 'provider_rate_limited') {
           message += ' Limite richieste del provider raggiunto; riprovare più tardi.';
+        } else if (diagnostic === 'round_index_building') {
+          const progress = error.roundIndexProgress;
+          const progressText = progress && Number.isFinite(progress.completed) && Number.isFinite(progress.total)
+            ? ' (' + progress.completed + '/' + progress.total + ' partite classificate).' : '';
+          if (client.active && footballRoundIndexRetries < 5) {
+            footballRoundIndexRetries++;
+            message += progressText + ' Riprovo automaticamente tra circa un minuto.';
+            if (!footballRetryTimer) {
+              footballRetryTimer = setTimeout(() => {
+                footballRetryTimer = null;
+                if (document.visibilityState === 'visible' && client.active) refreshFootballResults({ silent: true });
+              }, Math.max(1000, Number(error.retryAfter) * 1000 || 60000));
+            }
+          } else {
+            message += progressText + ' La preparazione è in pausa; riprova più tardi.';
+          }
+        } else if (diagnostic === 'round_index_daily_budget') {
+          message += ' La preparazione riprenderà dopo il rinnovo giornaliero del limite provider.';
+        } else if (diagnostic === 'round_metadata_missing') {
+          message += ' Non verranno inventate associazioni tra partite e giornate.';
         } else if (diagnostic) {
           message += ' [diagnostica: ' + diagnostic + ']';
         }
