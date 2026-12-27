@@ -218,3 +218,29 @@ Deno.test("pagination fails closed after exactly five full pages instead of requ
   await assertRejects(() => fetchBigBallsSeason("test-key", fetcher, 5, 2026));
   assertEquals(calls, [1, 2, 3, 4, 5]);
 });
+
+Deno.test("rejects mismatched match detail IDs and error envelopes", async () => {
+  const mismatched = await fetchBigBallsMatchRounds("test-key", ["requested-id"], async () =>
+    new Response(JSON.stringify({ data: { id: "different-id", round: "Regular Season - 1" }, error: null }), { status: 200 }),
+  );
+  assertEquals(mismatched.rounds, {});
+  assertEquals(mismatched.failed, ["requested-id"]);
+
+  const failedEnvelope = await fetchBigBallsMatchRounds("test-key", ["error-id"], async () =>
+    new Response(JSON.stringify({ data: { id: "error-id", round: "Regular Season - 1" }, error: { code: "failed" } }), { status: 200 }),
+  );
+  assertEquals(failedEnvelope.rounds, {});
+  assertEquals(failedEnvelope.failed, ["error-id"]);
+});
+
+Deno.test("only accepts canonical regular-season matchday labels", async () => {
+  const result = await fetchBigBallsMatchRounds("test-key", ["valid", "unexpected"], async input => {
+    const id = new URL(String(input)).pathname.split("/").pop();
+    return new Response(JSON.stringify({
+      data: { id, round: id === "valid" ? " Regular Season - 17 " : "Giornata 17" },
+      error: null,
+    }), { status: 200 });
+  });
+  assertEquals(result.rounds, { valid: "Regular Season - 17", unexpected: null });
+  assertEquals(result.failed, []);
+});
