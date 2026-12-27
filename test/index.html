@@ -327,13 +327,13 @@
       letter-spacing: .045em;
     }
   </style>
-  <!-- Sentry: error monitoring for the production browser app -->
+  <!-- Sentry: error monitoring isolated by the TEST environment -->
   <script src="https://browser.sentry-cdn.com/8.47.0/bundle.min.js" crossorigin="anonymous"></script>
   <script>
     if (window.Sentry) {
       window.Sentry.init({
         dsn: 'https://47ce02ce571bb528ccaae1a839de278f@o4512645627707392.ingest.de.sentry.io/4512646078398544',
-        environment: 'production',
+        environment: 'test',
         beforeSend(event) {
           const host = location.hostname;
           if (host === 'localhost' || host === '127.0.0.1' || host === '::1') return null;
