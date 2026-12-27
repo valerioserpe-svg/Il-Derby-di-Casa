@@ -1372,6 +1372,27 @@
     $('admin-correct-submit').disabled = matches.length === 0;
   }
 
+
+  // Progressive migration of legacy inline handlers to delegated DOM actions.
+  document.addEventListener('click', event => {
+    const trigger = event.target instanceof Element
+      ? event.target.closest('[data-derby-action]')
+      : null;
+    if (!trigger) return;
+    const actions = {
+      schedina: () => switchTab('schedina'),
+      supercoppa: () => { switchTab('coppe'); showCupView('supercoppa'); },
+      save: () => saveStateNow(),
+      'cup-supercoppa': () => showCupView('supercoppa'),
+      'cup-italia': () => showCupView('italia'),
+      'cup-hub': () => showCupView('hub'),
+      badge: () => switchTab('badge'),
+      regole: () => switchTab('regole')
+    };
+    const action = actions[trigger.dataset.derbyAction];
+    if (action) action();
+  });
+
   $('volante-submit').onclick = async () => {
     const who = $('volante-player').value;
     const matchId = $('volante-match').value, pick = $('volante-pick').value;
