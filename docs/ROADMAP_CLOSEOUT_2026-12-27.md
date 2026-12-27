@@ -293,3 +293,13 @@ La roadmap resta **parzialmente aperta** sui test live autenticati e sul recover
 5. Restyling/Figma: nessun cambiamento grafico introdotto senza brief o destinazione Figma verificabile; la priorità rimane ripristinare l'accesso e chiudere i test d'integrazione.
 
 **Garanzie di questo ciclo:** nessuna scrittura DB, nessun deploy Edge Function, nessuna migration, nessuna modifica a secrets, nessun accesso o modifica ai dati Supabase di produzione. Nessuna risorsa a pagamento creata.
+
+
+## Correzione provider Big Balls — chiave campionato Serie A, 27 dicembre 2026
+
+- Verifica della documentazione ufficiale Big Balls: la richiesta Serie A usa `league=seriea` per `GET /v1/matches?sport=football`. Riferimento: https://bigballsdata.com/serie-a-api (esempio API e FAQ).
+- Il codice TEST v9 inviava invece `league=serie-a`. Il parametro non corrisponde alla chiave documentata e può restituire un elenco vuoto, che a valle viene interpretato come turno incompleto/zero partite.
+- Correzione proposta nel branch `fix/bigballs-serie-a-league-key`: usare la chiave canonica documentata `seriea` e aggiornare il test di paginazione affinché verifichi esattamente il parametro inviato in entrambe le pagine.
+- La correzione non modifica parsing round, soglia delle 10 partite, cache, quota, schema, dati applicativi o secrets.
+- Il fix è proposto via PR e deve superare la CI prima di essere integrato. Nessun deploy Supabase eseguito; nessuna modifica a produzione.
+- Il round-trip live autenticato resta necessario per certificare che la chiave TEST riceva effettivamente i dieci incontri e che cache/quota funzionino correttamente.
