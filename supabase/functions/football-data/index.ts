@@ -185,11 +185,21 @@ Deno.serve(async (req: Request) => {
     // Serie A has ten matches per regular-season round. Never cache or publish
     // a partial round: it could hide a missing fixture from the Schedina.
     if (byRound && !isCompleteSerieARound(fixtures)) {
+      const roundLabelCounts = new Map<string, number>();
+      for (const fixture of normalized) {
+        const label = typeof fixture.league.round === "string"
+          ? fixture.league.round.replace(/[\r\n\t]/g, " ").trim().slice(0, 80)
+          : "(missing)";
+        roundLabelCounts.set(label || "(missing)", (roundLabelCounts.get(label || "(missing)") || 0) + 1);
+      }
       console.warn("football-data stage failed", {
         stage: "round_select",
         error_code: "incomplete_round",
+        requested_round: round,
         normalized_count: normalized.length,
         round_match_count: fixtures.length,
+        round_label_counts: [...roundLabelCounts.entries()].slice(0, 12).map(([label, count]) => ({ label, count })),
+        distinct_round_label_count: roundLabelCounts.size,
         elapsed_ms: Date.now() - startedAt,
       });
       const stale = staleFallback(cached, "incomplete_round");

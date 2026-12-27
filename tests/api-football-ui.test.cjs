@@ -92,6 +92,13 @@ test('football-data logs safe stage diagnostics without exposing provider or aut
   assert.doesNotMatch(edge, /console\\.(?:log|warn|error)/);
 });
 
+test('football-data round-select diagnostics include requested round and sanitized label counts', () => {
+  assert.match(edge, /requested_round: round/);
+  assert.match(edge, /round_label_counts:/);
+  assert.match(edge, /distinct_round_label_count:/);
+  assert.match(edge, /slice\(0, 80\)/);
+});
+
 test('API-Football legacy implementation has been removed', () => {
   const logic = fs.readFileSync(path.join(root, 'supabase', 'functions', 'football-data', 'logic.ts'), 'utf8');
   assert.doesNotMatch(edge + provider + app + sync + logic, /API_FOOTBALL_KEY|x-apisports-key|v3\\.football\\.api-sports\\.io|API-Football|api-football/i);
