@@ -293,3 +293,33 @@ La roadmap resta **parzialmente aperta** sui test live autenticati e sul recover
 5. Restyling/Figma: nessun cambiamento grafico introdotto senza brief o destinazione Figma verificabile; la priorità rimane ripristinare l'accesso e chiudere i test d'integrazione.
 
 **Garanzie di questo ciclo:** nessuna scrittura DB, nessun deploy Edge Function, nessuna migration, nessuna modifica a secrets, nessun accesso o modifica ai dati Supabase di produzione. Nessuna risorsa a pagamento creata.
+
+
+## Aggiornamento di audit — 27 dicembre 2026, verifica screenshot e codice Serie A
+
+### Evidenza utente
+- Screenshot della web app in ambiente TEST: accesso all'interfaccia riuscito; schermata Serie A mostra **1ª giornata · 0 partite**, sorgente Big Balls e messaggio che il calendario non è disponibile. È una prova concreta del malfunzionamento percepito lato utente, non una prova della causa backend.
+
+### Verifica statica del codice attuale su main
+- football-data/index.ts usa sessione Derby firmata, cache condivisa, quota interna (60 secondi / 80 refresh logici al giorno), quindi recupero provider fino a cinque pagine da 200 e validazione del round completo a 10 partite.
+- bigballs.ts richiede https://api.bigballsdata.com/v1/matches con sport=football, league=serie-a, stagione 2026, limit 200 e offset progressivo; normalizza kickoff_utc, squadre, score e round.
+- La selezione di una giornata dipende da bigBallsRoundNumber(fixture.league.round); un formato round diverso dai pattern gestiti porta a zero partite anche se la risposta provider contiene fixtures. Non è stato possibile confermare il formato effettivo perché non è stata eseguita una richiesta autenticata live e non sono disponibili i payload del provider.
+- In caso di errore provider la funzione converte la risposta in 502/429 generici; i log correnti non espongono dettagli del body provider né la durata per fase. Il frontend riceve retry_after_seconds e diagnostic_code dal servizio, ma il messaggio mostrato non visualizza il tempo di attesa.
+- Il timeout del fetch upstream è 10 secondi per pagina; non è una prova che la causa sia il timeout. Il 502 riportato in precedenza non basta per distinguere timeout, risposta provider non-2xx, payload non valido o interruzione runtime.
+- Il client sync.js usa un timeout di 15 secondi per la chiamata alla Edge Function; il backend chiama in sequenza fino a cinque pagine. Non va aumentato il numero di richieste né aggirato il cooldown per forzare una risposta.
+
+### Stato aggiornato e limiti
+- **Big Balls: BLOCCATO / NON CERTIFICATO LIVE.** Lo screenshot conferma 0 fixtures in UI. La causa esatta resta da determinare con una chiamata TEST autenticata e diagnostica redatta (status, durata, page count, shape/round metadata, mai token/header/body sensibile).
+- **Autenticazione: PARZIALE.** Lo screenshot prova che una sessione permette di raggiungere la UI TEST, ma non prova il flusso admin né l'autorizzazione della funzione football-data.
+- **PWA, responsive, refactoring handler e CI: completati lato codice/test automatici**, con i limiti già indicati per dispositivi fisici.
+- **Recovery: PARZIALE.** Serializzazione JSONB sintetica e runbook non equivalgono a restore reale; non esiste ancora un collaudo restore/rollback completo.
+- **Produzione: invariata.** Nessun deploy, migration, modifica secrets o scrittura dati effettuata in questo audit.
+
+### Prossimi interventi autorizzati
+1. Aggiungere diagnostica strutturata e minimizzata in TEST per distinguere errori upstream (HTTP status, elapsed time, pagina), payload non valido, round non riconosciuto e incomplete round; non registrare chiavi, authorization, sessioni o dati personali.
+2. Aggiungere test deterministici per risposte provider 401/403/429/5xx, timeout, JSON malformato, paginazione, round label non canonica e round completo da dieci partite; testare che payload vuoti/parziali non sovrascrivano dati validi.
+3. Migliorare la UI del cooldown usando il Retry-After restituito dal server e spiegando l'errore senza ripetere chiamate automatiche che consumino quota.
+4. Eseguire il collaudo live solo dopo che è disponibile una sessione TEST autorizzata già presente nell'app e nel rispetto delle quote; non richiedere o copiare codici/secrets in chat.
+5. Distribuire eventuali correzioni solo a TEST tramite workflow/PR, verificare CI e dati read-only; produzione resta sospesa finché il round-trip TEST completo non è riuscito.
+
+La schermata 0 partite è pertanto un **bug riprodotto dall'utente ma non ancora risolto**. Non dichiarare conclusa la Fase 2 finché non viene verificato un round reale completo.
