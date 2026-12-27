@@ -162,7 +162,7 @@ export async function fetchBigBallsSeason(
     // Big Balls defines season as the competition's start year (2026 = 2026-27).
     url.searchParams.set("season", String(season));
     url.searchParams.set("limit", "200");
-    url.searchParams.set("offset", String((page - 1) * 200));
+    url.searchParams.set("page", String(page));
     const response = await fetcher(url, {
       method: "GET",
       headers: { Authorization: `Bearer ${apiKey}` },
