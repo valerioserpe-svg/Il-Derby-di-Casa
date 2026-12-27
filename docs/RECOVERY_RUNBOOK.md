@@ -62,4 +62,4 @@ Il codice `derby-auth` usa compare-and-swap su `updated_at` per evitare sovrascr
 - `tests/supercoppa*.test.cjs` copre regole e flussi Supercoppa.
 - `tests/recovery-safety.test.cjs` protegge il comportamento read-only dell'export JSON.
 
-Questi test non sostituiscono un restore reale da backup. Il ripristino integrale resta da collaudare su una copia TEST rappresentativa e autorizzata.
+Questi test non sostituiscono un restore reale da backup. Il ripristino integrale resta da collaudare su una copia TEST rappresentativa e autorizzata. La verifica read-only del 27/12 mostra che il progetto TEST dispone di un solo record `derby_state`, `md16` vuoto e `albo` vuoto: non è un dataset rappresentativo e non è stato eseguito alcun restore reale.
