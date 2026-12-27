@@ -108,31 +108,8 @@ export function normalizeBigBallsMatches(payload: unknown, season = 2026): Norma
   return fixtures;
 }
 
-export function bigBallsRoundNumber(value: unknown): number | null {
-  if (typeof value !== "string" || !value.trim()) return null;
-  const raw = value.trim();
-  if (/^\d{1,2}$/.test(raw)) {
-    const number = Number(raw);
-    return number >= 1 && number <= 38 ? number : null;
-  }
-  const patterns = [
-    /(?:regular\s*season|match\s*day|matchday|giornata|round|serie\s*a)\s*[-:#]?\s*(\d{1,2})\b/i,
-    /\b(\d{1,2})(?:st|nd|rd|th)\s*(?:match\s*day|matchday|round)\b/i,
-  ];
-  for (const pattern of patterns) {
-    const match = raw.match(pattern);
-    if (match) {
-      const number = Number(match[1]);
-      if (number >= 1 && number <= 38) return number;
-    }
-  }
-  return null;
-}
-
 export function selectBigBallsRound(fixtures: NormalizedFixture[], round: string): NormalizedFixture[] {
-  const requested = bigBallsRoundNumber(round);
-  if (requested === null) return [];
-  return fixtures.filter(fixture => bigBallsRoundNumber(fixture.league.round) === requested);
+  return fixtures.filter(fixture => fixture.league.round === round);
 }
 
 function romeDate(isoDate: string): string {
