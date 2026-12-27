@@ -158,7 +158,7 @@ export async function fetchBigBallsSeason(
   for (let page = 1; page <= maxPages; page++) {
     const url = new URL("https://api.bigballsdata.com/v1/matches");
     url.searchParams.set("sport", "football");
-    url.searchParams.set("league", "serie-a");
+    url.searchParams.set("league", "seriea");
     // Big Balls defines season as the competition's start year (2026 = 2026-27).
     url.searchParams.set("season", String(season));
     url.searchParams.set("limit", "200");
