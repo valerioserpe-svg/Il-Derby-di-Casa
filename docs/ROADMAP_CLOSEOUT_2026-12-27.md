@@ -194,3 +194,12 @@ La documentazione ufficiale Big Balls consultata il 27/12 riporta per il piano F
 5. **P2 — Refactoring incrementale frontend:** ridurre handler inline e script incorporati con test visuali/regressione; non anticipare un redesign complessivo.
 
 **Sicurezza operativa:** nessun dato applicativo è stato scritto durante questo audit. Non sono stati modificati punteggi, storico, Albo d'Oro, Supercoppa o dati Supabase di produzione. La chiusura resta subordinata alle prove live e recovery sopra elencate.
+
+## Aggiornamento audit — migration history e test smoke, 27 dicembre 2026
+
+- PR #129 è stata integrata con squash nel commit `e2e99770f331f4562a059372ad84ef16c6d0288b`. La CI della PR #129 e la CI post-merge #653 hanno superato compilazione, smoke browser, suite Node, test Deno, type-check e backup ZIP. Il solo backend live smoke è rimasto `skipped` perché opt-in.
+- Il test backend ora distingue la sessione Derby non valida (401) dalla configurazione server mancante (503); nessun login positivo o chiamata provider è stata eseguita da questa correzione.
+- I log Big Balls precedentemente disponibili (12:19–12:22 UTC) appartengono alla versione TEST v8, non alla v9. Non sono prova di errore della versione v9. Non risulta una richiesta live completata con v9.
+- Il fingerprint read-only della stanza TEST resta invariato: `updated_at = 2026-12-27 10:07:28.931+00`, MD5 `faf590937aa8d7e84b90059fbe701cc0`, 440 byte. La cache provider è vuota; il contatore giornaliero interno era 3.
+- La migration `20261224130511 restrict_rls_auto_enable_rpc_execution` è stata recuperata dal ledger Supabase TEST e ricostruita esattamente nel repository. La funzione `public.rls_auto_enable()` risulta eseguibile soltanto dal proprietario postgres, con event trigger `ensure_rls` attivo. È stato aggiunto un test statico per preservare il contratto. Nessuna migration è stata applicata al database.
+- Restano da certificare login amministratore positivo, round-trip Big Balls autenticato su v9 con 10 fixtures e recovery rappresentativo. La creazione di una branch Supabase isolata richiede conferma esplicita di costo; non è stata creata alcuna risorsa fatturabile.
