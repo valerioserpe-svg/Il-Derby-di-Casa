@@ -2,8 +2,8 @@
 
 // Incrementare a ogni rilascio del frontend per aggiornare anche le icone PWA.
 const scope = self.registration.scope;
-const prefix = 'derby-casa:' + scope + ':';
-const cacheName = prefix + 'v58';
+const prefix = 'derby-casa-test:' + scope + ':';
+const cacheName = prefix + 'v1';
 const files = [
   'index.html',
   'manifest.json', 'icon.svg', 'icon-192.png', 'apple-touch-icon.png',

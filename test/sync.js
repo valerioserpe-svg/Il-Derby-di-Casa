@@ -2,16 +2,17 @@
 
 const DerbySync = (() => {
   const R = typeof module !== 'undefined' ? require('./rules.js') : DerbyRules;
-  const SESSION = 'derby_di_casa_session_v1';
-  const CONFIG = 'derby_di_casa_sb_cfg_v1';
+  const SESSION = 'derby_test_di_casa_session_v1';
+  const CONFIG = 'derby_test_di_casa_sb_cfg_v1';
+  const STORAGE_PREFIX = 'derby_test:';
   const storage = {
     read(name, key) {
-      try { return window[name].getItem(key); } catch { return null; }
+      try { return window[name].getItem(STORAGE_PREFIX + key); } catch { return null; }
     },
     write(name, key, value) {
       try {
-        if (value === null) window[name].removeItem(key);
-        else window[name].setItem(key, value);
+        if (value === null) window[name].removeItem(STORAGE_PREFIX + key);
+        else window[name].setItem(STORAGE_PREFIX + key, value);
         return true;
       } catch { return false; }
     }
@@ -20,7 +21,7 @@ const DerbySync = (() => {
   function configuration(raw) {
     const url = raw.url.trim().replace(/\/+$/, '');
     const key = raw.key.trim(), room = raw.room.trim();
-    if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url) || !key || !room ||
+    if (url !== 'https://zpzoneiujrmffibwefwv.supabase.co' || !key || !room ||
         key.startsWith('sb_secret_')) {
       throw new Error('Verifica URL HTTPS di Supabase, chiave pubblicabile e stanza.');
     }
@@ -28,14 +29,11 @@ const DerbySync = (() => {
   }
 
   function loadConfig() {
+    // Ambiente TEST vincolato al progetto Supabase TEST: ignora ogni override non validato.
     try {
       const cfg = JSON.parse(storage.read('localStorage', CONFIG));
-      // Non riutilizzare la vecchia configurazione del progetto di test:
-      // le bozze restano conservate sotto la loro chiave originale.
-      if (cfg && cfg.url !== 'https://zpzoneiujrmffibwefwv.supabase.co') {
-        return configuration({ ...DEFAULT_CFG, ...cfg });
-      }
-    } catch { /* Riparti dalla configurazione distribuita con l'app. */ }
+      if (cfg) return configuration({ ...DEFAULT_CFG, ...cfg });
+    } catch { /* Usa la configurazione TEST distribuita. */ }
     return { ...DEFAULT_CFG };
   }
 
