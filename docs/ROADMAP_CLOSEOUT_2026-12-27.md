@@ -293,3 +293,38 @@ La roadmap resta **parzialmente aperta** sui test live autenticati e sul recover
 5. Restyling/Figma: nessun cambiamento grafico introdotto senza brief o destinazione Figma verificabile; la priorità rimane ripristinare l'accesso e chiudere i test d'integrazione.
 
 **Garanzie di questo ciclo:** nessuna scrittura DB, nessun deploy Edge Function, nessuna migration, nessuna modifica a secrets, nessun accesso o modifica ai dati Supabase di produzione. Nessuna risorsa a pagamento creata.
+
+
+## Correzione provider Big Balls — chiave campionato Serie A, 27 dicembre 2026
+
+- Verifica della documentazione ufficiale Big Balls: la richiesta Serie A usa `league=seriea` per `GET /v1/matches?sport=football`. Riferimento: https://bigballsdata.com/serie-a-api (esempio API e FAQ).
+- Il codice TEST v9 inviava invece `league=serie-a`. Il parametro non corrisponde alla chiave documentata e può restituire un elenco vuoto, che a valle viene interpretato come turno incompleto/zero partite.
+- Correzione proposta nel branch `fix/bigballs-serie-a-league-key`: usare la chiave canonica documentata `seriea` e aggiornare il test di paginazione affinché verifichi esattamente il parametro inviato in entrambe le pagine.
+- La correzione non modifica parsing round, soglia delle 10 partite, cache, quota, schema, dati applicativi o secrets.
+- Il fix è proposto via PR e deve superare la CI prima di essere integrato. Nessun deploy Supabase eseguito; nessuna modifica a produzione.
+- Il round-trip live autenticato resta necessario per certificare che la chiave TEST riceva effettivamente i dieci incontri e che cache/quota funzionino correttamente.
+
+
+### Verifica differenze TEST rispetto alla funzione Big Balls distribuita in produzione — 27 dicembre 2026
+
+- Confronto diretto read-only dei sorgenti Edge Function `football-data` nei due progetti Supabase: produzione `jnxwcjzmfnqkscmlwebk` e TEST `zpzoneiujrmffibwefwv`.
+- La funzione di produzione usa `league=seriea` e paginazione `page=1,2,...`. Il ramo TEST già inviava la chiave campionato `seriea` dopo il primo intervento, ma continuava a usare `offset=0,200,...`. La divergenza residua sulla paginazione è stata quindi corretta per replicare il comportamento effettivamente distribuito e funzionante.
+- I test ora asseriscono il contratto di richiesta completo (`sport=football`, `league=seriea`, `season`, `limit=200`, `page`), verificano che `offset` non venga inviato e coprono HTTP 401/403/429/500/503, JSON non valido e propagazione timeout senza retry.
+- Il parser flessibile dei turni in TEST è mantenuto: non altera la query provider e consente di gestire etichette equivalenti senza compromettere la selezione numerica.
+- Sentry: progetto `il-derby-di-casa` accessibile, nessun issue unresolved trovato nella finestra di 30 giorni. Questo non sostituisce il test live della funzione.
+- La modifica resta confinata al branch e alla PR #134. Nessun deploy Supabase, nessuna migration, nessuna scrittura DB, nessuna modifica a secrets o produzione.
+
+
+### Allineamento Big Balls TEST alla funzione di produzione — 27 dicembre 2026, ore 18:16 CET
+
+- Confronto diretto dei sorgenti distribuiti: produzione usa `league=seriea`, `page=1..N` e seleziona il turno confrontando l'etichetta `round` esatta. TEST viene riallineato allo stesso adapter, senza euristiche non presenti in produzione.
+- Test Deno: contratto query completo, assenza di `offset`, paginazione sequenziale, selezione per etichetta esatta, HTTP 401/403/429/500/503, JSON e payload non validi, timeout senza retry, overflow paginazione e round completi/incompleti.
+- Sentry progetto `il-derby-di-casa`: nessun issue unresolved trovato negli ultimi 30 giorni al controllo del 27 dicembre 2026; il risultato non prova l'assenza di errori non acquisiti da Sentry.
+- Nessuna chiamata live Big Balls, nessun consumo quota, nessun deploy Supabase, nessuna migration, nessuna modifica DB o secrets. Produzione invariata.
+- Merge subordinato a CI completa verde e verifica dei check sul commit finale.
+
+
+- La prima esecuzione CI ha individuato un'asserzione statica obsoleta in `tests/api-football-ui.test.cjs`: il test continuava a richiedere `serie-a` e `offset` anche dopo l'allineamento al contratto di produzione. Aggiornata l'asserzione a `seriea` e `page`, aggiunto il controllo che `offset` non venga inviato. La suite va rieseguita integralmente; il merge resta sospeso fino a esito verde.
+
+
+- La verifica Deno ha poi intercettato un errore di narrowing TypeScript nel nuovo test del contratto HTTP (assegnazione a variabile nullable dentro il mock fetch). Il test è stato corretto usando un array di cattura tipizzato e una lettura esplicita dopo la chiamata. La CI va rieseguita sul nuovo head; nessuna modifica alla logica runtime è stata necessaria per questo errore.
