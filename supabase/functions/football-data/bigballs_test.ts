@@ -1,6 +1,6 @@
 import { assertEquals, assertRejects } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import {
-  fetchBigBallsSeason, isBigBallsMatchesPayload, normalizeBigBallsMatch,
+  fetchBigBallsSeason, fetchBigBallsMatchRounds, isBigBallsMatchesPayload, normalizeBigBallsMatch,
   normalizeBigBallsMatches, selectBigBallsDateRange, selectBigBallsRound, isCompleteSerieARound,
 } from "./bigballs.ts";
 import { isCacheFresh, staleFallback } from "./logic.ts";
@@ -46,6 +46,43 @@ Deno.test("selects provider rounds by exact canonical label, as production does"
   assertEquals(selectBigBallsRound(fixtures, "Regular Season - 16").map(f => f.source_id), ["round-16"]);
   assertEquals(selectBigBallsRound(fixtures, "Giornata 16").map(f => f.source_id), ["round-alias"]);
   assertEquals(selectBigBallsRound(fixtures, "Regular Season - 1").length, 0);
+});
+
+Deno.test("resolves round labels from the documented match-detail response", async () => {
+  const requested: string[] = [];
+  const result = await fetchBigBallsMatchRounds("test-key", ["match-1", "match-2"], async input => {
+    const url = new URL(String(input));
+    requested.push(url.pathname);
+    return new Response(JSON.stringify({
+      data: { id: url.pathname.split("/").pop(), round: url.pathname.endsWith("match-1") ? "Regular Season - 1" : "Regular Season - 2" },
+      error: null,
+    }), { status: 200 });
+  });
+  assertEquals(result.rounds, { "match-1": "Regular Season - 1", "match-2": "Regular Season - 2" });
+  assertEquals(result.attempted.sort(), ["match-1", "match-2"]);
+  assertEquals(result.failed, []);
+  assertEquals(requested.sort(), ["/v1/matches/match-1", "/v1/matches/match-2"]);
+});
+
+Deno.test("keeps unavailable detail lookups retryable and records successful null rounds", async () => {
+  const result = await fetchBigBallsMatchRounds("test-key", ["has-no-round", "temporary-failure"], async input => {
+    if (String(input).endsWith("temporary-failure")) return new Response("unavailable", { status: 503 });
+    return new Response(JSON.stringify({ data: { id: "has-no-round" }, error: null }), { status: 200 });
+  });
+  assertEquals(result.rounds, { "has-no-round": null });
+  assertEquals(result.attempted, ["has-no-round"]);
+  assertEquals(result.failed, ["temporary-failure"]);
+});
+
+Deno.test("caps match-detail enrichment to the requested safe batch size", async () => {
+  let calls = 0;
+  const ids = Array.from({ length: 100 }, (_, i) => "match-" + i);
+  const result = await fetchBigBallsMatchRounds("test-key", ids, async () => {
+    calls++;
+    return new Response(JSON.stringify({ data: { round: "Regular Season - 1" }, error: null }), { status: 200 });
+  }, 7);
+  assertEquals(calls, 7);
+  assertEquals(result.attempted.length, 7);
 });
 
 Deno.test("selects only the requested round and Rome-local date range", () => {
