@@ -72,17 +72,65 @@ Deno.test("fetches both pages for a full season and stops at the short final pag
   const pageTwo = [{ ...sample, id: "last-match" }];
   const fetcher: typeof fetch = async (input) => {
     const url = new URL(String(input));
-    calls.push(`${url.searchParams.get("offset")}:${url.searchParams.get("season")}:${url.searchParams.get("league")}`);
-    return new Response(JSON.stringify({ data: url.searchParams.get("offset") === "0" ? pageOne : pageTwo, error: null }), { status: 200 });
+    calls.push(`${url.searchParams.get("page")}:${url.searchParams.get("season")}:${url.searchParams.get("league")}:${url.searchParams.get("sport")}:${url.searchParams.get("limit")}`);
+    assertEquals(url.searchParams.get("offset"), null);
+    assertEquals(url.searchParams.get("page"), String(calls.length));
+    assertEquals(url.searchParams.get("sport"), "football");
+    assertEquals(url.searchParams.get("limit"), "200");
+    return new Response(JSON.stringify({ data: url.searchParams.get("page") === "1" ? pageOne : pageTwo, error: null }), { status: 200 });
   };
   const result = await fetchBigBallsSeason("test-key", fetcher, 5, 2026);
   assertEquals(result.length, 201);
-  assertEquals(calls, ["0:2026:seriea", "200:2026:seriea"]);
+  assertEquals(calls, ["1:2026:seriea:football:200", "2:2026:seriea:football:200"]);
 });
 
 Deno.test("rejects provider authentication and pagination failures without returning partial fixtures", async () => {
   await assertRejects(() => fetchBigBallsSeason("test-key", async () => new Response("{}", { status: 401 })));
   await assertRejects(() => fetchBigBallsSeason("test-key", async () => new Response(JSON.stringify({ data: Array(200).fill(sample) }), { status: 200 }), 1));
+});
+
+
+Deno.test("sends the production-compatible Big Balls request contract", async () => {
+  let captured: { url: URL; method: string | undefined; authorization: string | null } | null = null;
+  const fetcher: typeof fetch = async (input, init) => {
+    captured = {
+      url: new URL(String(input)),
+      method: init?.method,
+      authorization: new Headers(init?.headers).get("Authorization"),
+    };
+    return new Response(JSON.stringify({ data: [], error: null }), { status: 200 });
+  };
+  await fetchBigBallsSeason("test-key", fetcher, 1, 2026);
+  assertEquals(captured?.url.searchParams.get("sport"), "football");
+  assertEquals(captured?.url.searchParams.get("league"), "seriea");
+  assertEquals(captured?.url.searchParams.get("season"), "2026");
+  assertEquals(captured?.url.searchParams.get("limit"), "200");
+  assertEquals(captured?.url.searchParams.get("page"), "1");
+  assertEquals(captured?.url.searchParams.get("offset"), null);
+  assertEquals(captured?.method, "GET");
+  assertEquals(captured?.authorization, "Bearer test-key");
+});
+
+Deno.test("classifies provider HTTP and malformed JSON failures as rejected fetches", async () => {
+  for (const status of [401, 403, 429, 500, 503]) {
+    await assertRejects(
+      () => fetchBigBallsSeason("test-key", async () => new Response("provider error", { status })),
+      Error,
+      `Big Balls HTTP ${status}`,
+    );
+  }
+  await assertRejects(
+    () => fetchBigBallsSeason("test-key", async () => new Response("{invalid-json", { status: 200 })),
+  );
+});
+
+Deno.test("propagates a provider timeout without retrying or returning partial fixtures", async () => {
+  let calls = 0;
+  await assertRejects(() => fetchBigBallsSeason("test-key", async () => {
+    calls++;
+    throw new DOMException("The operation timed out", "TimeoutError");
+  }));
+  assertEquals(calls, 1);
 });
 
 Deno.test("accepts a round only when it contains ten unique Serie A fixtures", () => {
@@ -117,7 +165,7 @@ Deno.test("pagination fails closed after exactly five full pages instead of requ
   const calls: number[] = [];
   const fullPage = Array.from({ length: 200 }, (_, i) => ({ ...sample, id: "page-" + calls.length + "-" + i }));
   const fetcher: typeof fetch = async input => {
-    const page = Number(new URL(String(input)).searchParams.get("offset")) / 200 + 1;
+    const page = Number(new URL(String(input)).searchParams.get("page"));
     calls.push(page);
     return new Response(JSON.stringify({ data: fullPage, error: null }), { status: 200 });
   };
