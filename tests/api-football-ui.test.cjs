@@ -108,7 +108,7 @@ test('football client exposes round-index progress for bounded automatic retries
 
 test('Big Balls matchday metadata is resolved from canonical match details, not list rows', () => {
   assert.match(provider, /fetchBigBallsMatchRounds/);
-  assert.match(provider, /api\\.bigballsdata\\.com\\/v1\\/matches\\//);
+  assert.ok(provider.includes('https://api.bigballsdata.com/v1/matches/'));
   assert.match(edge, /round-index:serie-a:bigballs/);
   assert.match(edge, /dailyDetailBudget = 600/);
   assert.match(edge, /slice\\(0, Math\\.min\\(60, remainingDetailBudget\\)\\)/);
