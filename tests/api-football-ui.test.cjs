@@ -56,7 +56,9 @@ test('Serie A asks for the selected round even when the Schedina has no matches'
   assert.match(app, /client\.footballFixtures\(null, null, round\)/);
   assert.match(sync, /async footballFixtures\(from, to, round = ''\)/);
   assert.match(edge, /isValidRound\(round\)/);
-  assert.match(provider, /searchParams\.set\("league", "seriea"\)/);
+  assert.match(provider, /searchParams\.set\("league", "serie-a"\)/);
+  assert.match(provider, /searchParams\.set\("offset", String\(\(page - 1\) \* 200\)\)/);
+  assert.match(provider, /bigBallsRoundNumber\(fixture\.league\.round\) === requested/);
   assert.match(edge, /selectBigBallsRound\(normalized, round as string\)/);
   assert.match(edge, /isCompleteSerieARound\(fixtures\)/);
 });
