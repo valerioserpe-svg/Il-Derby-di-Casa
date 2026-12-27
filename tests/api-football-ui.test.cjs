@@ -110,7 +110,7 @@ test('Big Balls matchday metadata is resolved from canonical match details, not 
   assert.match(provider, /fetchBigBallsMatchRounds/);
   assert.ok(provider.includes('https://api.bigballsdata.com/v1/matches/'));
   assert.match(edge, /round-index:serie-a:bigballs/);
-  assert.match(edge, /dailyDetailBudget = 600/);
+  assert.match(edge, /dailyDetailBudget = 240/);
   assert.ok(edge.includes('slice(0, Math.min(60, remainingDetailBudget))'));
   assert.match(edge, /diagnostic_code: "round_index_building"/);
   assert.match(app, /footballRoundIndexRetries < 5/);
