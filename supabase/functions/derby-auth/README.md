@@ -2,7 +2,7 @@
 
 ## Stato al 27 dicembre 2026
 
-La funzione TEST è alla versione 75 e il suo sorgente coincide con `main`.
+La funzione TEST osservata il 27 dicembre 2026 è alla versione 79 (ACTIVE). La funzione in produzione è alla versione 34 (ACTIVE). I numeri di versione non certificano un login applicativo positivo.
 
 ## Secrets richiesti
 
@@ -13,7 +13,7 @@ Configurare esclusivamente in Supabase Edge Function Secrets:
 - `SUPABASE_URL`: fornito dall'ambiente Supabase.
 - `SUPABASE_SECRET_KEYS` (chiave `default`) oppure `SUPABASE_SERVICE_ROLE_KEY`: accesso server-side al database.
 
-`DERBY_ADMIN_CODE` è il codice amministrativo separato, necessario solo per il flusso di rettifica amministrativa.
+`DERBY_ADMIN_CODE` è il codice amministrativo separato, necessario solo per il flusso di rettifica amministrativa. Il secret è stato dichiarato configurato dall'utente nell'ambiente TEST, ma non è stato eseguito un login valido end-to-end.
 
 Il prodotto utilizza un unico codice condiviso per l'accesso dei partecipanti. I codici personali `DERBY_VALERIO_CODE` e `DERBY_CLARISSA_CODE` non vanno configurati finché resta valida questa scelta: il vecchio endpoint `participant_login` risponde 503 quando tali secrets non sono presenti. L'interfaccia corrente non richiama quel flusso.
 
