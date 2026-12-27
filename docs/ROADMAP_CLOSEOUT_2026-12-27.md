@@ -328,3 +328,19 @@ La roadmap resta **parzialmente aperta** sui test live autenticati e sul recover
 
 
 - La verifica Deno ha poi intercettato un errore di narrowing TypeScript nel nuovo test del contratto HTTP (assegnazione a variabile nullable dentro il mock fetch). Il test è stato corretto usando un array di cattura tipizzato e una lettura esplicita dopo la chiamata. La CI va rieseguita sul nuovo head; nessuna modifica alla logica runtime è stata necessaria per questo errore.
+
+
+## Aggiornamento diagnostica Edge TEST — 27 dicembre 2026, ore 19:45 CET
+
+- Dopo il deploy TEST `football-data` v10, l'utente ha rilevato ancora `1ª giornata · 0 partite`. La verifica dei log riferiti allo screenshot ha osservato un HTTP 502 (`EDGE_FUNCTION_ERROR`) alle 18:36:48 UTC, seguito da tre HTTP 429 tra 18:36:51 e 18:37:08 UTC. Le chiamate successive risultano fermate dal cooldown interno; non sono evidenza di ulteriori errori provider.
+- `football_api_cache` risultava vuota quando osservata; `football_api_usage` aveva 7 richieste nel giorno e ultima richiesta alle 18:36:46 UTC. Questi contatori non sono stati modificati.
+- La PR diagnostica aggiunge log minimizzati per fase (`cache_read`, `quota_claim`, `provider_fetch`, `provider_normalize`, `round_select`, `cache_write`, `complete`) con classe/codice errore, durata e conteggi. Non registra token, chiavi, headers, payload o dati partita. Il percorso client e il contratto API restano invariati.
+- I test statici verificano che le fasi siano loggate e che i log non includano variabili sensibili o payload.
+- L'errore runtime originario non è ancora attribuito a provider, quota, cache o normalizzazione. Il deploy della diagnostica in TEST e una successiva richiesta autenticata autorizzata consentiranno di discriminare la fase senza chiamate artificiali.
+- Nessuna modifica alla produzione, nessun accesso o modifica allo storico/Albo d'Oro/Supercoppa, nessuna migration e nessuna rotazione secrets.
+
+## Stato generale dopo integrazione PR #134
+
+- PR #134 integrata in `main` con commit squash `0b43caf746e18e1c049955357346b3c393d854c6`; CI post-merge #675 e GitHub Pages #144 risultano success.
+- Adapter Big Balls TEST `football-data` v10 allineato al sorgente in main; produzione `football-data` v10 non modificata.
+- La chiusura integrale della roadmap resta subordinata a: diagnosi del 502; una singola sincronizzazione TEST che restituisca dieci partite; verifica cache/quota; recovery su dataset sintetico isolato; prova PWA fisica/offline e sincronizzazione due dispositivi.
