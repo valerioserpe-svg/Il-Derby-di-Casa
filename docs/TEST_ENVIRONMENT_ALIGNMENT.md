@@ -134,3 +134,59 @@ Il progetto ChatGPT collegato non espone un'azione per creare o aggiornare Edge 
 - La verifica diretta del database TEST del 27/12 mostra ancora `derby_state.updated_at = 2026-12-27 10:07:28.931+00`, `md16` vuoto e `albo` vuoto. La lettura è stata read-only; non sono stati aggiunti seed o modificati dati.
 - Le Edge Functions TEST risultano `derby-auth` v78 e `football-data` v7. I log consultati mostrano richieste a `derby-auth` con risposta HTTP 200 al livello Edge, ma questo non certifica un login applicativo valido né l'autenticazione Big Balls.
 - Restano da eseguire il login admin positivo, il round-trip fixtures Big Balls autenticato con 10 partite e verifica invarianza di `derby_state`, e il restore su dataset sintetico isolato. Non sostituire tali prove con test unitari o richieste anonime.
+
+
+## Verifica di riallineamento — 27 dicembre 2026, dopo PR #127
+
+Questo addendum prevale sui numeri di versione e sugli snapshot più vecchi riportati sopra.
+
+### Repository e CI
+
+- Main al momento dell'audit: 5b13f337057797743ecfa7e0817fafbb80cfb773.
+- PR #127 è merged in main al commit squash 92bd5cd3daff3c7aa2a0ce3cf5f95f553dba40d8.
+- CI run #648 sul merge: **success**.
+- CI run #649 sull'aggiornamento documentale: **success**.
+- In entrambe la diagnostica backend live è rimasta skipped perché workflow-dispatch opt-in.
+
+### Edge Functions e ambienti
+
+| Ambiente | Progetto | Stato progetto | derby-auth | football-data |
+|---|---|---|---:|---:|
+| TEST | zpzoneiujrmffibwefwv | ACTIVE_HEALTHY | v79 ACTIVE | v9 ACTIVE |
+| Produzione | jnxwcjzmfnqkscmlwebk | ACTIVE_HEALTHY | v34 ACTIVE | v10 ACTIVE |
+
+Non è stato effettuato alcun deploy su produzione. Nessuna migration è stata applicata durante questo controllo.
+
+### Database TEST — sola lettura
+
+- public.derby_state: una riga, updated_at = 2026-12-27 10:07:28.931+00, payload JSON di 440 byte.
+- public.football_api_cache: 0 righe.
+- public.football_api_usage: una riga, contatore giornaliero 3, ultimo claim 2026-12-27 12:22:32.700988+00.
+- public.login_rate_limits: 59 righe. Sono contatori tecnici; i fingerprint non sono stati letti né esportati.
+- Il contatore provider a 3 e la cache vuota non dimostrano una risposta Big Balls riuscita. Non abbiamo attribuito quei claim a un test live specifico.
+- Il fingerprint completo di derby_state non è stato calcolato in questa verifica; è stato verificato solo timestamp e dimensione.
+
+### ACL, RPC e RLS
+
+Verifiche SQL read-only:
+- RLS attivo su derby_state, football_api_cache, football_api_usage, login_rate_limits.
+- anon e authenticated non hanno privilegi diretti sulle quattro tabelle.
+- service_role ha i privilegi necessari su derby_state, football_api_cache, football_api_usage.
+- login_rate_limits non concede accesso diretto a service_role; la gestione passa dalla funzione SECURITY DEFINER claim_login_attempt.
+- claim_login_attempt e claim_football_api_request negano EXECUTE ad anon e authenticated e lo concedono a service_role.
+- L'advisor Supabase segnala come informativi RLS enabled / no policy sulle quattro tabelle. È coerente con l'accesso server-side previsto; non aggiungere policy pubbliche per silenziare il lint.
+- È segnalato un indice non usato su football_api_cache.expires_at; non rimuoverlo senza misure reali.
+
+### Migration history
+
+Resta il drift documentato tra il registro TEST e i file versionati in supabase/migrations, inclusa la voce restrict_rls_auto_enable_rpc_execution non rappresentata da un file corrispondente su main. Nessun DDL è stato eseguito. Prima di ogni futuro schema change, ricostruire la migrazione mancante e riconciliare il registro; non eseguire db push alla cieca.
+
+### Limiti dei collaudi live
+
+- I secrets BBS_API_KEY e DERBY_ADMIN_CODE sono stati dichiarati configurati dall'utente in TEST; i valori non sono stati letti.
+- Non è stato eseguito un login admin valido.
+- Non è stata eseguita una richiesta fixtures autenticata con risposta completa dal provider.
+- Il dataset TEST non è rappresentativo per un recovery storico; non è stato eseguito restore.
+- Un tentativo di interrogare i log con una tabella non disponibile è stato scartato; non è prova di assenza di errori nei log.
+
+**Conclusione:** TEST e produzione sono entrambi attivi e con RLS/RPC ACL coerenti. La parte automatizzata è verde. La certificazione live e il riallineamento migration history sono ancora aperti. Nessun dato di gara o record derby_state è stato modificato.
