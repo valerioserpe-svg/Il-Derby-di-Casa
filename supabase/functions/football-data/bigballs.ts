@@ -155,6 +155,56 @@ export async function fetchBigBallsSeason(
   throw new Error("Paginazione Big Balls oltre il limite di sicurezza");
 }
 
+export type BigBallsRoundLookupResult = {
+  rounds: Record<string, string | null>;
+  attempted: string[];
+  failed: string[];
+};
+
+export async function fetchBigBallsMatchRounds(
+  apiKey: string,
+  matchIds: string[],
+  fetcher: typeof fetch = fetch,
+  maxMatches = 60,
+): Promise<BigBallsRoundLookupResult> {
+  const ids = [...new Set(matchIds.filter(id => typeof id === "string" && id.trim()))].slice(0, maxMatches);
+  const rounds: Record<string, string | null> = {};
+  const attempted: string[] = [];
+  const failed: string[] = [];
+  const concurrency = 10;
+  for (let offset = 0; offset < ids.length; offset += concurrency) {
+    const batch = ids.slice(offset, offset + concurrency);
+    const results = await Promise.all(batch.map(async id => {
+      try {
+        const url = new URL("https://api.bigballsdata.com/v1/matches/" + encodeURIComponent(id));
+        const response = await fetcher(url, {
+          method: "GET",
+          headers: { Authorization: `Bearer ${apiKey}` },
+          signal: AbortSignal.timeout(10000),
+        });
+        if (!response.ok) return { id, ok: false as const };
+        const payload = await response.json();
+        if (!payload || typeof payload !== "object" || Array.isArray(payload)) return { id, ok: false as const };
+        const data = (payload as Record<string, unknown>).data;
+        if (!data || typeof data !== "object" || Array.isArray(data)) return { id, ok: false as const };
+        const round = (data as Record<string, unknown>).round;
+        return { id, ok: true as const, round: typeof round === "string" && round.trim() ? round.trim() : null };
+      } catch {
+        return { id, ok: false as const };
+      }
+    }));
+    for (const result of results) {
+      if (result.ok) {
+        attempted.push(result.id);
+        rounds[result.id] = result.round;
+      } else {
+        failed.push(result.id);
+      }
+    }
+  }
+  return { rounds, attempted, failed };
+}
+
 export function isCompleteSerieARound(fixtures: NormalizedFixture[]): boolean {
   return fixtures.length === 10 && new Set(fixtures.map(fixture => fixture.source_id)).size === 10
     && new Set(fixtures.map(fixture => fixture.id)).size === 10;
