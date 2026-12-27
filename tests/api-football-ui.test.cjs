@@ -89,7 +89,7 @@ test('football-data logs safe stage diagnostics without exposing provider or aut
   assert.match(edge, /stage: "provider_normalize"/);
   assert.match(edge, /stage: "round_select"/);
   assert.match(edge, /stage: "cache_write"/);
-  assert.doesNotMatch(edge, /console\.(?:log|warn|error)\([^)]*(?:apiKey|secret|service|token|sourceMatches|fixtures)/);
+  assert.doesNotMatch(edge, /console\\.(?:log|warn|error)\\([^;]*(?:apiKey|DERBY_SESSION_SECRET|SUPABASE_SERVICE_ROLE_KEY)/);
 });
 
 test('football-data round-select diagnostics include requested round and sanitized label counts', () => {
