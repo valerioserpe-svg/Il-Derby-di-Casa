@@ -80,6 +80,18 @@ test('Big Balls errors expose safe diagnostics without leaking provider credenti
   assert.doesNotMatch(edge + provider + app + sync, /BBS_API_KEY\s*[:=]\s*["'][^"']+/);
 });
 
+test('football-data logs safe stage diagnostics without exposing provider or auth secrets', () => {
+  assert.match(edge, /safeErrorClass/);
+  assert.match(edge, /safeErrorMessage/);
+  assert.match(edge, /stage: "provider_fetch"/);
+  assert.match(edge, /stage: "cache_read"/);
+  assert.match(edge, /stage: "quota_claim"/);
+  assert.match(edge, /stage: "provider_normalize"/);
+  assert.match(edge, /stage: "round_select"/);
+  assert.match(edge, /stage: "cache_write"/);
+  assert.doesNotMatch(edge, /console\\.(?:log|warn|error)/);
+});
+
 test('API-Football legacy implementation has been removed', () => {
   const logic = fs.readFileSync(path.join(root, 'supabase', 'functions', 'football-data', 'logic.ts'), 'utf8');
   assert.doesNotMatch(edge + provider + app + sync + logic, /API_FOOTBALL_KEY|x-apisports-key|v3\\.football\\.api-sports\\.io|API-Football|api-football/i);

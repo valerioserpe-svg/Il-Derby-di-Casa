@@ -22,6 +22,27 @@ const corsHeaders = (origin: string | null) => ({
 const reply = (data: unknown, status = 200, origin: string | null = null, extra: Record<string, string> = {}) =>
   new Response(JSON.stringify(data), { status, headers: { ...corsHeaders(origin), "Content-Type": "application/json", ...extra } });
 
+function safeErrorClass(error: unknown): string {
+  if (error instanceof Error) {
+    const name = error.name.replace(/[^A-Za-z0-9_]/g, "").slice(0, 40);
+    return name || "Error";
+  }
+  return typeof error;
+}
+
+function safeErrorMessage(error: unknown): string {
+  if (!(error instanceof Error)) return "non_error_throwable";
+  const message = error.message;
+  if (/Big Balls HTTP 429/.test(message)) return "provider_http_429";
+  if (/Big Balls HTTP 401/.test(message)) return "provider_http_401";
+  if (/Big Balls HTTP 403/.test(message)) return "provider_http_403";
+  if (/Big Balls HTTP 5\d\d/.test(message)) return "provider_http_5xx";
+  if (/Big Balls payload non valido/.test(message)) return "provider_payload_invalid";
+  if (/Paginazione Big Balls/.test(message)) return "provider_pagination_limit";
+  if (/JSON/.test(message)) return "provider_json_invalid";
+  return "unclassified";
+}
+
 Deno.serve(async (req: Request) => {
   const origin = req.headers.get("Origin");
   const respond = (data: unknown, status = 200, extra: Record<string, string> = {}) => reply(data, status, origin, extra);
@@ -74,6 +95,7 @@ Deno.serve(async (req: Request) => {
     }
 
     const db = createClient(url, service, { auth: { persistSession: false } });
+    const startedAt = Date.now();
     const cacheKey = byRound
       ? `fixtures:serie-a:bigballs:${season}:round:${round}:Europe-Rome`
       : `fixtures:serie-a:bigballs:${season}:${from}:${to}:Europe-Rome`;
@@ -82,7 +104,10 @@ Deno.serve(async (req: Request) => {
       .select("payload,fetched_at,expires_at")
       .eq("cache_key", cacheKey)
       .maybeSingle();
-    if (cacheReadError) throw cacheReadError;
+    if (cacheReadError) {
+      console.error("football-data stage failed", { stage: "cache_read", error_class: safeErrorClass(cacheReadError) });
+      throw cacheReadError;
+    }
 
     const now = Date.now();
     const cacheFresh = cached !== null && isCacheFresh(cached, now);
@@ -100,6 +125,7 @@ Deno.serve(async (req: Request) => {
       p_daily_limit: 80,
     });
     if (quotaError) {
+      console.error("football-data stage failed", { stage: "quota_claim", error_class: safeErrorClass(quotaError) });
       const stale = staleFallback(cached, "quota_unavailable");
       if (stale) return respond({ ...stale, refresh: { blocked: "quota_unavailable" } });
       throw quotaError;
@@ -120,6 +146,14 @@ Deno.serve(async (req: Request) => {
     try {
       sourceMatches = await fetchBigBallsSeason(apiKey, fetch, 5, season);
     } catch (error) {
+      const errorClass = safeErrorClass(error);
+      const errorCode = safeErrorMessage(error);
+      console.warn("football-data stage failed", {
+        stage: "provider_fetch",
+        error_class: errorClass,
+        error_code: errorCode,
+        elapsed_ms: Date.now() - startedAt,
+      });
       const message = error instanceof Error ? error.message : "Big Balls non disponibile";
       const stale = staleFallback(cached, message.includes("429") ? "provider_rate_limited" : "provider_unavailable");
       if (stale) return respond(stale);
@@ -133,6 +167,12 @@ Deno.serve(async (req: Request) => {
 
     const normalized = normalizeBigBallsMatches({ data: sourceMatches, error: null }, season);
     if (!normalized) {
+      console.warn("football-data stage failed", {
+        stage: "provider_normalize",
+        error_code: "provider_payload_invalid",
+        source_count: sourceMatches.length,
+        elapsed_ms: Date.now() - startedAt,
+      });
       const stale = staleFallback(cached, "invalid_provider_payload");
       if (stale) return respond(stale);
       return respond({ error: "Big Balls ha restituito partite non valide o identificativi duplicati.", diagnostic_code: "provider_invalid_payload" }, 502);
@@ -145,6 +185,13 @@ Deno.serve(async (req: Request) => {
     // Serie A has ten matches per regular-season round. Never cache or publish
     // a partial round: it could hide a missing fixture from the Schedina.
     if (byRound && !isCompleteSerieARound(fixtures)) {
+      console.warn("football-data stage failed", {
+        stage: "round_select",
+        error_code: "incomplete_round",
+        normalized_count: normalized.length,
+        round_match_count: fixtures.length,
+        elapsed_ms: Date.now() - startedAt,
+      });
       const stale = staleFallback(cached, "incomplete_round");
       if (stale) return respond(stale);
       return respond({
@@ -177,11 +224,23 @@ Deno.serve(async (req: Request) => {
       expires_at: expiresAt,
       provider_status: 200,
     }, { onConflict: "cache_key" });
-    if (cacheWriteError) throw cacheWriteError;
+    if (cacheWriteError) {
+      console.error("football-data stage failed", { stage: "cache_write", error_class: safeErrorClass(cacheWriteError) });
+      throw cacheWriteError;
+    }
 
+    console.info("football-data refresh completed", {
+      stage: "complete",
+      result_count: fixtures.length,
+      elapsed_ms: Date.now() - startedAt,
+    });
     return respond({ data: payload, cache: { hit: false, stale: false, fetched_at: fetchedAt } });
   } catch (error) {
-    console.error("football-data error", error);
-    return respond({ error: "Errore temporaneo nel servizio risultati." }, 500);
+    console.error("football-data unexpected failure", {
+      stage: "request",
+      error_class: safeErrorClass(error),
+      error_code: safeErrorMessage(error),
+    });
+    return respond({ error: "Errore temporaneo nel servizio risultati.", diagnostic_code: "internal_error" }, 500);
   }
 });
