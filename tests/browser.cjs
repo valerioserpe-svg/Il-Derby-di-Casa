@@ -394,7 +394,9 @@ async function main() {
       throw new Error('Test browser fallito in fase "' + browserPhase + '": ' + JSON.stringify(diagnostic) + ' · ' + error.message);
     }
 
-    await page.locator("button[onclick*=\"showCupView('supercoppa')\"]").first().click();
+    await page.locator('button[data-tab="coppe"]').click();
+    await page.locator('#cup-view-hub:not(.hidden)').waitFor();
+    await page.locator('button[data-derby-action="cup-supercoppa"]').click();
     await page.locator('#cup-view-supercoppa:not(.hidden)').waitFor();
     assert.equal(await page.locator('#sc-form article').count(), 4, 'La schermata deve mostrare i quattro pronostici');
 

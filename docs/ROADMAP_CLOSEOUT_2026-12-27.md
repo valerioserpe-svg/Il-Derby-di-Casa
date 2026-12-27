@@ -203,3 +203,15 @@ La documentazione ufficiale Big Balls consultata il 27/12 riporta per il piano F
 - Il fingerprint read-only della stanza TEST resta invariato: `updated_at = 2026-12-27 10:07:28.931+00`, MD5 `faf590937aa8d7e84b90059fbe701cc0`, 440 byte. La cache provider è vuota; il contatore giornaliero interno era 3.
 - La migration `20261224130511 restrict_rls_auto_enable_rpc_execution` è stata recuperata dal ledger Supabase TEST e ricostruita esattamente nel repository. La funzione `public.rls_auto_enable()` risulta eseguibile soltanto dal proprietario postgres, con event trigger `ensure_rls` attivo. È stato aggiunto un test statico per preservare il contratto. Nessuna migration è stata applicata al database.
 - Restano da certificare login amministratore positivo, round-trip Big Balls autenticato su v9 con 10 fixtures e recovery rappresentativo. La creazione di una branch Supabase isolata richiede conferma esplicita di costo; non è stata creata alcuna risorsa fatturabile.
+
+
+## Aggiornamento continuo — 27 dicembre 2026, ore 14:xx
+
+- CI post-merge #655 verde sul commit `e78dcc321242ef96a1dbb337bad8faeaaf6debd0`; GitHub Pages #139 deploy riuscito.
+- PR #129 e #130 integrate. Migration ledger TEST: sei versioni; repository: sei file. Stato RLS auto-enable confermato read-only, nessuna migrazione applicata.
+- TEST functions: `derby-auth` v79, `football-data` v9; produzione: v34 e v10. Nessun deploy effettuato.
+- Round-trip JSONB sintetico (partita, Albo, Supercoppa, classifica e Volante) eseguito in sola lettura e risultato identico dopo serialize/deserialize. Non è un restore end-to-end.
+- Big Balls v9: codice e suite mock coprono paginazione, normalizzazione, dieci fixture, cache 60s, cooldown 60s, quota 80/day e fallback. Cache live vuota, quota attuale 3; nessun log diagnostico v9 negli intervalli recenti. I vecchi errori v8 non vengono attribuiti a v9. Live round 10 fixture bloccato dall'assenza di sessione Derby autorizzata.
+- PR #131 rende il backend smoke indipendente da una publishable key hardcoded, usando una secret GitHub TEST-only opzionale per il workflow opt-in. Non contiene access code o session secret.
+- Refactoring P2 avviato in un ramo separato: dieci handler HTML inline sostituiti con action markers e delega eventi; test aggiunto per prevenire regressioni. Non è ancora integrato.
+- Restano da certificare login positivo, Big Balls end-to-end con sessione valida, restore/rollback su database isolato e device fisici iOS/Android. Non è stata creata alcuna risorsa Supabase a pagamento.
