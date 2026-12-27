@@ -1,6 +1,6 @@
 import { assertEquals, assertRejects } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import {
-  fetchBigBallsSeason, isBigBallsMatchesPayload, normalizeBigBallsMatch,
+  fetchBigBallsSeason, fetchBigBallsMatchRounds, isBigBallsMatchesPayload, normalizeBigBallsMatch,
   normalizeBigBallsMatches, selectBigBallsDateRange, selectBigBallsRound, isCompleteSerieARound,
 } from "./bigballs.ts";
 import { isCacheFresh, staleFallback } from "./logic.ts";
@@ -46,6 +46,44 @@ Deno.test("selects provider rounds by exact canonical label, as production does"
   assertEquals(selectBigBallsRound(fixtures, "Regular Season - 16").map(f => f.source_id), ["round-16"]);
   assertEquals(selectBigBallsRound(fixtures, "Giornata 16").map(f => f.source_id), ["round-alias"]);
   assertEquals(selectBigBallsRound(fixtures, "Regular Season - 1").length, 0);
+});
+
+Deno.test("resolves round labels from the documented match-detail response", async () => {
+  const requested: string[] = [];
+  const result = await fetchBigBallsMatchRounds("test-key", ["match-1", "match-2"], async input => {
+    const url = new URL(String(input));
+    requested.push(url.pathname);
+    return new Response(JSON.stringify({
+      data: { id: url.pathname.split("/").pop(), round: url.pathname.endsWith("match-1") ? "Regular Season - 1" : "Regular Season - 2" },
+      error: null,
+    }), { status: 200 });
+  });
+  assertEquals(result.rounds, { "match-1": "Regular Season - 1", "match-2": "Regular Season - 2" });
+  assertEquals(result.attempted.sort(), ["match-1", "match-2"]);
+  assertEquals(result.failed, []);
+  assertEquals(requested.sort(), ["/v1/matches/match-1", "/v1/matches/match-2"]);
+});
+
+Deno.test("keeps unavailable detail lookups retryable and records successful null rounds", async () => {
+  const result = await fetchBigBallsMatchRounds("test-key", ["has-no-round", "temporary-failure"], async input => {
+    if (String(input).endsWith("temporary-failure")) return new Response("unavailable", { status: 503 });
+    return new Response(JSON.stringify({ data: { id: "has-no-round" }, error: null }), { status: 200 });
+  });
+  assertEquals(result.rounds, { "has-no-round": null });
+  assertEquals(result.attempted, ["has-no-round"]);
+  assertEquals(result.failed, ["temporary-failure"]);
+});
+
+Deno.test("caps match-detail enrichment to the requested safe batch size", async () => {
+  let calls = 0;
+  const ids = Array.from({ length: 100 }, (_, i) => "match-" + i);
+  const result = await fetchBigBallsMatchRounds("test-key", ids, async input => {
+    calls++;
+    const id = new URL(String(input)).pathname.split("/").pop();
+    return new Response(JSON.stringify({ data: { id, round: "Regular Season - 1" }, error: null }), { status: 200 });
+  }, 7);
+  assertEquals(calls, 7);
+  assertEquals(result.attempted.length, 7);
 });
 
 Deno.test("selects only the requested round and Rome-local date range", () => {
@@ -180,4 +218,30 @@ Deno.test("pagination fails closed after exactly five full pages instead of requ
   };
   await assertRejects(() => fetchBigBallsSeason("test-key", fetcher, 5, 2026));
   assertEquals(calls, [1, 2, 3, 4, 5]);
+});
+
+Deno.test("rejects mismatched match detail IDs and error envelopes", async () => {
+  const mismatched = await fetchBigBallsMatchRounds("test-key", ["requested-id"], async () =>
+    new Response(JSON.stringify({ data: { id: "different-id", round: "Regular Season - 1" }, error: null }), { status: 200 }),
+  );
+  assertEquals(mismatched.rounds, {});
+  assertEquals(mismatched.failed, ["requested-id"]);
+
+  const failedEnvelope = await fetchBigBallsMatchRounds("test-key", ["error-id"], async () =>
+    new Response(JSON.stringify({ data: { id: "error-id", round: "Regular Season - 1" }, error: { code: "failed" } }), { status: 200 }),
+  );
+  assertEquals(failedEnvelope.rounds, {});
+  assertEquals(failedEnvelope.failed, ["error-id"]);
+});
+
+Deno.test("only accepts canonical regular-season matchday labels", async () => {
+  const result = await fetchBigBallsMatchRounds("test-key", ["valid", "unexpected"], async input => {
+    const id = new URL(String(input)).pathname.split("/").pop();
+    return new Response(JSON.stringify({
+      data: { id, round: id === "valid" ? " Regular Season - 17 " : "Giornata 17" },
+      error: null,
+    }), { status: 200 });
+  });
+  assertEquals(result.rounds, { valid: "Regular Season - 17", unexpected: null });
+  assertEquals(result.failed, []);
 });

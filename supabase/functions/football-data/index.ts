@@ -2,6 +2,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { isCacheFresh, isValidDateRange, isValidRound, staleFallback } from "./logic.ts";
 import {
   fetchBigBallsSeason,
+  fetchBigBallsMatchRounds,
   normalizeBigBallsMatches,
   isCompleteSerieARound,
   selectBigBallsDateRange,
@@ -178,9 +179,108 @@ Deno.serve(async (req: Request) => {
       return respond({ error: "Big Balls ha restituito partite non valide o identificativi duplicati.", diagnostic_code: "provider_invalid_payload" }, 502);
     }
 
+    let enrichedFixtures = normalized;
+    if (byRound) {
+    // The Big Balls list endpoint omits `round`; the documented match-detail
+    // endpoint includes it. Build a persistent canonical-id -> round index in
+    // bounded batches so we never infer matchdays from dates or list ordering.
+    const roundIndexKey = `round-index:serie-a:bigballs:${season}`;
+    const { data: roundIndexCache, error: roundIndexReadError } = await db
+      .from("football_api_cache")
+      .select("payload,fetched_at,expires_at")
+      .eq("cache_key", roundIndexKey)
+      .maybeSingle();
+    if (roundIndexReadError) {
+      console.error("football-data stage failed", { stage: "round_index_read", error_class: safeErrorClass(roundIndexReadError) });
+      throw roundIndexReadError;
+    }
+    const indexFresh = roundIndexCache?.expires_at
+      && Date.parse(roundIndexCache.expires_at) > Date.now();
+    const savedIndex = indexFresh && roundIndexCache?.payload && typeof roundIndexCache.payload === "object"
+      ? roundIndexCache.payload as Record<string, unknown> : {};
+    const savedRounds = savedIndex.rounds && typeof savedIndex.rounds === "object" && !Array.isArray(savedIndex.rounds)
+      ? { ...(savedIndex.rounds as Record<string, string | null>) } : {};
+    const utcDay = new Date().toISOString().slice(0, 10);
+    const detailCallsToday = savedIndex.detail_calls_day === utcDay
+      ? Math.max(0, Number(savedIndex.detail_calls_today) || 0) : 0;
+    // 240 detail calls cover the 220-match Serie A index with a small retry buffer,
+    // while preserving at least 360 calls/day for the shared Free-plan key.
+    const dailyDetailBudget = 240;
+    const missingRoundIds = normalized
+      .map(fixture => fixture.source_id)
+      .filter(id => !Object.prototype.hasOwnProperty.call(savedRounds, id));
+    const remainingDetailBudget = Math.max(0, dailyDetailBudget - detailCallsToday);
+    const detailBatch = missingRoundIds.slice(0, Math.min(60, remainingDetailBudget));
+    let nextDetailCallsToday = detailCallsToday;
+    if (detailBatch.length) {
+      const lookup = await fetchBigBallsMatchRounds(apiKey, detailBatch, fetch, 60);
+      for (const [id, value] of Object.entries(lookup.rounds)) savedRounds[id] = value;
+      nextDetailCallsToday += detailBatch.length;
+      const indexFetchedAt = new Date().toISOString();
+      const indexExpiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+      const { error: indexWriteError } = await db.from("football_api_cache").upsert({
+        cache_key: roundIndexKey,
+        payload: { season, rounds: savedRounds, detail_calls_day: utcDay, detail_calls_today: nextDetailCallsToday },
+        fetched_at: indexFetchedAt,
+        expires_at: indexExpiresAt,
+        provider_status: 200,
+      }, { onConflict: "cache_key" });
+      if (indexWriteError) {
+        console.error("football-data stage failed", { stage: "round_index_write", error_class: safeErrorClass(indexWriteError) });
+        throw indexWriteError;
+      }
+    }
+
+    const stillMissingRoundIds = normalized
+      .map(fixture => fixture.source_id)
+      .filter(id => !Object.prototype.hasOwnProperty.call(savedRounds, id));
+    if (stillMissingRoundIds.length) {
+      const progress = normalized.length - stillMissingRoundIds.length;
+      console.info("football-data round index building", {
+        stage: "round_index_build",
+        indexed_count: progress,
+        total_count: normalized.length,
+        pending_count: stillMissingRoundIds.length,
+        detail_calls_today: nextDetailCallsToday,
+      });
+      if (nextDetailCallsToday >= dailyDetailBudget) {
+        return respond({
+          error: "Preparazione del calendario in pausa: raggiunto il limite giornaliero di arricchimento dei turni.",
+          diagnostic_code: "round_index_daily_budget",
+          retry_after_seconds: 3600,
+          round_index_progress: { completed: progress, total: normalized.length, pending: stillMissingRoundIds.length },
+        }, 429, { "Retry-After": "3600" });
+      }
+      return respond({
+        error: "Sto completando l'associazione delle partite alle giornate ufficiali. Il calendario si aggiornerà automaticamente.",
+        diagnostic_code: "round_index_building",
+        retry_after_seconds: 60,
+        round_index_progress: { completed: progress, total: normalized.length, pending: stillMissingRoundIds.length },
+      }, 503, { "Retry-After": "60" });
+    }
+
+    const missingRoundMetadata = normalized.filter(fixture => savedRounds[fixture.source_id] === null);
+    if (missingRoundMetadata.length) {
+      console.warn("football-data round metadata unavailable", {
+        stage: "round_index_complete",
+        missing_round_count: missingRoundMetadata.length,
+        total_count: normalized.length,
+      });
+      return respond({
+        error: "Big Balls non pubblica il turno ufficiale per alcune partite. Nessuna giornata è stata ricostruita per supposizione.",
+        diagnostic_code: "round_metadata_missing",
+        missing_round_count: missingRoundMetadata.length,
+      }, 502);
+    }
+    enrichedFixtures = normalized.map(fixture => ({
+      ...fixture,
+      league: { ...fixture.league, round: savedRounds[fixture.source_id] as string },
+    }));
+    }
+
     const fixtures = byRound
-      ? selectBigBallsRound(normalized, round as string)
-      : selectBigBallsDateRange(normalized, from as string, to as string);
+      ? selectBigBallsRound(enrichedFixtures, round as string)
+      : selectBigBallsDateRange(enrichedFixtures, from as string, to as string);
 
     // Serie A has ten matches per regular-season round. Never cache or publish
     // a partial round: it could hide a missing fixture from the Schedina.

@@ -60,7 +60,7 @@ test('Serie A asks for the selected round even when the Schedina has no matches'
   assert.match(provider, /searchParams\.set\("page", String\(page\)\)/);
   assert.doesNotMatch(provider, /searchParams\.set\("offset"/);
   assert.match(provider, /fixture\.league\.round === round/);
-  assert.match(edge, /selectBigBallsRound\(normalized, round as string\)/);
+  assert.match(edge, /selectBigBallsRound\(enrichedFixtures, round as string\)/);
   assert.match(edge, /isCompleteSerieARound\(fixtures\)/);
 });
 
@@ -89,7 +89,7 @@ test('football-data logs safe stage diagnostics without exposing provider or aut
   assert.match(edge, /stage: "provider_normalize"/);
   assert.match(edge, /stage: "round_select"/);
   assert.match(edge, /stage: "cache_write"/);
-  assert.doesNotMatch(edge, /console\\.(?:log|warn|error)/);
+  assert.doesNotMatch(edge, /console\.(?:log|warn|error)\([^;]*(?:apiKey|DERBY_SESSION_SECRET|SUPABASE_SERVICE_ROLE_KEY)/);
 });
 
 test('football-data round-select diagnostics include requested round and sanitized label counts', () => {
@@ -97,6 +97,25 @@ test('football-data round-select diagnostics include requested round and sanitiz
   assert.match(edge, /round_label_counts:/);
   assert.match(edge, /distinct_round_label_count:/);
   assert.match(edge, /slice\(0, 80\)/);
+});
+
+test('football client exposes round-index progress for bounded automatic retries', () => {
+  assert.ok(sync.includes('roundIndexProgress: result?.round_index_progress'));
+  assert.match(app, /diagnostic === 'round_index_building'/);
+  assert.match(app, /footballRoundIndexRetries < 5/);
+  assert.ok(app.includes('Math.max(1000, Number(error.retryAfter) * 1000 || 60000)'));
+});
+
+test('Big Balls matchday metadata is resolved from canonical match details, not list rows', () => {
+  assert.match(provider, /fetchBigBallsMatchRounds/);
+  assert.ok(provider.includes('https://api.bigballsdata.com/v1/matches/'));
+  assert.match(edge, /round-index:serie-a:bigballs/);
+  assert.match(edge, /dailyDetailBudget = 240/);
+  assert.ok(edge.includes('slice(0, Math.min(60, remainingDetailBudget))'));
+  assert.match(edge, /diagnostic_code: "round_index_building"/);
+  assert.match(app, /footballRoundIndexRetries < 5/);
+  assert.ok(sync.includes('roundIndexProgress: result?.round_index_progress'));
+  assert.doesNotMatch(edge, /round.*(?:guess|infer).*date/i);
 });
 
 test('API-Football legacy implementation has been removed', () => {
@@ -119,4 +138,18 @@ test('Big Balls cache hit is checked before consuming refresh quota and uses a 6
   assert.ok(cacheRead >= 0 && quotaClaim > cacheRead, 'La cache deve essere controllata prima della quota');
   assert.match(edge, /isCacheFresh\(cached, now\)/);
   assert.match(edge, /Date\.now\(\) \+ 60000/);
+});
+
+test('long matchday enrichment timeout applies only to football fixtures', () => {
+  const genericCall = sync.indexOf('async call(');
+  const genericTimeout = sync.indexOf('controller.abort(), 15000', genericCall);
+  const footballCall = sync.indexOf('async footballFixtures(');
+  const footballTimeout = sync.indexOf('controller.abort(), 90000', footballCall);
+  assert.ok(genericCall >= 0 && genericTimeout > genericCall);
+  assert.ok(footballCall > genericCall && footballTimeout > footballCall);
+});
+test('Big Balls enrichment leaves shared free quota headroom', () => {
+  assert.match(edge, /dailyDetailBudget = 240/);
+  assert.match(provider, /detail\.id !== id/);
+  assert.match(provider, /body\.error !== null && body\.error !== undefined/);
 });
