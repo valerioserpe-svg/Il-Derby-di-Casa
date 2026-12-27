@@ -77,9 +77,10 @@ Deno.test("keeps unavailable detail lookups retryable and records successful nul
 Deno.test("caps match-detail enrichment to the requested safe batch size", async () => {
   let calls = 0;
   const ids = Array.from({ length: 100 }, (_, i) => "match-" + i);
-  const result = await fetchBigBallsMatchRounds("test-key", ids, async () => {
+  const result = await fetchBigBallsMatchRounds("test-key", ids, async input => {
     calls++;
-    return new Response(JSON.stringify({ data: { round: "Regular Season - 1" }, error: null }), { status: 200 });
+    const id = new URL(String(input)).pathname.split("/").pop();
+    return new Response(JSON.stringify({ data: { id, round: "Regular Season - 1" }, error: null }), { status: 200 });
   }, 7);
   assertEquals(calls, 7);
   assertEquals(result.attempted.length, 7);
