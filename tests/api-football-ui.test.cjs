@@ -148,7 +148,7 @@ test('long matchday enrichment timeout applies only to football fixtures', () =>
   assert.ok(genericCall >= 0 && genericTimeout > genericCall);
   assert.ok(footballCall > genericCall && footballTimeout > footballCall);
 });
-test('Big Balls enrichment leaves shared free quota headroom, () => {
+test('Big Balls enrichment leaves shared free quota headroom', () => {
   assert.match(edge, /dailyDetailBudget = 240/);
   assert.match(provider, /detail\.id !== id/);
   assert.match(provider, /body\.error !== null && body\.error !== undefined/);
