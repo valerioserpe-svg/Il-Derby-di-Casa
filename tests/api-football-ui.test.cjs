@@ -96,7 +96,7 @@ test('football-data round-select diagnostics include requested round and sanitiz
   assert.match(edge, /requested_round: round/);
   assert.match(edge, /round_label_counts:/);
   assert.match(edge, /distinct_round_label_count:/);
-  assert.match(edge, /replace\\(\\/[\\\\r\\\\n\\\\t]\\/g/);
+  assert.match(edge, /slice\\(0, 80\\)/);
 });
 
 test('API-Football legacy implementation has been removed', () => {
