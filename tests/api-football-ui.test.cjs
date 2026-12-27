@@ -99,6 +99,13 @@ test('football-data round-select diagnostics include requested round and sanitiz
   assert.match(edge, /slice\(0, 80\)/);
 });
 
+test('football client exposes round-index progress for bounded automatic retries', () => {
+  assert.match(sync, /roundIndexProgress: result\\?\\.round_index_progress/);
+  assert.match(app, /diagnostic === 'round_index_building'/);
+  assert.match(app, /footballRoundIndexRetries < 5/);
+  assert.match(app, /Math\\.max\\(1000, Number\\(error\\.retryAfter\\) \\* 1000 \\|\\| 60000\\)/);
+});
+
 test('API-Football legacy implementation has been removed', () => {
   const logic = fs.readFileSync(path.join(root, 'supabase', 'functions', 'football-data', 'logic.ts'), 'utf8');
   assert.doesNotMatch(edge + provider + app + sync + logic, /API_FOOTBALL_KEY|x-apisports-key|v3\\.football\\.api-sports\\.io|API-Football|api-football/i);
