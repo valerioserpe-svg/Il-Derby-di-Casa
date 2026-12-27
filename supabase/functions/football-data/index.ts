@@ -186,6 +186,15 @@ Deno.serve(async (req: Request) => {
     // a partial round: it could hide a missing fixture from the Schedina.
     if (byRound && !isCompleteSerieARound(fixtures)) {
       const roundLabelCounts = new Map<string, number>();
+      const firstRawMatch = sourceMatches[0] as unknown as Record<string, unknown> | undefined;
+      const rawHome = firstRawMatch?.home && typeof firstRawMatch.home === "object"
+        ? firstRawMatch.home as Record<string, unknown> : undefined;
+      const rawAway = firstRawMatch?.away && typeof firstRawMatch.away === "object"
+        ? firstRawMatch.away as Record<string, unknown> : undefined;
+      const rawLeague = firstRawMatch?.league && typeof firstRawMatch.league === "object"
+        ? firstRawMatch.league as Record<string, unknown> : undefined;
+      const rawCompetition = firstRawMatch?.competition && typeof firstRawMatch.competition === "object"
+        ? firstRawMatch.competition as Record<string, unknown> : undefined;
       for (const fixture of normalized) {
         const label = typeof fixture.league.round === "string"
           ? fixture.league.round.replace(/[\r\n\t]/g, " ").trim().slice(0, 80)
@@ -197,6 +206,17 @@ Deno.serve(async (req: Request) => {
         error_code: "incomplete_round",
         requested_round: round,
         normalized_count: normalized.length,
+        raw_match_shape: firstRawMatch ? {
+          top_level_keys: Object.keys(firstRawMatch).slice(0, 40),
+          home_keys: rawHome ? Object.keys(rawHome).slice(0, 20) : [],
+          away_keys: rawAway ? Object.keys(rawAway).slice(0, 20) : [],
+          league_type: typeof firstRawMatch.league,
+          league_keys: rawLeague ? Object.keys(rawLeague).slice(0, 20) : [],
+          competition_keys: rawCompetition ? Object.keys(rawCompetition).slice(0, 20) : [],
+          round_type: typeof firstRawMatch.round,
+          possible_round_fields: ["round", "matchday", "match_day", "matchweek", "week", "stage", "league_round"]
+            .filter(key => Object.prototype.hasOwnProperty.call(firstRawMatch, key)),
+        } : null,
         round_match_count: fixtures.length,
         round_label_counts: [...roundLabelCounts.entries()].slice(0, 12).map(([label, count]) => ({ label, count })),
         distinct_round_label_count: roundLabelCounts.size,
