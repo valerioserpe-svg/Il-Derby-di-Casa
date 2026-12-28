@@ -173,7 +173,8 @@ export async function fetchBigBallsMatchRounds(
   const attempted: string[] = [];
   const failed: string[] = [];
   let requestsMade = 0;
-  const concurrency = 10;
+  // 20 concurrent requests keep two 50-match batches below the Free Edge 150s runtime ceiling.
+  const concurrency = 20;
   for (let offset = 0; offset < ids.length; offset += concurrency) {
     const batch = ids.slice(offset, offset + concurrency);
     const results = await Promise.all(batch.map(async id => {
