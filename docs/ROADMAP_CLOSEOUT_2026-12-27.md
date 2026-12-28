@@ -478,3 +478,26 @@ Questo checkpoint è lo stato corrente; le note precedenti (v14, worker detail, 
 
 ### Criterio di chiusura residuo
 Per certificare Big Balls occorre osservare nei log una richiesta v15 autenticata, verificare i conteggi list-contract e ottenere una giornata ufficiale completa di 10/10 partite. Finché questa evidenza non esiste, il cantiere resta "rilasciato in TEST, verifica live pendente", non "completato".
+
+
+## Checkpoint UIX e backend — 28 dicembre 2026, ore 19:10 CET
+
+### Verifica consegna grafica/UIX (sola verifica, nessuna modifica grafica)
+- In `style.css` è presente la regola mobile a 16px per gli input `.kick`, `.goal` e `.scorers`; il campo orario ha inoltre una regola specifica a 16px.
+- Test Playwright `Schedina con dieci partite: leggibilità mobile, input senza auto-zoom e pinch zoom consentito` superato nella CI mainline #824 sul commit `ce642a5ba56d793e13b8aa717295b24dc8d5961c`.
+- La stessa CI ha superato smoke browser Supercoppa, sintassi JavaScript, suite automatica, test Deno, login rate limiting, regole Supercoppa, vincoli Pronostico Volante, normalizzazione/paginazione Big Balls e tipi Edge.
+- Nessun file CSS, HTML, SVG, immagine o layout è stato modificato da questo checkpoint.
+- L'onboarding approvato (quattro schermate, skip/back, persistenza profilo e riapertura “Come si gioca”) non risulta ancora integrato nel runtime di `index.html`/`app.js` su main: rimane un cantiere di sviluppo distinto, da integrare senza alterare la direzione grafica approvata.
+
+### Big Balls — root cause del calendario vuoto, evidenza TEST v15
+- Log TEST autenticato del 28/12/2026 ore 16:02 UTC: il list endpoint ha restituito 220 match su due pagine; `round_present_count=0`, `round_string_count=0`, `round_other_type_count=0`, versione risposta `2026-11-09`, `meta.source=stored`.
+- Il backend non ha inventato i turni: ha restituito `round_list_metadata_missing`, con 0 round canonici e 220 mancanti. Questo spiega il calendario vuoto; non è una mancanza di partite nella lista.
+- La documentazione ufficiale Big Balls mostra il campo `round` nella risposta di dettaglio `GET /v1/matches/{id}`; la pagina Serie A mostra il dettaglio di un match con `round: "Regular Season - 16"`. Riferimento: https://bigballsdata.com/serie-a-api. La documentazione versioning conferma che il request header `Bbs-Version` sovrascrive il pin della chiave e che ogni risposta riporta la versione effettiva: https://bigballsdata.com/docs/versioning.
+- La precedente PR #148 è stata chiusa senza merge: cambiare la versione richiesta non è supportato come causa del campo round assente; i log hanno già provato che la lista non porta round anche con la versione 2026-11-09.
+- Nuova PR #149 introduce arricchimento da detail endpoint in batch piccoli (massimo 10 per refresh, concorrenza 2), checkpoint e backoff persistenti, diagnostica aggregata senza ID match o nomi squadra. CI in attesa; nessun deploy o chiamata provider aggiuntiva eseguita.
+
+### Stato ambienti e prossime verifiche
+- Supabase TEST: `football-data` v15 ACTIVE; produzione: v10 ACTIVE. Nessun deploy effettuato in questo checkpoint.
+- Nessun reset cache/quota, nessuna migration, nessuna scrittura DB manuale e nessun secret letto.
+- Dopo CI verde: deploy esclusivamente su TEST; attendere una normale richiesta autenticata dell'app e verificare conteggi HTTP/failure detail, avanzamento dell'indice e infine una giornata canonica completa 10/10.
+- Solo dopo conferma 10/10 e cache hit senza consumo quota aggiuntivo si valuta la promozione.
