@@ -433,6 +433,7 @@
   <!-- Main mobile-first app container -->
   <div id="app-shell" class="hidden w-full max-w-md md:max-w-2xl mx-auto bg-slate-50 min-h-screen flex flex-col shadow-xl relative">
     <!-- Header -->
+    <a class="skip-link" href="#app-main">Salta al contenuto principale</a>
     <header class="sticky top-0 z-30 bg-gradient-to-r from-slate-900 via-sky-900 to-sky-700 text-white shadow-md px-4 py-3 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
         <img src="./icon-192.png" alt="Logo Il Derby di Casa" class="w-10 h-10 rounded-xl object-cover border border-white/40 shadow-sm shrink-0 bg-white" />
@@ -451,7 +452,7 @@
       </button>
     </header>
     <!-- Main scrollable views -->
-    <main class="flex-1 px-4 pt-4 safe-pb space-y-4">
+    <main id="app-main" class="flex-1 px-4 pt-4 safe-pb space-y-4">
       <!-- Banner chiusura automatica giornata -->
       <div id="close-banner" class="hidden rounded-2xl bg-amber-50 border border-amber-200 p-3.5 space-y-2" role="status" aria-live="polite">
         <p class="text-sm font-extrabold text-amber-950">Conferma chiusura della giornata</p>
@@ -944,7 +945,7 @@
       </section>
     </main>
     <!-- Navigazione principale -->
-    <nav class="derby-nav fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md md:max-w-2xl lg:static lg:translate-x-0 backdrop-blur z-40 nav-safe-pb">
+    <nav aria-label="Navigazione principale" class="derby-nav fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md md:max-w-2xl lg:static lg:translate-x-0 backdrop-blur z-40 nav-safe-pb">
       <button type="button" data-tab="home" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-clarissa-700 bg-clarissa-50 font-semibold transition cursor-pointer">
         <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9v11h13V9M9 20v-6h6v6"/></svg><span class="text-[10px] mt-1">Classifica</span>
       </button>
