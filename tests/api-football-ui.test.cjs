@@ -186,6 +186,16 @@ test('Big Balls uses official list round metadata before detail fallback and rep
   assert.match(provider, /return \{ id, ok: false as const \}/);
 });
 
+test('Big Balls detail enrichment is bounded, resumable and logs only aggregate provider diagnostics', () => {
+  assert.match(provider, /fetchBigBallsMatchRounds/);
+  assert.match(provider, /const concurrency = 2/);
+  assert.match(edge, /retryableIds\.slice\(0, Math\.min\(10/);
+  assert.match(edge, /round_index_building/);
+  assert.match(edge, /http_status_counts: lookup\.httpStatusCounts/);
+  assert.match(edge, /failure_counts: lookup\.failureCounts/);
+  assert.doesNotMatch(edge, /console\.(?:log|info|warn)\([^)]*(?:source_id|fixture\.id|home\.name|away\.name)/);
+});
+
 test('Big Balls missing round contract stops retries and tells the user why the calendar is unavailable', () => {
   assert.match(edge, /round_list_metadata_missing/);
   assert.match(app, /setFootballRoundIndexPending\(false\)/);
