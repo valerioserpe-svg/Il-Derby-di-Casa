@@ -408,3 +408,79 @@ La roadmap resta **parzialmente aperta** sui test live autenticati e sul recover
 - Il runtime Edge Free supporta background tasks fino a 150 secondi per invocazione: il worker fallback è dimensionato con due batch da 50 e checkpoint persistente; la lista ufficiale dovrebbe risolvere direttamente le righe che includono già il round.
 - Nessun deploy TEST o produzione eseguito da questo branch; nessuna migration, nuova estensione o secret; nessuna modifica a dati storici, Albo d'Oro o Supercoppa.
 - Stato: implementazione e test aggiunti, integrazione e deploy TEST subordinati a CI completamente verde. La chiusura Big Balls richiede successivamente verifica autenticata 10/10 in TEST.
+
+
+
+## Checkpoint di rilascio — 28 dicembre 2026, 12:25 UTC
+
+Questo è il checkpoint operativo più recente. Le sezioni precedenti sono conservate come storico e possono riportare versioni ormai superate.
+
+### Versioni effettivamente integrate e distribuite
+
+- `main`: `ef56a216a90b930e049e77817add76f9ca85260f`.
+- PR #142: **merged** (squash); corregge l'indicizzazione Big Balls usando prima il campo ufficiale `round` della lista e solo come fallback il dettaglio partita.
+- PR #141: chiusa come superata; non integrata.
+- CI PR #142 #761: **success**.
+- CI post-merge #762: **success**.
+- GitHub Pages #171: **success**.
+- Supabase TEST `football-data`: **v14 ACTIVE**, quattro file (`index.ts`, `bigballs.ts`, `logic.ts`, `test_helpers.ts`) verificati identici ai sorgenti su main.
+- Supabase TEST `derby-auth`: v79 ACTIVE, invariata.
+- Supabase produzione `football-data`: v10 ACTIVE, invariata.
+- Supabase produzione `derby-auth`: v34 ACTIVE, invariata.
+- Service worker main: v65. Service worker TEST: v7.
+- `test/style.css` è sincronizzato byte per byte con `style.css` di main; la grafica principale non è stata ridisegnata in questo ramo.
+
+### Correzione Big Balls
+
+La documentazione ufficiale dell'endpoint Serie A mostra il campo canonico `round` già nel record della lista `GET /v1/matches`. Il normalizzatore lo mappa in `fixture.league.round`; l'errore precedente era l'aver ignorato quel campo nel flusso di indicizzazione e aver trattato come definitivi i valori null prodotti dal precedente lookup dettaglio.
+
+La funzione v14:
+- copia il round ufficiale della lista nella cache persistente, sovrascrivendo i vecchi valori null;
+- usa il dettaglio partita soltanto quando il round della lista manca o non è canonico;
+- conserva i checkpoint nella tabella cache esistente per 30 giorni;
+- applica un lease per evitare worker duplicati;
+- usa `EdgeRuntime.waitUntil` per lavorare in background entro il limite runtime;
+- rispetta batch da 50, concorrenza 20, pausa minima di 61 secondi fra batch e budget interno di 240 chiamate dettaglio/giorno;
+- contabilizza anche le richieste fallite e mantiene temporanei i fallimenti ritentabili.
+
+Non sono state introdotte migration, nuove tabelle, estensioni, secret o servizi a pagamento.
+
+### Stato live del calendario TEST: ancora da certificare
+
+L'ultimo audit read-only della cache, eseguito dopo il deploy v14 ma prima di una nuova richiesta autenticata, mostrava:
+- 120 ID presenti nel checkpoint su 220;
+- tutti i 120 valori erano `null`, zero round canonici;
+- 60 richieste dettaglio già conteggiate il 28/12/2026;
+- `football_api_usage.request_count = 1`;
+- nessuna nuova invocazione della funzione registrata nei log dopo il rilascio.
+
+Questi valori sono un'istantanea precedente all'esecuzione della nuova funzione: **il deploy è riuscito, ma il recupero dei turni non è ancora certificato live**. Non azzerare la cache né il contatore. La chiusura del cantiere Big Balls richiede una richiesta autenticata nell'app TEST, la verifica che il checkpoint venga riparato dai campi round della lista e il riscontro di 10/10 partite per la giornata richiesta.
+
+Link TEST: https://valerioserpe-svg.github.io/Il-Derby-di-Casa/test/
+
+### Altri cantieri funzionali
+
+| Cantiere | Evidenza automatica | Residuo reale |
+|---|---|---|
+| Autenticazione | Rate limiting login, sessioni protette e tipi Edge superati in CI | Login reale end-to-end con codice condiviso su TEST |
+| Sincronizzazione | 16 test di merge, modifiche indipendenti, conflitti e preservazione base | Collaudo live simultaneo da due sessioni/dispositivi |
+| Schedina | Test browser responsive su dieci partite, zoom e viewport | Prova fisica su iOS/Android |
+| Supercoppa | Regole di chiusura e smoke browser Supercoppa superati | Nessun residuo funzionale noto dai test; non modificare dati storici |
+| Albo d'Oro e storico | 12 test di integrità archivio e collegamento interfaccia | Verifica consultazione live in sola lettura |
+| PWA | Cache versionate, offline e smoke browser | Installazione/aggiornamento offline su dispositivi fisici |
+| Recovery | Export JSON read-only e runbook verificati | Nessun import UI; restore reale da eseguire solo su dataset sintetico rappresentativo e isolato |
+| Sicurezza/monitoraggio | Supabase health senza finding; Sentry senza issue unresolved nella ricerca precedente | Continuare osservazione dopo il primo round-trip autenticato |
+
+### Osservazioni Supabase
+
+L'audit del 28/12 riporta quattro finding informativi `RLS Enabled No Policy` sulle tabelle backend-only `derby_state`, `football_api_cache`, `football_api_usage`, `login_rate_limits`. Non aggiungere policy client senza revisione del modello di accesso. È inoltre segnalato un indice cache non utilizzato; non rimuoverlo senza misure di carico.
+
+### Criterio di chiusura complessivo
+
+La CI e la pubblicazione GitHub Pages sono verdi. Il rilascio backend TEST v14 è verificato e la produzione è rimasta invariata. La roadmap funzionale può essere dichiarata chiusa solo dopo:
+1. calendario TEST con le dieci partite della giornata correttamente visualizzate;
+2. login e salvataggio reale completati su TEST;
+3. sincronizzazione concorrente verificata da due sessioni;
+4. restore verificato su un dataset sintetico isolato.
+
+Nessun risultato storico, dato Albo d'Oro, risultato Supercoppa o dato di produzione è stato modificato in questo ciclo.
