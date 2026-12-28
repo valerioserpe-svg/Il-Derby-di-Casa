@@ -358,6 +358,7 @@ dialog .actions button {flex-grow:1}
   .content {padding:18px 0 calc(97px + env(safe-area-inset-bottom))}
   nav {position:fixed;bottom:0;left:0;right:0;background:#fff;padding:6px 4px calc(7px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,1fr);box-shadow:0 -4px 16px #0b2f5510;border-top:1px solid var(--line)}
   nav button {font-size:clamp(.6rem,2.55vw,.8rem);flex-direction:column;gap:4px;padding:8px 0;color:var(--muted)}
+  .derby-nav .nav-btn > span {font-size:clamp(10px,2.8vw,11px);line-height:1.2}
   nav button[aria-current],nav button:hover {background:#edf5ff;color:var(--blue)}
   nav svg {display:block;width:21px;height:21px}
   .heading {margin-bottom:13px;min-height:40px}
