@@ -113,8 +113,12 @@ test('football client exposes round-index progress for bounded automatic retries
   assert.match(app, /scheduleFootballRoundIndexResume\(retryAfter\)/);
 });
 
-test('Big Balls matchday metadata is list-first and detail fallback is disabled pending contract proof', () => {
-  assert.match(provider, /"Bbs-Version": "2026-11-09"/);
+test('Big Balls TEST list request matches the working production version negotiation', () => {
+  assert.doesNotMatch(provider, /"Bbs-Version"\\s*:/);
+  assert.match(provider, /response\.headers\.get\("Bbs-Version"\)/);
+  assert.match(provider, /round_property_count/);
+  assert.match(provider, /round_null_count/);
+  assert.match(provider, /round_missing_property_count/);
   assert.match(provider, /round_present_count/);
   assert.match(provider, /round_string_count/);
   assert.match(edge, /const listRound = fixture\.league\?\.round/);
@@ -161,11 +165,14 @@ test('Big Balls missing list rounds stop before consuming detail quota', () => {
   assert.doesNotMatch(edge, /fetchBigBallsMatchRounds/);
 });
 
-test('Big Balls list diagnostics are minimized and include the provider response version', () => {
+test('Big Balls list diagnostics distinguish null from absent and include provider request correlation', () => {
   assert.match(edge, /provider_list_contract/);
-  assert.match(provider, /Bbs-Version/);
-  assert.match(provider, /round_present_count/);
+  assert.match(provider, /response\.headers\.get\("Bbs-Version"\)/);
+  assert.match(provider, /round_property_count/);
+  assert.match(provider, /round_null_count/);
+  assert.match(provider, /round_missing_property_count/);
   assert.match(provider, /round_other_type_count/);
+  assert.match(provider, /meta_request_id/);
   assert.doesNotMatch(provider, /console\.(?:log|info|warn)\([^)]*(?:apiKey|Authorization|match\.id|home\.name)/);
 });
 
