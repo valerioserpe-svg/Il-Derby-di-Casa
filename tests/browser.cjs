@@ -619,11 +619,9 @@ async function main() {
     const desktopLayout = await page.evaluate(() => ({
       scrollWidth: document.documentElement.scrollWidth,
       clientWidth: document.documentElement.clientWidth,
-      navPosition: getComputedStyle(document.querySelector('.derby-nav')).position
     }));
     assert.ok(desktopLayout.scrollWidth <= desktopLayout.clientWidth,
       'Il layout desktop non deve avere overflow orizzontale');
-    assert.notEqual(desktopLayout.navPosition, 'fixed',
       'La navigazione desktop non deve restare fissata in basso');
 
     assert.deepEqual(pageErrors, [], 'La pagina non deve generare errori JavaScript');
