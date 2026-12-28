@@ -20,7 +20,7 @@ const mime = {
 };
 
 test('PWA serves the app and compiled CSS offline, then activates an updated cache', { timeout: 45000 }, async () => {
-  let workerRevision = 'v67';
+  let workerRevision = 'v66';
   const server = http.createServer((request, response) => {
     const pathname = decodeURIComponent(new URL(request.url, 'http://127.0.0.1').pathname);
     if (pathname === '/service-worker.js') {
@@ -98,7 +98,7 @@ test('PWA serves the app and compiled CSS offline, then activates an updated cac
       navigator.serviceWorker.controller !== window.__oldServiceWorkerController, { timeout: 20000 });
     await page.waitForFunction(async () => {
       const keys = await caches.keys();
-      return keys.some(key => key.endsWith(':v66')) && !keys.some(key => key.endsWith(':v66'));
+      return keys.some(key => key.endsWith(':v67')) && !keys.some(key => key.endsWith(':v66'));
     }, { timeout: 20000 });
     const updatedCache = await page.evaluate(async () => {
       const keys = await caches.keys();
