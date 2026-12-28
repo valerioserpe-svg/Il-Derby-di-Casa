@@ -104,7 +104,7 @@ Deno.serve(async (req: Request) => {
     const cacheKey = byRound
       ? `fixtures:serie-a:bigballs:${season}:round:${round}:Europe-Rome`
       : `fixtures:serie-a:bigballs:${season}:${from}:${to}:Europe-Rome`;
-    const roundIndexKey = byRound ? `round-index:serie-a:bigballs:${season}` : null;
+    const roundIndexKey = `round-index:serie-a:bigballs:${season}`;
     const { data: cached, error: cacheReadError } = await db
       .from("football_api_cache")
       .select("payload,fetched_at,expires_at")
