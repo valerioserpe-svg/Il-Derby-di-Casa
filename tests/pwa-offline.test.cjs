@@ -104,7 +104,7 @@ test('PWA serves the app and compiled CSS offline, then activates an updated cac
       const keys = await caches.keys();
       return keys.filter(key => key.includes('derby-casa:'));
     });
-    assert.equal(updatedCache.filter(key => key.endsWith(':v65')).length, 1, 'the updated cache should be active exactly once');
+    assert.equal(updatedCache.filter(key => key.endsWith(':v66')).length, 1, 'the v66 cache should be active exactly once');
     // Old-cache deletion is asserted deterministically by service-worker.test.cjs;
     // an in-flight request from the previous controller may briefly recreate its cache.
 
