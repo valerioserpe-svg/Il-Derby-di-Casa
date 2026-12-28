@@ -159,6 +159,7 @@ export type BigBallsRoundLookupResult = {
   rounds: Record<string, string | null>;
   attempted: string[];
   failed: string[];
+  requestsMade: number;
 };
 
 export async function fetchBigBallsMatchRounds(
@@ -171,11 +172,13 @@ export async function fetchBigBallsMatchRounds(
   const rounds: Record<string, string | null> = {};
   const attempted: string[] = [];
   const failed: string[] = [];
+  let requestsMade = 0;
   const concurrency = 10;
   for (let offset = 0; offset < ids.length; offset += concurrency) {
     const batch = ids.slice(offset, offset + concurrency);
     const results = await Promise.all(batch.map(async id => {
       try {
+        requestsMade++;
         const url = new URL("https://api.bigballsdata.com/v1/matches/" + encodeURIComponent(id));
         const response = await fetcher(url, {
           method: "GET",
@@ -209,7 +212,7 @@ export async function fetchBigBallsMatchRounds(
       }
     }
   }
-  return { rounds, attempted, failed };
+  return { rounds, attempted, failed, requestsMade };
 }
 
 export function isCompleteSerieARound(fixtures: NormalizedFixture[]): boolean {
