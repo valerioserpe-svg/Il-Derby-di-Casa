@@ -323,8 +323,10 @@ export async function runBigBallsRoundIndexWorker(options: {
       batches++;
       await checkpoint(options.leaseOwner, now() + 150_000);
 
-      if (!pendingIds().length) break;
+      const pendingAfterBatch = pendingIds();
+      if (!pendingAfterBatch.length) break;
       if (detailCallsToday >= options.dailyDetailBudget || batches >= maxBatches) break;
+      if (!retryableIds(pendingAfterBatch).length) break;
       const remaining = minimumIntervalMs - (now() - batchStartedAt);
       if (remaining > 0) await sleep(remaining);
     }
