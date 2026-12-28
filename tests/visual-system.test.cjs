@@ -74,3 +74,9 @@ test('Small amber text on light cards uses a contrast-safe shade', () => {
   const lowContrastAmberText = /<(?:span|div|p|h[1-6])\\b[^>]*class="[^"]*\\btext-amber-600\\b/;
   assert.doesNotMatch(html, lowContrastAmberText);
 });
+
+
+test('Login validation text uses a high-contrast error color', () => {
+  assert.match(html, /id="login-message"[^>]*text-rose-700/);
+  assert.doesNotMatch(html, /id="login-message"[^>]*text-rose-600/);
+});
