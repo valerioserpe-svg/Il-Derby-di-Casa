@@ -715,7 +715,7 @@
     if (options?.silent !== true) footballProviderBlocked = false;
     if (footballRefreshPromise) return footballRefreshPromise;
     if (client.busy) {
-      setFootballStatus('Sincronizzazione Cloud in corso: riprovo automaticamente tra pochi secondi.');
+      setFootballStatus('Sincronizzazione dei dati in corso. Riprovo automaticamente tra pochi secondi.');
       if (!footballRetryTimer && client.active) {
         footballRetryTimer = setTimeout(() => {
           footballRetryTimer = null;
@@ -773,16 +773,16 @@
         if (seeded || updated) {
           client.edit();
           if (!await client.sync('save')) {
-            throw new Error('Calendario acquisito, ma il salvataggio Cloud non è ancora confermato.');
+            throw new Error('Calendario acquisito, ma il salvataggio online non è ancora confermato.');
           }
         }
         const cacheNote = response.cache?.stale ? ' · cache condivisa non aggiornata' : '';
         const message = seeded
-          ? fixtures.length + (fixtures.length === 1 ? ' partita caricata nella Schedina' : ' partite caricate nella Schedina') + ' e calendario salvato sul Cloud' +
+          ? fixtures.length + (fixtures.length === 1 ? ' partita caricata nella Schedina' : ' partite caricate nella Schedina') + ' e calendario salvato online' +
             (updated ? ' · ' + updated + ' risultati ufficiali acquisiti' : '') +
             (preserved ? ' · ' + preserved + ' risultati già presenti preservati' : '') + cacheNote + '.'
           : updated
-          ? updated + (updated === 1 ? ' risultato aggiornato e salvato sul Cloud' : ' risultati aggiornati e salvati sul Cloud') +
+          ? updated + (updated === 1 ? ' risultato aggiornato e salvato online' : ' risultati aggiornati e salvati online') +
             (preserved ? ' · ' + preserved + (preserved === 1 ? ' risultato già presente preservato' : ' risultati già presenti preservati') : '') + cacheNote + '.'
           : matched
             ? 'Risultati già presenti: ' + preserved + (preserved === 1 ? ' dato preservato senza sovrascrittura' : ' dati preservati senza sovrascrittura') + cacheNote + '.'
@@ -903,7 +903,7 @@
         return h !== null && a !== null && (who === 'r' ? R.scorers(m.rScorers).length + R.scorers(m.rOwnGoals).length : R.scorers(m[who + 'Scorers']).length) > h + a;
       });
       const invalid = R.scoreKeys.some(k => m[k] && R.toInt(m[k]) === null);
-      card.querySelector('.error').textContent = invalid ? 'Controlla i gol. Usa solo numeri interi da zero in su.' :
+      card.querySelector('.error').textContent = invalid ? 'Controlla i gol: inserisci solo numeri interi maggiori o uguali a zero.' :
         excess.length ? 'Voci oltre il numero di gol ignorate (' + excess.map(w => names[w] || 'Risultato reale').join(', ') + ').' : '';
     }
     const t = R.totals(state.md16, state.volante, state.md);
@@ -936,17 +936,17 @@
     if (prediction && R.locked(m, now())) {
       input.value = previous;
       applyLocks();
-      notify('Partita iniziata. Pronostici bloccati.');
+      notify('La partita è iniziata: i pronostici non sono più modificabili.');
       return;
     }
     if (key === 'time' && R.kickoff(next) === null) {
       input.value = previous;
-      notify('Orario non valido. Usa gg/mm hh:mm, ora italiana.');
+      notify('Orario non valido. Inseriscilo nel formato gg/mm hh:mm (ora italiana).');
       return;
     }
     if (R.scoreKeys.includes(key) && next && R.toInt(next) === null) {
       input.value = previous;
-      notify('Inserisci un numero intero da zero in su.');
+      notify('Inserisci un numero intero maggiore o uguale a zero.');
       return;
     }
     if (next === previous) return;
@@ -1036,7 +1036,7 @@
   $('new-md-btn').onclick = () => {
     const { ok, bad } = R.parseMatchesText($('new-md-text').value);
     if (!ok.length || bad.length) {
-      text('new-md-error', bad.length ? 'Controlla formato, data e duplicati alle righe ' + bad.join(', ') + '.' :
+      text('new-md-error', bad.length ? 'Controlla il formato, la data o le partite duplicate alle righe ' + bad.join(', ') + '.' :
         'Inserisci almeno una partita.');
       return;
     }
