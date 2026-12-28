@@ -394,3 +394,17 @@ La roadmap resta **parzialmente aperta** sui test live autenticati e sul recover
 - I dettagli con `round` assente vengono marcati null e non classificati per supposizione; errori temporanei restano ritentabili. Se i dettagli ufficiali non contengono round, il servizio fallisce in modo esplicito senza mostrare giornate inventate.
 - Test Deno aggiunti per parsing dettaglio, errori temporanei, round null e cap batch; test statici per cache index, budget giornaliero e retry UI.
 - Nessun deploy o chiamata provider eseguiti da questa PR; nessuna modifica a produzione, DB schema, secrets o dati storici. CI richiesta prima del deploy TEST.
+
+
+## Worker Big Balls in background — 28 dicembre 2026
+
+- Nuovo ramo `feat/bigballs-background-index-worker`, basato su `main` al commit iniziale verificato `2f54a7d`; il frontend mantiene la navigazione delegata già integrata in main.
+- Big Balls: aggiunto `runBigBallsRoundIndexWorker`, con batch da 50 richieste, intervallo minimo 61 secondi fra batch, massimo tre batch per task, contatore delle richieste realmente effettuate (incluse quelle fallite), checkpoint persistito dopo ogni batch, backoff di 5 minuti per errori temporanei e limite giornaliero interno 240.
+- Supabase Edge Function: proposta l'esecuzione con `EdgeRuntime.waitUntil` per completare l'indicizzazione anche dopo la risposta HTTP. Il piano Free consente attività in background entro il limite runtime documentato di 150 secondi; il design prevede due batch da 50 per gli attuali 100 match mancanti, quindi circa 61 secondi tra batch. Il task è una singola attivazione, non un cron permanente.
+- Concorrenza: lease di 150 secondi e risposta worker-busy prima di consumare la quota, checkpoint JSONB nella cache esistente con TTL 30 giorni. Nessuna migration, tabella o estensione nuova.
+- Frontend: retry con timestamp server-guided salvato localmente, ripresa su apertura e ritorno in foreground; nessun tetto per-sessione di cinque tentativi. I dati della schedina esistenti non vengono sovrascritti.
+- Test Deno aggiunti per completamento 100 record in 2 batch, checkpoint, backoff e budget; test Node aggiornati per retry, worker, PWA e smoke Supercoppa.
+- Service worker principale aggiornato a v65; service worker TEST a v7 per invalidare bundle precedenti.
+- Stato iniziale della cache TEST nell'audit: 120/220 match dettagli indicizzati, 60 detail calls conteggiate il 28/12/2026. Non azzerare la cache né il budget.
+- Nessun deploy TEST o produzione eseguito da questo branch; nessuna modifica a dati storici, Albo d'Oro o Supercoppa. Merge, deploy e completamento dell'indice subordinati alla CI verde e al successivo round-trip autenticato.
+- Limite noto: l'automazione avviene in una singola attivazione Edge Function, entro il tempo del runtime Free; eventuali fallimenti temporanei saranno riprovati nelle successive richieste app, non esiste un cron continuo installato nel progetto.
