@@ -102,7 +102,7 @@ test('football-data round-select diagnostics include requested round and sanitiz
 test('football client retries internal quota cooldown responses automatically', () => {
   assert.match(app, /error\.status === 429 && !diagnostic && Number\(error\.retryAfter\) > 0/);
   assert.match(app, /Il servizio sta rispettando il limite interno/);
-  assert.match(app, /scheduleFootballRoundIndexResume\\(Number\\(error\\.retryAfter\\)\\)/);
+  assert.match(app, /scheduleFootballRoundIndexResume\(Number\(error\.retryAfter\)\)/);
   assert.match(app, /scheduleFootballRoundIndexResume/);
 });
 
