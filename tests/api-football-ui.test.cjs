@@ -177,6 +177,15 @@ test('round index retry survives reload and resumes only when the page becomes a
   assert.doesNotMatch(app, /footballRoundIndexRetries\s*<\s*5/);
 });
 
+test('Big Balls detail lookup is bounded and returns resumable round indexing progress', () => {
+  assert.match(provider, /fetchBigBallsMatchRounds/);
+  assert.match(provider, /const concurrency = 2/);
+  assert.match(edge, /retryableIds\.slice\(0, Math\.min\(10/);
+  assert.match(edge, /round_index_building/);
+  assert.match(edge, /http_status_counts: lookup\.httpStatusCounts/);
+  assert.match(edge, /failure_counts: lookup\.failureCounts/);
+});
+
 test('Big Balls uses official list round metadata before detail fallback and repairs cached nulls', () => {
   assert.match(provider, /const round = typeof input\.round === "string"/);
   assert.match(edge, /const listRound = fixture\.league\?\.round/);
