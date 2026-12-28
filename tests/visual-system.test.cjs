@@ -47,9 +47,9 @@ test('Only the selected app tab is visible; the flex panel style never overrides
 
 
 test('Primary navigation delegates taps from icons and labels to the owning button', () => {
-  assert.match(css, /#app-shell nav\\.derby-nav \\{[^}]*pointer-events:\\s*auto/s);
-  assert.match(css, /#app-shell nav\\.derby-nav \\.nav-btn > \\* \\{\\s*pointer-events:\\s*none/s);
+  assert.match(css, /#app-shell nav\.derby-nav \{[^}]*pointer-events:\s*auto/s);
+  assert.match(css, /#app-shell nav\.derby-nav \.nav-btn > \* \{\s*pointer-events:\s*none/s);
   const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
-  assert.match(app, /primaryNavigation\\.addEventListener\\('click'/);
-  assert.match(app, /event\\.target\\.closest\\('button\\[data-tab\\]'\\)/);
+  assert.match(app, /primaryNavigation\.addEventListener\('click'/);
+  assert.match(app, /event\.target\.closest\('button\[data-tab\]'\)/);
 });
