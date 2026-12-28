@@ -420,3 +420,61 @@ La roadmap resta **parzialmente aperta** sui test live autenticati e sul recover
 - Test Deno aggiunto per l'header di versione e le metriche minimizzate. Test Node aggiornati per garantire che la funzione non consumi quota detail alla cieca quando manca il campo round della lista.
 - Nessuna chiamata Big Balls reale, nessuna modifica a cache/contatori, nessun DB write, migration, secret o deploy effettuato da questo branch.
 - Stato: implementazione e test in PR; deploy esclusivamente TEST solo dopo CI verde. La verifica live dipende dalla successiva richiesta autenticata dall'app TEST, che mostrerà i conteggi della lista nei log.
+
+
+## Checkpoint post-rilascio v15 — 28 dicembre 2026, 14:10 UTC
+
+Questo checkpoint è lo stato corrente; le note precedenti (v14, worker detail, roadmap iniziale) sono conservate come storico delle decisioni e non vanno interpretate come configurazione attuale.
+
+### GitHub e pubblicazione
+- `main`: `aa16ed12b7f6af41a367fb3628e7f751d300f748`.
+- PR #145: integrata con squash. PR #144 e PR #143 chiuse come superate.
+- CI PR #145 #779: success.
+- CI post-merge #780: success.
+- GitHub Pages #185: success.
+- Nessuna modifica grafica o di layout in PR #145.
+
+### Supabase deploy
+- TEST `football-data`: **v15 ACTIVE**; file distribuiti `index.ts`, `bigballs.ts`, `logic.ts`, `test_helpers.ts` verificati identici a main.
+- TEST `derby-auth`: v79 ACTIVE, invariata.
+- Produzione `football-data`: v10 ACTIVE, invariata.
+- Produzione `derby-auth`: v34 ACTIVE, invariata.
+- Nessuna migration, tabella, extension, secret o scheduler creati.
+
+### Comportamento v15
+- Lista Big Balls fissata alla versione risposta documentata tramite `Bbs-Version: 2026-11-09`.
+- Per ogni pagina logga esclusivamente conteggi del contratto lista: numero righe, round presenti, round stringa, round di altro tipo, versione risposta e metadati safe `meta.source/meta.cached`.
+- Non logga API key, authorization, ID partita, nomi squadre o payload.
+- Se la lista non restituisce round canonici sufficienti, risponde con `round_list_metadata_missing`; il worker detail è disattivato nel percorso Edge e non consuma altre richieste provider alla cieca.
+- La UI interrompe il vecchio retry automatico e comunica che il turno ufficiale non è arrivato dalla lista.
+
+### Verifica live dopo v15: non ancora esercitata
+- Deploy v15 confermato alle `2026-12-28T14:05:10Z`.
+- Nella finestra log esaminata dopo il deploy non risultano invocazioni di `football-data` v15. L'ultima richiesta osservata è ancora v14 alle `2026-12-28T13:38:28Z` e `13:38:34Z`, entrambe HTTP 503 durante il worker detail.
+- La cache TEST è stata riletta in sola lettura dopo il deploy e resta: 120 ID, 120 null, 0 round canonici, 100 retry entries; `detail_calls_today=160`.
+- `football_api_usage` resta a 2 refresh logici nel giorno 28/12/2026.
+- Nessuna richiesta Big Balls aggiuntiva, cache reset o quota reset effettuata durante il rilascio v15.
+- La diagnostica v15 sarà prodotta dalla prossima normale richiesta autenticata dell'app TEST. Non si simula né si aggira la sessione Derby.
+
+### Stato dei cantieri funzionali
+| Cantiere | Stato |
+|---|---|
+| Big Balls code/CI/deploy TEST | Completato fino a v15; in attesa di prova live autenticata |
+| Calendario Serie A 10/10 | Non verificato; nessun round canonico nel checkpoint osservato |
+| Auth e sessione | Test automatici verdi; login E2E live non verificato |
+| Sincronizzazione dati | Test automatici verdi; due sessioni simultanee non verificate live |
+| Schedina | Test automatici responsive superati; prova fisica iOS/Android non eseguita |
+| Supercoppa | Regole e smoke browser verdi; dati storici non modificati |
+| Albo d'Oro e storico | Test integrità verdi; verifica live in sola lettura residua |
+| PWA | CI e Pages verdi; prova installazione/offline su dispositivi fisici residua |
+| Recovery | Export/read-only e runbook; restore reale non eseguito perché manca un dataset sintetico dedicato |
+
+### Vincoli preservati
+- Produzione non modificata.
+- Risultati storici, Albo d'Oro e Supercoppa non modificati.
+- Nessuna spesa, estensione o servizio aggiuntivo.
+- Nessun secret letto o stampato.
+- Nessun dato di cache o quota azzerato.
+
+### Criterio di chiusura residuo
+Per certificare Big Balls occorre osservare nei log una richiesta v15 autenticata, verificare i conteggi list-contract e ottenere una giornata ufficiale completa di 10/10 partite. Finché questa evidenza non esiste, il cantiere resta "rilasciato in TEST, verifica live pendente", non "completato".
