@@ -623,15 +623,37 @@ async function main() {
     }
 
 
-    // Viewport desktop: i pannelli principali non devono generare overflow orizzontale.
-    await page.setViewportSize({ width: 1440, height: 1000 });
-    await page.waitForTimeout(80);
-    const desktopLayout = await page.evaluate(() => ({
-      scrollWidth: document.documentElement.scrollWidth,
-      clientWidth: document.documentElement.clientWidth,
-    }));
-    assert.ok(desktopLayout.scrollWidth <= desktopLayout.clientWidth,
-      'Il layout desktop non deve avere overflow orizzontale');
+    // Matrice responsive della navigazione: barra e sei controlli sempre nel viewport.
+    for (const width of [320, 360, 375, 390, 430, 768, 1024, 1440]) {
+      await page.setViewportSize({ width, height: 1000 });
+      await page.waitForTimeout(60);
+      const geometry = await page.locator('.derby-nav').evaluate(nav => {
+        const rect = nav.getBoundingClientRect();
+        const buttons = [...nav.querySelectorAll('button[data-tab]')].map(button => {
+          const box = button.getBoundingClientRect();
+          return { left: box.left, right: box.right, top: box.top, bottom: box.bottom, width: box.width, height: box.height };
+        });
+        return {
+          nav: { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom, width: rect.width, height: rect.height },
+          buttons,
+          scrollWidth: document.documentElement.scrollWidth,
+          clientWidth: document.documentElement.clientWidth
+        };
+      });
+      assert.ok(geometry.nav.width > 0 && geometry.nav.height > 0, 'Navigazione visibile a ' + width + 'px');
+      assert.ok(geometry.nav.left >= -1 && geometry.nav.right <= width + 1,
+        'Barra di navigazione interamente nel viewport a ' + width + 'px');
+      assert.equal(geometry.buttons.length, 6, 'Sei destinazioni presenti a ' + width + 'px');
+      for (const [index, button] of geometry.buttons.entries()) {
+        assert.ok(button.width > 0 && button.height > 0, 'Pulsante ' + index + ' visibile a ' + width + 'px');
+        assert.ok(button.left >= geometry.nav.left - 1 && button.right <= geometry.nav.right + 1,
+          'Pulsante ' + index + ' contenuto nella barra a ' + width + 'px');
+        assert.ok(button.left >= -1 && button.right <= width + 1,
+          'Pulsante ' + index + ' interamente nel viewport a ' + width + 'px');
+      }
+      assert.ok(geometry.scrollWidth <= geometry.clientWidth,
+        'Nessun overflow orizzontale a ' + width + 'px');
+    }
 
     assert.deepEqual(pageErrors, [], 'La pagina non deve generare errori JavaScript');
     process.stdout.write('Browser test superato: accesso, Supercoppa, salvataggio, conferma modifica, Annulla, Escape, focus trap e risultato reale.\\n');
