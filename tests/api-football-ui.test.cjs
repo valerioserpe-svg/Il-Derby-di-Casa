@@ -110,7 +110,7 @@ test('football client exposes round-index progress for bounded automatic retries
   assert.ok(sync.includes('roundIndexProgress: result?.round_index_progress'));
   assert.match(app, /diagnostic === 'round_index_building'/);
   assert.match(app, /scheduleFootballRoundIndexResume/);
-  assert.match(app, /scheduleFootballRoundIndexResume\\(retryAfter\\)/);
+  assert.match(app, /scheduleFootballRoundIndexResume\(retryAfter\)/);
 });
 
 test('Big Balls matchday metadata is resolved from canonical match details, not list rows', () => {
@@ -118,7 +118,10 @@ test('Big Balls matchday metadata is resolved from canonical match details, not 
   assert.ok(provider.includes('https://api.bigballsdata.com/v1/matches/'));
   assert.match(edge, /round-index:serie-a:bigballs/);
   assert.match(edge, /dailyDetailBudget = 240/);
-  assert.match(edge, /batchSize: 50/);\n  assert.match(edge, /maxBatches: 3/);\n  assert.match(edge, /minimumIntervalMs: 61_000/);\n  assert.match(edge, /edgeRuntime\\.waitUntil\\(workerTask\\)/);
+  assert.match(edge, /batchSize: 50/);
+  assert.match(edge, /maxBatches: 2/);
+  assert.match(edge, /minimumIntervalMs: 61_000/);
+  assert.match(edge, /edgeRuntime\.waitUntil\(workerTask\)/);
   assert.match(edge, /diagnostic_code: "round_index_building"/);
   assert.match(app, /scheduleFootballRoundIndexResume/);
   assert.ok(sync.includes('roundIndexProgress: result?.round_index_progress'));
