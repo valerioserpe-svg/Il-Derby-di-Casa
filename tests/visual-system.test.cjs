@@ -108,3 +108,19 @@ test('Schedina typography and controls follow the Supercoppa visual hierarchy', 
   assert.match(css, /#app-shell #tab-schedina \.match-card \.match-details-summary::before\s*\{[^}]*width:\s*22px/s);
   assert.match(testCss, /#app-shell #tab-schedina \.match-card \.match-title/);
 });
+
+
+test('Schedina renders a Supercoppa-style team matchup with crest fallbacks', () => {
+  const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
+  const testApp = fs.readFileSync(path.join(root, 'test', 'app.js'), 'utf8');
+  for (const source of [app, testApp]) {
+    assert.match(source, /createTeamCrest/);
+    assert.match(source, /Stemma '\s*\+\s*teamName/);
+    assert.match(source, /media\.api-sports\.io\/football\/teams\//);
+    assert.match(source, /match-team-name/);
+  }
+  assert.match(css, /#app-shell #tab-schedina \.match-teams/);
+  assert.match(css, /#app-shell #tab-schedina \.match-team-crest img/);
+  assert.match(css, /#app-shell #tab-schedina \.match-team-initials/);
+  assert.match(testCss, /#app-shell #tab-schedina \.match-teams/);
+});
