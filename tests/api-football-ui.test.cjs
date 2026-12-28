@@ -103,14 +103,14 @@ test('football client retries internal quota cooldown responses automatically', 
   assert.match(app, /error\.status === 429 && !diagnostic && Number\(error\.retryAfter\) > 0/);
   assert.match(app, /Il servizio sta rispettando il limite interno/);
   assert.match(app, /Math\.max\(1000, Number\(error\.retryAfter\) \* 1000\)/);
-  assert.match(app, /footballRoundIndexRetries < 5/);
+  assert.match(app, /scheduleFootballRoundIndexResume/);
 });
 
 test('football client exposes round-index progress for bounded automatic retries', () => {
   assert.ok(sync.includes('roundIndexProgress: result?.round_index_progress'));
   assert.match(app, /diagnostic === 'round_index_building'/);
-  assert.match(app, /footballRoundIndexRetries < 5/);
-  assert.ok(app.includes('Math.max(1000, Number(error.retryAfter) * 1000 || 60000)'));
+  assert.match(app, /scheduleFootballRoundIndexResume/);
+  assert.ok(app.includes('scheduleFootballRoundIndexResume(Math.max(1, Number(error.retryAfter) || 60))'));
 });
 
 test('Big Balls matchday metadata is resolved from canonical match details, not list rows', () => {
@@ -120,7 +120,7 @@ test('Big Balls matchday metadata is resolved from canonical match details, not 
   assert.match(edge, /dailyDetailBudget = 240/);
   assert.ok(edge.includes('slice(0, Math.min(60, remainingDetailBudget))'));
   assert.match(edge, /diagnostic_code: "round_index_building"/);
-  assert.match(app, /footballRoundIndexRetries < 5/);
+  assert.match(app, /scheduleFootballRoundIndexResume/);
   assert.ok(sync.includes('roundIndexProgress: result?.round_index_progress'));
   assert.doesNotMatch(edge, /round.*(?:guess|infer).*date/i);
 });
