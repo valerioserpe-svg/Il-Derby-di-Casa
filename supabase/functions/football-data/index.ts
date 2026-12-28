@@ -200,6 +200,12 @@ Deno.serve(async (req: Request) => {
       ? roundIndexCache.payload as Record<string, unknown> : {};
     const savedRounds = savedIndex.rounds && typeof savedIndex.rounds === "object" && !Array.isArray(savedIndex.rounds)
       ? { ...(savedIndex.rounds as Record<string, string | null>) } : {};
+    const retryAfterById = savedIndex.retry_after_by_id && typeof savedIndex.retry_after_by_id === "object"
+      ? { ...(savedIndex.retry_after_by_id as Record<string, string>) } : {};
+    const nowMs = Date.now();
+    const leaseUntil = Number(savedIndex.lease_until_ms) || 0;
+    const leaseOwner = typeof savedIndex.lease_owner === "string" ? savedIndex.lease_owner : "";
+    const workerId = crypto.randomUUID();
     const utcDay = new Date().toISOString().slice(0, 10);
     const detailCallsToday = savedIndex.detail_calls_day === utcDay
       ? Math.max(0, Number(savedIndex.detail_calls_today) || 0) : 0;
@@ -209,21 +215,55 @@ Deno.serve(async (req: Request) => {
     const missingRoundIds = normalized
       .map(fixture => fixture.source_id)
       .filter(id => !Object.prototype.hasOwnProperty.call(savedRounds, id));
+    const retryableRoundIds = missingRoundIds.filter(id => {
+      const retryAt = Date.parse(retryAfterById[id] || "");
+      return !Number.isFinite(retryAt) || retryAt <= nowMs;
+    });
+    if (leaseUntil > nowMs && leaseOwner) {
+      return respond({
+        error: "Un altro processo sta già completando l'indice ufficiale delle giornate.",
+        diagnostic_code: "round_index_worker_busy",
+        retry_after_seconds: Math.max(5, Math.ceil((leaseUntil - nowMs) / 1000)),
+        round_index_progress: { completed: Object.keys(savedRounds).length, total: normalized.length, pending: missingRoundIds.length },
+      }, 503, { "Retry-After": String(Math.max(5, Math.ceil((leaseUntil - nowMs) / 1000))) });
+    }
     const remainingDetailBudget = Math.max(0, dailyDetailBudget - detailCallsToday);
-    const detailBatch = missingRoundIds.slice(0, Math.min(60, remainingDetailBudget));
+    const detailBatch = retryableRoundIds.slice(0, Math.min(60, remainingDetailBudget));
     let nextDetailCallsToday = detailCallsToday;
     if (detailBatch.length) {
+      const leaseFetchedAt = new Date().toISOString();
+      const leaseExpiresAt = new Date(Date.now() + 2 * 60 * 1000).toISOString();
+      const claimedPayload = {
+        season, rounds: savedRounds, retry_after_by_id: retryAfterById,
+        detail_calls_day: utcDay, detail_calls_today: detailCallsToday,
+        lease_owner: workerId, lease_until_ms: Date.now() + 120000,
+      };
+      const { error: leaseWriteError } = await db.from("football_api_cache").upsert({
+        cache_key: roundIndexKey, payload: claimedPayload, fetched_at: leaseFetchedAt,
+        expires_at: leaseExpiresAt, provider_status: 200,
+      }, { onConflict: "cache_key" });
+      if (leaseWriteError) {
+        console.error("football-data stage failed", { stage: "round_index_lease", error_class: safeErrorClass(leaseWriteError) });
+        throw leaseWriteError;
+      }
       const lookup = await fetchBigBallsMatchRounds(apiKey, detailBatch, fetch, 60);
-      for (const [id, value] of Object.entries(lookup.rounds)) savedRounds[id] = value;
-      nextDetailCallsToday += detailBatch.length;
+      for (const [id, value] of Object.entries(lookup.rounds)) {
+        savedRounds[id] = value;
+        delete retryAfterById[id];
+      }
+      const retryAt = new Date(Date.now() + 5 * 60 * 1000).toISOString();
+      for (const id of lookup.failed) retryAfterById[id] = retryAt;
+      nextDetailCallsToday += lookup.attempted.length;
       const indexFetchedAt = new Date().toISOString();
       const indexExpiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
       const { error: indexWriteError } = await db.from("football_api_cache").upsert({
         cache_key: roundIndexKey,
-        payload: { season, rounds: savedRounds, detail_calls_day: utcDay, detail_calls_today: nextDetailCallsToday },
-        fetched_at: indexFetchedAt,
-        expires_at: indexExpiresAt,
-        provider_status: 200,
+        payload: {
+          season, rounds: savedRounds, retry_after_by_id: retryAfterById,
+          detail_calls_day: utcDay, detail_calls_today: nextDetailCallsToday,
+          lease_owner: null, lease_until_ms: 0,
+        },
+        fetched_at: indexFetchedAt, expires_at: indexExpiresAt, provider_status: 200,
       }, { onConflict: "cache_key" });
       if (indexWriteError) {
         console.error("football-data stage failed", { stage: "round_index_write", error_class: safeErrorClass(indexWriteError) });
@@ -242,6 +282,7 @@ Deno.serve(async (req: Request) => {
         total_count: normalized.length,
         pending_count: stillMissingRoundIds.length,
         detail_calls_today: nextDetailCallsToday,
+        retryable_count: stillMissingRoundIds.filter(id => !retryAfterById[id]).length,
       });
       if (nextDetailCallsToday >= dailyDetailBudget) {
         return respond({
@@ -252,7 +293,7 @@ Deno.serve(async (req: Request) => {
         }, 429, { "Retry-After": "3600" });
       }
       return respond({
-        error: "Sto completando l'associazione delle partite alle giornate ufficiali. Il calendario si aggiornerà automaticamente.",
+        error: "Sto completando l'associazione delle partite alle giornate ufficiali. Il progresso è salvato e riprenderà automaticamente alla prossima sincronizzazione.",
         diagnostic_code: "round_index_building",
         retry_after_seconds: 60,
         round_index_progress: { completed: progress, total: normalized.length, pending: stillMissingRoundIds.length },
