@@ -176,7 +176,18 @@ Deno.serve(async (req: Request) => {
       sourceMatches = await fetchBigBallsSeason(apiKey, fetch, 5, season, diagnostics => {
         console.info("football-data Big Balls list contract", {
           stage: "provider_list_contract",
-          ...diagnostics,
+          page: diagnostics.page,
+          row_count: diagnostics.row_count,
+          round_property_count: diagnostics.round_property_count,
+          round_present_count: diagnostics.round_present_count,
+          round_null_count: diagnostics.round_null_count,
+          round_missing_property_count: diagnostics.round_missing_property_count,
+          round_string_count: diagnostics.round_string_count,
+          round_other_type_count: diagnostics.round_other_type_count,
+          bbs_version: diagnostics.bbs_version,
+          meta_source: diagnostics.meta_source,
+          meta_cached: diagnostics.meta_cached,
+          meta_request_id: diagnostics.meta_request_id,
         });
       });
     } catch (error) {
