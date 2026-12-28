@@ -477,6 +477,37 @@
     }
     const list = $('matches-list');
     list.replaceChildren();
+    const teamLogoIds = {
+      atalanta: 499, bologna: 500, cagliari: 490, como: 895, cremonese: 520,
+      fiorentina: 502, genoa: 495, inter: 505, juventus: 496, lazio: 487,
+      lecce: 867, milan: 489, napoli: 492, parma: 523, roma: 497,
+      sassuolo: 488, torino: 503, udinese: 494, verona: 504
+    };
+    const createTeamCrest = teamName => {
+      const normalized = String(teamName || '').trim().toLowerCase()
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      const crest = node('span', '', 'match-team-crest');
+      const initials = normalized.split(/\s+/).filter(Boolean).slice(0, 2)
+        .map(part => part[0]).join('').toUpperCase() || 'FC';
+      const fallback = node('span', initials, 'match-team-initials');
+      const teamId = teamLogoIds[normalized];
+      if (!teamId) {
+        crest.append(fallback);
+        return crest;
+      }
+      const image = document.createElement('img');
+      image.src = 'https://media.api-sports.io/football/teams/' + teamId + '.png';
+      image.alt = 'Stemma ' + teamName;
+      image.loading = 'lazy';
+      image.addEventListener('error', () => {
+        image.hidden = true;
+        fallback.hidden = false;
+      }, { once: true });
+      fallback.hidden = true;
+      crest.append(image, fallback);
+      return crest;
+    };
+
     for (const m of matches) {
       const card = node('article', '', 'panel match match-card');
       card.id = 'm-' + m.id;
@@ -494,7 +525,14 @@
       meta.append(kickoff);
       const statusBadge = node('span', '', 'badge match-status');
       meta.append(statusBadge);
-      const heading = node('h3', title, 'match-title');
+      const heading = node('h3', '', 'match-title');
+      const teams = node('span', '', 'match-teams');
+      const homeTeam = node('span', '', 'match-team');
+      homeTeam.append(createTeamCrest(m.home), node('span', m.home, 'match-team-name'));
+      const awayTeam = node('span', '', 'match-team');
+      awayTeam.append(createTeamCrest(m.away), node('span', m.away, 'match-team-name'));
+      teams.append(homeTeam, node('span', 'VS', 'match-vs'), awayTeam);
+      heading.append(teams);
       info.append(meta, heading);
       head.append(info);
 
