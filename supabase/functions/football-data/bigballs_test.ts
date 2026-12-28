@@ -2,6 +2,7 @@ import { assertEquals, assertRejects } from "https://deno.land/std@0.224.0/asser
 import {
   fetchBigBallsSeason, fetchBigBallsMatchRounds, isBigBallsMatchesPayload, normalizeBigBallsMatch,
   normalizeBigBallsMatches, selectBigBallsDateRange, selectBigBallsRound, isCompleteSerieARound,
+  runBigBallsRoundIndexWorker,
 } from "./bigballs.ts";
 import { isCacheFresh, staleFallback } from "./logic.ts";
 
@@ -64,14 +65,14 @@ Deno.test("resolves round labels from the documented match-detail response", asy
   assertEquals(requested.sort(), ["/v1/matches/match-1", "/v1/matches/match-2"]);
 });
 
-Deno.test("keeps unavailable detail lookups retryable and records successful null rounds", async () => {
+Deno.test("keeps detail responses without a canonical round retryable", async () => {
   const result = await fetchBigBallsMatchRounds("test-key", ["has-no-round", "temporary-failure"], async input => {
     if (String(input).endsWith("temporary-failure")) return new Response("unavailable", { status: 503 });
     return new Response(JSON.stringify({ data: { id: "has-no-round" }, error: null }), { status: 200 });
   });
-  assertEquals(result.rounds, { "has-no-round": null });
-  assertEquals(result.attempted, ["has-no-round"]);
-  assertEquals(result.failed, ["temporary-failure"]);
+  assertEquals(result.rounds, {});
+  assertEquals(result.attempted, []);
+  assertEquals(result.failed.sort(), ["has-no-round", "temporary-failure"]);
 });
 
 Deno.test("caps match-detail enrichment to the requested safe batch size", async () => {
@@ -242,6 +243,175 @@ Deno.test("only accepts canonical regular-season matchday labels", async () => {
       error: null,
     }), { status: 200 });
   });
-  assertEquals(result.rounds, { valid: "Regular Season - 17", unexpected: null });
-  assertEquals(result.failed, []);
+  assertEquals(result.rounds, { valid: "Regular Season - 17" });
+  assertEquals(result.failed, ["unexpected"]);
+});
+
+
+Deno.test("background round index completes 100 pending matches in two quota-safe batches", async () => {
+  const matchIds = Array.from({ length: 100 }, (_, index) => "background-" + index);
+  let clock = 1_000;
+  const sleeps: number[] = [];
+  const checkpoints: Array<{ leaseOwner: string | null; pending: number; detailCallsToday: number }> = [];
+  const result = await runBigBallsRoundIndexWorker({
+    apiKey: "test-key",
+    matchIds,
+    rounds: {},
+    retryAfterById: {},
+    detailCallsDay: "2026-12-28",
+    detailCallsToday: 60,
+    dailyDetailBudget: 240,
+    leaseOwner: "worker-test",
+    now: () => clock,
+    sleep: async milliseconds => { sleeps.push(milliseconds); clock += milliseconds; },
+    fetcher: async input => {
+      const id = new URL(String(input)).pathname.split("/").pop() || "";
+      return new Response(JSON.stringify({
+        data: { id, round: "Regular Season - 17" },
+        error: null,
+      }), { status: 200 });
+    },
+    persist: async checkpoint => {
+      checkpoints.push({
+        leaseOwner: checkpoint.leaseOwner,
+        pending: matchIds.filter(id => !Object.prototype.hasOwnProperty.call(checkpoint.rounds, id)).length,
+        detailCallsToday: checkpoint.detailCallsToday,
+      });
+    },
+  });
+  assertEquals(result.status, "complete");
+  assertEquals(result.indexedCount, 100);
+  assertEquals(result.pendingCount, 0);
+  assertEquals(result.requestsMade, 100);
+  assertEquals(result.detailCallsToday, 160);
+  assertEquals(result.batches, 2);
+  assertEquals(sleeps, [61_000]);
+  assertEquals(checkpoints.length, 3);
+  assertEquals(checkpoints[0].pending, 50);
+  assertEquals(checkpoints[1].pending, 0);
+  assertEquals(checkpoints[2].leaseOwner, null);
+});
+
+Deno.test("background round index checkpoints transient failures and retries them after backoff", async () => {
+  const matchIds = ["temporary", "stable"];
+  let clock = 10_000;
+  const checkpoint: { rounds: Record<string, string | null>; retryAfterById: Record<string, string>; detailCallsToday: number } = {
+    rounds: {},
+    retryAfterById: {},
+    detailCallsToday: 0,
+  };
+  const failed = await runBigBallsRoundIndexWorker({
+    apiKey: "test-key",
+    matchIds,
+    rounds: checkpoint.rounds,
+    retryAfterById: checkpoint.retryAfterById,
+    detailCallsDay: "2026-12-28",
+    detailCallsToday: 0,
+    dailyDetailBudget: 240,
+    leaseOwner: "worker-test",
+    now: () => clock,
+    fetcher: async input => {
+      const id = new URL(String(input)).pathname.split("/").pop();
+      if (id === "temporary") return new Response("unavailable", { status: 503 });
+      return new Response(JSON.stringify({
+        data: { id, round: "Regular Season - 17" },
+        error: null,
+      }), { status: 200 });
+    },
+    persist: async value => {
+      checkpoint.rounds = value.rounds;
+      checkpoint.retryAfterById = value.retryAfterById;
+      checkpoint.detailCallsToday = value.detailCallsToday;
+    },
+  });
+  assertEquals(failed.status, "retry_wait");
+  assertEquals(failed.requestsMade, 2);
+  assertEquals(failed.indexedCount, 1);
+  assertEquals(failed.pendingCount, 1);
+  assertEquals(failed.retryAfterSeconds, 300);
+
+  clock += 300_000;
+  const retried = await runBigBallsRoundIndexWorker({
+    apiKey: "test-key",
+    matchIds,
+    rounds: checkpoint.rounds,
+    retryAfterById: checkpoint.retryAfterById,
+    detailCallsDay: "2026-12-28",
+    detailCallsToday: checkpoint.detailCallsToday,
+    dailyDetailBudget: 240,
+    leaseOwner: "worker-test-2",
+    now: () => clock,
+    fetcher: async input => {
+      const id = new URL(String(input)).pathname.split("/").pop();
+      return new Response(JSON.stringify({
+        data: { id, round: "Regular Season - 17" },
+        error: null,
+      }), { status: 200 });
+    },
+    persist: async value => {
+      checkpoint.rounds = value.rounds;
+      checkpoint.retryAfterById = value.retryAfterById;
+      checkpoint.detailCallsToday = value.detailCallsToday;
+    },
+  });
+  assertEquals(retried.status, "complete");
+  assertEquals(retried.requestsMade, 1);
+  assertEquals(retried.indexedCount, 2);
+  assertEquals(checkpoint.retryAfterById.temporary, undefined);
+});
+
+Deno.test("background round index never exceeds its remaining daily detail budget", async () => {
+  let calls = 0;
+  const result = await runBigBallsRoundIndexWorker({
+    apiKey: "test-key",
+    matchIds: Array.from({ length: 10 }, (_, index) => "limited-" + index),
+    rounds: {},
+    retryAfterById: {},
+    detailCallsDay: "2026-12-28",
+    detailCallsToday: 239,
+    dailyDetailBudget: 240,
+    leaseOwner: "worker-test",
+    fetcher: async input => {
+      calls++;
+      const id = new URL(String(input)).pathname.split("/").pop();
+      return new Response(JSON.stringify({
+        data: { id, round: "Regular Season - 17" },
+        error: null,
+      }), { status: 200 });
+    },
+    persist: async () => {},
+  });
+  assertEquals(calls, 1);
+  assertEquals(result.requestsMade, 1);
+  assertEquals(result.detailCallsToday, 240);
+  assertEquals(result.pendingCount, 9);
+  assertEquals(result.status, "daily_budget");
+});
+
+
+Deno.test("background worker reprocesses cached null rounds and preserves valid cached rounds", async () => {
+  let calls = 0;
+  const result = await runBigBallsRoundIndexWorker({
+    apiKey: "test-key",
+    matchIds: ["cached-null", "cached-valid"],
+    rounds: { "cached-null": null, "cached-valid": "Regular Season - 17" },
+    retryAfterById: {},
+    detailCallsDay: "2026-12-28",
+    detailCallsToday: 60,
+    dailyDetailBudget: 240,
+    leaseOwner: "worker-test",
+    fetcher: async input => {
+      calls++;
+      const id = new URL(String(input)).pathname.split("/").pop();
+      return new Response(JSON.stringify({
+        data: { id, round: "Regular Season - 17" },
+        error: null,
+      }), { status: 200 });
+    },
+    persist: async () => {},
+  });
+  assertEquals(calls, 1);
+  assertEquals(result.status, "complete");
+  assertEquals(result.indexedCount, 2);
+  assertEquals(result.detailCallsToday, 61);
 });

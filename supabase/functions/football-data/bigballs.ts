@@ -159,6 +159,7 @@ export type BigBallsRoundLookupResult = {
   rounds: Record<string, string | null>;
   attempted: string[];
   failed: string[];
+  requestsMade: number;
 };
 
 export async function fetchBigBallsMatchRounds(
@@ -171,11 +172,14 @@ export async function fetchBigBallsMatchRounds(
   const rounds: Record<string, string | null> = {};
   const attempted: string[] = [];
   const failed: string[] = [];
-  const concurrency = 10;
+  let requestsMade = 0;
+  // 20 concurrent requests keep two 50-match batches below the Free Edge 150s runtime ceiling.
+  const concurrency = 20;
   for (let offset = 0; offset < ids.length; offset += concurrency) {
     const batch = ids.slice(offset, offset + concurrency);
     const results = await Promise.all(batch.map(async id => {
       try {
+        requestsMade++;
         const url = new URL("https://api.bigballsdata.com/v1/matches/" + encodeURIComponent(id));
         const response = await fetcher(url, {
           method: "GET",
@@ -193,7 +197,7 @@ export async function fetchBigBallsMatchRounds(
         if (detail.id !== id) return { id, ok: false as const };
         const round = detail.round;
         if (typeof round !== "string" || !/^Regular Season - (?:[1-9]|[12][0-9]|3[0-8])$/.test(round.trim())) {
-          return { id, ok: true as const, round: null };
+          return { id, ok: false as const };
         }
         return { id, ok: true as const, round: round.trim() };
       } catch {
@@ -209,10 +213,148 @@ export async function fetchBigBallsMatchRounds(
       }
     }
   }
-  return { rounds, attempted, failed };
+  return { rounds, attempted, failed, requestsMade };
 }
 
 export function isCompleteSerieARound(fixtures: NormalizedFixture[]): boolean {
   return fixtures.length === 10 && new Set(fixtures.map(fixture => fixture.source_id)).size === 10
     && new Set(fixtures.map(fixture => fixture.id)).size === 10;
+}
+
+
+export type BigBallsRoundIndexCheckpoint = {
+  rounds: Record<string, string | null>;
+  retryAfterById: Record<string, string>;
+  detailCallsDay: string;
+  detailCallsToday: number;
+  leaseOwner: string | null;
+  leaseUntilMs: number;
+};
+
+export type BigBallsRoundIndexWorkerResult = {
+  status: "complete" | "partial" | "retry_wait" | "daily_budget";
+  indexedCount: number;
+  totalCount: number;
+  pendingCount: number;
+  detailCallsToday: number;
+  requestsMade: number;
+  batches: number;
+  retryAfterSeconds: number;
+};
+
+export async function runBigBallsRoundIndexWorker(options: {
+  apiKey: string;
+  matchIds: string[];
+  rounds: Record<string, string | null>;
+  retryAfterById: Record<string, string>;
+  detailCallsDay: string;
+  detailCallsToday: number;
+  dailyDetailBudget: number;
+  leaseOwner: string;
+  fetcher?: typeof fetch;
+  now?: () => number;
+  sleep?: (milliseconds: number) => Promise<void>;
+  persist: (checkpoint: BigBallsRoundIndexCheckpoint) => Promise<void>;
+  batchSize?: number;
+  maxBatches?: number;
+  minimumIntervalMs?: number;
+}): Promise<BigBallsRoundIndexWorkerResult> {
+  const {
+    apiKey, matchIds, fetcher = fetch, persist,
+    batchSize = 50, maxBatches = 2, minimumIntervalMs = 61_000,
+  } = options;
+  const now = options.now || Date.now;
+  const sleep = options.sleep || ((milliseconds: number) =>
+    new Promise<void>(resolve => setTimeout(resolve, milliseconds)));
+  const rounds = { ...options.rounds };
+  const retryAfterById = { ...options.retryAfterById };
+  let detailCallsToday = Math.max(0, options.detailCallsToday);
+  let requestsMade = 0;
+  let batches = 0;
+
+  const pendingIds = () => matchIds.filter(id =>
+    typeof rounds[id] !== "string" || !rounds[id]?.trim()
+  );
+  const retryableIds = (ids: string[]) => ids.filter(id => {
+    const retryAt = Date.parse(retryAfterById[id] || "");
+    return !Number.isFinite(retryAt) || retryAt <= now();
+  });
+  const checkpoint = async (leaseOwner: string | null, leaseUntilMs: number) => {
+    await persist({
+      rounds: { ...rounds },
+      retryAfterById: { ...retryAfterById },
+      detailCallsDay: options.detailCallsDay,
+      detailCallsToday,
+      leaseOwner,
+      leaseUntilMs,
+    });
+  };
+
+  let retryAfterSeconds = 0;
+  try {
+    while (batches < maxBatches) {
+      const pending = pendingIds();
+      if (!pending.length) break;
+      const available = retryableIds(pending);
+      if (!available.length) {
+        const retryTimes = pending.map(id => Date.parse(retryAfterById[id] || ""))
+          .filter(value => Number.isFinite(value) && value > now());
+        retryAfterSeconds = retryTimes.length
+          ? Math.max(1, Math.ceil((Math.min(...retryTimes) - now()) / 1000))
+          : 60;
+        break;
+      }
+      const remainingBudget = Math.max(0, options.dailyDetailBudget - detailCallsToday);
+      if (!remainingBudget) {
+        retryAfterSeconds = 60;
+        break;
+      }
+      const batch = available.slice(0, Math.min(batchSize, remainingBudget));
+      if (!batch.length) break;
+      const lookup = await fetchBigBallsMatchRounds(apiKey, batch, fetcher, batch.length);
+      const batchFinishedAt = now();
+      requestsMade += lookup.requestsMade;
+      detailCallsToday += lookup.requestsMade;
+      for (const [id, round] of Object.entries(lookup.rounds)) {
+        rounds[id] = round;
+        delete retryAfterById[id];
+      }
+      const retryAt = new Date(now() + 5 * 60 * 1000).toISOString();
+      for (const id of lookup.failed) retryAfterById[id] = retryAt;
+      batches++;
+      await checkpoint(options.leaseOwner, now() + 150_000);
+
+      const pendingAfterBatch = pendingIds();
+      if (!pendingAfterBatch.length) break;
+      if (detailCallsToday >= options.dailyDetailBudget || batches >= maxBatches) break;
+      if (!retryableIds(pendingAfterBatch).length) break;
+      const remaining = minimumIntervalMs - (now() - batchFinishedAt);
+      if (remaining > 0) await sleep(remaining);
+    }
+  } finally {
+    await checkpoint(null, 0);
+  }
+
+  const pending = pendingIds();
+  const available = retryableIds(pending);
+  const retryTimes = pending.map(id => Date.parse(retryAfterById[id] || ""))
+    .filter(value => Number.isFinite(value) && value > now());
+  if (!pending.length) retryAfterSeconds = 0;
+  else if (detailCallsToday >= options.dailyDetailBudget) retryAfterSeconds = 60;
+  else if (!available.length && retryTimes.length) {
+    retryAfterSeconds = Math.max(1, Math.ceil((Math.min(...retryTimes) - now()) / 1000));
+  } else if (available.length) retryAfterSeconds = 60;
+
+  return {
+    status: !pending.length ? "complete"
+      : detailCallsToday >= options.dailyDetailBudget ? "daily_budget"
+      : !available.length ? "retry_wait" : "partial",
+    indexedCount: matchIds.length - pending.length,
+    totalCount: matchIds.length,
+    pendingCount: pending.length,
+    detailCallsToday,
+    requestsMade,
+    batches,
+    retryAfterSeconds,
+  };
 }
