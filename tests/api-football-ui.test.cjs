@@ -185,7 +185,7 @@ test('Big Balls uses official list round metadata before detail fallback and rep
   assert.match(edge, /savedRounds\[fixture\.source_id\] = listRound/);
   assert.match(edge, /filter\(fixture => !isValidRound\(savedRounds\[fixture\.source_id\]\)\)/);
   assert.match(provider, /typeof rounds\[id\] !== "string"/);
-  assert.match(provider, /return \{ id, ok: false as const \}/);
+  assert.match(provider, /failure: `http_\$\{response\.status\}`/);
 });
 
 test('Big Balls detail enrichment is bounded, resumable and logs only aggregate provider diagnostics', () => {
