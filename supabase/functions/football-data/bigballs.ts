@@ -197,7 +197,7 @@ export async function fetchBigBallsMatchRounds(
         if (detail.id !== id) return { id, ok: false as const };
         const round = detail.round;
         if (typeof round !== "string" || !/^Regular Season - (?:[1-9]|[12][0-9]|3[0-8])$/.test(round.trim())) {
-          return { id, ok: true as const, round: null };
+          return { id, ok: false as const };
         }
         return { id, ok: true as const, round: round.trim() };
       } catch {
@@ -273,7 +273,7 @@ export async function runBigBallsRoundIndexWorker(options: {
   let batches = 0;
 
   const pendingIds = () => matchIds.filter(id =>
-    !Object.prototype.hasOwnProperty.call(rounds, id)
+    typeof rounds[id] !== "string" || !rounds[id]?.trim()
   );
   const retryableIds = (ids: string[]) => ids.filter(id => {
     const retryAt = Date.parse(retryAfterById[id] || "");
