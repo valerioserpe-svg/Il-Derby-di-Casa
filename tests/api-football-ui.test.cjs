@@ -113,14 +113,15 @@ test('football client exposes round-index progress for bounded automatic retries
   assert.match(app, /scheduleFootballRoundIndexResume\(retryAfter\)/);
 });
 
-test('Big Balls matchday metadata is list-first and detail fallback is disabled pending contract proof', () => {
+test('Big Balls matchday metadata is list-first with bounded resumable detail fallback', () => {
   assert.match(provider, /"Bbs-Version": "2026-11-09"/);
   assert.match(provider, /round_present_count/);
   assert.match(provider, /round_string_count/);
   assert.match(edge, /const listRound = fixture\.league\?\.round/);
-  assert.match(edge, /round_list_metadata_missing/);
-  assert.doesNotMatch(edge, /edgeRuntime\.waitUntil|fetchBigBallsMatchRounds|runBigBallsRoundIndexWorker/);
-  assert.match(app, /diagnostic === 'round_list_metadata_missing'/);
+  assert.match(edge, /fetchBigBallsMatchRounds/);
+  assert.match(edge, /retryableIds\.slice\(0, Math\.min\(10/);
+  assert.match(edge, /round_index_building/);
+  assert.match(app, /diagnostic === 'round_index_building'/);
   assert.ok(sync.includes('roundIndexProgress: result?.round_index_progress'));
   assert.doesNotMatch(edge, /round.*(?:guess|infer).*date/i);
 });
