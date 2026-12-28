@@ -1211,7 +1211,7 @@ dialog .actions button {flex-grow:1}
 #app-shell dialog button{min-height:44px}
 #toast{top:max(12px,env(safe-area-inset-top,0px));width:max-content;max-width:min(92vw,560px)}
 #toast-inner{min-height:44px;line-height:1.4;overflow-wrap:anywhere}
-@media(min-width:1024px){#app-shell .derby-nav{max-width:100%;padding:10px 18px 12px;gap:10px}#app-shell .derby-nav .nav-btn{min-height:62px}}
+@media(min-width:1024px){#app-shell .derby-nav{left:0;right:0;transform:none;margin-inline:auto;max-width:672px;width:100%;padding:10px 18px 12px;gap:10px}#app-shell .derby-nav .nav-btn{min-height:62px}}
 @media(max-width:360px){#app-shell .derby-nav{gap:1px;padding-inline:5px}#app-shell .derby-nav .nav-btn{min-height:54px;padding-inline:0}#app-shell .derby-nav .nav-btn .nav-icon{width:18px;height:18px}#app-shell .derby-nav .nav-btn span{font-size:8.5px;letter-spacing:-.02em}}
 @media(prefers-reduced-motion:reduce){html:focus-within{scroll-behavior:auto!important}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 
