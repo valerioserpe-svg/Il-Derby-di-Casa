@@ -311,8 +311,8 @@ export async function runBigBallsRoundIndexWorker(options: {
       }
       const batch = available.slice(0, Math.min(batchSize, remainingBudget));
       if (!batch.length) break;
-      const batchStartedAt = now();
       const lookup = await fetchBigBallsMatchRounds(apiKey, batch, fetcher, batch.length);
+      const batchFinishedAt = now();
       requestsMade += lookup.requestsMade;
       detailCallsToday += lookup.requestsMade;
       for (const [id, round] of Object.entries(lookup.rounds)) {
@@ -328,7 +328,7 @@ export async function runBigBallsRoundIndexWorker(options: {
       if (!pendingAfterBatch.length) break;
       if (detailCallsToday >= options.dailyDetailBudget || batches >= maxBatches) break;
       if (!retryableIds(pendingAfterBatch).length) break;
-      const remaining = minimumIntervalMs - (now() - batchStartedAt);
+      const remaining = minimumIntervalMs - (now() - batchFinishedAt);
       if (remaining > 0) await sleep(remaining);
     }
   } finally {
