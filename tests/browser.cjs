@@ -499,6 +499,9 @@ async function main() {
     // il test la congeda prima di navigare nell'albo storico.
     const championWelcome = page.locator('#champion-welcome');
     if (await championWelcome.isVisible()) {
+      await page.locator('#champion-welcome-crest-fallback').waitFor({ state: 'visible', timeout: 5000 });
+      assert.equal(await page.locator('#champion-welcome-crest').isVisible(), false,
+        'Se il provider non carica lo stemma, l’immagine rotta deve essere nascosta');
       await page.locator('#champion-welcome-enter').click();
       await championWelcome.waitFor({ state: 'hidden' });
     }
