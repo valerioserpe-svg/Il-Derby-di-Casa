@@ -61,6 +61,7 @@ Deno.test("resolves round labels from the documented match-detail response", asy
   assertEquals(result.rounds, { "match-1": "Regular Season - 1", "match-2": "Regular Season - 2" });
   assertEquals(result.attempted.sort(), ["match-1", "match-2"]);
   assertEquals(result.failed, []);
+  assertEquals(result.requestsMade, 2);
   assertEquals(requested.sort(), ["/v1/matches/match-1", "/v1/matches/match-2"]);
 });
 
@@ -72,6 +73,7 @@ Deno.test("keeps unavailable detail lookups retryable and records successful nul
   assertEquals(result.rounds, { "has-no-round": null });
   assertEquals(result.attempted, ["has-no-round"]);
   assertEquals(result.failed, ["temporary-failure"]);
+  assertEquals(result.requestsMade, 2);
 });
 
 Deno.test("caps match-detail enrichment to the requested safe batch size", async () => {
@@ -84,6 +86,7 @@ Deno.test("caps match-detail enrichment to the requested safe batch size", async
   }, 7);
   assertEquals(calls, 7);
   assertEquals(result.attempted.length, 7);
+  assertEquals(result.requestsMade, 7);
 });
 
 Deno.test("selects only the requested round and Rome-local date range", () => {
