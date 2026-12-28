@@ -182,3 +182,12 @@ test('round index retry survives reload and resumes only when the page becomes a
   assert.match(app, /document\.addEventListener\('visibilitychange'/);
   assert.doesNotMatch(app, /footballRoundIndexRetries\s*<\s*5/);
 });
+
+test('Big Balls uses official list round metadata before detail fallback and repairs cached nulls', () => {
+  assert.match(provider, /const round = typeof input\.round === "string"/);
+  assert.match(edge, /const listRound = fixture\.league\?\.round/);
+  assert.match(edge, /savedRounds\[fixture\.source_id\] = listRound/);
+  assert.match(edge, /filter\(fixture => !isValidRound\(savedRounds\[fixture\.source_id\]\)\)/);
+  assert.match(provider, /typeof rounds\[id\] !== "string"/);
+  assert.match(provider, /return \{ id, ok: false as const \}/);
+});
