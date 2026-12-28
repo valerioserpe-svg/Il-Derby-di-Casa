@@ -676,6 +676,7 @@ dialog .actions button {flex-grow:1}
 }
 .pwa-update-banner > p {
   margin: 0;
+  text-align: center;
   padding: 18px 20px 10px;
   border: 1px solid #c8d8e8;
   border-bottom: 0;
@@ -689,6 +690,7 @@ dialog .actions button {flex-grow:1}
 }
 .pwa-update-actions {
   display: flex;
+  justify-content: center;
   gap: 10px;
   flex-wrap: wrap;
   padding: 10px 20px 18px;
