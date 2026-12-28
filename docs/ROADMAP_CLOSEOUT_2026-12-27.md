@@ -394,3 +394,14 @@ La roadmap resta **parzialmente aperta** sui test live autenticati e sul recover
 - I dettagli con `round` assente vengono marcati null e non classificati per supposizione; errori temporanei restano ritentabili. Se i dettagli ufficiali non contengono round, il servizio fallisce in modo esplicito senza mostrare giornate inventate.
 - Test Deno aggiunti per parsing dettaglio, errori temporanei, round null e cap batch; test statici per cache index, budget giornaliero e retry UI.
 - Nessun deploy o chiamata provider eseguiti da questa PR; nessuna modifica a produzione, DB schema, secrets o dati storici. CI richiesta prima del deploy TEST.
+
+
+## Indicizzazione Big Balls riprendibile — 28 dicembre 2026
+
+- Stato Supabase TEST verificato: `football-data` v13; cache `round-index:serie-a:bigballs:2026` con 120/220 match detail indicizzati e `detail_calls_today=60` (data quota 2026-12-28). Il contatore logico refresh era 1 al momento dell'audit.
+- Il progetto TEST non ha `pg_cron` né `pg_net` installate; `cron.job` non esiste. Non viene introdotto alcun servizio scheduler, estensione o secret Vault non verificato per costo/piano gratuito.
+- Nuovo ramo `feat/durable-round-index-resume`: checkpoint JSONB persistente, lease temporaneo, retry-after persistito per ID in errore, TTL dell'indice mantenuto a 30 giorni anche durante il lease, conteggio di tutte le chiamate detail (incluse quelle fallite) contro il budget. Il cooldown globale da 60 secondi continua a serializzare le richieste refresh tra sessioni.
+- I dettagli falliti temporaneamente vengono ritentati dopo backoff di 5 minuti e non sono trasformati in null definitivo. Solo dettagli HTTP riusciti che restituiscono una risposta priva di round ufficiale vengono considerati metadata null.
+- Frontend: retry senza tetto fisso per i soli stati attesi di costruzione/cooldown; prossima esecuzione persistita nel browser con timestamp server-guided; ripresa all'apertura dell'app e al ritorno in foreground. Limiti provider e daily budget restano rispettati.
+- Limite noto: senza un trigger backend già abilitato o un worker esterno a costo zero, il processo non può girare mentre nessuna sessione dell'app è attiva. In tal caso riprende automaticamente al successivo accesso; non viene dichiarata attività server-side continua.
+- Test aggiunti per conteggio chiamate fallite, checkpoint, lease, retry dei temporanei, ripresa browser, limite a 30 giorni e idempotenza delle chiavi. Merge e deploy TEST subordinati a CI verde.
