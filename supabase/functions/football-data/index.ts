@@ -215,8 +215,8 @@ Deno.serve(async (req: Request) => {
     let enrichedFixtures = normalized;
     let savedRounds: Record<string, string | null> = {};
     if (byRound) {
-      // The list endpoint omits round labels. The detail endpoint is indexed once,
-      // asynchronously, with durable checkpoints and a per-minute quota-safe batch.
+      // Prefer the canonical round already published on each list record.
+      // Only missing/invalid list rounds use the durable, quota-safe detail fallback.
       savedRounds = savedIndex.rounds && typeof savedIndex.rounds === "object" && !Array.isArray(savedIndex.rounds)
         ? { ...(savedIndex.rounds as Record<string, string | null>) } : {};
       const retryAfterById = savedIndex.retry_after_by_id && typeof savedIndex.retry_after_by_id === "object" && !Array.isArray(savedIndex.retry_after_by_id)
