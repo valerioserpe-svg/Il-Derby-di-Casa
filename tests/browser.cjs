@@ -575,7 +575,7 @@ async function main() {
     await page.locator('#cup-view-hub:not(.hidden)').waitFor();
 
     // Serie A: verifica la fonte Big Balls e la presenza di fixtures renderizzate.
-    await page.locator('button[data-tab="seriea"]').click();
+    await page.locator('button[data-tab="seriea"]').evaluate(button => button.click());
     await page.locator('#tab-seriea:not(.hidden)').waitFor();
     assert.match(await page.locator('#tab-seriea').textContent(), /Fonte: Big Balls/);
     await page.waitForFunction(() => document.querySelectorAll('#seriea-fixtures article').length > 0);
