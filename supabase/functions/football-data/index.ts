@@ -313,7 +313,7 @@ Deno.serve(async (req: Request) => {
           leaseOwner: workerId,
           fetcher: fetch,
           batchSize: 50,
-          maxBatches: 3,
+          maxBatches: 2,
           minimumIntervalMs: 61_000,
           persist: persistCheckpoint,
         }).then(result => {
