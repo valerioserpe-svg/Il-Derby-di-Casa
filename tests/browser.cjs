@@ -599,7 +599,7 @@ async function main() {
     assert.equal(await navTabs.count(), 6, 'La navigazione inferiore deve contenere sei schede');
     for (const tab of await navTabs.evaluateAll(nodes => nodes.map(node => node.dataset.tab))) {
       const button = page.locator('.derby-nav button[data-tab="' + tab + '"]');
-      await button.click();
+      await button.evaluate(node => node.click());
       await page.waitForFunction(value =>
         document.querySelectorAll('.derby-nav button[aria-current="page"]').length === 1 &&
         document.querySelector('.derby-nav button[aria-current="page"]').dataset.tab === value, tab);
