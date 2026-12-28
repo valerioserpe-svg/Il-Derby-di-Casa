@@ -456,3 +456,55 @@ Deno.test("pins the documented Big Balls response version and reports list round
     meta_cached: true,
   }]);
 });
+
+Deno.test("fetches official match-detail rounds in bounded batches and records safe status counts", async () => {
+  let active = 0;
+  let maxActive = 0;
+  const ids = Array.from({ length: 10 }, (_, i) => `detail-${i}`);
+  const result = await fetchBigBallsMatchRounds("test-key", ids, async input => {
+    active++;
+    maxActive = Math.max(maxActive, active);
+    const id = new URL(String(input)).pathname.split("/").pop()!;
+    await Promise.resolve();
+    active--;
+    return new Response(JSON.stringify({
+      data: { id, round: "Regular Season - 17" },
+      meta: { request_id: "safe-request-id" },
+      error: null,
+    }), { status: 200 });
+  });
+  assertEquals(result.requestsMade, 10);
+  assertEquals(result.attempted.length, 10);
+  assertEquals(result.failed.length, 0);
+  assertEquals(result.rounds["detail-0"], "Regular Season - 17");
+  assertEquals(result.httpStatusCounts, { "200": 10 });
+  assertEquals(result.failureCounts, {});
+  assertEquals(maxActive <= 2, true);
+});
+
+Deno.test("classifies detail HTTP failures without logging or retaining match identifiers", async () => {
+  for (const status of [401, 403, 429, 500, 503]) {
+    const result = await fetchBigBallsMatchRounds("test-key", ["opaque-id"], async () =>
+      new Response("provider error", { status }), 1);
+    assertEquals(result.requestsMade, 1);
+    assertEquals(result.failed.length, 1);
+    assertEquals(result.httpStatusCounts, { [String(status)]: 1 });
+    assertEquals(result.failureCounts, { [`http_${status}`]: 1 });
+    assertEquals(Object.keys(result.rounds), []);
+  }
+});
+
+Deno.test("classifies malformed detail envelopes and non-canonical round metadata", async () => {
+  const cases: Array<{ body: string; expected: string }> = [
+    { body: "{invalid-json", expected: "invalid_json" },
+    { body: JSON.stringify({ data: null, error: null }), expected: "missing_detail" },
+    { body: JSON.stringify({ data: { id: "other-id", round: "Regular Season - 17" }, error: null }), expected: "detail_id_mismatch" },
+    { body: JSON.stringify({ data: { id: "opaque-id", round: null }, error: null }), expected: "canonical_round_missing" },
+  ];
+  for (const item of cases) {
+    const result = await fetchBigBallsMatchRounds("test-key", ["opaque-id"], async () =>
+      new Response(item.body, { status: 200 }), 1);
+    assertEquals(result.failureCounts, { [item.expected]: 1 });
+  }
+});
+
