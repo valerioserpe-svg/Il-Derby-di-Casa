@@ -115,7 +115,7 @@ test('football client exposes round-index progress for bounded automatic retries
 
 test('Big Balls matchday metadata is list-first and detail fallback is disabled pending contract proof', () => {
   assert.doesNotMatch(provider, /"Bbs-Version"\s*:/);
-  assert.match(provider, /response\.headers\\.get\("Bbs-Version"\)/);
+  assert.match(provider, /response\.headers\.get\("Bbs-Version"\)/);
   assert.match(provider, /round_property_count/);
   assert.match(provider, /round_null_count/);
   assert.match(provider, /round_missing_property_count/);
@@ -167,7 +167,7 @@ test('Big Balls missing list rounds stop before consuming detail quota', () => {
 
 test('Big Balls list diagnostics distinguish null from absent and include safe provider request correlation', () => {
   assert.match(edge, /provider_list_contract/);
-  assert.match(provider, /response\.headers\\.get\("Bbs-Version"\)/);
+  assert.match(provider, /response\.headers\.get\("Bbs-Version"\)/);
   assert.match(provider, /round_property_count/);
   assert.match(provider, /round_null_count/);
   assert.match(provider, /round_missing_property_count/);
