@@ -66,7 +66,7 @@ test('PWA serves the app and compiled CSS offline, then activates an updated cac
 
     const initialCache = await page.evaluate(async () => {
       const keys = await caches.keys();
-      const cacheName = keys.find(key => key.endsWith(':v60'));
+      const cacheName = keys.find(key => key.endsWith(':v59'));
       if (!cacheName) return null;
       const cache = await caches.open(cacheName);
       const css = await cache.match(new URL('tailwind.generated.css', location.href).href);
@@ -98,7 +98,7 @@ test('PWA serves the app and compiled CSS offline, then activates an updated cac
       navigator.serviceWorker.controller !== window.__oldServiceWorkerController, { timeout: 20000 });
     await page.waitForFunction(async () => {
       const keys = await caches.keys();
-      return keys.some(key => key.endsWith(':v60')) && !keys.some(key => key.endsWith(':v60'));
+      return keys.some(key => key.endsWith(':v60')) && !keys.some(key => key.endsWith(':v59'));
     }, { timeout: 20000 });
     const updatedCache = await page.evaluate(async () => {
       const keys = await caches.keys();
