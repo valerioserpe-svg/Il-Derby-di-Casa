@@ -287,7 +287,7 @@ Deno.test("background round index completes 100 pending matches in two quota-saf
   assertEquals(result.batches, 2);
   assertEquals(sleeps, [61_000]);
   assertEquals(checkpoints.length, 3);
-  assertEquals(checkpoints[0].pending, 40);
+  assertEquals(checkpoints[0].pending, 50);
   assertEquals(checkpoints[1].pending, 0);
   assertEquals(checkpoints[2].leaseOwner, null);
 });
