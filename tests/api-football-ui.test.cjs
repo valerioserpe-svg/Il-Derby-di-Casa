@@ -113,17 +113,14 @@ test('football client exposes round-index progress for bounded automatic retries
   assert.match(app, /scheduleFootballRoundIndexResume\(retryAfter\)/);
 });
 
-test('Big Balls matchday metadata is resolved from canonical match details, not list rows', () => {
-  assert.match(provider, /fetchBigBallsMatchRounds/);
-  assert.ok(provider.includes('https://api.bigballsdata.com/v1/matches/'));
-  assert.match(edge, /round-index:serie-a:bigballs/);
-  assert.match(edge, /dailyDetailBudget = 240/);
-  assert.match(edge, /batchSize: 50/);
-  assert.match(edge, /maxBatches: 2/);
-  assert.match(edge, /minimumIntervalMs: 61_000/);
-  assert.match(edge, /edgeRuntime\.waitUntil\(workerTask\)/);
-  assert.match(edge, /diagnostic_code: "round_index_building"/);
-  assert.match(app, /scheduleFootballRoundIndexResume/);
+test('Big Balls matchday metadata is list-first and detail fallback is disabled pending contract proof', () => {
+  assert.match(provider, /"Bbs-Version": "2026-11-09"/);
+  assert.match(provider, /round_present_count/);
+  assert.match(provider, /round_string_count/);
+  assert.match(edge, /const listRound = fixture\.league\?\.round/);
+  assert.match(edge, /round_list_metadata_missing/);
+  assert.doesNotMatch(edge, /edgeRuntime\.waitUntil|fetchBigBallsMatchRounds|runBigBallsRoundIndexWorker/);
+  assert.match(app, /diagnostic === 'round_list_metadata_missing'/);
   assert.ok(sync.includes('roundIndexProgress: result?.round_index_progress'));
   assert.doesNotMatch(edge, /round.*(?:guess|infer).*date/i);
 });
@@ -158,21 +155,18 @@ test('long matchday enrichment timeout applies only to football fixtures', () =>
   assert.ok(genericCall >= 0 && genericTimeout > genericCall);
   assert.ok(footballCall > genericCall && footballTimeout > footballCall);
 });
-test('Big Balls enrichment leaves shared free quota headroom', () => {
-  assert.match(edge, /dailyDetailBudget = 240/);
-  assert.match(provider, /detail\.id !== id/);
-  assert.match(provider, /body\.error !== null && body\.error !== undefined/);
+test('Big Balls missing list rounds stop before consuming detail quota', () => {
+  assert.match(edge, /diagnostic_code: "round_list_metadata_missing"/);
+  assert.doesNotMatch(edge, /runBigBallsRoundIndexWorker/);
+  assert.doesNotMatch(edge, /fetchBigBallsMatchRounds/);
 });
 
-test('Big Balls round index runs durably in a bounded Edge background worker', () => {
-  assert.match(edge, /edgeRuntime\.waitUntil\(workerTask\)/);
-  assert.match(edge, /round_index_worker_busy/);
-  assert.match(edge, /lease_until_ms/);
-  assert.match(edge, /expiresAt = new Date\(Date\.now\(\) \+ 30 \* 24 \* 60 \* 60 \* 1000\)/);
-  assert.match(provider, /runBigBallsRoundIndexWorker/);
-  assert.match(provider, /batchSize = 50/);
-  assert.match(provider, /minimumIntervalMs = 61_000/);
-  assert.match(provider, /lookup\.requestsMade/);
+test('Big Balls list diagnostics are minimized and include the provider response version', () => {
+  assert.match(edge, /provider_list_contract/);
+  assert.match(provider, /Bbs-Version/);
+  assert.match(provider, /round_present_count/);
+  assert.match(provider, /round_other_type_count/);
+  assert.doesNotMatch(provider, /console\.(?:log|info|warn)\([^)]*(?:apiKey|Authorization|match\.id|home\.name)/);
 });
 
 test('round index retry survives reload and resumes only when the page becomes active', () => {
@@ -190,4 +184,10 @@ test('Big Balls uses official list round metadata before detail fallback and rep
   assert.match(edge, /filter\(fixture => !isValidRound\(savedRounds\[fixture\.source_id\]\)\)/);
   assert.match(provider, /typeof rounds\[id\] !== "string"/);
   assert.match(provider, /return \{ id, ok: false as const \}/);
+});
+
+test('Big Balls missing round contract stops retries and tells the user why the calendar is unavailable', () => {
+  assert.match(edge, /round_list_metadata_missing/);
+  assert.match(app, /setFootballRoundIndexPending\(false\)/);
+  assert.match(app, /Ho sospeso le richieste di dettaglio per non consumare altra quota/);
 });

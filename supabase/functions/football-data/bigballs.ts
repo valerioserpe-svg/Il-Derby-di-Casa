@@ -125,11 +125,23 @@ export function selectBigBallsDateRange(fixtures: NormalizedFixture[], from: str
   });
 }
 
+export type BigBallsListPageDiagnostics = {
+  page: number;
+  row_count: number;
+  round_present_count: number;
+  round_string_count: number;
+  round_other_type_count: number;
+  bbs_version: string | null;
+  meta_source: string | null;
+  meta_cached: boolean | null;
+};
+
 export async function fetchBigBallsSeason(
   apiKey: string,
   fetcher: typeof fetch = fetch,
   maxPages = 5,
   season = 2026,
+  onPageDiagnostics?: (diagnostics: BigBallsListPageDiagnostics) => void,
 ): Promise<BigBallsMatch[]> {
   const matches: BigBallsMatch[] = [];
   for (let page = 1; page <= maxPages; page++) {
@@ -142,13 +154,41 @@ export async function fetchBigBallsSeason(
     url.searchParams.set("page", String(page));
     const response = await fetcher(url, {
       method: "GET",
-      headers: { Authorization: `Bearer ${apiKey}` },
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Bbs-Version": "2026-11-09",
+      },
       signal: AbortSignal.timeout(10000),
     });
     if (!response.ok) throw new Error(`Big Balls HTTP ${response.status}`);
     const payload = await response.json();
     if (!isBigBallsMatchesPayload(payload)) throw new Error("Big Balls payload non valido");
     const pageRows = payload.data as BigBallsMatch[];
+    if (onPageDiagnostics) {
+      let roundPresent = 0;
+      let roundStrings = 0;
+      let roundOtherTypes = 0;
+      for (const row of pageRows) {
+        if (row.round !== undefined && row.round !== null) {
+          roundPresent++;
+          if (typeof row.round === "string") roundStrings++;
+          else roundOtherTypes++;
+        }
+      }
+      const meta = payload as Record<string, unknown>;
+      const responseMeta = meta.meta && typeof meta.meta === "object"
+        ? meta.meta as Record<string, unknown> : {};
+      onPageDiagnostics({
+        page,
+        row_count: pageRows.length,
+        round_present_count: roundPresent,
+        round_string_count: roundStrings,
+        round_other_type_count: roundOtherTypes,
+        bbs_version: response.headers.get("Bbs-Version"),
+        meta_source: typeof responseMeta.source === "string" ? responseMeta.source : null,
+        meta_cached: typeof responseMeta.cached === "boolean" ? responseMeta.cached : null,
+      });
+    }
     matches.push(...pageRows);
     if (pageRows.length < 200) return matches;
   }

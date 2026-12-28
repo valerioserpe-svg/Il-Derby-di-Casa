@@ -408,3 +408,15 @@ La roadmap resta **parzialmente aperta** sui test live autenticati e sul recover
 - Il runtime Edge Free supporta background tasks fino a 150 secondi per invocazione: il worker fallback è dimensionato con due batch da 50 e checkpoint persistente; la lista ufficiale dovrebbe risolvere direttamente le righe che includono già il round.
 - Nessun deploy TEST o produzione eseguito da questo branch; nessuna migration, nuova estensione o secret; nessuna modifica a dati storici, Albo d'Oro o Supercoppa.
 - Stato: implementazione e test aggiunti, integrazione e deploy TEST subordinati a CI completamente verde. La chiusura Big Balls richiede successivamente verifica autenticata 10/10 in TEST.
+
+
+## Diagnostica list-contract Big Balls — 28 dicembre 2026, 14:45 CET
+
+- La v14 TEST ha avviato il worker detail; dai log v14 il worker ha eseguito 100 richieste in due batch ma ha completato 0 associazioni `round`. Il checkpoint risultava 120 valori null, 0 round canonici, 100 retry entries e nessun lease attivo.
+- La documentazione Serie A mostra il campo canonico `round` sul record `GET /v1/matches?sport=football&league=seriea`. La documentazione generale dettaglio descrive il match singolo ma non stabilisce che il campo `round` sia disponibile in ogni risposta detail. Non è quindi corretto presumere che il dettaglio possa ricostruire il turno.
+- La documentazione Big Balls specifica che ogni key REST è pinned a una versione e che `Bbs-Version` può fissare la versione della risposta. Il nuovo codice chiede esplicitamente `2026-11-09` e logga il valore effettivo restituito.
+- Il branch `fix/bigballs-list-contract-diagnostics` aggiunge diagnostica minimizzata per ogni pagina lista: numero pagina, righe, round presenti, round stringa, altri tipi, versione API e meta.source/meta.cached. Non registra chiavi, ID partita, nomi squadre o payload.
+- Se la lista non contiene turni validi per tutte le partite richieste, l'Edge Function aggiorna soltanto le associazioni canoniche disponibili e risponde con `round_list_metadata_missing`; il worker detail non viene avviato. L'interfaccia spiega che le richieste di dettaglio sono sospese per proteggere la quota.
+- Test Deno aggiunto per l'header di versione e le metriche minimizzate. Test Node aggiornati per garantire che la funzione non consumi quota detail alla cieca quando manca il campo round della lista.
+- Nessuna chiamata Big Balls reale, nessuna modifica a cache/contatori, nessun DB write, migration, secret o deploy effettuato da questo branch.
+- Stato: implementazione e test in PR; deploy esclusivamente TEST solo dopo CI verde. La verifica live dipende dalla successiva richiesta autenticata dall'app TEST, che mostrerà i conteggi della lista nei log.
