@@ -19,6 +19,15 @@ test('Professional UI styles remain mirrored in the isolated TEST PWA', () => {
   assert.match(html, /href="\.\/style\.css"/);
 });
 
+test('Primary navigation and keyboard skip link have accessible names and targets', () => {
+  assert.match(html, /skip-link/);
+  assert.match(html, /id="app-main"/);
+  assert.match(html, /aria-label="Navigazione principale"/);
+  assert.match(css, /\.skip-link:focus/);
+  assert.match(css, /grid-template-columns:repeat\(6,minmax\(0,1fr\)\)/);
+  assert.match(css, /safe-area-inset-bottom/);
+});
+
 test('The established Derby design tokens remain present', () => {
   assert.match(css, /--ink:\s*#0b2546/i);
   assert.match(css, /--blue:\s*#095dbf/i);
