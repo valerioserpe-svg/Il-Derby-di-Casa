@@ -261,7 +261,7 @@ export async function runBigBallsRoundIndexWorker(options: {
 }): Promise<BigBallsRoundIndexWorkerResult> {
   const {
     apiKey, matchIds, fetcher = fetch, persist,
-    batchSize = 50, maxBatches = 3, minimumIntervalMs = 61_000,
+    batchSize = 50, maxBatches = 2, minimumIntervalMs = 61_000,
   } = options;
   const now = options.now || Date.now;
   const sleep = options.sleep || ((milliseconds: number) =>
