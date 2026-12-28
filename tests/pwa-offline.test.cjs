@@ -66,13 +66,13 @@ test('PWA serves the app and compiled CSS offline, then activates an updated cac
 
     const initialCache = await page.evaluate(async () => {
       const keys = await caches.keys();
-      const cacheName = keys.find(key => key.endsWith(':v64'));
+      const cacheName = keys.find(key => key.endsWith(':v65'));
       if (!cacheName) return null;
       const cache = await caches.open(cacheName);
       const css = await cache.match(new URL('tailwind.generated.css', location.href).href);
       return { cacheName, cssCached: Boolean(css) };
     });
-    assert.ok(initialCache, 'the v64 cache should be active');
+    assert.ok(initialCache, 'the v65 cache should be active');
     assert.equal(initialCache.cssCached, true, 'the compiled Tailwind stylesheet should be precached');
 
     await context.setOffline(true);
@@ -98,7 +98,7 @@ test('PWA serves the app and compiled CSS offline, then activates an updated cac
       navigator.serviceWorker.controller !== window.__oldServiceWorkerController, { timeout: 20000 });
     await page.waitForFunction(async () => {
       const keys = await caches.keys();
-      return keys.some(key => key.endsWith(':v64')) && !keys.some(key => key.endsWith(':v64'));
+      return keys.some(key => key.endsWith(':v65')) && !keys.some(key => key.endsWith(':v65'));
     }, { timeout: 20000 });
     const updatedCache = await page.evaluate(async () => {
       const keys = await caches.keys();
