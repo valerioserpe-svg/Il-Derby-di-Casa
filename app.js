@@ -14,12 +14,29 @@
   let footballFixtures = [], footballRefreshPromise = null, footballAutoRefreshTimer = null, footballRetryTimer = null;
   let footballRoundIndexRetries = 0;
   const footballRoundIndexPendingKey = 'derby-football-round-index-pending';
+  const getFootballRoundIndexRetryAt = () => {
+    try {
+      const value = Number(localStorage.getItem(footballRoundIndexPendingKey));
+      return Number.isFinite(value) ? value : 0;
+    } catch { return 0; }
+  };
   const isFootballRoundIndexPending = () => {
-    try { return localStorage.getItem(footballRoundIndexPendingKey) === '1'; } catch { return false; }
+    try { return localStorage.getItem(footballRoundIndexPendingKey) !== null; } catch { return false; }
   };
-  const setFootballRoundIndexPending = value => {
-    try { if (value) localStorage.setItem(footballRoundIndexPendingKey, '1'); else localStorage.removeItem(footballRoundIndexPendingKey); } catch { /* storage unavailable: current-session retry remains active */ }
+  const setFootballRoundIndexPending = (value, retryAfterSeconds = 0) => {
+    try {
+      if (value) localStorage.setItem(footballRoundIndexPendingKey, String(Date.now() + Math.max(0, retryAfterSeconds) * 1000));
+      else localStorage.removeItem(footballRoundIndexPendingKey);
+    } catch { /* storage unavailable: current-session retry remains active */ }
   };
+  function scheduleFootballRoundIndexResume(retryAfterSeconds = 60) {
+    setFootballRoundIndexPending(true, retryAfterSeconds);
+    if (footballRetryTimer) clearTimeout(footballRetryTimer);
+    footballRetryTimer = setTimeout(() => {
+      footballRetryTimer = null;
+      if (client.active && document.visibilityState === 'visible') refreshFootballResults({ silent: true });
+    }, Math.min(2147483000, Math.max(1000, retryAfterSeconds * 1000)));
+  }
   let closeCompetitionArmed = false, closeCompetitionTimer = null;
   const modal = $('sync-modal');
 
@@ -775,15 +792,9 @@
         } else if (error.status === 429 && !diagnostic && Number(error.retryAfter) > 0) {
           if (client.active) {
             footballRoundIndexRetries++;
-            setFootballRoundIndexPending(true);
             message += ' Il servizio sta rispettando il limite interno: riprendo automaticamente tra ' +
               Math.ceil(Number(error.retryAfter)) + ' secondi.';
-            if (!footballRetryTimer) {
-              footballRetryTimer = setTimeout(() => {
-                footballRetryTimer = null;
-                if (document.visibilityState === 'visible' && client.active) refreshFootballResults({ silent: true });
-              }, Math.max(1000, Number(error.retryAfter) * 1000));
-            }
+            scheduleFootballRoundIndexResume(Number(error.retryAfter));
           } else {
             message += ' Raggiunto il numero massimo di tentativi automatici; riprova più tardi.';
           }
@@ -793,20 +804,14 @@
             ? ' (' + progress.completed + '/' + progress.total + ' partite classificate).' : '';
           if (client.active) {
             footballRoundIndexRetries++;
-            setFootballRoundIndexPending(true);
             message += progressText + ' Progresso salvato; riprendo automaticamente tra circa un minuto.';
-            if (!footballRetryTimer) {
-              footballRetryTimer = setTimeout(() => {
-                footballRetryTimer = null;
-                if (document.visibilityState === 'visible' && client.active) refreshFootballResults({ silent: true });
-              }, Math.max(1000, Number(error.retryAfter) * 1000 || 60000));
-            }
+            scheduleFootballRoundIndexResume(Math.max(1, Number(error.retryAfter) || 60));
           } else {
             message += progressText + ' La preparazione è in pausa; riprova più tardi.';
           }
         } else if (diagnostic === 'round_index_daily_budget') {
-          setFootballRoundIndexPending(true);
           message += ' Progresso conservato: riprenderò al rinnovo del budget giornaliero.';
+          scheduleFootballRoundIndexResume(Math.max(60, Number(error.retryAfter) || 86400));
         } else if (diagnostic === 'round_metadata_missing') {
           setFootballRoundIndexPending(false);
           message += ' Non verranno inventate associazioni tra partite e giornate.';
@@ -836,7 +841,13 @@
       setFootballStatus('Sessione non attiva: esegui nuovamente l’accesso per caricare le partite.');
       return;
     }
-    if (!footballProviderBlocked || isFootballRoundIndexPending()) refreshFootballResults({ silent: true });
+    if (isFootballRoundIndexPending()) {
+      const remaining = Math.ceil((getFootballRoundIndexRetryAt() - Date.now()) / 1000);
+      if (remaining > 0) scheduleFootballRoundIndexResume(remaining);
+      else refreshFootballResults({ silent: true });
+    } else if (!footballProviderBlocked) {
+      refreshFootballResults({ silent: true });
+    }
     footballAutoRefreshTimer = setInterval(() => {
       if (!footballProviderBlocked && document.visibilityState === 'visible' && client.active) refreshFootballResults({ silent: true });
     }, 600000);
@@ -844,11 +855,15 @@
 
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState !== 'visible' || !client.active || !isFootballRoundIndexPending()) return;
-    if (footballRetryTimer) {
-      clearTimeout(footballRetryTimer);
-      footballRetryTimer = null;
+    const remaining = Math.ceil((getFootballRoundIndexRetryAt() - Date.now()) / 1000);
+    if (remaining > 0) scheduleFootballRoundIndexResume(remaining);
+    else {
+      if (footballRetryTimer) {
+        clearTimeout(footballRetryTimer);
+        footballRetryTimer = null;
+      }
+      refreshFootballResults({ silent: true });
     }
-    refreshFootballResults({ silent: true });
   });
 
   function applyLocks() {
