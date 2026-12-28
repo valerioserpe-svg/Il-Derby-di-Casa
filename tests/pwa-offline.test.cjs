@@ -29,7 +29,7 @@ test('PWA serves the app and compiled CSS offline, then activates an updated cac
         'Cache-Control': 'no-store',
         'Service-Worker-Allowed': '/',
       });
-      response.end(workerSource.replaceAll('v64', workerRevision));
+      response.end(workerSource.replaceAll('v65', workerRevision));
       return;
     }
     const target = pathname === '/' ? path.join(root, 'index.html') : path.resolve(root, '.' + pathname);
@@ -89,7 +89,7 @@ test('PWA serves the app and compiled CSS offline, then activates an updated cac
 
     await context.setOffline(false);
     await page.evaluate(() => { window.__oldServiceWorkerController = navigator.serviceWorker.controller; });
-    workerRevision = 'v64';
+    workerRevision = 'v66';
     await page.evaluate(async () => {
       const registration = await navigator.serviceWorker.getRegistration();
       await registration.update();
@@ -98,7 +98,7 @@ test('PWA serves the app and compiled CSS offline, then activates an updated cac
       navigator.serviceWorker.controller !== window.__oldServiceWorkerController, { timeout: 20000 });
     await page.waitForFunction(async () => {
       const keys = await caches.keys();
-      return keys.some(key => key.endsWith(':v65')) && !keys.some(key => key.endsWith(':v65'));
+      return keys.some(key => key.endsWith(':v66')) && !keys.some(key => key.endsWith(':v65'));
     }, { timeout: 20000 });
     const updatedCache = await page.evaluate(async () => {
       const keys = await caches.keys();
