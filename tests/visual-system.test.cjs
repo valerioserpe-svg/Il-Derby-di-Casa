@@ -93,3 +93,9 @@ test('Primary green and amber actions use contrast-safe text/background pairs', 
   assert.match(html, /id="close-now-btn"[^>]*derby-amber-contrast/);
   assert.match(html, /data-derby-action="schedina"[^>]*derby-green-contrast/);
 });
+
+
+test('PWA update banner content and actions are centered', () => {
+  assert.match(css, /\.pwa-update-banner > p\s*\{[^}]*text-align:\s*center/s);
+  assert.match(css, /\.pwa-update-actions\s*\{[^}]*justify-content:\s*center/s);
+});
