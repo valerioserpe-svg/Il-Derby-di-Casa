@@ -478,3 +478,14 @@ Questo checkpoint è lo stato corrente; le note precedenti (v14, worker detail, 
 
 ### Criterio di chiusura residuo
 Per certificare Big Balls occorre osservare nei log una richiesta v15 autenticata, verificare i conteggi list-contract e ottenere una giornata ufficiale completa di 10/10 partite. Finché questa evidenza non esiste, il cantiere resta "rilasciato in TEST, verifica live pendente", non "completato".
+
+
+## Decisione onboarding — 28 dicembre 2026
+
+- Approvata la variante leggera: onboarding permanente e sempre consultabile, senza memorizzare l'identità dell'utente, senza cookie/localStorage e senza introdurre una logica di riconoscimento del primo accesso.
+- Flusso di prodotto mantenuto: onboarding → schermata celebrativa → Derby di Casa.
+- L'onboarding deve essere raggiungibile anche successivamente tramite una voce esplicita “Come si gioca”.
+- Non introdurre nuove tabelle, colonne, RPC o modifiche Supabase per questa funzione.
+- Non ricostruire né sostituire schermate UIX già curate dal reparto grafico. Integrare solo il collegamento funzionale e i controlli di navigazione (avanti, indietro, salta/chiudi) se il reparto grafico ha già consegnato i componenti.
+- Se il markup/componente grafico non è disponibile o l'integrazione richiede modifiche strutturali al layout, rinviare l'onboarding a un rilascio successivo senza bloccare i collaudi e la pubblicazione degli altri cantieri.
+- Test richiesti: accesso all'onboarding da “Come si gioca”, navigazione avanti/indietro, chiusura/skip, ritorno al Derby e nessun impatto su sessione, risultati, dati storici, Albo d'Oro o Supercoppa.
