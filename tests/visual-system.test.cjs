@@ -36,3 +36,11 @@ test('The established Derby design tokens remain present', () => {
   assert.match(css, /font-family:Inter/);
   assert.match(css, /font-family:Barlow/);
 });
+
+
+test('Only the selected app tab is visible; the flex panel style never overrides hidden', () => {
+  assert.match(css, /#app-shell \.tab-panel\.hidden\s*\{\s*display:\s*none\s*!important;\s*\}/);
+  assert.match(html, /id="tab-home" class="tab-panel/);
+  assert.match(html, /id="tab-schedina" class="tab-panel hidden/);
+  assert.match(html, /id="tab-albo" class="tab-panel hidden/);
+});
