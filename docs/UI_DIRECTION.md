@@ -55,3 +55,18 @@ Approvata la rifinitura incrementale della UI esistente, senza introdurre un sec
 - Service Worker: cache versionata aggiornata per distribuire la nuova versione CSS anche agli utenti PWA offline.
 
 L'intervento è esclusivamente CSS: non modifica pronostici, calcolo punteggi, blocchi orari, persistenza, sincronizzazione, autenticazione o dati delle competizioni. La verifica browser completa sui viewport 320/360/390/430 px resta necessaria prima di considerare il cantiere concluso.
+
+
+## Rifinitura professionale — 28 dicembre 2026
+
+Intervento incrementale applicato al ramo principale:
+
+- Home: gerarchia più netta della classifica, punteggi tabulari, card dei partecipanti più stabili e badge giornata più leggibile.
+- Prossimo turno: hero con CTA più evidenti, contrasto rinforzato e comportamento adattivo sui viewport stretti.
+- Riepilogo: KPI e blocco partite in evidenza con superfici e bordi uniformi.
+- Schedina: rifinitura di raggi, ombre e target dei controlli, senza modificare markup, stato o logica dei pronostici.
+- Navigazione: stato attivo più leggibile e focus visibile coerente.
+
+La modifica è limitata a style.css; non cambia autenticazione, Supabase, BigBalls, regole di punteggio, chiusura giornata, sincronizzazione o archivio storico. Il Service Worker usa una nuova cache versionata per distribuire il CSS aggiornato.
+
+**Verifiche richieste prima del rilascio operativo:** build CSS, suite responsive Playwright ai viewport 320/360/375/390/430 px, zoom, test PWA offline e suite di regressione completa. Non considerare il collaudo completato finché tali comandi non sono stati eseguiti nell'ambiente CI/browser.
