@@ -40,3 +40,18 @@ La direzione unica è quella già implementata in `style.css` e nell'interfaccia
 5. Validare almeno 320, 360, 390 e 430 px, zoom, tastiera e safe area prima di dichiarare concluso un intervento mobile.
 
 Questa guida descrive la direzione già presente nel prodotto; non introduce una nuova palette o un redesign integrale.
+
+
+## Professional UI refinement — 28 dicembre 2026
+
+Approvata la rifinitura incrementale della UI esistente, senza introdurre un secondo tema o modificare la logica applicativa.
+
+- Home: gerarchia più netta per classifica, confronto punti, prossimo turno e KPI; layout a due colonne su desktop e sequenza verticale su mobile.
+- Schedina: card navy esistenti rifinite con controlli touch uniformi, focus evidente e densità più ordinata.
+- Albo d'Oro e tornei: superfici, raggi, ombre e stati di interazione allineati.
+- Navigazione: target touch e indicatore attivo aggiuntivo.
+- Responsive: regole dedicate a schermi stretti e layout desktop progressivo.
+- Accessibilità: focus visibile, rispetto di prefers-reduced-motion e controlli touch.
+- Service Worker: cache versionata aggiornata per distribuire la nuova versione CSS anche agli utenti PWA offline.
+
+L'intervento è esclusivamente CSS: non modifica pronostici, calcolo punteggi, blocchi orari, persistenza, sincronizzazione, autenticazione o dati delle competizioni. La verifica browser completa sui viewport 320/360/390/430 px resta necessaria prima di considerare il cantiere concluso.
