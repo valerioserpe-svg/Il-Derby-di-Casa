@@ -2,6 +2,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { isCacheFresh, isValidDateRange, isValidRound, staleFallback } from "./logic.ts";
 import {
   fetchBigBallsSeason,
+  fetchBigBallsMatchRounds,
   normalizeBigBallsMatches,
   isCompleteSerieARound,
   selectBigBallsDateRange,
@@ -263,26 +264,77 @@ Deno.serve(async (req: Request) => {
         }
       }
       if (missingRoundIds.length) {
-        const roundPresent = normalized.filter(fixture =>
-          typeof fixture.league.round === "string" && fixture.league.round.trim()
-        ).length;
-        console.warn("football-data official round missing from list", {
-          stage: "round_list_metadata_missing",
-          source_match_count: normalized.length,
-          canonical_round_count: normalized.length - missingRoundIds.length,
-          missing_round_count: missingRoundIds.length,
-          list_round_present_count: roundPresent,
-          saved_round_count: Object.values(savedRounds).filter(isValidRound).length,
+        const retryableIds = missingRoundIds.filter(id => {
+          const retryAt = Date.parse(retryAfterById[id] || "");
+          return !Number.isFinite(retryAt) || retryAt <= Date.now();
         });
-        return respond({
-          error: "Big Balls ha restituito le partite ma non il turno ufficiale per tutte le righe. Nessun dettaglio aggiuntivo viene richiesto e nessuna giornata viene ricostruita per supposizione.",
-          diagnostic_code: "round_list_metadata_missing",
-          round_index_progress: {
-            completed: normalized.length - missingRoundIds.length,
-            total: normalized.length,
-            pending: missingRoundIds.length,
-          },
-        }, 502);
+        if (detailCallsToday >= dailyDetailBudget) {
+          const resetAt = Date.parse(utcDay + "T23:59:59.000Z") + 1000;
+          const retryAfter = Math.max(60, Math.ceil((resetAt - Date.now()) / 1000));
+          return respond({
+            error: "Preparazione del calendario in pausa: raggiunto il limite giornaliero di arricchimento dei turni.",
+            diagnostic_code: "round_index_daily_budget",
+            retry_after_seconds: retryAfter,
+            round_index_progress: { completed: normalized.length - missingRoundIds.length, total: normalized.length, pending: missingRoundIds.length },
+          }, 429, { "Retry-After": String(retryAfter) });
+        }
+        if (retryableIds.length) {
+          const batch = retryableIds.slice(0, Math.min(10, dailyDetailBudget - detailCallsToday));
+          const lookup = await fetchBigBallsMatchRounds(apiKey, batch, fetch, batch.length);
+          detailCallsToday += lookup.requestsMade;
+          Object.assign(savedRounds, lookup.rounds);
+          const retryAt = new Date(Date.now() + 5 * 60 * 1000).toISOString();
+          for (const id of lookup.failed) retryAfterById[id] = retryAt;
+          for (const id of lookup.attempted) delete retryAfterById[id];
+
+          const fetchedAt = new Date().toISOString();
+          const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+          const { error } = await db.from("football_api_cache").upsert({
+            cache_key: roundIndexKey,
+            payload: {
+              season,
+              rounds: savedRounds,
+              retry_after_by_id: retryAfterById,
+              detail_calls_day: utcDay,
+              detail_calls_today: detailCallsToday,
+              lease_owner: null,
+              lease_until_ms: 0,
+            },
+            fetched_at: fetchedAt,
+            expires_at: expiresAt,
+            provider_status: 200,
+          }, { onConflict: "cache_key" });
+          if (error) {
+            console.error("football-data stage failed", { stage: "round_index_detail_write", error_class: safeErrorClass(error) });
+            throw error;
+          }
+          console.info("football-data match-detail round lookup", {
+            stage: "round_index_detail_batch",
+            batch_size: lookup.requestsMade,
+            indexed_count: lookup.attempted.length,
+            failed_count: lookup.failed.length,
+            http_status_counts: lookup.httpStatusCounts,
+            failure_counts: lookup.failureCounts,
+            detail_calls_today: detailCallsToday,
+          });
+        }
+        const remainingMissing = normalized.filter(fixture => !isValidRound(savedRounds[fixture.source_id]));
+        if (remainingMissing.length) {
+          const retryTimes = remainingMissing.map(fixture => Date.parse(retryAfterById[fixture.source_id] || ""))
+            .filter(value => Number.isFinite(value) && value > Date.now());
+          const retryAfter = retryTimes.length
+            ? Math.max(60, Math.ceil((Math.min(...retryTimes) - Date.now()) / 1000)) : 60;
+          return respond({
+            error: "Sto completando l'indice ufficiale delle giornate. Il progresso viene conservato e ripreso automaticamente.",
+            diagnostic_code: "round_index_building",
+            retry_after_seconds: retryAfter,
+            round_index_progress: {
+              completed: normalized.length - remainingMissing.length,
+              total: normalized.length,
+              pending: remainingMissing.length,
+            },
+          }, 503, { "Retry-After": String(retryAfter) });
+        }
       }
 
       const missingRoundMetadata = normalized.filter(fixture => !isValidRound(savedRounds[fixture.source_id]));
