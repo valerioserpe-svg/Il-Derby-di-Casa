@@ -501,3 +501,9 @@ Per certificare Big Balls occorre osservare nei log una richiesta v15 autenticat
 - Nessun reset cache/quota, nessuna migration, nessuna scrittura DB manuale e nessun secret letto.
 - Dopo CI verde: deploy esclusivamente su TEST; attendere una normale richiesta autenticata dell'app e verificare conteggi HTTP/failure detail, avanzamento dell'indice e infine una giornata canonica completa 10/10.
 - Solo dopo conferma 10/10 e cache hit senza consumo quota aggiuntivo si valuta la promozione.
+
+
+### Nota CI mainline successiva al checkpoint UIX
+- Il test dedicato Schedina responsive resta superato nel run #824: il requisito input mobile a 16px è verificato.
+- La successiva CI mainline sul commit `ce1c22d543b13f0bdc7beec7461651cc17dc0cfb` ha invece fallito lo smoke browser Supercoppa con l'asserzione “Barra di navigazione interamente nel viewport a 1024px”.
+- È un rilievo di layout/UI distinto dal fix mobile Schedina. Non è stato modificato né aggirato; da assegnare al comparto grafico/UIX.
