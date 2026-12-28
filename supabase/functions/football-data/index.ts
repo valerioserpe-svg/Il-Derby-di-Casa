@@ -124,7 +124,7 @@ Deno.serve(async (req: Request) => {
     let roundIndexCache: { payload?: unknown; fetched_at?: string; expires_at?: string } | null = null;
     let savedIndex: Record<string, unknown> = {};
     let indexFresh = false;
-    if (roundIndexKey) {
+    if (byRound) {
       const { data, error } = await db.from("football_api_cache")
         .select("payload,fetched_at,expires_at")
         .eq("cache_key", roundIndexKey)
