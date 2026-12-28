@@ -522,3 +522,31 @@ Per certificare Big Balls occorre osservare nei log una richiesta v15 autenticat
 - TEST progetto ACTIVE_HEALTHY; Edge Function v16 ACTIVE.
 - Issues Supabase warning/critical: nessun finding; security, performance e health checks completi.
 - Nessuna richiesta post-deploy osservata nel log consultato, quindi non è stato eseguito alcun test live Big Balls né consumata quota provider in questa verifica.
+
+
+## Audit UIX aggiuntivi — 28 dicembre 2026, sera
+
+### Onboarding: checklist di collaudo
+- I quattro step e i testi approvati sono: Benvenuto, Pronostici, Classifica, Lega. Indicatori 01/04, Avanti, Indietro, Salta e CTA finale; visual di supporto non sostitutivi dei testi.
+- Collaudo richiesto su 320/360/390/430px, landscape/schermi bassi, zoom 200%, tastiera, VoiceOver e reduced motion.
+- Il documento definisce un comportamento first-run: profilo non completato → onboarding; profilo completato → non riproporre; Come si gioca → riapertura volontaria senza alterare lo stato.
+- **Dipendenza bloccante:** completamento associato al profilo autenticato. Prima di implementare va verificata l'esistenza di un campo/metadato adatto. Se assente, stop e decisione tecnica; niente localStorage/cookie come unica fonte di verità e nessuna modifica autonoma a DB, Auth, sessioni o policy.
+- La checklist dichiara esplicitamente che l'onboarding non è attestato come implementato; serve build e preview completa.
+- Questo requisito first-run è più specifico della precedente decisione di onboarding sempre consultabile e senza riconoscimento del primo accesso. Non introdurre persistenza finché non viene chiarita/approvata la scelta di prodotto e il meccanismo sicuro.
+
+### Flusso ingresso e celebrazione
+- Login conserva CTA «Entra nel Derby» come azione di autenticazione; la CTA omonima della celebrazione resta il passaggio alla Home, distinta per contesto/gerarchia.
+- Flusso target: nuovo profilo non completato → onboarding → eventuale celebrazione pendente → Home; profilo completato → eventuale celebrazione pendente → Home; senza celebrazione, non forzarla a ogni login.
+- Non mostrare onboarding e celebrazione contemporaneamente; non perdere celebrazioni pendenti durante skip/completamento; non ripetere una celebrazione già chiusa salvo nuovo evento.
+- La microcopy «Albo dei vincitori» è candidata a «Albo d'Oro» solo previa conferma editoriale. Eliminare la frase ridondante «Una celebrazione firmata Il Derby di Casa» nella versione alleggerita, mantenendo il messaggio principale e la CTA.
+- Richiedere preview per nuovo utente, utente di ritorno e profilo con celebrazione pendente. Nessuna modifica al flusso finché il requisito di persistenza non è risolto.
+
+### Icone PWA
+- Audit visivo: icon.svg, icon-192.png e apple-touch-icon condividono il simbolo minimale casa/pallone; icon-512.png è invece uno stemma araldico distinto.
+- icon-512.png non è referenziata dal manifest e non è nel precache. Non aggiungerla e non modificare manifest/service worker finché il titolare non approva un marchio unico.
+- Dopo approvazione, generare SVG, 192, 512 e Apple Touch dalla stessa matrice e verificare safe area, leggibilità 48–64px, maschera adaptive, contrasto, manifest, precache e test PWA.
+
+### Verifiche repository / CI
+- I workflow sul commit documentale 4ac3b44f6067e3100851e6cf6a8c4d3b5d41bc19 sono terminati entrambi con success: Controlli di integrazione e GitHub Pages.
+- main index.html e test/index.html hanno contenuti e SHA differenti; non sincronizzare automaticamente. Classificare le differenze prima di trasferire modifiche.
+- Nessun asset grafico, manifest, service worker, schema DB o codice onboarding modificato da questi audit.
