@@ -83,13 +83,13 @@ test('Login validation text uses a high-contrast error color', () => {
 
 
 test('Input placeholders meet readable contrast on light fields', () => {
-  assert.match(css, /input::placeholder,textarea::placeholder \\{color:#526781/);
-  assert.match(css, /\\.match-card \\.scorers::placeholder \\{color:#526781/);
+  assert.match(css, /input::placeholder,textarea::placeholder \{color:#526781/);
+  assert.match(css, /\.match-card \.scorers::placeholder \{color:#526781/);
 });
 
 test('Primary green and amber actions use contrast-safe text/background pairs', () => {
-  assert.match(css, /\\.derby-green-contrast \\{ background-color:#15803d; color:#fff; \\}/);
-  assert.match(css, /\\.derby-amber-contrast \\{ background-color:#92400e; \\}/);
+  assert.match(css, /\.derby-green-contrast \{ background-color:#15803d; color:#fff; \}/);
+  assert.match(css, /\.derby-amber-contrast \{ background-color:#92400e; \}/);
   assert.match(html, /id="close-now-btn"[^>]*derby-amber-contrast/);
   assert.match(html, /data-derby-action="schedina"[^>]*derby-green-contrast/);
 });
