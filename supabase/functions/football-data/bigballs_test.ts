@@ -65,14 +65,14 @@ Deno.test("resolves round labels from the documented match-detail response", asy
   assertEquals(requested.sort(), ["/v1/matches/match-1", "/v1/matches/match-2"]);
 });
 
-Deno.test("keeps unavailable detail lookups retryable and records successful null rounds", async () => {
+Deno.test("keeps detail responses without a canonical round retryable", async () => {
   const result = await fetchBigBallsMatchRounds("test-key", ["has-no-round", "temporary-failure"], async input => {
     if (String(input).endsWith("temporary-failure")) return new Response("unavailable", { status: 503 });
     return new Response(JSON.stringify({ data: { id: "has-no-round" }, error: null }), { status: 200 });
   });
-  assertEquals(result.rounds, { "has-no-round": null });
-  assertEquals(result.attempted, ["has-no-round"]);
-  assertEquals(result.failed, ["temporary-failure"]);
+  assertEquals(result.rounds, {});
+  assertEquals(result.attempted, []);
+  assertEquals(result.failed.sort(), ["has-no-round", "temporary-failure"]);
 });
 
 Deno.test("caps match-detail enrichment to the requested safe batch size", async () => {
@@ -243,8 +243,8 @@ Deno.test("only accepts canonical regular-season matchday labels", async () => {
       error: null,
     }), { status: 200 });
   });
-  assertEquals(result.rounds, { valid: "Regular Season - 17", unexpected: null });
-  assertEquals(result.failed, []);
+  assertEquals(result.rounds, { valid: "Regular Season - 17" });
+  assertEquals(result.failed, ["unexpected"]);
 });
 
 
@@ -386,4 +386,32 @@ Deno.test("background round index never exceeds its remaining daily detail budge
   assertEquals(result.detailCallsToday, 240);
   assertEquals(result.pendingCount, 9);
   assertEquals(result.status, "daily_budget");
+});
+
+
+Deno.test("background worker reprocesses cached null rounds and preserves valid cached rounds", async () => {
+  let calls = 0;
+  const result = await runBigBallsRoundIndexWorker({
+    apiKey: "test-key",
+    matchIds: ["cached-null", "cached-valid"],
+    rounds: { "cached-null": null, "cached-valid": "Regular Season - 17" },
+    retryAfterById: {},
+    detailCallsDay: "2026-12-28",
+    detailCallsToday: 60,
+    dailyDetailBudget: 240,
+    leaseOwner: "worker-test",
+    fetcher: async input => {
+      calls++;
+      const id = new URL(String(input)).pathname.split("/").pop();
+      return new Response(JSON.stringify({
+        data: { id, round: "Regular Season - 17" },
+        error: null,
+      }), { status: 200 });
+    },
+    persist: async () => {},
+  });
+  assertEquals(calls, 1);
+  assertEquals(result.status, "complete");
+  assertEquals(result.indexedCount, 2);
+  assertEquals(result.detailCallsToday, 61);
 });
