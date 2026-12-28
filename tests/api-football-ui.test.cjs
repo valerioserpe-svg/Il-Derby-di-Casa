@@ -114,7 +114,7 @@ test('football client exposes round-index progress for bounded automatic retries
 });
 
 test('Big Balls TEST list request matches the working production version negotiation', () => {
-  assert.doesNotMatch(provider, /"Bbs-Version"\\s*:/);
+  assert.doesNotMatch(provider, /"Bbs-Version"\s*:/);
   assert.match(provider, /response\.headers\.get\("Bbs-Version"\)/);
   assert.match(provider, /round_property_count/);
   assert.match(provider, /round_null_count/);
