@@ -415,3 +415,44 @@ Deno.test("background worker reprocesses cached null rounds and preserves valid 
   assertEquals(result.indexedCount, 2);
   assertEquals(result.detailCallsToday, 61);
 });
+
+
+Deno.test("pins the documented Big Balls response version and reports list round coverage without match data", async () => {
+  const diagnostics: Array<{
+    page: number;
+    row_count: number;
+    round_present_count: number;
+    round_string_count: number;
+    round_other_type_count: number;
+    bbs_version: string | null;
+    meta_source: string | null;
+    meta_cached: boolean | null;
+  }> = [];
+  const result = await fetchBigBallsSeason("test-key", async (_input, init) => {
+    const headers = new Headers(init?.headers);
+    assertEquals(headers.get("Bbs-Version"), "2026-11-09");
+    return new Response(JSON.stringify({
+      data: [
+        { ...sample, round: "Regular Season - 16" },
+        { ...sample, id: "without-round", round: null },
+        { ...sample, id: "other-round-type", round: 16 },
+      ],
+      meta: { source: "stored", cached: true },
+      error: null,
+    }), {
+      status: 200,
+      headers: { "Bbs-Version": "2026-11-09" },
+    });
+  }, 1, 2026, diagnostic => diagnostics.push(diagnostic));
+  assertEquals(result.length, 3);
+  assertEquals(diagnostics, [{
+    page: 1,
+    row_count: 3,
+    round_present_count: 2,
+    round_string_count: 1,
+    round_other_type_count: 1,
+    bbs_version: "2026-11-09",
+    meta_source: "stored",
+    meta_cached: true,
+  }]);
+});
