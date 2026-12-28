@@ -89,9 +89,13 @@
       return;
     }
     if (event.key === 'Tab') {
+      const box = $('prediction-confirm');
       const cancel = $('prediction-confirm-cancel');
       const accept = $('prediction-confirm-accept');
-      if (event.shiftKey && document.activeElement === cancel) {
+      if (!box.contains(document.activeElement)) {
+        event.preventDefault();
+        (event.shiftKey ? accept : cancel).focus();
+      } else if (event.shiftKey && document.activeElement === cancel) {
         event.preventDefault();
         accept.focus();
       } else if (!event.shiftKey && document.activeElement === accept) {

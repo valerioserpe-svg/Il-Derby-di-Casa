@@ -430,6 +430,16 @@ async function main() {
     assert.equal(await alternative.inputValue(), '1');
     assert.equal(await page.evaluate(() => document.activeElement.id), 'prediction-confirm-cancel');
 
+    // Il focus non deve poter uscire dal dialog neppure dopo un focus programmatico esterno.
+    await alternative.focus();
+    await page.keyboard.press('Tab');
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'prediction-confirm-cancel');
+    await alternative.focus();
+    await page.keyboard.press('Shift+Tab');
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'prediction-confirm-accept');
+    await page.keyboard.press('Tab');
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'prediction-confirm-cancel');
+
     // Annulla non deve cambiare lo stato né salvare.
     await cancel.click();
     await dialog.waitFor({ state: 'hidden' });
