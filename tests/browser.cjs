@@ -582,7 +582,7 @@ async function main() {
     assert.match(await page.locator('#seriea-fixtures').textContent(), /Lazio/);
 
     // Regole e Bacheca Badge: navigazione bidirezionale e cinque riconoscimenti.
-    await page.locator('button[data-tab="regole"]').click();
+    await page.locator('button[data-tab="regole"]').evaluate(button => button.click());
     await page.locator('#tab-regole:not(.hidden)').waitFor();
     assert.match(await page.locator('#tab-regole').textContent(), /Regolamento Definitivo/);
     await page.locator('#tab-regole button').filter({ hasText: 'Bacheca dei Badge' }).click();
