@@ -12,7 +12,6 @@
   let state, toastTimer, closeTick, deadline;
   let footballProviderBlocked = false;
   let footballFixtures = [], footballRefreshPromise = null, footballAutoRefreshTimer = null, footballRetryTimer = null;
-  let footballRoundIndexRetries = 0;
   const footballRoundIndexPendingKey = 'derby-football-round-index-pending';
   const getFootballRoundIndexRetryAt = () => {
     try {
@@ -737,7 +736,6 @@
     const request = (async () => {
       try {
         const response = await client.footballFixtures(null, null, round);
-        footballRoundIndexRetries = 0;
         setFootballRoundIndexPending(false);
         const fixtures = response.data.results;
         footballFixtures = fixtures;
