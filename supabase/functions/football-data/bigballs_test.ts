@@ -417,42 +417,51 @@ Deno.test("background worker reprocesses cached null rounds and preserves valid 
 });
 
 
-Deno.test("pins the documented Big Balls response version and reports list round coverage without match data", async () => {
+Deno.test("matches production request version negotiation and distinguishes absent, null, string and other round values", async () => {
   const diagnostics: Array<{
     page: number;
     row_count: number;
+    round_property_count: number;
     round_present_count: number;
+    round_null_count: number;
+    round_missing_property_count: number;
     round_string_count: number;
     round_other_type_count: number;
     bbs_version: string | null;
     meta_source: string | null;
     meta_cached: boolean | null;
+    meta_request_id: string | null;
   }> = [];
   const result = await fetchBigBallsSeason("test-key", async (_input, init) => {
     const headers = new Headers(init?.headers);
-    assertEquals(headers.get("Bbs-Version"), "2026-11-09");
+    assertEquals(headers.has("Bbs-Version"), false);
     return new Response(JSON.stringify({
       data: [
         { ...sample, round: "Regular Season - 16" },
-        { ...sample, id: "without-round", round: null },
+        { ...sample, id: "explicit-null-round", round: null },
+        { ...sample, id: "missing-round-property" },
         { ...sample, id: "other-round-type", round: 16 },
       ],
-      meta: { source: "stored", cached: true },
+      meta: { source: "stored", cached: false, request_id: "fixture-request-123" },
       error: null,
     }), {
       status: 200,
-      headers: { "Bbs-Version": "2026-11-09" },
+      headers: { "Bbs-Version": "2026-09-01" },
     });
   }, 1, 2026, diagnostic => diagnostics.push(diagnostic));
-  assertEquals(result.length, 3);
+  assertEquals(result.length, 4);
   assertEquals(diagnostics, [{
     page: 1,
-    row_count: 3,
+    row_count: 4,
+    round_property_count: 3,
     round_present_count: 2,
+    round_null_count: 1,
+    round_missing_property_count: 1,
     round_string_count: 1,
     round_other_type_count: 1,
-    bbs_version: "2026-11-09",
+    bbs_version: "2026-09-01",
     meta_source: "stored",
-    meta_cached: true,
+    meta_cached: false,
+    meta_request_id: "fixture-request-123",
   }]);
 });
