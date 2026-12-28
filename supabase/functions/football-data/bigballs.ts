@@ -196,67 +196,6 @@ export async function fetchBigBallsSeason(
 }
 
 export type BigBallsRoundLookupResult = {
-  rounds: Record<string, string | null>;
-  attempted: string[];
-  failed: string[];
-  requestsMade: number;
-};
-
-export async function fetchBigBallsMatchRounds(
-  apiKey: string,
-  matchIds: string[],
-  fetcher: typeof fetch = fetch,
-  maxMatches = 60,
-): Promise<BigBallsRoundLookupResult> {
-  const ids = [...new Set(matchIds.filter(id => typeof id === "string" && id.trim()))].slice(0, maxMatches);
-  const rounds: Record<string, string | null> = {};
-  const attempted: string[] = [];
-  const failed: string[] = [];
-  let requestsMade = 0;
-  // 20 concurrent requests keep two 50-match batches below the Free Edge 150s runtime ceiling.
-  const concurrency = 20;
-  for (let offset = 0; offset < ids.length; offset += concurrency) {
-    const batch = ids.slice(offset, offset + concurrency);
-    const results = await Promise.all(batch.map(async id => {
-      try {
-        requestsMade++;
-        const url = new URL("https://api.bigballsdata.com/v1/matches/" + encodeURIComponent(id));
-        const response = await fetcher(url, {
-          method: "GET",
-          headers: { Authorization: `Bearer ${apiKey}` },
-          signal: AbortSignal.timeout(10000),
-        });
-        if (!response.ok) return { id, ok: false as const };
-        const payload = await response.json();
-        if (!payload || typeof payload !== "object" || Array.isArray(payload)) return { id, ok: false as const };
-        const body = payload as Record<string, unknown>;
-        if (body.error !== null && body.error !== undefined) return { id, ok: false as const };
-        const data = body.data;
-        if (!data || typeof data !== "object" || Array.isArray(data)) return { id, ok: false as const };
-        const detail = data as Record<string, unknown>;
-        if (detail.id !== id) return { id, ok: false as const };
-        const round = detail.round;
-        if (typeof round !== "string" || !/^Regular Season - (?:[1-9]|[12][0-9]|3[0-8])$/.test(round.trim())) {
-          return { id, ok: false as const };
-        }
-        return { id, ok: true as const, round: round.trim() };
-      } catch {
-        return { id, ok: false as const };
-      }
-    }));
-    for (const result of results) {
-      if (result.ok) {
-        attempted.push(result.id);
-        rounds[result.id] = result.round;
-      } else {
-        failed.push(result.id);
-      }
-    }
-  }
-  return { rounds, attempted, failed, requestsMade };
-}
-
-export type BigBallsRoundLookupResult = {
   rounds: Record<string, string>;
   attempted: string[];
   failed: string[];
