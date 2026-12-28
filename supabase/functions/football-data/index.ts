@@ -300,7 +300,8 @@ Deno.serve(async (req: Request) => {
       }, 503, { "Retry-After": "60" });
     }
 
-    const missingRoundMetadata = normalized.filter(fixture => savedRounds[fixture.source_id] === null);
+    const missingRoundMetadata = normalized.filter(fixture => savedRounds[fixture.source_id] === null &&
+      !retryAfterById[fixture.source_id]);
     if (missingRoundMetadata.length) {
       console.warn("football-data round metadata unavailable", {
         stage: "round_index_complete",
