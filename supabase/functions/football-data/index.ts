@@ -2,12 +2,10 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { isCacheFresh, isValidDateRange, isValidRound, staleFallback } from "./logic.ts";
 import {
   fetchBigBallsSeason,
-  fetchBigBallsMatchRounds,
   normalizeBigBallsMatches,
   isCompleteSerieARound,
   selectBigBallsDateRange,
   selectBigBallsRound,
-  runBigBallsRoundIndexWorker,
 } from "./bigballs.ts";
 import { validSession } from "./test_helpers.ts";
 
@@ -23,9 +21,6 @@ const corsHeaders = (origin: string | null) => ({
 });
 const reply = (data: unknown, status = 200, origin: string | null = null, extra: Record<string, string> = {}) =>
   new Response(JSON.stringify(data), { status, headers: { ...corsHeaders(origin), "Content-Type": "application/json", ...extra } });
-
-type EdgeRuntimeBackground = { waitUntil: (promise: Promise<unknown>) => void };
-const edgeRuntime = (globalThis as typeof globalThis & { EdgeRuntime?: EdgeRuntimeBackground }).EdgeRuntime;
 
 function safeErrorClass(error: unknown): string {
   if (error instanceof Error) {
@@ -178,7 +173,12 @@ Deno.serve(async (req: Request) => {
 
     let sourceMatches;
     try {
-      sourceMatches = await fetchBigBallsSeason(apiKey, fetch, 5, season);
+      sourceMatches = await fetchBigBallsSeason(apiKey, fetch, 5, season, diagnostics => {
+        console.info("football-data Big Balls list contract", {
+          stage: "provider_list_contract",
+          ...diagnostics,
+        });
+      });
     } catch (error) {
       const errorClass = safeErrorClass(error);
       const errorCode = safeErrorMessage(error);
@@ -263,126 +263,26 @@ Deno.serve(async (req: Request) => {
         }
       }
       if (missingRoundIds.length) {
-        const retryableRoundIds = missingRoundIds.filter(id => {
-          const retryAt = Date.parse(retryAfterById[id] || "");
-          return !Number.isFinite(retryAt) || retryAt <= Date.now();
+        const roundPresent = normalized.filter(fixture =>
+          typeof fixture.league.round === "string" && fixture.league.round.trim()
+        ).length;
+        console.warn("football-data official round missing from list", {
+          stage: "round_list_metadata_missing",
+          source_match_count: normalized.length,
+          canonical_round_count: normalized.length - missingRoundIds.length,
+          missing_round_count: missingRoundIds.length,
+          list_round_present_count: roundPresent,
+          saved_round_count: Object.values(savedRounds).filter(isValidRound).length,
         });
-        if (detailCallsToday >= dailyDetailBudget) {
-          const resetAt = Date.parse(utcDay + "T23:59:59.000Z") + 1000;
-          const retryAfter = Math.max(60, Math.ceil((resetAt - Date.now()) / 1000));
-          return respond({
-            error: "Preparazione del calendario in pausa: raggiunto il limite giornaliero di arricchimento dei turni.",
-            diagnostic_code: "round_index_daily_budget",
-            retry_after_seconds: retryAfter,
-            round_index_progress: { completed: normalized.length - missingRoundIds.length, total: normalized.length, pending: missingRoundIds.length },
-          }, 429, { "Retry-After": String(retryAfter) });
-        }
-        if (!retryableRoundIds.length) {
-          const retryTimes = missingRoundIds.map(id => Date.parse(retryAfterById[id] || ""))
-            .filter(value => Number.isFinite(value) && value > Date.now());
-          const retryAfter = retryTimes.length
-            ? Math.max(60, Math.ceil((Math.min(...retryTimes) - Date.now()) / 1000)) : 300;
-          return respond({
-            error: "Le partite non ancora classificate sono in attesa del backoff del provider. Il progresso è conservato.",
-            diagnostic_code: "round_index_building",
-            retry_after_seconds: retryAfter,
-            round_index_progress: { completed: normalized.length - missingRoundIds.length, total: normalized.length, pending: missingRoundIds.length },
-          }, 503, { "Retry-After": String(retryAfter) });
-        }
-        if (!edgeRuntime || typeof edgeRuntime.waitUntil !== "function") {
-          console.error("football-data background index unavailable", { stage: "round_index_background", error_code: "wait_until_unavailable" });
-          return respond({
-            error: "Il runtime non supporta l'elaborazione in background; il checkpoint resta salvato.",
-            diagnostic_code: "round_index_background_unavailable",
-            retry_after_seconds: 60,
-          }, 503, { "Retry-After": "60" });
-        }
-
-        const workerId = crypto.randomUUID();
-        const persistCheckpoint = async (checkpoint: {
-          rounds: Record<string, string | null>;
-          retryAfterById: Record<string, string>;
-          detailCallsDay: string;
-          detailCallsToday: number;
-          leaseOwner: string | null;
-          leaseUntilMs: number;
-        }) => {
-          const fetchedAt = new Date().toISOString();
-          const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
-          const { error } = await db.from("football_api_cache").upsert({
-            cache_key: roundIndexKey,
-            payload: {
-              season,
-              rounds: checkpoint.rounds,
-              retry_after_by_id: checkpoint.retryAfterById,
-              detail_calls_day: checkpoint.detailCallsDay,
-              detail_calls_today: checkpoint.detailCallsToday,
-              lease_owner: checkpoint.leaseOwner,
-              lease_until_ms: checkpoint.leaseUntilMs,
-            },
-            fetched_at: fetchedAt,
-            expires_at: expiresAt,
-            provider_status: 200,
-          }, { onConflict: "cache_key" });
-          if (error) throw error;
-        };
-
-        // Save the lease before handing work to the background runtime. This prevents
-        // a second app/device from starting a duplicate index while the first is running.
-        await persistCheckpoint({
-          rounds: savedRounds,
-          retryAfterById,
-          detailCallsDay: utcDay,
-          detailCallsToday,
-          leaseOwner: workerId,
-          leaseUntilMs: Date.now() + 150_000,
-        });
-        const workerTask = runBigBallsRoundIndexWorker({
-          apiKey,
-          matchIds: normalized.map(fixture => fixture.source_id),
-          rounds: savedRounds,
-          retryAfterById,
-          detailCallsDay: utcDay,
-          detailCallsToday,
-          dailyDetailBudget,
-          leaseOwner: workerId,
-          fetcher: fetch,
-          batchSize: 50,
-          maxBatches: 2,
-          minimumIntervalMs: 61_000,
-          persist: persistCheckpoint,
-        }).then(result => {
-          console.info("football-data round index background completed", {
-            stage: "round_index_background",
-            status: result.status,
-            indexed_count: result.indexedCount,
-            total_count: result.totalCount,
-            pending_count: result.pendingCount,
-            requests_made: result.requestsMade,
-            detail_calls_today: result.detailCallsToday,
-            batches: result.batches,
-          });
-          return result;
-        }).catch(error => {
-          console.error("football-data stage failed", {
-            stage: "round_index_background",
-            error_class: safeErrorClass(error),
-            error_code: safeErrorMessage(error),
-          });
-          return null;
-        });
-        edgeRuntime.waitUntil(workerTask);
-        const retryAfter = 75;
         return respond({
-          error: "Sto completando in background l'indice ufficiale delle giornate. Il progresso viene salvato dopo ogni batch.",
-          diagnostic_code: "round_index_building",
-          retry_after_seconds: retryAfter,
+          error: "Big Balls ha restituito le partite ma non il turno ufficiale per tutte le righe. Nessun dettaglio aggiuntivo viene richiesto e nessuna giornata viene ricostruita per supposizione.",
+          diagnostic_code: "round_list_metadata_missing",
           round_index_progress: {
             completed: normalized.length - missingRoundIds.length,
             total: normalized.length,
             pending: missingRoundIds.length,
           },
-        }, 503, { "Retry-After": String(retryAfter) });
+        }, 502);
       }
 
       const missingRoundMetadata = normalized.filter(fixture => !isValidRound(savedRounds[fixture.source_id]));
