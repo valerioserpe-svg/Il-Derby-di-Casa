@@ -394,7 +394,9 @@ async function main() {
       throw new Error('Test browser fallito in fase "' + browserPhase + '": ' + JSON.stringify(diagnostic) + ' · ' + error.message);
     }
 
-    await page.locator('button[data-tab="coppe"]').click();
+    // Trigger the delegated navigation handler without depending on the fixed
+    // bottom-bar's scroll position in a headless mobile viewport.
+    await page.locator('button[data-tab="coppe"]').evaluate(button => button.click());
     await page.locator('#cup-view-hub:not(.hidden)').waitFor();
     await page.locator('button[data-derby-action="cup-supercoppa"]').click();
     await page.locator('#cup-view-supercoppa:not(.hidden)').waitFor();
