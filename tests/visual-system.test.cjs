@@ -62,3 +62,9 @@ test('Primary navigation stays interactive and adapts its width at desktop break
   assert.match(css, /@media\s*\(min-width:\s*1024px\)[^{]*\{[^}]*#app-shell \.derby-nav\s*\{[^}]*max-width:\s*100%/s);
   assert.match(html, /nav aria-label="Navigazione principale" class="derby-nav/);
 });
+
+
+test('Small informational text avoids low-contrast slate-400 on light surfaces', () => {
+  const lowContrastText = /<(?:span|div|p|h[1-6])\\b[^>]*class="[^"]*\\btext-slate-400\\b/;
+  assert.doesNotMatch(html, lowContrastText);
+});
