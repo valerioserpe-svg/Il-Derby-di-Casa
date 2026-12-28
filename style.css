@@ -1365,3 +1365,12 @@ dialog .actions button {flex-grow:1}
   #app-shell #tab-schedina .match-teams { gap: 6px; }
   #app-shell #tab-schedina .match-team-name { font-size: .84rem; }
 }
+
+/* iOS: priorità esplicita ai campi editabili della Schedina, anche con i selettori premium. */
+@media (max-width: 540px) {
+  #app-shell #tab-schedina .match-card .match-head input.kick,
+  #app-shell #tab-schedina .match-card .goal-stepper .goal,
+  #app-shell #tab-schedina .match-card .scorers {
+    font-size: 16px;
+  }
+}
