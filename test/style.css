@@ -1459,13 +1459,13 @@ dialog .actions button {flex-grow:1}
 /* Schedina: ridimensiona il campo data/orario per bilanciarlo con lega e stato. */
 #app-shell #tab-schedina .match-card .match-meta input.kick {
   box-sizing: border-box;
-  width: clamp(138px, 40vw, 154px);
-  min-width: 0;
-  max-width: 100%;
-  min-height: 42px;
-  height: 42px;
-  padding: 6px 9px;
-  border-radius: 12px;
+  width: clamp(118px, 32vw, 132px);
+  min-width: 118px;
+  max-width: 132px;
+  min-height: 40px;
+  height: 40px;
+  padding: 6px 7px;
+  border-radius: 11px;
   font-size: 16px;
   line-height: 1.2;
   text-align: center;
@@ -1473,10 +1473,11 @@ dialog .actions button {flex-grow:1}
 }
 @media (max-width: 380px) {
   #app-shell #tab-schedina .match-card .match-meta input.kick {
-    width: 136px;
+    width: 118px;
+    min-width: 118px;
     min-height: 40px;
     height: 40px;
-    padding-inline: 7px;
+    padding-inline: 6px;
     font-size: 16px;
   }
 }
