@@ -384,25 +384,24 @@ Deno.serve(async (req: Request) => {
           },
         }, 503, { "Retry-After": String(retryAfter) });
       }
-    }
 
-    const missingRoundMetadata = normalized.filter(fixture => !isValidRound(savedRounds[fixture.source_id]));
-    if (missingRoundMetadata.length) {
-      console.warn("football-data round metadata unavailable", {
-        stage: "round_index_complete",
-        missing_round_count: missingRoundMetadata.length,
-        total_count: normalized.length,
-      });
-      return respond({
-        error: "Big Balls non pubblica il turno ufficiale per alcune partite. Nessuna giornata è stata ricostruita per supposizione.",
-        diagnostic_code: "round_metadata_missing",
-        missing_round_count: missingRoundMetadata.length,
-      }, 502);
-    }
-    enrichedFixtures = normalized.map(fixture => ({
-      ...fixture,
-      league: { ...fixture.league, round: savedRounds[fixture.source_id] as string },
-    }));
+      const missingRoundMetadata = normalized.filter(fixture => !isValidRound(savedRounds[fixture.source_id]));
+      if (missingRoundMetadata.length) {
+        console.warn("football-data round metadata unavailable", {
+          stage: "round_index_complete",
+          missing_round_count: missingRoundMetadata.length,
+          total_count: normalized.length,
+        });
+        return respond({
+          error: "Big Balls non pubblica il turno ufficiale per alcune partite. Nessuna giornata è stata ricostruita per supposizione.",
+          diagnostic_code: "round_metadata_missing",
+          missing_round_count: missingRoundMetadata.length,
+        }, 502);
+      }
+      enrichedFixtures = normalized.map(fixture => ({
+        ...fixture,
+        league: { ...fixture.league, round: savedRounds[fixture.source_id] as string },
+      }));
     }
 
     const fixtures = byRound
