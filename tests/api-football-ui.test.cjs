@@ -176,5 +176,6 @@ test('round index retries persist server retry-after across page reload and resu
   assert.match(app, /getFootballRoundIndexRetryAt/);
   assert.match(app, /scheduleFootballRoundIndexResume/);
   assert.match(app, /document\.addEventListener\('visibilitychange'/);
-  assert.doesNotMatch(app, /footballRoundIndexRetries < 5/);
+  assert.doesNotMatch(app, /footballRoundIndexRetries\s*<\s*5/);
+  assert.match(app, /if \(isFootballRoundIndexPending\(\)\)/);
 });
