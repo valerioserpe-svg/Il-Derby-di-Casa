@@ -500,7 +500,7 @@ async function main() {
     const championWelcome = page.locator('#champion-welcome');
     if (await championWelcome.isVisible()) {
       const celebrationBackground = await page.locator('#champion-welcome .champion-photo').evaluate(el => getComputedStyle(el).backgroundImage);
-      assert.match(celebrationBackground, /champion-stadium\\.svg/,
+      assert.match(celebrationBackground, /champion-stadium\.svg/,
         'La celebrazione Supercoppa deve usare lo stadio del progetto da una prospettiva alternativa');
       await page.locator('#champion-welcome-crest-fallback').waitFor({ state: 'visible', timeout: 5000 });
       assert.equal(await page.locator('#champion-welcome-crest').isVisible(), false,
