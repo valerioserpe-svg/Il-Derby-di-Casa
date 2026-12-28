@@ -13,6 +13,13 @@
   let footballProviderBlocked = false;
   let footballFixtures = [], footballRefreshPromise = null, footballAutoRefreshTimer = null, footballRetryTimer = null;
   let footballRoundIndexRetries = 0;
+  const footballRoundIndexPendingKey = 'derby-football-round-index-pending';
+  const isFootballRoundIndexPending = () => {
+    try { return localStorage.getItem(footballRoundIndexPendingKey) === '1'; } catch { return false; }
+  };
+  const setFootballRoundIndexPending = value => {
+    try { if (value) localStorage.setItem(footballRoundIndexPendingKey, '1'); else localStorage.removeItem(footballRoundIndexPendingKey); } catch { /* storage unavailable: current-session retry remains active */ }
+  };
   let closeCompetitionArmed = false, closeCompetitionTimer = null;
   const modal = $('sync-modal');
 
@@ -704,6 +711,7 @@
       try {
         const response = await client.footballFixtures(null, null, round);
         footballRoundIndexRetries = 0;
+        setFootballRoundIndexPending(false);
         const fixtures = response.data.results;
         footballFixtures = fixtures;
         const seeded = buildSchedinaFromFixtures(fixtures);
@@ -765,9 +773,10 @@
         } else if (diagnostic === 'provider_rate_limited') {
           message += ' Limite richieste del provider raggiunto; riprovare più tardi.';
         } else if (error.status === 429 && !diagnostic && Number(error.retryAfter) > 0) {
-          if (client.active && footballRoundIndexRetries < 5) {
+          if (client.active) {
             footballRoundIndexRetries++;
-            message += ' Il servizio sta rispettando il limite interno: riprovo automaticamente tra ' +
+            setFootballRoundIndexPending(true);
+            message += ' Il servizio sta rispettando il limite interno: riprendo automaticamente tra ' +
               Math.ceil(Number(error.retryAfter)) + ' secondi.';
             if (!footballRetryTimer) {
               footballRetryTimer = setTimeout(() => {
@@ -782,9 +791,10 @@
           const progress = error.roundIndexProgress;
           const progressText = progress && Number.isFinite(progress.completed) && Number.isFinite(progress.total)
             ? ' (' + progress.completed + '/' + progress.total + ' partite classificate).' : '';
-          if (client.active && footballRoundIndexRetries < 5) {
+          if (client.active) {
             footballRoundIndexRetries++;
-            message += progressText + ' Riprovo automaticamente tra circa un minuto.';
+            setFootballRoundIndexPending(true);
+            message += progressText + ' Progresso salvato; riprendo automaticamente tra circa un minuto.';
             if (!footballRetryTimer) {
               footballRetryTimer = setTimeout(() => {
                 footballRetryTimer = null;
@@ -795,8 +805,10 @@
             message += progressText + ' La preparazione è in pausa; riprova più tardi.';
           }
         } else if (diagnostic === 'round_index_daily_budget') {
-          message += ' La preparazione riprenderà dopo il rinnovo giornaliero del limite provider.';
+          setFootballRoundIndexPending(true);
+          message += ' Progresso conservato: riprenderò al rinnovo del budget giornaliero.';
         } else if (diagnostic === 'round_metadata_missing') {
+          setFootballRoundIndexPending(false);
           message += ' Non verranno inventate associazioni tra partite e giornate.';
         } else if (diagnostic) {
           message += ' [diagnostica: ' + diagnostic + ']';
@@ -824,11 +836,20 @@
       setFootballStatus('Sessione non attiva: esegui nuovamente l’accesso per caricare le partite.');
       return;
     }
-    if (!footballProviderBlocked) refreshFootballResults({ silent: true });
+    if (!footballProviderBlocked || isFootballRoundIndexPending()) refreshFootballResults({ silent: true });
     footballAutoRefreshTimer = setInterval(() => {
       if (!footballProviderBlocked && document.visibilityState === 'visible' && client.active) refreshFootballResults({ silent: true });
     }, 600000);
   }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible' || !client.active || !isFootballRoundIndexPending()) return;
+    if (footballRetryTimer) {
+      clearTimeout(footballRetryTimer);
+      footballRetryTimer = null;
+    }
+    refreshFootballResults({ silent: true });
+  });
 
   function applyLocks() {
     if (!state) return;
