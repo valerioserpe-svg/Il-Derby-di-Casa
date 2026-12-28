@@ -399,12 +399,12 @@ La roadmap resta **parzialmente aperta** sui test live autenticati e sul recover
 ## Worker Big Balls in background — checkpoint 28 dicembre 2026
 
 - Branch tecnico aggiornato su `main` corrente, con modifiche alla sola logica di calendario e ai relativi test; nessun restyling o variazione di layout.
-- Worker Big Balls: batch da 50 richieste, concorrenza 20, pausa minima di 61 secondi fra batch, massimo tre batch per attivazione, budget giornaliero di 240 chiamate dettaglio. Le chiamate fallite vengono conteggiate nel budget.
+- Big Balls usa prima il campo ufficiale `round` già presente nella risposta della lista. Il dettaglio singolo è fallback soltanto per i record in cui la lista non restituisce un turno canonico. Il worker fallback usa batch da 50, concorrenza 20, pausa minima di 61 secondi dopo il completamento del batch, massimo due batch per attivazione e budget giornaliero di 240 richieste dettaglio. Le chiamate fallite vengono conteggiate nel budget.
 - Il task usa `EdgeRuntime.waitUntil` e salva checkpoint nella cache esistente dopo ogni batch; il lease impedisce richieste duplicate e scade dopo il limite del runtime. La cache dell'indice resta valida per 30 giorni.
 - I fallimenti temporanei sono ritentabili dopo backoff e non vengono convertiti in metadati null permanenti. Le giornate vengono pubblicate soltanto se risultano esattamente dieci partite con round ufficiale.
 - Frontend: prossimo controllo persistito con timestamp, ripresa all'apertura e al ritorno in foreground. La navigazione delegata già presente in main è stata preservata.
 - Service worker principale aggiornato a v65; TEST a v7. Test PWA allineati alla transizione v65 -> v66.
-- L'audit precedente della cache TEST aveva 120/220 match dettagli indicizzati e 60 chiamate dettaglio già contabilizzate il 28/12/2026. Non azzerare la cache né il budget: la nuova funzione deve completare solo gli ID mancanti.
-- Il runtime Edge Free supporta background tasks fino a 150 secondi per invocazione: il worker è dimensionato con due batch da 50 per i 100 match mancanti, e conserva il checkpoint se restano elementi da ritentare.
+- L'audit SQL TEST ha trovato 120 chiavi `round-index` su 220, ma tutte le 120 avevano valore `null` (zero round canonici) e il contatore registrava 60 richieste dettaglio il 28/12/2026. La correzione deve sovrascrivere questi `null` usando il `round` top-level della lista, senza azzerare cache o budget.
+- Il runtime Edge Free supporta background tasks fino a 150 secondi per invocazione: il worker fallback è dimensionato con due batch da 50 e checkpoint persistente; la lista ufficiale dovrebbe risolvere direttamente le righe che includono già il round.
 - Nessun deploy TEST o produzione eseguito da questo branch; nessuna migration, nuova estensione o secret; nessuna modifica a dati storici, Albo d'Oro o Supercoppa.
 - Stato: implementazione e test aggiunti, integrazione e deploy TEST subordinati a CI completamente verde. La chiusura Big Balls richiede successivamente verifica autenticata 10/10 in TEST.
