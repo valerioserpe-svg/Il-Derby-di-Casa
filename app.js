@@ -52,7 +52,7 @@
   let championWelcomeReturnFocus = null;
 
   function requestPredictionChange({ owner, field, current, next, apply }) {
-    text('prediction-confirm-owner', 'Stai modificando il pronostico di ' + owner + (field ? ' · ' + field : '') + '.');
+    text('prediction-confirm-owner', 'Stai per modificare il pronostico di ' + owner + (field ? ' · ' + field : '') + '.');
     text('prediction-confirm-current', current || 'Nessuna scelta');
     text('prediction-confirm-next', next || 'Nessuna scelta');
     pendingPredictionChange = { apply, focusTarget: document.activeElement };
@@ -161,7 +161,7 @@
         notify('Dati aggiornati dall’altro dispositivo.');
       }
     },
-    expire() { lock('Sessione scaduta. Inserisci di nuovo il codice.'); },
+    expire() { lock('La sessione è scaduta. Inserisci di nuovo il codice per continuare.'); },
     async loadSeed() {
       // In una stanza di test vuota crea uno stato iniziale pulito.
       // Non importa né copia dati dell'archivio privato di produzione.
@@ -234,7 +234,7 @@
       $('app-shell').hidden = false;
       $('app-shell').classList.remove('hidden');
       showChampionWelcomeIfNeeded();
-      if (client.dirty) notify('Bozza locale recuperata.');
+      if (client.dirty) notify('Ho recuperato le modifiche salvate su questo dispositivo.');
     } catch (error) {
       lock(error.status === 401 && code === undefined ? 'Sessione scaduta. Accedi di nuovo.' : error.message);
     } finally {
@@ -337,7 +337,7 @@
     text('home-next-title', md + 'ª giornata di Serie A');
     text('home-next-time', t.all ? 'Risultati completi' : started || t.done ? 'Turno in corso' :
       time ? 'Si parte il ' + date.format(time) + ' · ' + hour.format(time) : 'Prossimo turno');
-    text('home-next-desc', !matches.length ? 'Aggiungi le partite della nuova giornata.' :
+    text('home-next-desc', !matches.length ? 'Aggiungi le partite per preparare la nuova giornata.' :
       t.all ? 'Verifica i marcatori prima di chiudere il turno.' : t.done || started ?
       t.done + ' risultati su ' + matches.length + (next ? ' · Prossima il ' + date.format(time) + ' alle ' + hour.format(time) : '') :
       next ? next.home + ' – ' + next.away : 'Orari da definire');
@@ -345,7 +345,7 @@
 
     const fixtures = $('fixtures');
     fixtures.replaceChildren();
-    text('fixtures-title', t.all ? 'Risultati' : 'Partite della ' + md + 'ª');
+    text('fixtures-title', t.all ? 'Risultati' : 'Partite della ' + md + 'ª giornata');
     if (!matches.length) fixtures.append(node('p', 'Calendario da inserire.'));
     for (const m of (t.all ? list : remaining).slice(0, 4)) {
       const row = node('div', '', 'fixture');
@@ -909,7 +909,7 @@
     const t = R.totals(state.md16, state.volante, state.md);
     text('live-v-total', t.v + ' pt');
     text('live-c-total', t.c + ' pt');
-    text('day-progress', state.md16.length ? t.done + ' risultati su ' + state.md16.length : 'Calendario da inserire');
+    text('day-progress', state.md16.length ? t.done + ' risultati su ' + state.md16.length : 'Il calendario non è ancora stato inserito.');
   }
 
   function commitMatchChange(input, match, key, value) {
@@ -1036,7 +1036,7 @@
   $('new-md-btn').onclick = () => {
     const { ok, bad } = R.parseMatchesText($('new-md-text').value);
     if (!ok.length || bad.length) {
-      text('new-md-error', bad.length ? 'Controlla il formato, la data o le partite duplicate alle righe ' + bad.join(', ') + '.' :
+      text('new-md-error', bad.length ? 'Controlla il formato, la data e le eventuali partite duplicate alle righe ' + bad.join(', ') + '.' :
         'Inserisci almeno una partita.');
       return;
     }
@@ -1148,7 +1148,7 @@
       const row = state.supercoppa[key];
       const invalid = Object.values(row).some(value => value && !R.cupValue(key, value));
       $('sc-' + key + '-r').closest('.cup').querySelector('.error').textContent =
-        invalid ? 'Controlla i valori inseriti.' : '';
+        invalid ? 'Controlla i valori inseriti: uno o più campi non sono validi.' : '';
     }
     all('#sc-form select').forEach(select => { select.disabled = closed; });
     $('sc-prize').disabled = closed;
@@ -1366,7 +1366,7 @@
   window.showCupView=showCupView;
 
   async function saveStateNow() {
-    if(await client.sync('save'))notify('Dati salvati.');
+    if(await client.sync('save'))notify('Modifiche salvate.');
   }
   window.saveStateNow=saveStateNow;
 
@@ -1397,7 +1397,7 @@
       notify(closure.alreadyClosed?'Supercoppa già chiusa: stato Cloud verificato.':'Supercoppa chiusa: pronostici bloccati.'); 
     }catch(error){
       if(error.status===409){await client.sync('reload');}
-      notify(error.message||'Chiusura non riuscita. Riprova.');
+      notify(error.message||'Non è stato possibile chiudere la competizione. Riprova.');
     }finally{
       button.disabled=false;
       if(!state.supercoppa?.closedAt){button.textContent='Chiudi competizione';button.classList.remove('bg-amber-200');}
@@ -1471,7 +1471,7 @@
   $('volante-submit').onclick = async () => {
     const who = $('volante-player').value;
     const matchId = $('volante-match').value, pick = $('volante-pick').value;
-    if (!matchId) return notify('Non ci sono partite disponibili per il bonus.');
+    if (!matchId) return notify('Al momento non ci sono partite disponibili per il Pronostico Volante.');
     $('volante-submit').disabled = true;
     try {
       if (client.dirty && !(await client.sync('save'))) throw new Error('Prima sincronizza le modifiche locali e riprova.');
@@ -1496,7 +1496,7 @@
     if (home !== '') patch[who + 'h'] = home;
     if (away !== '') patch[who + 'a'] = away;
     if (scorers !== '') patch[who + 'Scorers'] = scorers;
-    if (!Object.keys(patch).length) return notify('Inserisci almeno un valore da correggere.');
+    if (!Object.keys(patch).length) return notify('Inserisci almeno un dato da correggere.');
     $('admin-correct-submit').disabled = true;
     try {
       if (client.dirty && !(await client.sync('save'))) throw new Error('Prima sincronizza le modifiche locali e riprova.');
@@ -1604,7 +1604,7 @@
   window.addEventListener('online', refresh);
   window.addEventListener('focus', refresh);
   window.addEventListener('offline', () => {
-    if (client.active) status('error', 'Sei offline. Le modifiche restano sul dispositivo.');
+    if (client.active) status('error', 'Connessione assente. Le modifiche restano salvate su questo dispositivo e verranno sincronizzate quando tornerai online.');
   });
   if (client.token) enter();
   function registerPwaUpdates() {
@@ -1631,11 +1631,11 @@
 
     updateButton?.addEventListener('click', () => {
       if (client.dirty) {
-        notify('Prima salva le modifiche locali, poi aggiorna l’app.');
+        notify('Prima salva le modifiche su questo dispositivo, poi aggiorna l’app.');
         return;
       }
       if (!navigator.onLine) {
-        notify('Connettiti a Internet per aggiornare l’app.');
+        notify('Per aggiornare l’app, collegati a Internet.');
         return;
       }
       location.reload();
