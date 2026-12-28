@@ -59,7 +59,7 @@ test('Primary navigation stays interactive and adapts its width at desktop break
   assert.match(css, /#app-shell nav\.derby-nav\s*\{[^}]*position:\s*fixed/);
   assert.match(css, /#app-shell nav\.derby-nav\s*\{[^}]*z-index:\s*45/);
   assert.match(css, /#app-shell nav\.derby-nav\s*\{[^}]*pointer-events:\s*auto/);
-  assert.match(css, /@media\s*\(min-width:\s*1024px\)[^{]*\{[^}]*#app-shell \.derby-nav\s*\{[^}]*max-width:\s*100%/s);
+  assert.match(css, /@media\s*\(min-width:\s*1024px\)[^{]*\{[^}]*#app-shell \.derby-nav\s*\{[^}]*left:\s*0;[^}]*right:\s*0;[^}]*transform:\s*none;[^}]*max-width:\s*672px;[^}]*width:\s*100%/s);
   assert.match(html, /nav aria-label="Navigazione principale" class="derby-nav/);
 });
 
