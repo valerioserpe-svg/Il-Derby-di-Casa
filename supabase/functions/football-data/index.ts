@@ -254,7 +254,7 @@ Deno.serve(async (req: Request) => {
       }
       const retryAt = new Date(Date.now() + 5 * 60 * 1000).toISOString();
       for (const id of lookup.failed) retryAfterById[id] = retryAt;
-      nextDetailCallsToday += lookup.attempted.length;
+      nextDetailCallsToday += lookup.requestsMade;
       const indexFetchedAt = new Date().toISOString();
       const indexExpiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
       const { error: indexWriteError } = await db.from("football_api_cache").upsert({
