@@ -820,6 +820,13 @@
         } else if (diagnostic === 'round_index_background_unavailable') {
           setFootballRoundIndexPending(false);
           message += ' Il runtime non ha avviato il task in background; il checkpoint resta salvato.';
+        } else if (diagnostic === 'round_list_metadata_missing') {
+          setFootballRoundIndexPending(false);
+          const progress = error.roundIndexProgress;
+          const missing = progress && Number.isFinite(progress.pending) ? progress.pending : null;
+          message += ' Big Balls non ha incluso il turno ufficiale nella lista (' +
+            (missing === null ? 'partite non classificate' : missing + ' partite senza turno') +
+            '). Ho sospeso le richieste di dettaglio per non consumare altra quota; nessuna giornata sarà inventata.';
         } else if (diagnostic === 'round_metadata_missing') {
           message += ' Non verranno inventate associazioni tra partite e giornate.';
         } else if (diagnostic) {
