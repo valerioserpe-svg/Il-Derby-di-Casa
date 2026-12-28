@@ -29,3 +29,13 @@ test('la navigazione aggiorna lo stato selezionato per ogni scheda', () => {
   assert.match(app, /button\.classList\.toggle\('text-slate-500', !selected\)/);
   assert.match(app, /button\.setAttribute\('aria-current', 'page'\)/);
 });
+
+test('l’archivio delle coppe e lo stato Coppa Italia sono distinti dall’Albo d’Oro', () => {
+  const testHtml = fs.readFileSync(path.join(__dirname, '..', 'test', 'index.html'), 'utf8');
+  for (const source of [html, testHtml]) {
+    assert.match(source, /Albo dei trofei/);
+    assert.match(source, /I campioni delle competizioni/);
+    assert.match(source, /Competizione non ancora disponibile/);
+    assert.doesNotMatch(source, /Una celebrazione firmata Il Derby di Casa/);
+  }
+});
