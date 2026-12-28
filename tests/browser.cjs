@@ -642,6 +642,7 @@ async function main() {
         return {
           nav: { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom, width: rect.width, height: rect.height },
           buttons,
+          labels: [...nav.querySelectorAll('button[data-tab] span')].map(label => ({ text: label.textContent.trim(), fontSize: parseFloat(getComputedStyle(label).fontSize) })),
           scrollWidth: document.documentElement.scrollWidth,
           clientWidth: document.documentElement.clientWidth
         };
@@ -650,7 +651,10 @@ async function main() {
       assert.ok(geometry.nav.left >= -1 && geometry.nav.right <= width + 1,
         'Barra di navigazione interamente nel viewport a ' + width + 'px');
       assert.equal(geometry.buttons.length, 6, 'Sei destinazioni presenti a ' + width + 'px');
+      assert.equal(geometry.labels.length, 6, 'Sei etichette leggibili presenti a ' + width + 'px');
+      assert.ok(geometry.labels.every(label => label.fontSize >= 10), 'Etichette nav >=10px a ' + width + 'px: ' + JSON.stringify(geometry.labels));
       for (const [index, button] of geometry.buttons.entries()) {
+        assert.ok(button.height >= 44, 'Target touch >=44px per il pulsante ' + index + ' a ' + width + 'px');
         assert.ok(button.width > 0 && button.height > 0, 'Pulsante ' + index + ' visibile a ' + width + 'px');
         assert.ok(button.left >= geometry.nav.left - 1 && button.right <= geometry.nav.right + 1,
           'Pulsante ' + index + ' contenuto nella barra a ' + width + 'px');
