@@ -232,7 +232,8 @@ Deno.serve(async (req: Request) => {
     let nextDetailCallsToday = detailCallsToday;
     if (detailBatch.length) {
       const leaseFetchedAt = new Date().toISOString();
-      const leaseExpiresAt = new Date(Date.now() + 2 * 60 * 1000).toISOString();
+      // Keep the durable index alive for 30 days even when a worker crashes mid-batch.
+      const leaseExpiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
       const claimedPayload = {
         season, rounds: savedRounds, retry_after_by_id: retryAfterById,
         detail_calls_day: utcDay, detail_calls_today: detailCallsToday,
