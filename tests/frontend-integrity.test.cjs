@@ -120,7 +120,7 @@ test('la nuova icona premium è dichiarata per favicon, PWA e cache offline', ()
   assert.match(html, /rel="apple-touch-icon" href="\.\/apple-touch-icon\.png"/);
   assert.match(worker, /'icon\.svg'/);
   assert.match(worker, /'apple-touch-icon\.png'/);
-  assert.match(worker, /const cacheName = prefix \+ 'v65';/);
+  assert.match(worker, /const cacheName = prefix \+ 'v66';/);
 });
 
 
@@ -173,7 +173,7 @@ test('la PWA controlla gli aggiornamenti quando torna visibile e offre una scelt
 });
 
 test('la cache PWA cambia versione quando viene aggiornato il frontend', () => {
-  assert.match(worker, /const cacheName = prefix \+ 'v65'/);
+  assert.match(worker, /const cacheName = prefix \+ 'v66'/);
   assert.match(worker, /'app\.js'/);
   assert.match(worker, /'style\.css'/);
 });
@@ -192,7 +192,7 @@ test('le card Schedina sono costruite con nodi DOM e non con HTML interpolato', 
   const renderDay = app.slice(app.indexOf('function renderDay()'), app.indexOf('function footballDateFromKickoff'));
   assert.doesNotMatch(renderDay, /innerHTML\s*=/);
   assert.match(renderDay, /document\.createElement\('input'\)/);
-  assert.match(renderDay, /node\\('h3', '', 'match-title'\\)/);
+  assert.match(renderDay, /node\('h3', '', 'match-title'\)/);
   assert.match(renderDay, /input\.value = m\[key\] \?\? ''/);
   assert.ok(renderDay.includes("input.setAttribute('aria-label'"));
 });
