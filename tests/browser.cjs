@@ -622,7 +622,6 @@ async function main() {
     }));
     assert.ok(desktopLayout.scrollWidth <= desktopLayout.clientWidth,
       'Il layout desktop non deve avere overflow orizzontale');
-      'La navigazione desktop non deve restare fissata in basso');
 
     assert.deepEqual(pageErrors, [], 'La pagina non deve generare errori JavaScript');
     process.stdout.write('Browser test superato: accesso, Supercoppa, salvataggio, conferma modifica, Annulla, Escape, focus trap e risultato reale.\\n');
