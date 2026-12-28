@@ -160,3 +160,21 @@ test('Big Balls enrichment leaves shared free quota headroom', () => {
   assert.match(provider, /detail\.id !== id/);
   assert.match(provider, /body\.error !== null && body\.error !== undefined/);
 });
+test('round index is resumable and transient detail failures are not permanent metadata', () => {
+  assert.match(edge, /retry_after_by_id/);
+  assert.match(edge, /retryAt <= nowMs/);
+  assert.match(edge, /lease_until_ms/);
+  assert.match(edge, /new Date\(Date\.now\(\) \+ 30 \* 24 \* 60 \* 60 \* 1000\)/);
+  assert.match(edge, /lookup\.requestsMade/);
+  assert.match(edge, /missingRoundMetadata = normalized\.filter\(fixture => savedRounds\[fixture\.source_id\] === null &&/);
+  assert.match(edge, /!retryAfterById\[fixture\.source_id\]/);
+  assert.match(provider, /requestsMade\+\+/);
+});
+
+test('round index retries persist server retry-after across page reload and resume on visibility', () => {
+  assert.match(app, /derby-football-round-index-pending/);
+  assert.match(app, /getFootballRoundIndexRetryAt/);
+  assert.match(app, /scheduleFootballRoundIndexResume/);
+  assert.match(app, /document\.addEventListener\('visibilitychange'/);
+  assert.doesNotMatch(app, /footballRoundIndexRetries < 5/);
+});
