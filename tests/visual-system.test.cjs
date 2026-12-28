@@ -99,3 +99,12 @@ test('PWA update banner content and actions are centered', () => {
   assert.match(css, /\.pwa-update-banner > p\s*\{[^}]*text-align:\s*center/s);
   assert.match(css, /\.pwa-update-actions\s*\{[^}]*justify-content:\s*center/s);
 });
+
+
+test('Schedina typography and controls follow the Supercoppa visual hierarchy', () => {
+  assert.match(css, /#app-shell #tab-schedina \.match-card \.match-title\s*\{[^}]*color:\s*#f3f7fb/s);
+  assert.match(css, /#app-shell #tab-schedina \.match-card \.match-player-name\s*\{[^}]*font-size:\s*1rem/s);
+  assert.match(css, /#app-shell #tab-schedina \.match-card \.goal-stepper \.goal,[\s\S]*?min-height:\s*40px/s);
+  assert.match(css, /#app-shell #tab-schedina \.match-card \.match-details-summary::before\s*\{[^}]*width:\s*22px/s);
+  assert.match(testCss, /#app-shell #tab-schedina \.match-card \.match-title/);
+});
