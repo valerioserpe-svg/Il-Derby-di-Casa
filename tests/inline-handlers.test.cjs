@@ -26,3 +26,10 @@ test('legacy navigation and save actions are delegated from explicit data attrib
   assert.match(app, /showCupView\('italia'\)/);
   assert.match(app, /saveStateNow\(\)/);
 });
+
+
+test('toast notifications are announced politely and atomically to assistive technology', () => {
+  assert.match(html, /id="toast"[^>]*role="status"[^>]*aria-live="polite"[^>]*aria-atomic="true"/);
+  assert.match(html, /id="toast-text"/);
+  assert.match(app, /text\('toast-text', message\)/);
+});
