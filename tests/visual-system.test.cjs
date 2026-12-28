@@ -68,3 +68,9 @@ test('Small informational text avoids low-contrast slate-400 on light surfaces',
   const lowContrastText = /<(?:span|div|p|h[1-6])\\b[^>]*class="[^"]*\\btext-slate-400\\b/;
   assert.doesNotMatch(html, lowContrastText);
 });
+
+
+test('Small amber text on light cards uses a contrast-safe shade', () => {
+  const lowContrastAmberText = /<(?:span|div|p|h[1-6])\\b[^>]*class="[^"]*\\btext-amber-600\\b/;
+  assert.doesNotMatch(html, lowContrastAmberText);
+});
