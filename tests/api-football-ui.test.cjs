@@ -103,14 +103,14 @@ test('football client retries internal quota cooldown responses automatically', 
   assert.match(app, /error\.status === 429 && !diagnostic && Number\(error\.retryAfter\) > 0/);
   assert.match(app, /Il servizio sta rispettando il limite interno/);
   assert.match(app, /Math\.max\(1000, Number\(error\.retryAfter\) \* 1000\)/);
-  assert.match(app, /footballRoundIndexRetries < 5/);
+  assert.match(app, /scheduleFootballRoundIndexResume/);
 });
 
 test('football client exposes round-index progress for bounded automatic retries', () => {
   assert.ok(sync.includes('roundIndexProgress: result?.round_index_progress'));
   assert.match(app, /diagnostic === 'round_index_building'/);
-  assert.match(app, /footballRoundIndexRetries < 5/);
-  assert.ok(app.includes('Math.max(1000, Number(error.retryAfter) * 1000 || 60000)'));
+  assert.match(app, /scheduleFootballRoundIndexResume/);
+  assert.match(app, /scheduleFootballRoundIndexResume\\(retryAfter\\)/);
 });
 
 test('Big Balls matchday metadata is resolved from canonical match details, not list rows', () => {
@@ -118,9 +118,9 @@ test('Big Balls matchday metadata is resolved from canonical match details, not 
   assert.ok(provider.includes('https://api.bigballsdata.com/v1/matches/'));
   assert.match(edge, /round-index:serie-a:bigballs/);
   assert.match(edge, /dailyDetailBudget = 240/);
-  assert.ok(edge.includes('slice(0, Math.min(60, remainingDetailBudget))'));
+  assert.match(edge, /batchSize: 50/);\n  assert.match(edge, /maxBatches: 3/);\n  assert.match(edge, /minimumIntervalMs: 61_000/);\n  assert.match(edge, /edgeRuntime\\.waitUntil\\(workerTask\\)/);
   assert.match(edge, /diagnostic_code: "round_index_building"/);
-  assert.match(app, /footballRoundIndexRetries < 5/);
+  assert.match(app, /scheduleFootballRoundIndexResume/);
   assert.ok(sync.includes('roundIndexProgress: result?.round_index_progress'));
   assert.doesNotMatch(edge, /round.*(?:guess|infer).*date/i);
 });
@@ -159,4 +159,23 @@ test('Big Balls enrichment leaves shared free quota headroom', () => {
   assert.match(edge, /dailyDetailBudget = 240/);
   assert.match(provider, /detail\.id !== id/);
   assert.match(provider, /body\.error !== null && body\.error !== undefined/);
+});
+
+test('Big Balls round index runs durably in a bounded Edge background worker', () => {
+  assert.match(edge, /edgeRuntime\.waitUntil\(workerTask\)/);
+  assert.match(edge, /round_index_worker_busy/);
+  assert.match(edge, /lease_until_ms/);
+  assert.match(edge, /expiresAt = new Date\(Date\.now\(\) \+ 30 \* 24 \* 60 \* 60 \* 1000\)/);
+  assert.match(provider, /runBigBallsRoundIndexWorker/);
+  assert.match(provider, /batchSize = 50/);
+  assert.match(provider, /minimumIntervalMs = 61_000/);
+  assert.match(provider, /lookup\.requestsMade/);
+});
+
+test('round index retry survives reload and resumes only when the page becomes active', () => {
+  assert.match(app, /derby-football-round-index-pending/);
+  assert.match(app, /getFootballRoundIndexRetryAt/);
+  assert.match(app, /scheduleFootballRoundIndexResume/);
+  assert.match(app, /document\.addEventListener\('visibilitychange'/);
+  assert.doesNotMatch(app, /footballRoundIndexRetries\s*<\s*5/);
 });
