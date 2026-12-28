@@ -128,12 +128,16 @@ export function selectBigBallsDateRange(fixtures: NormalizedFixture[], from: str
 export type BigBallsListPageDiagnostics = {
   page: number;
   row_count: number;
+  round_property_count: number;
   round_present_count: number;
+  round_null_count: number;
+  round_missing_property_count: number;
   round_string_count: number;
   round_other_type_count: number;
   bbs_version: string | null;
   meta_source: string | null;
   meta_cached: boolean | null;
+  meta_request_id: string | null;
 };
 
 export async function fetchBigBallsSeason(
@@ -154,10 +158,8 @@ export async function fetchBigBallsSeason(
     url.searchParams.set("page", String(page));
     const response = await fetcher(url, {
       method: "GET",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Bbs-Version": "2026-11-09",
-      },
+      headers: { Authorization: `Bearer ${apiKey}` },
+      // Keep the API key's pinned response version, matching the working production adapter.
       signal: AbortSignal.timeout(10000),
     });
     if (!response.ok) throw new Error(`Big Balls HTTP ${response.status}`);
@@ -165,28 +167,46 @@ export async function fetchBigBallsSeason(
     if (!isBigBallsMatchesPayload(payload)) throw new Error("Big Balls payload non valido");
     const pageRows = payload.data as BigBallsMatch[];
     if (onPageDiagnostics) {
+      let roundPropertyCount = 0;
       let roundPresent = 0;
+      let roundNull = 0;
+      let roundMissingProperty = 0;
       let roundStrings = 0;
       let roundOtherTypes = 0;
       for (const row of pageRows) {
-        if (row.round !== undefined && row.round !== null) {
-          roundPresent++;
-          if (typeof row.round === "string") roundStrings++;
-          else roundOtherTypes++;
+        const hasRoundProperty = Object.prototype.hasOwnProperty.call(row, "round");
+        if (!hasRoundProperty) {
+          roundMissingProperty++;
+          continue;
         }
+        roundPropertyCount++;
+        if (row.round === null || row.round === undefined) {
+          roundNull++;
+          continue;
+        }
+        roundPresent++;
+        if (typeof row.round === "string") roundStrings++;
+        else roundOtherTypes++;
       }
       const meta = payload as Record<string, unknown>;
       const responseMeta = meta.meta && typeof meta.meta === "object"
         ? meta.meta as Record<string, unknown> : {};
+      const requestId = typeof responseMeta.request_id === "string"
+        && /^[A-Za-z0-9._:-]{1,100}$/.test(responseMeta.request_id)
+        ? responseMeta.request_id : null;
       onPageDiagnostics({
         page,
         row_count: pageRows.length,
+        round_property_count: roundPropertyCount,
         round_present_count: roundPresent,
+        round_null_count: roundNull,
+        round_missing_property_count: roundMissingProperty,
         round_string_count: roundStrings,
         round_other_type_count: roundOtherTypes,
         bbs_version: response.headers.get("Bbs-Version"),
         meta_source: typeof responseMeta.source === "string" ? responseMeta.source : null,
         meta_cached: typeof responseMeta.cached === "boolean" ? responseMeta.cached : null,
+        meta_request_id: requestId,
       });
     }
     matches.push(...pageRows);
