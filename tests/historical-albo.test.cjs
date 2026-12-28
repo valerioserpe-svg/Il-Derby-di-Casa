@@ -81,6 +81,9 @@ test('la schermata celebrativa mostra fuochi CSS e rispetta reduced motion', () 
   assert.match(html, /@keyframes champion-firework-burst/);
   assert.match(html, /mask: radial-gradient\(circle, transparent 0 8%, #000 10% 100%\)/);
   assert.match(html, /prefers-reduced-motion: reduce/);
+  const artwork = fs.readFileSync(path.join(root, 'supercoppa-lazio-celebration.svg'), 'utf8');
+  assert.doesNotMatch(artwork, /id="burst"|greenGlow|redGlow|firework/i,
+    'L artwork Supercoppa non deve contenere fuochi statici: restano solo quelli CSS animati');
 });
 
 test('lo storico non mostra riepiloghi duplicati dei totali Cloud', () => {
