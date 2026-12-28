@@ -174,6 +174,10 @@ export async function fetchBigBallsSeason(
       let roundStrings = 0;
       let roundOtherTypes = 0;
       for (const row of pageRows) {
+        if (!row || typeof row !== "object") {
+          roundMissingProperty++;
+          continue;
+        }
         const hasRoundProperty = Object.prototype.hasOwnProperty.call(row, "round");
         if (!hasRoundProperty) {
           roundMissingProperty++;
