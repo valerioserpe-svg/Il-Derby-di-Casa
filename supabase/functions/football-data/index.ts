@@ -234,7 +234,7 @@ Deno.serve(async (req: Request) => {
         }
       }
       const utcDay = new Date().toISOString().slice(0, 10);
-      const detailCallsToday = savedIndex.detail_calls_day === utcDay
+      let detailCallsToday = savedIndex.detail_calls_day === utcDay
         ? Math.max(0, Number(savedIndex.detail_calls_today) || 0) : 0;
       const dailyDetailBudget = 240;
       const missingRoundIds = normalized
