@@ -238,7 +238,7 @@ Deno.serve(async (req: Request) => {
       const missingRoundIds = normalized
         .filter(fixture => !isValidRound(savedRounds[fixture.source_id]))
         .map(fixture => fixture.source_id);
-      if (!missingRoundIds.length && roundsUpdatedFromList) {
+      if (roundsUpdatedFromList) {
         const fetchedAt = new Date().toISOString();
         const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
         const { error } = await db.from("football_api_cache").upsert({
