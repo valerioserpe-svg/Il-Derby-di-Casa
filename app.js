@@ -270,8 +270,18 @@
   }
   window.switchTab = switchTab;
 
-  all('[data-tab],[data-go]').forEach(button => {
-    button.onclick = () => switchTab(button.dataset.tab || button.dataset.go);
+  // Navigazione robusta via delega: i tocchi su SVG, path e label risalgono al pulsante.
+  const primaryNavigation = document.querySelector('.derby-nav');
+  if (primaryNavigation) {
+    primaryNavigation.addEventListener('click', event => {
+      const button = event.target instanceof Element ? event.target.closest('button[data-tab]') : null;
+      if (!button || !primaryNavigation.contains(button)) return;
+      event.preventDefault();
+      switchTab(button.dataset.tab);
+    });
+  }
+  all('[data-go]').forEach(button => {
+    button.addEventListener('click', () => switchTab(button.dataset.go));
   });
 
   function renderHome() {

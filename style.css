@@ -1201,3 +1201,9 @@ dialog .actions button {flex-grow:1}
 #app-shell .tab-panel.hidden {
   display: none !important;
 }
+
+
+/* Navigazione primaria: livello touch esplicito sopra il contenuto scrollabile. */
+#app-shell nav.derby-nav { position: fixed; z-index: 45; pointer-events: auto; isolation: isolate; }
+#app-shell nav.derby-nav .nav-btn { position: relative; z-index: 1; pointer-events: auto; touch-action: manipulation; cursor: pointer; }
+#app-shell nav.derby-nav .nav-btn > * { pointer-events: none; }
