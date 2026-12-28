@@ -1317,7 +1317,14 @@
     const key='derby-test-champion-welcome-seen:'+award.key+':'+award.champion;
     if(sessionStorage.getItem(key)==='1')return;
     const crest=$('champion-welcome-crest');
-    if(crest){const cup=award.key==='supercoppa';crest.src=cup?'https://media.api-sports.io/football/teams/487.png':'./icon-192.png';crest.alt=cup?'Stemma della S.S. Lazio':'Logo Il Derby di Casa';}
+    if(crest){
+      const cup=award.key==='supercoppa',fallback=$('champion-welcome-crest-fallback');
+      crest.style.display='';
+      if(fallback)fallback.hidden=true;
+      crest.onerror=cup?()=>{crest.style.display='none';if(fallback)fallback.hidden=false;}:null;
+      crest.src=cup?'https://media.api-sports.io/football/teams/487.png':'./icon-192.png';
+      crest.alt=cup?'Stemma della S.S. Lazio':'Logo Il Derby di Casa';
+    }
     $('champion-welcome-label').textContent=award.label;
     $('champion-welcome-competition').textContent=award.competition;
     $('champion-welcome-title').textContent=award.champion;
