@@ -478,3 +478,31 @@ Questo checkpoint è lo stato corrente; le note precedenti (v14, worker detail, 
 
 ### Criterio di chiusura residuo
 Per certificare Big Balls occorre osservare nei log una richiesta v15 autenticata, verificare i conteggi list-contract e ottenere una giornata ufficiale completa di 10/10 partite. Finché questa evidenza non esiste, il cantiere resta "rilasciato in TEST, verifica live pendente", non "completato".
+
+
+## Big Balls v16 — confronto con production adapter e diagnostica round nullable
+
+### Nuova evidenza del 28 dicembre 2026
+- Il sorgente realmente distribuito in produzione `football-data v10` e quello TEST `v15` usano la stessa query lista: `sport=football`, `league=seriea`, `season=2026`, `limit=200`, `page=1,2...`.
+- Differenza di richiesta verificata: produzione non invia l'header `Bbs-Version`; TEST v15 lo forzava a `2026-11-09`. Le docs dicono che il pin per-request sovrascrive il pin della chiave. Non è ancora dimostrato che questa differenza causi l'assenza del round; la v16 replica la negoziazione di versione della produzione e logga la versione effettivamente restituita.
+- Il log v15 delle richieste autentiche viste nello screenshot registra 200 + 20 righe, `meta.source=stored`, `meta.cached=false`, 220 round non classificati e 502 `round_list_metadata_missing`; le richieste successive sono 429 del limite interno.
+- La vecchia diagnostica contava soltanto i valori non null e non distingueva proprietà assente da proprietà presente con `null`. La v16 separa:
+  - `round_property_count`
+  - `round_missing_property_count`
+  - `round_null_count`
+  - `round_string_count`
+  - `round_other_type_count`
+  - mantiene `round_present_count` come numero di valori non null.
+- La diagnostica registra anche il `meta.request_id` del provider solo se conforme a un formato alfanumerico ristretto, per una correlazione support senza esporre ID partita, squadre, API key o payload.
+- OpenAPI descrive il campo `round` come stringa nullable nel Match schema e descrive `/v1/matches/{id}` come endpoint che può restituire FieldResult envelope o stored summary, mentre `/v1/stored/matches/{id}` è il riepilogo DB-backed. Il precedente helper dettaglio si aspettava sempre `data.id` e `data.round` piatti e chiamava solo `/v1/matches/{id}`: non è stata dimostrata la forma esatta che il provider ha restituito nei 100 tentativi v14.
+- La v16 NON riattiva il worker dettaglio e non fa richieste provider aggiuntive; mantiene la protezione quota finché la nuova diagnostica non dimostra l'effettiva forma del campo lista e la richiesta senza header ottiene un round-trip autentico.
+
+### Modifiche v16 in PR
+- La lista Big Balls non invia più `Bbs-Version`, riproducendo il comportamento della versione di produzione.
+- I log distinguono proprietà assente, null, stringa e altro tipo; includono la versione di risposta e request ID provider sanitizzato.
+- Test Deno copre i quattro casi e verifica che la richiesta non forzi `Bbs-Version`.
+- Test Node statico impedisce regressioni sul contratto.
+- Nessun deploy, DB write, migration, reset quota/cache, segreto letto o chiamata provider eseguita durante la preparazione.
+
+### MagicPath canvas
+- Il tentativo di riaprire/leggere il progetto MagicPath ha ricevuto `EXTERNAL_AGENT_API_QUOTA_EXCEEDED`, limite 50/50 senza reset periodico. Non è stato possibile verificare l'ID del progetto o chiudere il canvas con l'account collegato. Non è stato tentato alcun bypass. Il cantiere canvas resta sospeso fino al ripristino di quota o disponibilità di una connessione con plafond attivo.
