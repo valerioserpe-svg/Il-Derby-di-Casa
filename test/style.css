@@ -1203,7 +1203,42 @@ dialog .actions button {flex-grow:1}
 }
 
 
-/* Navigazione primaria: livello touch esplicito sopra il contenuto scrollabile. */
-#app-shell nav.derby-nav { position: fixed; z-index: 45; pointer-events: auto; isolation: isolate; }
-#app-shell nav.derby-nav .nav-btn { position: relative; z-index: 1; pointer-events: auto; touch-action: manipulation; cursor: pointer; }
+
+/* Navigazione primaria — mobile fissa, desktop nel normale flusso. */
+#app-shell nav.derby-nav {
+  position: fixed !important;
+  inset-inline: 0 !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  transform: translateX(-50%) !important;
+  z-index: 45;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  pointer-events: auto;
+  isolation: isolate;
+}
+#app-shell nav.derby-nav .nav-btn {
+  position: relative;
+  z-index: 1;
+  pointer-events: auto;
+  touch-action: manipulation;
+  cursor: pointer;
+}
 #app-shell nav.derby-nav .nav-btn > * { pointer-events: none; }
+@media (min-width: 1024px) {
+  #app-shell nav.derby-nav {
+    position: sticky !important;
+    inset-inline: auto !important;
+    left: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    transform: none !important;
+    margin-inline: auto;
+    border-radius: 18px 18px 0 0;
+  }
+}

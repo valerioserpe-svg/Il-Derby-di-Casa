@@ -53,3 +53,11 @@ test('Primary navigation delegates taps from icons and labels to the owning butt
   assert.match(app, /primaryNavigation\.addEventListener\('click'/);
   assert.match(app, /event\.target\.closest\('button\[data-tab\]'\)/);
 });
+
+
+test('Primary navigation fits the viewport at mobile and desktop breakpoints', () => {
+  assert.match(css, /#app-shell nav\.derby-nav\s*\{[^}]*position:\s*fixed\s*!important/);
+  assert.match(css, /@media \(min-width:\s*1024px\)\s*\{[^}]*#app-shell nav\.derby-nav\s*\{[^}]*position:\s*sticky\s*!important/s);
+  assert.match(css, /#app-shell nav\.derby-nav\s*\{[^}]*inset-inline:\s*0\s*!important/s);
+  assert.match(html, /nav aria-label="Navigazione principale" class="derby-nav/);
+});
