@@ -478,3 +478,26 @@ Questo checkpoint è lo stato corrente; le note precedenti (v14, worker detail, 
 
 ### Criterio di chiusura residuo
 Per certificare Big Balls occorre osservare nei log una richiesta v15 autenticata, verificare i conteggi list-contract e ottenere una giornata ufficiale completa di 10/10 partite. Finché questa evidenza non esiste, il cantiere resta "rilasciato in TEST, verifica live pendente", non "completato".
+
+
+## Ripresa roadmap — 28 dicembre 2026, checkpoint mainline corrente
+
+### Big Balls v16 — revisione allineata alla mainline
+- Branch aggiornato creato direttamente dalla mainline verificata al commit `5512ee0ddd98a696a8ac08426e95bbf2d5c41753`; il precedente branch/PR #147 era divergente (12 commit avanti e 8 dietro) ed è stato abbandonato come base di rilascio.
+- Il confronto precedente tra TEST v15 e produzione v10 ha individuato una differenza nella negoziazione versione: produzione non imposta `Bbs-Version`, TEST v15 la forzava a `2026-11-09`. La nuova implementazione replica il comportamento produzione e registra la versione restituita.
+- Diagnostica lista: distingue proprietà `round` presente, null, assente, stringa e altro tipo; il request ID viene registrato soltanto se conforme a un formato ristretto. Nessun ID match, nome squadra, API key o payload viene registrato.
+- Test Deno aggiornato per coprire proprietà assente, null, stringa, tipo anomalo e assenza dell'header forzato.
+- Test statici aggiornati per il nuovo contratto e per le versioni correnti PWA: worker principale v66 e worker TEST v8.
+- Nessun deploy o chiamata aggiuntiva a Big Balls eseguita durante la preparazione. Nessuna cache/quota reset, migrazione, DB write o modifica produzione.
+
+### CI e dipendenza UIX
+- Le esecuzioni mainline precedenti hanno fallito per asserzioni PWA rimaste a v65/v7 e una regex DOM sovra-escapata; le aspettative PWA sono state riallineate ai worker v66/v8 senza modificare i service worker.
+- Resta un test responsive reale: a viewport 320px, in Schedina con dieci partite, il font calcolato minimo degli input è 14px (soglia richiesta 16px). Il CSS generale contiene una regola mobile a 16px, quindi UIX deve identificare la cascata effettiva del controllo che la sovrascrive. Il test non va indebolito.
+- La CI completa deve risultare verde prima di merge e deploy TEST. Il cantiere UIX è documentato separatamente nel PDF consegnato al comparto grafico.
+
+### Cosa resta da certificare
+- Richiesta autenticata v16 con conteggi round distinti e risposta reale del provider.
+- Una giornata canonica completa da 10/10 e successiva cache hit senza consumo quota aggiuntivo.
+- Login E2E, sync concorrente, recovery su dataset sintetico, installazione/offline PWA e prova fisica iOS/Android restano test non certificati.
+- Supabase TEST e produzione restano con le rispettive Edge Function football-data v15 e v10; nessun deploy in questa fase.
+- MagicPath resta fuori dal percorso critico: quota agente esaurita, nessun bypass tentato.
