@@ -1,0 +1,29 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.resolve(__dirname, '..');
+const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
+const testCss = fs.readFileSync(path.join(root, 'test', 'style.css'), 'utf8');
+const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+
+test('Professional UI styles remain mirrored in the isolated TEST PWA', () => {
+  assert.equal(testCss, css, 'test/style.css must be byte-identical to style.css');
+  assert.match(css, /Derby Professional UI/);
+  assert.match(css, /#home-standings-to-albo/);
+  assert.match(css, /#app-shell \.match-card/);
+  assert.match(css, /prefers-reduced-motion:\s*reduce/);
+  assert.match(html, /href="\.\/style\.css"/);
+});
+
+test('The established Derby design tokens remain present', () => {
+  assert.match(css, /--ink:\s*#0b2546/i);
+  assert.match(css, /--blue:\s*#095dbf/i);
+  assert.match(css, /--green:\s*#087557/i);
+  assert.match(css, /--sky:\s*#1261bf/i);
+  assert.match(css, /font-family:Inter/);
+  assert.match(css, /font-family:Barlow/);
+});

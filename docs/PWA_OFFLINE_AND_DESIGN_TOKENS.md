@@ -4,7 +4,7 @@
 
 - Tailwind CSS 3.4.17 è compilato in `tailwind.generated.css`; non viene caricato dal CDN a runtime.
 - Inter e Barlow utilizzano i file locali `inter.woff2` e `barlow.woff2`.
-- Il Service Worker usa la cache versionata `v58` e precachea HTML, CSS generato, font, script, icone e archivio storico.
+- Il Service Worker usa la cache versionata `v61` e precachea HTML, CSS generato, font, script, icone e archivio storico.
 - Le richieste cross-origin, non-GET e con header Authorization non vengono intercettate dalla cache.
 - Le navigazioni usano network-first con fallback sulla pagina locale; gli asset statici same-origin usano cache-first.
 

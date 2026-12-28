@@ -690,3 +690,486 @@ dialog .actions button {flex-grow:1}
 @media (min-width: 821px) {
   .pwa-update-banner { left: auto; right: 24px; bottom: 24px; max-width: 520px; }
 }
+
+
+/* ── Derby Professional UI · dicembre 2026 ──────────────────────────────
+   Rifinitura incrementale: nessuna modifica al modello dati o ai flussi JS.
+   La Home acquisisce una gerarchia editoriale più netta; la Schedina mantiene
+   il layout compatto già collaudato. */
+:root {
+  --derby-color-ink: #0b2546;
+  --derby-color-primary: #095dbf;
+  --derby-color-valerio: #087557;
+  --derby-color-clarissa: #1261bf;
+  --derby-color-surface: #f0f5fa;
+  --derby-color-line: #dae3ee;
+  --derby-elevation-card: 0 2px 6px rgba(11,37,70,.045), 0 12px 30px rgba(11,37,70,.055);
+  --derby-elevation-float: 0 10px 28px rgba(7,29,53,.14);
+}
+
+/* Home: classifica come elemento principale, con punteggi e stato ben distinti. */
+#tab-home #home-standings-to-albo {
+  display: block;
+  border-radius: 22px;
+  outline-offset: 4px;
+}
+#tab-home #home-standings-to-albo > div {
+  padding: clamp(16px, 3.8vw, 22px);
+  border: 1px solid var(--derby-color-line);
+  border-radius: 22px;
+  background: linear-gradient(180deg,#fff 0%,#fbfdff 100%);
+  box-shadow: var(--derby-elevation-card);
+  gap: 18px;
+}
+#tab-home #home-standings-to-albo > div > .flex:first-child {
+  min-height: 28px;
+}
+#tab-home #home-played-badge {
+  border: 1px solid #e1e9f1;
+  background: #f5f8fb;
+  color: #526781;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+}
+#tab-home #home-standings-to-albo .grid.grid-cols-2 > div {
+  min-height: 132px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border-radius: 17px;
+  padding: 14px 10px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9);
+}
+#tab-home #home-v-points,
+#tab-home #home-c-points {
+  margin: 4px 0;
+  font-size: clamp(2.15rem,8vw,2.8rem);
+  line-height: .98;
+  letter-spacing: -.055em;
+  font-weight: 800;
+}
+#tab-home #home-v-wins,
+#tab-home #home-c-wins {
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 10px;
+  letter-spacing: .015em;
+}
+#tab-home #home-v-bar,
+#tab-home #home-c-bar {
+  min-width: 3px;
+  transition: width .35s cubic-bezier(.2,.7,.2,1);
+}
+#tab-home #home-gap-text {
+  margin-top: 5px;
+  color: #526781;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+/* Prossimo turno: hero sportivo leggibile, CTA con gerarchia e target touch. */
+#tab-home .home-stadium-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(17px,4vw,23px);
+  min-height: 190px;
+  border-radius: 22px;
+  box-shadow: var(--derby-elevation-float);
+}
+#tab-home .home-stadium-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(90deg,rgba(4,22,42,.25),transparent 82%);
+}
+#tab-home #home-next-title {
+  max-width: 18ch;
+  font-size: clamp(1.35rem,5vw,1.8rem);
+  line-height: 1.08;
+  letter-spacing: -.025em;
+}
+#tab-home #home-next-desc {
+  max-width: 52ch;
+  color: #d7e5f1 !important;
+  line-height: 1.5;
+}
+#tab-home .home-stadium-card [data-derby-action] {
+  min-height: 46px;
+  border: 1px solid rgba(255,255,255,.16);
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,.12);
+}
+#tab-home .home-stadium-card [data-derby-action="schedina"] {
+  background: #087557;
+}
+#tab-home .home-stadium-card [data-derby-action="supercoppa"] {
+  background: rgba(255,255,255,.12);
+  backdrop-filter: blur(8px);
+}
+
+/* KPI e fixture: griglia ordinata, bordi sottili, leggibilità costante. */
+#tab-home > .grid.grid-cols-3 {
+  gap: 9px;
+}
+#tab-home > .grid.grid-cols-3 > div {
+  min-height: 88px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border: 1px solid #e3eaf1;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(11,37,70,.035);
+  padding: 11px 7px;
+}
+#tab-home > .grid.grid-cols-3 > div > div:nth-child(2) {
+  font-size: clamp(12px,3.3vw,15px);
+  font-variant-numeric: tabular-nums;
+}
+#tab-home [aria-labelledby="fixtures-title"] {
+  border-radius: 19px;
+  padding: 15px;
+  box-shadow: 0 2px 10px rgba(11,37,70,.035);
+}
+#tab-home #football-refresh-btn {
+  min-height: 42px;
+  border-radius: 11px;
+}
+
+/* Schedina: piccoli affinamenti alle card già esistenti, senza toccare i controlli. */
+#tab-schedina .match-card {
+  border-radius: 18px;
+  box-shadow: 0 8px 22px rgba(6,23,37,.16);
+}
+#tab-schedina .match-card .match-title {
+  font-size: clamp(1.12rem,4vw,1.3rem);
+  letter-spacing: -.01em;
+}
+#tab-schedina .match-card .player-row {
+  border-radius: 13px;
+}
+#tab-schedina .match-card .goal-stepper .goal,
+#tab-schedina .match-card .goal-step {
+  min-height: 42px;
+}
+#tab-schedina .match-card .match-details-summary {
+  min-height: 40px;
+}
+
+/* Navigazione: superficie stabile e stato selezionato immediatamente leggibile. */
+.derby-nav {
+  border-top: 1px solid rgba(210,224,231,.95);
+  backdrop-filter: saturate(150%) blur(16px);
+}
+.derby-nav .nav-btn {
+  min-height: 56px;
+  border-radius: 13px;
+}
+.derby-nav .nav-btn[aria-current="page"] {
+  color: #0b4d70 !important;
+  background: #e8f2f8 !important;
+  box-shadow: inset 0 0 0 1px #d5e6f0 !important;
+}
+.derby-nav .nav-btn[aria-current="page"] .nav-icon {
+  stroke-width: 2.35;
+}
+#app-shell :is(button,a,input,select,textarea,summary):focus-visible {
+  outline: 3px solid #095dbf !important;
+  outline-offset: 3px !important;
+}
+@media (min-width: 768px) {
+  #tab-home {
+    max-width: 860px;
+    margin-inline: auto;
+  }
+  #tab-home .home-stadium-card {
+    min-height: 210px;
+    padding: 25px;
+  }
+}
+@media (max-width: 360px) {
+  #tab-home #home-standings-to-albo > div { padding: 13px; gap: 14px; }
+  #tab-home #home-standings-to-albo .grid.grid-cols-2 > div { min-height: 120px; }
+  #tab-home > .grid.grid-cols-3 { gap: 6px; }
+  #tab-home > .grid.grid-cols-3 > div { padding-inline: 5px; }
+  #tab-home .home-stadium-card > .flex:last-child { flex-wrap: wrap; }
+  #tab-home .home-stadium-card [data-derby-action] { flex: 1 1 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #tab-home *, #tab-schedina *, .derby-nav * {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+
+/* ==========================================================================
+   Derby Professional UI — dicembre 2026
+   Rifinitura incrementale: mantiene markup, token, logica e componenti esistenti.
+   ========================================================================== */
+:root {
+  --derby-elevation-1: 0 1px 2px rgba(11, 37, 70, .045), 0 5px 16px rgba(11, 37, 70, .045);
+  --derby-elevation-2: 0 8px 26px rgba(11, 37, 70, .085);
+  --derby-focus: 0 0 0 3px rgba(9, 93, 191, .18);
+  --derby-surface-raised: #fff;
+  --derby-surface-soft: #f7f9fc;
+}
+
+/* Ritmo e larghezza editoriale: più respiro sui desktop, nessun overflow mobile. */
+#app-shell main {
+  width: min(100%, 1120px);
+  margin-inline: auto;
+  gap: 18px;
+}
+#app-shell .tab-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+#app-shell .tab-panel > .bg-white,
+#app-shell .tab-panel > section,
+#app-shell .tab-panel article {
+  border-radius: var(--derby-radius-panel, 20px);
+}
+#app-shell .tab-panel :is(h1, h2, h3) {
+  text-wrap: balance;
+}
+#app-shell .tab-panel :is(p, .text-xs, .text-sm) {
+  overflow-wrap: anywhere;
+}
+
+/* Classifica: due partecipanti leggibili e confronto immediato. */
+#home-standings-to-albo > div {
+  padding: clamp(16px, 2.4vw, 24px);
+  border: 1px solid #dce5ee;
+  border-radius: 22px;
+  background: linear-gradient(180deg, #fff 0%, #fbfdff 100%);
+  box-shadow: var(--derby-elevation-1);
+  transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+#home-standings-to-albo:focus-visible > div {
+  outline: 3px solid #095dbf;
+  outline-offset: 3px;
+}
+#home-standings-to-albo > div > .grid > div {
+  min-height: 132px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border-radius: 17px;
+  padding: 14px 10px;
+}
+#home-v-points, #home-c-points {
+  font-size: clamp(2rem, 6vw, 2.65rem);
+  line-height: 1;
+  letter-spacing: -.045em;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+#home-v-bar, #home-c-bar {
+  min-width: 2px;
+  transition: width .35s cubic-bezier(.2,.7,.2,1);
+}
+#home-gap-text {
+  line-height: 1.55;
+  text-wrap: balance;
+}
+
+/* Prossimo turno: hero sportivo leggibile e CTA con gerarchia stabile. */
+#app-shell .home-stadium-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 190px;
+  padding: clamp(18px, 3vw, 26px);
+  border-radius: 22px;
+  background-position: center, center 58%;
+}
+#app-shell .home-stadium-card::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(5, 20, 39, .16), transparent 78%);
+}
+#app-shell .home-stadium-card button {
+  min-height: 46px;
+  border: 1px solid rgba(255,255,255,.16);
+  box-shadow: 0 3px 10px rgba(0,0,0,.12);
+  transition: transform .18s ease, filter .18s ease, background .18s ease;
+}
+#app-shell .home-stadium-card button:active { transform: translateY(1px); }
+#app-shell .home-stadium-card button:focus-visible {
+  outline: 3px solid #fff !important;
+  outline-offset: 3px !important;
+}
+
+/* KPI e partite in evidenza: allineamento e superfici uniformi. */
+#app-shell #tab-home > .grid.grid-cols-3 > div {
+  min-height: 88px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border: 1px solid #e1e8ef;
+  border-radius: 16px;
+  box-shadow: 0 1px 3px rgba(11,37,70,.035);
+}
+#app-shell #tab-home [aria-labelledby="fixtures-title"] {
+  padding: 16px;
+  border-color: #e1e8ef;
+  box-shadow: var(--derby-elevation-1);
+}
+#app-shell #football-refresh-btn {
+  min-height: 42px;
+  padding-inline: 14px;
+}
+
+/* Schedina: densità controllata, punteggi protagonisti, interazioni consistenti. */
+#app-shell #matches-list {
+  display: grid;
+  gap: 13px;
+}
+#app-shell .match-card {
+  border-radius: 19px;
+  border-color: #29485f;
+  box-shadow: 0 8px 22px rgba(6, 23, 37, .13);
+}
+#app-shell .match-card .match-title {
+  font-size: clamp(1.12rem, 3.2vw, 1.35rem);
+  line-height: 1.2;
+}
+#app-shell .match-card .player-row {
+  border-radius: 13px;
+}
+#app-shell .match-card .goal-stepper .goal {
+  min-width: 40px;
+  min-height: 44px;
+  border-radius: 10px;
+  font-variant-numeric: tabular-nums;
+}
+#app-shell .match-card .goal-step {
+  min-width: 36px;
+  min-height: 44px;
+  border-radius: 10px;
+}
+#app-shell .match-card .match-status {
+  min-height: 28px;
+  display: inline-flex;
+  align-items: center;
+}
+#app-shell .match-card :is(button, input, select, summary):focus-visible {
+  outline-color: #f4cb70 !important;
+  box-shadow: 0 0 0 2px #10283a !important;
+}
+#app-shell .match-card .match-details[open] {
+  border-top: 1px solid rgba(180, 205, 222, .18);
+  margin-top: 7px;
+  padding-top: 7px;
+}
+
+/* Albo, tornei e statistiche: componenti editoriali coerenti. */
+#app-shell #tab-albo :is(button, article, [role="button"]),
+#app-shell #tab-coppe :is(article, button),
+#app-shell #tab-badge :is(article, button) {
+  transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+#app-shell #tab-albo article,
+#app-shell #tab-coppe article,
+#app-shell #tab-badge article {
+  border-radius: 17px;
+}
+#app-shell #tab-coppe .cup-hub-hero,
+#app-shell #tab-coppe .cup-match-hero,
+#app-shell #tab-coppe .cup-italia-hero {
+  border-radius: 22px;
+  overflow: hidden;
+}
+#app-shell .cup-hub-card {
+  border-radius: 17px;
+  padding: 16px;
+  border: 1px solid #e1e8ef;
+  background: #fff;
+  box-shadow: var(--derby-elevation-1);
+}
+#app-shell .cup-hub-card:focus-visible {
+  outline: 3px solid #095dbf;
+  outline-offset: 3px;
+}
+
+/* Navigazione: area touch ampia e feedback non dipendente dal colore soltanto. */
+.derby-nav .nav-btn {
+  min-height: 58px;
+  padding-inline: 3px;
+}
+.derby-nav .nav-btn[aria-current="page"] {
+  position: relative;
+  font-weight: 700 !important;
+}
+.derby-nav .nav-btn[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 50%;
+  width: 22px;
+  height: 3px;
+  border-radius: 99px;
+  background: #095dbf;
+  transform: translateX(-50%);
+}
+#app-shell :is(button, a, input, select, textarea, summary) {
+  touch-action: manipulation;
+}
+
+/* Desktop: dashboard più ampia senza cambiare l'ordine o la logica dei contenuti. */
+@media (min-width: 760px) {
+  #app-shell main { padding-inline: 24px; }
+  #app-shell #tab-home {
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(320px, .88fr);
+    align-items: start;
+    gap: 18px;
+  }
+  #app-shell #tab-home > #home-standings-to-albo { grid-column: 1; grid-row: 1; }
+  #app-shell #tab-home > .home-stadium-card { grid-column: 2; grid-row: 1; }
+  #app-shell #tab-home > .grid.grid-cols-3 { grid-column: 1 / -1; }
+  #app-shell #tab-home > [aria-labelledby="fixtures-title"] { grid-column: 1 / -1; }
+}
+@media (min-width: 1040px) {
+  #app-shell #tab-home { grid-template-columns: minmax(0, 1.15fr) minmax(360px, .85fr); gap: 22px; }
+  #app-shell #tab-home > .home-stadium-card { min-height: 100%; }
+}
+
+/* Mobile stretto: non sacrificare leggibilità o controlli. */
+@media (max-width: 360px) {
+  #home-standings-to-albo > div { padding: 13px; }
+  #home-standings-to-albo > div > .grid > div { min-height: 120px; padding-inline: 7px; }
+  #app-shell #tab-home > .grid.grid-cols-3 { gap: 6px; }
+  #app-shell #tab-home > .grid.grid-cols-3 > div { padding: 9px 5px; }
+  #app-shell .home-stadium-card { padding: 15px; }
+  #app-shell .home-stadium-card > div:last-child { flex-wrap: wrap; }
+  #app-shell .home-stadium-card > div:last-child button { flex: 1 1 130px; }
+}
+@media (hover: hover) and (pointer: fine) {
+  #home-standings-to-albo:hover > div,
+  #app-shell .cup-hub-card:hover {
+    border-color: #c5d6e5;
+    box-shadow: var(--derby-elevation-2);
+    transform: translateY(-1px);
+  }
+  #app-shell .match-card:hover { box-shadow: 0 12px 28px rgba(6,23,37,.18); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #home-standings-to-albo > div,
+  #app-shell .home-stadium-card button,
+  #app-shell .match-card,
+  #app-shell .cup-hub-card {
+    transition: none !important;
+  }
+}

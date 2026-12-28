@@ -20,7 +20,7 @@ const mime = {
 };
 
 test('PWA serves the app and compiled CSS offline, then activates an updated cache', { timeout: 45000 }, async () => {
-  let workerRevision = 'v59';
+  let workerRevision = 'v61';
   const server = http.createServer((request, response) => {
     const pathname = decodeURIComponent(new URL(request.url, 'http://127.0.0.1').pathname);
     if (pathname === '/service-worker.js') {
@@ -29,7 +29,7 @@ test('PWA serves the app and compiled CSS offline, then activates an updated cac
         'Cache-Control': 'no-store',
         'Service-Worker-Allowed': '/',
       });
-      response.end(workerSource.replaceAll('v59', workerRevision));
+      response.end(workerSource.replaceAll('v61', workerRevision));
       return;
     }
     const target = pathname === '/' ? path.join(root, 'index.html') : path.resolve(root, '.' + pathname);
@@ -66,13 +66,13 @@ test('PWA serves the app and compiled CSS offline, then activates an updated cac
 
     const initialCache = await page.evaluate(async () => {
       const keys = await caches.keys();
-      const cacheName = keys.find(key => key.endsWith(':v59'));
+      const cacheName = keys.find(key => key.endsWith(':v61'));
       if (!cacheName) return null;
       const cache = await caches.open(cacheName);
       const css = await cache.match(new URL('tailwind.generated.css', location.href).href);
       return { cacheName, cssCached: Boolean(css) };
     });
-    assert.ok(initialCache, 'the v59 cache should be active');
+    assert.ok(initialCache, 'the v61 cache should be active');
     assert.equal(initialCache.cssCached, true, 'the compiled Tailwind stylesheet should be precached');
 
     await context.setOffline(true);
@@ -89,7 +89,7 @@ test('PWA serves the app and compiled CSS offline, then activates an updated cac
 
     await context.setOffline(false);
     await page.evaluate(() => { window.__oldServiceWorkerController = navigator.serviceWorker.controller; });
-    workerRevision = 'v60';
+    workerRevision = 'v62';
     await page.evaluate(async () => {
       const registration = await navigator.serviceWorker.getRegistration();
       await registration.update();
@@ -98,13 +98,13 @@ test('PWA serves the app and compiled CSS offline, then activates an updated cac
       navigator.serviceWorker.controller !== window.__oldServiceWorkerController, { timeout: 20000 });
     await page.waitForFunction(async () => {
       const keys = await caches.keys();
-      return keys.some(key => key.endsWith(':v60')) && !keys.some(key => key.endsWith(':v59'));
+      return keys.some(key => key.endsWith(':v62')) && !keys.some(key => key.endsWith(':v61'));
     }, { timeout: 20000 });
     const updatedCache = await page.evaluate(async () => {
       const keys = await caches.keys();
       return keys.filter(key => key.includes('derby-casa:'));
     });
-    assert.equal(updatedCache.filter(key => key.endsWith(':v60')).length, 1, 'the updated cache should be active exactly once');
+    assert.equal(updatedCache.filter(key => key.endsWith(':v62')).length, 1, 'the updated cache should be active exactly once');
     // Old-cache deletion is asserted deterministically by service-worker.test.cjs;
     // an in-flight request from the previous controller may briefly recreate its cache.
 
