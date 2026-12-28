@@ -66,7 +66,7 @@ test('Serie A asks for the selected round even when the Schedina has no matches'
 
 test('Serie A retries after a transient Cloud sync lock instead of waiting ten minutes', () => {
   assert.match(app, /footballRetryTimer = setTimeout\([\s\S]*1800\)/);
-  assert.match(app, /Sincronizzazione Cloud in corso: riprovo automaticamente/);
+  assert.match(app, /Sincronizzazione dei dati in corso\. Riprovo automaticamente/);
   assert.match(app, /clearTimeout\(footballRetryTimer\)/);
   assert.match(worker, /const cacheName = prefix \+ 'v65';/);
 });
