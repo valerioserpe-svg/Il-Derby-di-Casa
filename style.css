@@ -52,7 +52,7 @@ input:not([type=checkbox]),textarea,select {
   color:var(--ink);border-radius:10px;font-size:16px;font-weight:500;padding:10px 12px;
 }
 label input,label select {margin-top:5px}
-input::placeholder,textarea::placeholder {color:#687991;font-weight:400;font-size:14px}
+input::placeholder,textarea::placeholder {color:#526781;font-weight:400;font-size:14px}
 input:disabled {opacity:1;color:#546782;-webkit-text-fill-color:#546782;background:#eff3f7}
 input[type=checkbox] {width:21px;height:21px;accent-color:var(--blue)}
 :focus-visible {outline:3px solid #2184e7;outline-offset:3px}
@@ -233,7 +233,7 @@ details[open]>.match-details-summary::before {content:"−"}
 .match-player-details .match-details-body {padding:8px 2px 2px}
 .match-field-label {display:grid;gap:5px;color:#c8d8e4;font-size:.73rem;font-weight:750}
 .match-card .scorers {width:100%;min-height:42px;padding:9px 10px;border:1px solid #526c80;border-radius:9px;background:#f5f8fa;color:#10283a;font-size:16px}
-.match-card .scorers::placeholder {color:#64798b}
+.match-card .scorers::placeholder {color:#526781}
 .match-result-row {display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;padding:10px 11px;border:1px solid #3b5365;border-radius:12px;background:#071722}
 .match-result-label {display:grid;gap:2px;min-width:0}
 .match-result-label strong {font-size:.82rem;color:#f2f6f9}
@@ -1207,3 +1207,10 @@ dialog .actions button {flex-grow:1}
 #app-shell nav.derby-nav { position: fixed; z-index: 45; pointer-events: auto; isolation: isolate; }
 #app-shell nav.derby-nav .nav-btn { position: relative; z-index: 1; pointer-events: auto; touch-action: manipulation; cursor: pointer; }
 #app-shell nav.derby-nav .nav-btn > * { pointer-events: none; }
+
+
+/* Contrasto WCAG AA: testo bianco su superfici verdi e ambra. */
+.derby-green-contrast { background-color:#15803d; color:#fff; }
+.derby-green-contrast:hover { background-color:#14532d; }
+.derby-amber-contrast { background-color:#92400e; }
+.derby-amber-contrast:hover { background-color:#b45309; }
