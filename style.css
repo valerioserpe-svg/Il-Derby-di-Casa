@@ -1374,3 +1374,83 @@ dialog .actions button {flex-grow:1}
     font-size: 16px;
   }
 }
+
+
+/* Rifinitura mobile approvata: stemmi più proporzionati e classifica leggibile. */
+#app-shell #tab-schedina .match-team-crest {
+  width: 44px;
+  height: 44px;
+  padding: 6px;
+  border-radius: 12px;
+}
+#app-shell #tab-schedina .match-team-crest img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+@media (max-width: 380px) {
+  #app-shell #tab-schedina .match-team-crest {
+    width: 40px;
+    height: 40px;
+    padding: 5px;
+    border-radius: 11px;
+  }
+}
+
+/* Classifica Home: gerarchia editoriale, nomi e statistiche allineati a sinistra. */
+#tab-home #home-standings-to-albo .grid.grid-cols-2 > div {
+  align-items: flex-start;
+  text-align: left;
+  min-height: 140px;
+  padding: 15px 14px;
+  gap: 5px;
+}
+#tab-home #home-standings-to-albo .grid.grid-cols-2 > div > div:first-child {
+  font-size: 14px;
+  line-height: 1.25;
+  text-align: left;
+}
+#tab-home #home-v-points,
+#tab-home #home-c-points {
+  width: 100%;
+  margin: 3px 0 0;
+  text-align: left;
+  font-size: clamp(2.35rem, 9vw, 2.85rem);
+  line-height: 1;
+}
+#tab-home #home-standings-to-albo .grid.grid-cols-2 > div > div:nth-child(3) {
+  font-size: 13px;
+  line-height: 1.3;
+  text-align: left;
+}
+#tab-home #home-v-wins,
+#tab-home #home-c-wins {
+  display: inline-flex;
+  align-items: center;
+  font-size: 12px;
+  padding: 5px 10px;
+}
+#tab-home #home-standings-to-albo > div > .flex:first-child > span:first-child {
+  font-size: 14px;
+}
+#tab-home #home-played-badge {
+  font-size: 12px;
+}
+#tab-home #home-standings-to-albo .space-y-1\.5 > .flex {
+  font-size: 13px;
+}
+#tab-home #home-gap-text {
+  font-size: 16px;
+  text-align: left;
+}
+@media (max-width: 380px) {
+  #tab-home #home-standings-to-albo .grid.grid-cols-2 > div {
+    padding: 12px 10px;
+    min-height: 136px;
+  }
+  #tab-home #home-v-wins,
+  #tab-home #home-c-wins {
+    font-size: 11px;
+    padding-inline: 8px;
+  }
+}
