@@ -113,14 +113,14 @@ test('football client exposes round-index progress for bounded automatic retries
   assert.match(app, /scheduleFootballRoundIndexResume\(retryAfter\)/);
 });
 
-test('Big Balls matchday metadata is list-first and detail fallback is disabled pending contract proof', () => {
+test('Big Balls matchday metadata is list-first with bounded resumable detail fallback', () => {
   assert.match(provider, /"Bbs-Version": "2026-11-09"/);
   assert.match(provider, /round_present_count/);
   assert.match(provider, /round_string_count/);
   assert.match(edge, /const listRound = fixture\.league\?\.round/);
-  assert.match(edge, /round_list_metadata_missing/);
-  assert.doesNotMatch(edge, /edgeRuntime\.waitUntil|fetchBigBallsMatchRounds|runBigBallsRoundIndexWorker/);
-  assert.match(app, /diagnostic === 'round_list_metadata_missing'/);
+  assert.match(edge, /fetchBigBallsMatchRounds/);
+  assert.match(edge, /round_index_building/);
+  assert.match(app, /scheduleFootballRoundIndexResume/);
   assert.ok(sync.includes('roundIndexProgress: result?.round_index_progress'));
   assert.doesNotMatch(edge, /round.*(?:guess|infer).*date/i);
 });
@@ -155,10 +155,11 @@ test('long matchday enrichment timeout applies only to football fixtures', () =>
   assert.ok(genericCall >= 0 && genericTimeout > genericCall);
   assert.ok(footballCall > genericCall && footballTimeout > footballCall);
 });
-test('Big Balls missing list rounds stop before consuming detail quota', () => {
-  assert.match(edge, /diagnostic_code: "round_list_metadata_missing"/);
+test('Big Balls missing list rounds use bounded detail enrichment', () => {
+  assert.match(edge, /fetchBigBallsMatchRounds/);
+  assert.match(edge, /retryableIds\.slice\(0, Math\.min\(10/);
+  assert.match(edge, /round_index_building/);
   assert.doesNotMatch(edge, /runBigBallsRoundIndexWorker/);
-  assert.doesNotMatch(edge, /fetchBigBallsMatchRounds/);
 });
 
 test('Big Balls list diagnostics are minimized and include the provider response version', () => {
@@ -186,17 +187,17 @@ test('Big Balls detail lookup is bounded and returns resumable round indexing pr
   assert.match(edge, /failure_counts: lookup\.failureCounts/);
 });
 
-test('Big Balls uses official list round metadata before detail fallback and repairs cached nulls', () => {
+test('Big Balls uses official list round metadata before bounded detail fallback', () => {
   assert.match(provider, /const round = typeof input\.round === "string"/);
   assert.match(edge, /const listRound = fixture\.league\?\.round/);
   assert.match(edge, /savedRounds\[fixture\.source_id\] = listRound/);
   assert.match(edge, /filter\(fixture => !isValidRound\(savedRounds\[fixture\.source_id\]\)\)/);
-  assert.match(provider, /typeof rounds\[id\] !== "string"/);
-  assert.match(provider, /return \{ id, ok: false as const \}/);
+  assert.match(provider, /failure: `http_\$\{response\.status\}`/);
 });
 
-test('Big Balls missing round contract stops retries and tells the user why the calendar is unavailable', () => {
-  assert.match(edge, /round_list_metadata_missing/);
-  assert.match(app, /setFootballRoundIndexPending\(false\)/);
-  assert.match(app, /Ho sospeso le richieste di dettaglio per non consumare altra quota/);
+test('Big Balls missing round contract exposes resumable progress and retry guidance', () => {
+  assert.match(edge, /round_index_building/);
+  assert.match(edge, /retry_after_seconds: retryAfter/);
+  assert.match(edge, /round_index_progress/);
+  assert.match(app, /scheduleFootballRoundIndexResume/);
 });
