@@ -1,5 +1,36 @@
 # Chiusura roadmap tecnica — 27 dicembre 2026
 
+## Checkpoint operativo — 28 dicembre 2026, ore 10:05 CET
+
+Questo checkpoint aggiorna lo stato operativo dopo le integrazioni Big Balls #138 e #139. Le note storiche successive restano conservate come audit trail e non descrivono più le versioni correnti.
+
+- Main verificato: `b782aa51e2e50bd04c68164eaf39c783acc5530a`.
+- PR #138 (indicizzazione dettagli match) e PR #139 (retry del cooldown interno 429) integrate.
+- CI post-merge #702: success. GitHub Pages #148: success.
+- Supabase TEST: `football-data` v13 ACTIVE; `derby-auth` v79 ACTIVE.
+- Produzione: `football-data` v10 e `derby-auth` v34, invariate.
+- Il retry frontend per il cooldown interno è in main; resta da verificare un round-trip autenticato che completi tutte le 10 partite richieste. Non dichiarare Big Balls chiuso finché il calendario TEST non mostra le partite.
+- Sentry: nessuna issue unresolved trovata nella ricerca eseguita il 28/12; ciò non equivale a prova di assenza di errori.
+- Supabase Security Advisor: quattro finding informativi `RLS Enabled No Policy` sulle tabelle server-side `derby_state`, `football_api_cache`, `football_api_usage`, `login_rate_limits`; nessun finding critico emerso nel controllo. Non aggiungere policy client senza una revisione del modello di accesso.
+- Recovery: export JSON presente; import/restore UI non implementato. Restore reale da testare solo su dataset sintetico isolato; il record TEST corrente non è rappresentativo.
+- PWA: il service worker principale passa da v58 a v59 e quello TEST da v1 a v2 per invalidare le cache precedenti e distribuire i bundle aggiornati. La verifica fisica su iOS/Android resta manuale.
+- Nessuna modifica a dati storici, Albo d'Oro, Supercoppa o dati di produzione.
+
+## Stato dei cantieri al checkpoint
+
+| Cantiere | Stato verificabile | Residuo |
+|---|---|---|
+| Big Balls | Adapter dettagli e retry cooldown integrati; CI verde; funzione TEST v13 | Round-trip autenticato con 10/10 gare e verifica cache/quota |
+| Autenticazione | Rate limiting, sessioni firmate e protezione backend coperte da test | Login e salvataggio end-to-end da due dispositivi |
+| Sincronizzazione | Merge deterministico e conflitti coperti da test | Collaudo concorrente reale su due sessioni |
+| Schedina | Test responsive e zoom automatizzati | Verifica visiva fisica su iPhone/Android |
+| Supercoppa | Regole di chiusura e smoke browser coperti | Nessun residuo funzionale noto da CI; preservare dati |
+| Albo d'Oro/storico | Test di integrità presenti | Verifica consultazione su ambiente reale senza scritture |
+| PWA | Cache versioning e offline coperti da test browser | Installazione/aggiornamento offline su dispositivi fisici |
+| Recovery | Runbook e protezioni export presenti | Restore controllato su dataset sintetico; niente import UI improvvisato |
+| Osservabilità | Diagnostica minimizzata e ricerca Sentry eseguite | Verificare log della prossima invocazione autenticata |
+
+
 ## Stato generale
 
 Questo documento sostituisce le precedenti note di avanzamento come checkpoint operativo. Non dichiara completati test live che non sono stati eseguiti.
