@@ -571,7 +571,7 @@ async function main() {
     // Tornei: hub, Supercoppa interattiva e vista predisposta della Coppa Italia.
     await page.locator('button[data-tab="coppe"]').evaluate(button => button.click());
     await page.locator('#cup-view-hub:not(.hidden)').waitFor();
-    assert.match(await page.locator('#cup-winners-title').textContent(), /Le nostre vittorie/);
+    assert.match(await page.locator('#cup-winners-title').textContent(), /I campioni delle competizioni/);
     assert.match(await page.locator('#cup-view-hub').textContent(), /Supercoppa Italiana/);
     const cupButtons = page.locator('#cup-view-hub button');
     const cupButtonCount = await cupButtons.count();
