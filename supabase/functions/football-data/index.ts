@@ -220,13 +220,47 @@ Deno.serve(async (req: Request) => {
         ? { ...(savedIndex.rounds as Record<string, string | null>) } : {};
       const retryAfterById = savedIndex.retry_after_by_id && typeof savedIndex.retry_after_by_id === "object" && !Array.isArray(savedIndex.retry_after_by_id)
         ? { ...(savedIndex.retry_after_by_id as Record<string, string>) } : {};
+      let roundsUpdatedFromList = false;
+      for (const fixture of normalized) {
+        const listRound = fixture.league?.round;
+        if (typeof listRound === "string" && isValidRound(listRound)) {
+          if (savedRounds[fixture.source_id] !== listRound) {
+            savedRounds[fixture.source_id] = listRound;
+            roundsUpdatedFromList = true;
+          }
+          delete retryAfterById[fixture.source_id];
+        }
+      }
       const utcDay = new Date().toISOString().slice(0, 10);
       const detailCallsToday = savedIndex.detail_calls_day === utcDay
         ? Math.max(0, Number(savedIndex.detail_calls_today) || 0) : 0;
       const dailyDetailBudget = 240;
       const missingRoundIds = normalized
-        .map(fixture => fixture.source_id)
-        .filter(id => !Object.prototype.hasOwnProperty.call(savedRounds, id));
+        .filter(fixture => !isValidRound(savedRounds[fixture.source_id]))
+        .map(fixture => fixture.source_id);
+      if (!missingRoundIds.length && roundsUpdatedFromList) {
+        const fetchedAt = new Date().toISOString();
+        const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+        const { error } = await db.from("football_api_cache").upsert({
+          cache_key: roundIndexKey,
+          payload: {
+            season,
+            rounds: savedRounds,
+            retry_after_by_id: retryAfterById,
+            detail_calls_day: utcDay,
+            detail_calls_today: detailCallsToday,
+            lease_owner: null,
+            lease_until_ms: 0,
+          },
+          fetched_at: fetchedAt,
+          expires_at: expiresAt,
+          provider_status: 200,
+        }, { onConflict: "cache_key" });
+        if (error) {
+          console.error("football-data stage failed", { stage: "round_index_list_write", error_class: safeErrorClass(error) });
+          throw error;
+        }
+      }
       if (missingRoundIds.length) {
         const retryableRoundIds = missingRoundIds.filter(id => {
           const retryAt = Date.parse(retryAfterById[id] || "");
@@ -351,7 +385,7 @@ Deno.serve(async (req: Request) => {
       }
     }
 
-    const missingRoundMetadata = normalized.filter(fixture => savedRounds[fixture.source_id] === null);
+    const missingRoundMetadata = normalized.filter(fixture => !isValidRound(savedRounds[fixture.source_id]));
     if (missingRoundMetadata.length) {
       console.warn("football-data round metadata unavailable", {
         stage: "round_index_complete",
