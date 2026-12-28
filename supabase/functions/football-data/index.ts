@@ -288,9 +288,9 @@ Deno.serve(async (req: Request) => {
         return respond({
           error: "Preparazione del calendario in pausa: raggiunto il limite giornaliero di arricchimento dei turni.",
           diagnostic_code: "round_index_daily_budget",
-          retry_after_seconds: 3600,
+          retry_after_seconds: Math.max(60, Math.ceil((Date.parse(new Date().toISOString().slice(0, 10) + "T23:59:59.000Z") - Date.now()) / 1000) + 60),
           round_index_progress: { completed: progress, total: normalized.length, pending: stillMissingRoundIds.length },
-        }, 429, { "Retry-After": "3600" });
+        }, 429, { "Retry-After": String(Math.max(60, Math.ceil((Date.parse(new Date().toISOString().slice(0, 10) + "T23:59:59.000Z") - Date.now()) / 1000) + 60)) });
       }
       return respond({
         error: "Sto completando l'associazione delle partite alle giornate ufficiali. Il progresso è salvato e riprenderà automaticamente alla prossima sincronizzazione.",
