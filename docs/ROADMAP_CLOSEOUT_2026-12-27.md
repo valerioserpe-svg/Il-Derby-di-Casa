@@ -489,3 +489,36 @@ Per certificare Big Balls occorre osservare nei log una richiesta v15 autenticat
 - Non ricostruire né sostituire schermate UIX già curate dal reparto grafico. Integrare solo il collegamento funzionale e i controlli di navigazione (avanti, indietro, salta/chiudi) se il reparto grafico ha già consegnato i componenti.
 - Se il markup/componente grafico non è disponibile o l'integrazione richiede modifiche strutturali al layout, rinviare l'onboarding a un rilascio successivo senza bloccare i collaudi e la pubblicazione degli altri cantieri.
 - Test richiesti: accesso all'onboarding da “Come si gioca”, navigazione avanti/indietro, chiusura/skip, ritorno al Derby e nessun impatto su sessione, risultati, dati storici, Albo d'Oro o Supercoppa.
+
+
+## Checkpoint post-merge v16 — 28 dicembre 2026, 21:xx UTC
+
+### GitHub / Big Balls
+- PR #151 integrata con squash dopo CI verde.
+- Commit main risultante: 31f9a04cbfe920111e774090a5f770083a500365.
+- Head verificato prima del merge: 43e731eb21f584c8bb6e3fd1c1ad1326f2e147d4.
+- Workflow frontend-and-rules: success; check Supabase Preview skipped perché il preview branching non è abilitato. PR mergeable/clean.
+- La modifica introduce lookup dei dettagli Big Balls limitato a 10 ID per ciclo e concorrenza 2, retry/backoff per ID, persistenza progressiva dell'indice round e diagnostica aggregata HTTP/failure class.
+- TEST Supabase football-data deployata come v16 ACTIVE, con i file da main: index.ts, bigballs.ts, logic.ts, test_helpers.ts.
+- TEST derby-auth resta v79. Produzione non modificata.
+- Dopo il deploy, la lista Edge Functions conferma v16 ACTIVE. Nessuna invocazione post-deploy è ancora comparsa nella finestra log consultata: il collaudo funzionale richiede la normale richiesta autenticata dall'app TEST.
+- Nessuna migration, modifica schema, cache reset, quota reset, secret o dato storico modificato.
+
+### Gate Big Balls ancora aperto
+- Il merge e il deploy sono riusciti, ma non certificano la disponibilità dei turni Big Balls.
+- Criterio di chiusura: richiesta autenticata su TEST, log della versione v16, recupero indice round e giornata ufficiale completa 10/10.
+- Non dichiarare il calendario risolto prima dell'evidenza live. Nessun deploy produzione.
+
+### Audit UIX ricevuti — nessuna modifica visuale effettuata
+- Audit globale: microtesti .sc-choice (≤390px), label navigazione (≤360px), descrizioni Regole e micro-etichette Supercoppa richiedono preview reale; non confondere questi testi con i controlli editabili che devono essere ≥16px.
+- Audit navigazione/Regolamento: mantenere sei voci e target touch ≥44px; provare 320/360/390/430px, zoom 200%, tastiera e VoiceOver. Non cambiare destinazioni, punteggi o logica.
+- Audit Classifica: preview necessaria per leggibilità tile, CTA Schedina primaria, barra comparativa, affordance Albo d'Oro e spaziature. Nessun dato/calcolo/destinazione da modificare.
+- Audit Supercoppa: preservare artwork, stemma, fuochi e chiusura a due passaggi; verificare fallback locale stemma, schermi bassi/landscape, contrasto, reduced motion e accessibilità.
+- Audit PWA: icona 512 esistente ma non referenziata; non aggiungerla finché il marchio non è confermato. Verificare precache/versione service worker e differenze root/test. Non sincronizzare file automaticamente.
+- Differenze root/test osservate per index.html confermano che i due ambienti non sono identici; classificare le differenze prima di replicare modifiche. style.css e SVG celebrativo risultano identici secondo audit.
+- Tutte le modifiche UI restano al reparto grafico; sviluppo deve fornire preview e test responsive senza cambiare identità, microcopy approvato o logiche.
+
+### Supabase health
+- TEST progetto ACTIVE_HEALTHY; Edge Function v16 ACTIVE.
+- Issues Supabase warning/critical: nessun finding; security, performance e health checks completi.
+- Nessuna richiesta post-deploy osservata nel log consultato, quindi non è stato eseguito alcun test live Big Balls né consumata quota provider in questa verifica.
