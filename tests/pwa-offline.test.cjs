@@ -20,7 +20,7 @@ const mime = {
 };
 
 test('PWA serves the app and compiled CSS offline, then activates an updated cache', { timeout: 45000 }, async () => {
-  let workerRevision = 'v63';
+  let workerRevision = 'v62';
   const server = http.createServer((request, response) => {
     const pathname = decodeURIComponent(new URL(request.url, 'http://127.0.0.1').pathname);
     if (pathname === '/service-worker.js') {
