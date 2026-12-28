@@ -156,7 +156,10 @@ test('Schedina con dieci partite: leggibilità mobile, input senza auto-zoom e p
           minLabelFont: Math.min(...labels.map(el => parseFloat(getComputedStyle(el).fontSize))),
           minEditFont: Math.min(...editInputs.map(el => parseFloat(getComputedStyle(el).fontSize))),
           inputCount: editInputs.length,
-          minInputHeight: Math.min(...editInputs.map(el => el.getBoundingClientRect().height))
+          minInputHeight: Math.min(...editInputs.map(el => el.getBoundingClientRect().height)),
+          metaWidths: [...document.querySelectorAll('#matches-list .match .match-meta input.kick')]
+            .filter(el => el.getClientRects().length > 0)
+            .map(el => el.getBoundingClientRect().width)
         };
       });
       assert.equal(layout.cardCount, 10, `Dieci card devono restare renderizzate a ${width}px`);
@@ -170,6 +173,8 @@ test('Schedina con dieci partite: leggibilità mobile, input senza auto-zoom e p
         `Gli input della Schedina devono essere almeno 16px per evitare auto-zoom iOS: ${JSON.stringify(layout)}`);
       assert.ok(layout.inputCount > 0 && layout.minInputHeight >= 30,
         `I controlli visibili devono mantenere un'altezza utile: ${JSON.stringify(layout)}`);
+      assert.ok(layout.metaWidths.length === 10 && layout.metaWidths.every(width => width >= 117 && width <= 133),
+        `Il campo data/orario deve restare compatto e coerente su mobile: ${JSON.stringify(layout.metaWidths)}`);
       viewportResults.push(layout);
     }
 
