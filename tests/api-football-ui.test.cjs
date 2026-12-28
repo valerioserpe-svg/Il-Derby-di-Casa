@@ -155,10 +155,11 @@ test('long matchday enrichment timeout applies only to football fixtures', () =>
   assert.ok(genericCall >= 0 && genericTimeout > genericCall);
   assert.ok(footballCall > genericCall && footballTimeout > footballCall);
 });
-test('Big Balls missing list rounds stop before consuming detail quota', () => {
-  assert.match(edge, /diagnostic_code: "round_list_metadata_missing"/);
+test('Big Balls missing list rounds use bounded detail enrichment instead of failing closed', () => {
+  assert.match(edge, /fetchBigBallsMatchRounds/);
+  assert.match(edge, /retryableIds\.slice\(0, Math\.min\(10/);
+  assert.match(edge, /round_index_building/);
   assert.doesNotMatch(edge, /runBigBallsRoundIndexWorker/);
-  assert.doesNotMatch(edge, /fetchBigBallsMatchRounds/);
 });
 
 test('Big Balls list diagnostics are minimized and include the provider response version', () => {
@@ -196,8 +197,9 @@ test('Big Balls detail enrichment is bounded, resumable and logs only aggregate 
   assert.doesNotMatch(edge, /console\.(?:log|info|warn)\([^)]*(?:source_id|fixture\.id|home\.name|away\.name)/);
 });
 
-test('Big Balls missing round contract stops retries and tells the user why the calendar is unavailable', () => {
-  assert.match(edge, /round_list_metadata_missing/);
-  assert.match(app, /setFootballRoundIndexPending\(false\)/);
-  assert.match(app, /Ho sospeso le richieste di dettaglio per non consumare altra quota/);
+test('Big Balls missing round contract exposes resumable progress and bounded retry guidance', () => {
+  assert.match(edge, /round_index_building/);
+  assert.match(edge, /retry_after_seconds: retryAfter/);
+  assert.match(edge, /round_index_progress/);
+  assert.match(app, /scheduleFootballRoundIndexResume/);
 });
