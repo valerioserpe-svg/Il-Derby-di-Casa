@@ -7,18 +7,20 @@
 - Gli URL `media.api-sports.io` ancora presenti nell'interfaccia sono riferimenti a immagini degli stemmi e non indicano la fonte dei risultati sportivi.
 - Le note seguenti relative a API-Football descrivono esclusivamente la migrazione storica e non sono istruzioni operative correnti.
 
-## Stato operativo corrente — verificato 26 dicembre 2026
+## Stato operativo corrente — verificato 29 dicembre 2026
 
 - Repository: `valerioserpe-svg/Il-Derby-di-Casa`; branch di rilascio `main`.
-- Frontend PWA: Service Worker `v58` with local Tailwind CSS 3.4.17; mantenere l'incremento della cache a ogni modifica degli asset pubblicati.
-- Fonte dati Serie A: Big Balls Sports Data tramite Edge Function server-side `football-data`; il browser non deve chiamare direttamente il provider.
+- Frontend PWA: Service Worker `v58`, con Tailwind CSS 3.4.17 compilato localmente. Incrementare la cache a ogni modifica degli asset pubblicati.
+- Fonte dati Serie A: Big Balls Sports Data tramite Edge Function server-side `football-data`. Il browser non deve chiamare direttamente il provider.
 - Supabase produzione: progetto `jnxwcjzmfnqkscmlwebk`, stato `ACTIVE_HEALTHY`; Edge Function `derby-auth` v34 e `football-data` v10.
-- Supabase test: progetto `zpzoneiujrmffibwefwv`, stato `ACTIVE_HEALTHY`.
-- Le tabelle applicative e di cache verificate hanno RLS attivo. L'accesso previsto alle tabelle è server-side; non aggiungere policy pubbliche senza un audit del modello di autorizzazione.
+- Supabase test: progetto `zpzoneiujrmffibwefwv`, stato `ACTIVE_HEALTHY`; Edge Function `derby-auth` v79 e `football-data` v21.
+- La presenza delle funzioni in stato `ACTIVE` conferma il deploy, ma non certifica da sola l'autenticazione Big Balls né una risposta live del provider. Il round-trip live e il login admin positivo restano da verificare con una sessione TEST valida.
+- La PR #170, relativa al retry dell'indice giornata e alla pulizia al logout, è ancora da considerare non integrata finché CI e test browser sul commit finale non risultano completati. Non anticipare il suo stato nei rilasci.
+- Le tabelle applicative e di cache verificate hanno RLS attivo. L'accesso previsto è server-side; non aggiungere policy pubbliche senza un audit del modello di autorizzazione.
 - La RPC `claim_football_api_request(integer, integer)` non concede `EXECUTE` ad `anon` o `authenticated`; l'accesso è riservato a `service_role` e `postgres`.
-- La configurazione Sentry esclude gli eventi generati su host locali di test e mantiene `sendDefaultPii: false`; verificare gli eventi sul dominio distribuito prima di modificare il filtro.
-- Audit tecnico dettagliato: [docs/OPERATIONS_AUDIT_2026-12-26.md](docs/OPERATIONS_AUDIT_2026-12-26.md).
-- Non effettuare merge di PR storiche o duplicate senza verificare il diff rispetto alla `main` corrente. La PR #104 (filtro Sentry) e le PR #107/#109 (rendering DOM sicuro Schedina) hanno contenuti già presenti nella mainline verificata; non riproporre i loro diff senza una nuova analisi.
+- Sentry mantiene `sendDefaultPii: false`; la separazione degli eventi TEST è gestita dalla configurazione dedicata. Verificare gli eventi sul dominio distribuito prima di cambiare i filtri.
+- Audit e cronologia operativa: consultare i documenti in `docs/` e verificare sempre la data del singolo report prima di usarlo come fotografia dello stato attuale.
+- Non effettuare merge di PR storiche o duplicate senza confrontare il diff con la `main` corrente.
 
 ### Storico checkpoint (conservato)
 
@@ -67,7 +69,7 @@
 
 ---
 
-## Ultimo rilascio — PR #71 e #70
+## Rilascio storico — PR #71 e #70
 
 - PR #70: Classifica generale cliccabile per aprire direttamente Albo d'Oro.
 - Navigazione riutilizzata: nessuna duplicazione dei dati o delle logiche di punteggio.
@@ -98,7 +100,7 @@
 
 ---
 
-## Storico stato produzione API-Football — 25 dicembre 2026
+## Storico stato produzione API-Football — 25 dicembre 2026 (superato)
 
 ### Stato verificato
 - Il commit `4399d8093837085d0ef8caa68c48c1f3247e08e7` è su `main`.
