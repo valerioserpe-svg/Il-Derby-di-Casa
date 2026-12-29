@@ -124,3 +124,33 @@ test('Schedina renders a Supercoppa-style team matchup with crest fallbacks', ()
   assert.match(css, /#app-shell #tab-schedina \.match-team-initials/);
   assert.match(testCss, /#app-shell #tab-schedina \.match-teams/);
 });
+
+
+test('Classifica and Schedina approved rendering selectors target the live markup structure', () => {
+  const panel = id => {
+    const start = html.indexOf('id="' + id + '"');
+    assert.ok(start >= 0, 'Missing panel ' + id);
+    const end = html.indexOf('</section>', start);
+    return html.slice(start, end);
+  };
+  const home = panel('tab-home');
+  const schedina = panel('tab-schedina');
+  assert.match(home, /<button[^>]*id="home-standings-to-albo"/);
+  assert.match(home, /id="home-v-points"/);
+  assert.match(home, /id="home-c-points"/);
+  assert.match(home, /class="grid grid-cols-2 gap-3"/);
+  assert.match(schedina, /id="matches-list"/);
+  assert.match(css, /#app-shell #tab-home #home-standings-to-albo/);
+  assert.match(css, /#app-shell #tab-schedina #matches-list/);
+  assert.match(css, /#app-shell #tab-schedina \.match-card/);
+  assert.match(css, /\.tab-panel\.hidden\s*\{\s*display:\s*none\s*!important/);
+});
+
+test('GitHub Pages publishes the production entry point and local production styles at root', () => {
+  assert.match(html, /href="\.\/tailwind\.generated\.css"/);
+  assert.match(html, /href="\.\/style\.css"/);
+  assert.equal((html.match(/<link[^>]+rel="stylesheet"/g) || []).length, 2);
+  assert.equal((html.match(/id="tab-home"/g) || []).length, 1);
+  assert.equal((html.match(/id="tab-schedina"/g) || []).length, 1);
+  assert.match(worker, /'index\.html'[\s\S]*'style\.css'[\s\S]*'tailwind\.generated\.css'/);
+});
