@@ -15,7 +15,8 @@
   let footballRetryAttempts = 0;
   const FOOTBALL_RETRY_MAX_ATTEMPTS = 5;
   const FOOTBALL_RETRY_MIN_SECONDS = 5;
-  const FOOTBALL_RETRY_MAX_SECONDS = 900;
+  const FOOTBALL_RETRY_MAX_SECONDS = 86400;
+  const FOOTBALL_RATE_LIMIT_MAX_SECONDS = 900;
   const footballRoundIndexPendingKey = 'derby-test-football-round-index-pending';
   const getFootballRoundIndexRetryAt = () => {
     try {
@@ -851,7 +852,7 @@
         } else if (diagnostic === 'provider_rate_limited') {
           message += ' Limite richieste del provider raggiunto; riprovare più tardi.';
         } else if (error.status === 429 && !diagnostic) {
-          const retryAfter = Math.min(FOOTBALL_RETRY_MAX_SECONDS,
+          const retryAfter = Math.min(FOOTBALL_RATE_LIMIT_MAX_SECONDS,
             Math.max(FOOTBALL_RETRY_MIN_SECONDS, Number(error.retryAfter) || 30));
           message += ' Il servizio sta rispettando il limite interno: ripresa automatica tra ' +
             Math.ceil(retryAfter) + ' secondi (tentativo ' + (footballRetryAttempts + 1) + '/' + FOOTBALL_RETRY_MAX_ATTEMPTS + ').';
