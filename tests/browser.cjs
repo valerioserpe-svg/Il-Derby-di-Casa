@@ -209,7 +209,7 @@ async function main() {
       await guide.waitFor({ state: 'visible', timeout: 10000 });
       assert.match(await page.locator('#onboarding-title').textContent(), /La sfida è/);
       assert.equal(await page.locator('#onboarding-step').textContent(), '1 di 4');
-      const completionKeys = await page.evaluate(() => [...localStorage, ...sessionStorage].filter(key => /onboard|first.?run/i.test(key)));
+      const completionKeys = await page.evaluate(() => [...Object.keys(localStorage), ...Object.keys(sessionStorage)].filter(key => /onboard|first.?run/i.test(key)));
       assert.deepEqual(completionKeys, [], 'L’onboarding non deve salvare flag o completamenti nel browser');
       await page.locator('#onboarding-next').click();
       assert.match(await page.locator('#onboarding-title').textContent(), /schedina/i);
