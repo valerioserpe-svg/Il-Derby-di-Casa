@@ -33,7 +33,8 @@ test('TEST frontend handles resumable round-index diagnostics', () => {
 });
 
 test('TEST client preserves retry metadata and allows the server operation to finish', () => {
-  assert.match(sync, /async footballFixtures[\\s\\S]*?setTimeout\\(\\(\\) => controller\\.abort\\(\\), 90000\\)/);\n  assert.match(sync, /const timer = setTimeout\\(\\(\\) => controller\\.abort\\(\\), 15000\\)/);
+  assert.match(sync, /async footballFixtures[\s\S]*?setTimeout\(\(\) => controller\.abort\(\), 90000\)/);
+  assert.match(sync, /const timer = setTimeout\(\(\) => controller\.abort\(\), 15000\)/);
   assert.match(sync, /roundIndexProgress:\s*result\?\.round_index_progress/);
   assert.match(sync, /retryAfter:\s*result\?\.retry_after_seconds/);
 });
