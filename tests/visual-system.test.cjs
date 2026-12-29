@@ -126,6 +126,20 @@ test('Schedina renders a Supercoppa-style team matchup with crest fallbacks', ()
 });
 
 
+test('root and TEST PWA publish separate, explicit local asset builds', () => {
+  const rootHtml = html;
+  const testHtml = fs.readFileSync(path.join(root, 'test', 'index.html'), 'utf8');
+  const rootTailwind = fs.readFileSync(path.join(root, 'tailwind.generated.css'), 'utf8');
+  const testTailwind = fs.readFileSync(path.join(root, 'test', 'tailwind.generated.css'), 'utf8');
+  assert.match(rootHtml, /href="\.\/style\.css"/);
+  assert.match(rootHtml, /href="\.\/tailwind\.generated\.css"/);
+  assert.match(testHtml, /href="\.\/style\.css"/);
+  assert.match(testHtml, /href="\.\/tailwind\.generated\.css"/);
+  assert.notEqual(rootTailwind, testTailwind,
+    'The TEST Tailwind bundle is separately built and must never be treated as the production root asset');
+  assert.equal(css, testCss, 'The presentation CSS shared by root and TEST must stay byte-identical');
+});
+
 test('Classifica and Schedina approved rendering selectors target the live markup structure', () => {
   const panel = id => {
     const start = html.indexOf('id="' + id + '"');
