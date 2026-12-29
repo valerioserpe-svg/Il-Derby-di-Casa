@@ -22,13 +22,15 @@ test('onboarding exposes four guided steps with accessible navigation controls',
 
 test('the first authenticated entry opens onboarding before the optional champion celebration', () => {
   const enter = app.slice(app.indexOf('async function enter('), app.indexOf("$('show-code').onclick"));
-  assert.match(enter, /$('app-shell').classList.remove\('hidden'\);[\s\S]*openOnboarding\(\{ after: true \}\)/);
+  const reveal = enter.indexOf("$('app-shell').classList.remove('hidden')");
+  const intro = enter.indexOf("openOnboarding({ after: true })");
+  assert.ok(reveal >= 0 && intro > reveal, 'La guida deve partire dopo l’ingresso nell’app');
   const close = app.slice(app.indexOf('function closeOnboarding()'), app.indexOf("$('onboarding-next').addEventListener"));
   assert.match(close, /if \(shouldCelebrate\) showChampionWelcomeIfNeeded\(\)/);
   assert.match(close, /else if \(returnTarget/);
 });
 
-test('onboarding can be reopened from Home and does not persist completion or first-run state', () => {
+  assert.ok(app.includes("$('open-onboarding').addEventListener('click', () => openOnboarding())"));
   assert.match(html, /id="open-onboarding"/);
   assert.match(app, /$('open-onboarding').addEventListener\('click', \(\) => openOnboarding\(\)\)/);
   assert.doesNotMatch(app, /(?:localStorage|sessionStorage)\.(?:setItem|getItem)\([^)]*(?:onboard|first.?run)/i);
