@@ -512,3 +512,47 @@ Deno.test("classifies malformed detail envelopes and non-canonical round metadat
   }
 });
 
+
+Deno.test("season pagination fails closed when page three returns HTTP 429", async () => {
+  const fullPage = Array.from({ length: 200 }, (_, index) => ({
+    id: "page-match-" + index,
+    sport: "football",
+    league: "Serie A",
+    home: { name: "Home" },
+    away: { name: "Away" },
+    kickoff_utc: "2026-12-20T19:45:00.000Z",
+    status: "finished",
+    round: "Regular Season - 16",
+  }));
+  const requestedPages: number[] = [];
+  const fetcher: typeof fetch = async input => {
+    const page = Number(new URL(String(input)).searchParams.get("page"));
+    requestedPages.push(page);
+    if (page < 3) return new Response(JSON.stringify({ data: fullPage, error: null }), { status: 200 });
+    return new Response("rate limited", { status: 429 });
+  };
+  await assertRejects(() => fetchBigBallsSeason("test-key", fetcher, 5, 2026));
+  assertEquals(requestedPages, [1, 2, 3]);
+});
+
+Deno.test("season pagination fails closed when page three times out", async () => {
+  const fullPage = Array.from({ length: 200 }, (_, index) => ({
+    id: "timeout-page-match-" + index,
+    sport: "football",
+    league: "Serie A",
+    home: { name: "Home" },
+    away: { name: "Away" },
+    kickoff_utc: "2026-12-20T19:45:00.000Z",
+    status: "finished",
+    round: "Regular Season - 16",
+  }));
+  const requestedPages: number[] = [];
+  const fetcher: typeof fetch = async input => {
+    const page = Number(new URL(String(input)).searchParams.get("page"));
+    requestedPages.push(page);
+    if (page < 3) return new Response(JSON.stringify({ data: fullPage, error: null }), { status: 200 });
+    throw new DOMException("The operation timed out", "TimeoutError");
+  };
+  await assertRejects(() => fetchBigBallsSeason("test-key", fetcher, 5, 2026));
+  assertEquals(requestedPages, [1, 2, 3]);
+});
