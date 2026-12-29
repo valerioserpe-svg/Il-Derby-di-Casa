@@ -12,6 +12,30 @@
   let state, toastTimer, closeTick, deadline;
   let footballProviderBlocked = false;
   let footballFixtures = [], footballRefreshPromise = null, footballAutoRefreshTimer = null, footballRetryTimer = null;
+  const footballRoundIndexPendingKey = 'derby-test-football-round-index-pending';
+  const getFootballRoundIndexRetryAt = () => {
+    try {
+      const value = Number(localStorage.getItem(footballRoundIndexPendingKey));
+      return Number.isFinite(value) ? value : 0;
+    } catch { return 0; }
+  };
+  const isFootballRoundIndexPending = () => {
+    try { return localStorage.getItem(footballRoundIndexPendingKey) !== null; } catch { return false; }
+  };
+  const setFootballRoundIndexPending = (value, retryAfterSeconds = 0) => {
+    try {
+      if (value) localStorage.setItem(footballRoundIndexPendingKey, String(Date.now() + Math.max(0, retryAfterSeconds) * 1000));
+      else localStorage.removeItem(footballRoundIndexPendingKey);
+    } catch { /* storage unavailable: current-session retry remains active */ }
+  };
+  function scheduleFootballRoundIndexResume(retryAfterSeconds = 75) {
+    setFootballRoundIndexPending(true, retryAfterSeconds);
+    if (footballRetryTimer) clearTimeout(footballRetryTimer);
+    footballRetryTimer = setTimeout(() => {
+      footballRetryTimer = null;
+      if (client.active && document.visibilityState === 'visible') refreshFootballResults({ silent: true });
+    }, Math.min(2147483000, Math.max(1000, retryAfterSeconds * 1000)));
+  }
   let closeCompetitionArmed = false, closeCompetitionTimer = null;
   const modal = $('sync-modal');
 
@@ -810,6 +834,34 @@
           message += ' Verificare la configurazione server della chiave Big Balls.';
         } else if (diagnostic === 'provider_rate_limited') {
           message += ' Limite richieste del provider raggiunto; riprovare più tardi.';
+        } else if (error.status === 429 && !diagnostic && Number(error.retryAfter) > 0) {
+          message += ' Il servizio sta rispettando il limite interno: riprendo automaticamente tra ' +
+            Math.ceil(Number(error.retryAfter)) + ' secondi.';
+          scheduleFootballRoundIndexResume(Number(error.retryAfter));
+        } else if (diagnostic === 'round_index_building' || diagnostic === 'round_index_worker_busy') {
+          const progress = error.roundIndexProgress;
+          const progressText = progress && Number.isFinite(progress.completed) && Number.isFinite(progress.total)
+            ? ' (' + progress.completed + '/' + progress.total + ' partite classificate).' : '';
+          const retryAfter = Math.max(5, Number(error.retryAfter) || 75);
+          message += progressText + ' L’indicizzazione continua sul server; controllo automaticamente tra ' +
+            Math.ceil(retryAfter) + ' secondi.';
+          scheduleFootballRoundIndexResume(retryAfter);
+        } else if (diagnostic === 'round_index_daily_budget') {
+          const retryAfter = Math.max(60, Number(error.retryAfter) || 86400);
+          message += ' Progresso conservato: riprenderò al rinnovo del budget giornaliero.';
+          scheduleFootballRoundIndexResume(retryAfter);
+        } else if (diagnostic === 'round_index_background_unavailable') {
+          setFootballRoundIndexPending(false);
+          message += ' Il runtime non ha avviato il task in background; il checkpoint resta salvato.';
+        } else if (diagnostic === 'round_list_metadata_missing') {
+          setFootballRoundIndexPending(false);
+          const progress = error.roundIndexProgress;
+          const missing = progress && Number.isFinite(progress.pending) ? progress.pending : null;
+          message += ' Big Balls non ha incluso il turno ufficiale nella lista (' +
+            (missing === null ? 'partite non classificate' : missing + ' partite senza turno') +
+            '). Ho sospeso le richieste di dettaglio per non consumare altra quota; nessuna giornata sarà inventata.';
+        } else if (diagnostic === 'round_metadata_missing') {
+          message += ' Non verranno inventate associazioni tra partite e giornate.';
         } else if (diagnostic) {
           message += ' [diagnostica: ' + diagnostic + ']';
         }
@@ -836,11 +888,30 @@
       setFootballStatus('Sessione non attiva: esegui nuovamente l’accesso per caricare le partite.');
       return;
     }
-    if (!footballProviderBlocked) refreshFootballResults({ silent: true });
+    if (isFootballRoundIndexPending()) {
+      const remaining = Math.ceil((getFootballRoundIndexRetryAt() - Date.now()) / 1000);
+      if (remaining > 0) scheduleFootballRoundIndexResume(remaining);
+      else refreshFootballResults({ silent: true });
+    } else if (!footballProviderBlocked) {
+      refreshFootballResults({ silent: true });
+    }
     footballAutoRefreshTimer = setInterval(() => {
       if (!footballProviderBlocked && document.visibilityState === 'visible' && client.active) refreshFootballResults({ silent: true });
     }, 600000);
   }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible' || !client.active || !isFootballRoundIndexPending()) return;
+    const remaining = Math.ceil((getFootballRoundIndexRetryAt() - Date.now()) / 1000);
+    if (remaining > 0) scheduleFootballRoundIndexResume(remaining);
+    else {
+      if (footballRetryTimer) {
+        clearTimeout(footballRetryTimer);
+        footballRetryTimer = null;
+      }
+      refreshFootballResults({ silent: true });
+    }
+  });
 
   function applyLocks() {
     if (!state) return;
