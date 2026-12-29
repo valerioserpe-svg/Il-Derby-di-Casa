@@ -112,7 +112,7 @@ const DerbySync = (() => {
       if (!publicActions.includes(action) && bearer) headers.Authorization = 'Bearer ' + bearer;
       const controller = new AbortController();
       this.request = controller;
-      const timer = setTimeout(() => controller.abort(), 90000);
+      const timer = setTimeout(() => controller.abort(), 15000);
       let response, body;
       try {
         response = await fetch(this.cfg.url + '/functions/v1/derby-auth', {
@@ -149,7 +149,7 @@ const DerbySync = (() => {
     async footballFixtures(from, to, round = '') {
       if (!this.active || !this.token) throw new Error('Sessione non attiva. Accedi di nuovo.');
       const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 15000);
+      const timeout = setTimeout(() => controller.abort(), 90000);
       let response, raw;
       try {
         response = await fetch(this.cfg.url + '/functions/v1/football-data', {
