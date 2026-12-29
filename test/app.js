@@ -12,6 +12,10 @@
   let state, toastTimer, closeTick, deadline;
   let footballProviderBlocked = false;
   let footballFixtures = [], footballRefreshPromise = null, footballAutoRefreshTimer = null, footballRetryTimer = null;
+  let footballRetryAttempts = 0;
+  const FOOTBALL_RETRY_MAX_ATTEMPTS = 5;
+  const FOOTBALL_RETRY_MIN_SECONDS = 5;
+  const FOOTBALL_RETRY_MAX_SECONDS = 900;
   const footballRoundIndexPendingKey = 'derby-test-football-round-index-pending';
   const getFootballRoundIndexRetryAt = () => {
     try {
@@ -29,12 +33,20 @@
     } catch { /* storage unavailable: current-session retry remains active */ }
   };
   function scheduleFootballRoundIndexResume(retryAfterSeconds = 75) {
-    setFootballRoundIndexPending(true, retryAfterSeconds);
+    if (footballRetryAttempts >= FOOTBALL_RETRY_MAX_ATTEMPTS) {
+      setFootballRoundIndexPending(false);
+      setFootballStatus('Ripresa automatica sospesa dopo troppi tentativi. Usa Aggiorna per riprovare.');
+      return;
+    }
+    footballRetryAttempts++;
+    const boundedRetryAfter = Math.min(FOOTBALL_RETRY_MAX_SECONDS,
+      Math.max(FOOTBALL_RETRY_MIN_SECONDS, Number(retryAfterSeconds) || 75));
+    setFootballRoundIndexPending(true, boundedRetryAfter);
     if (footballRetryTimer) clearTimeout(footballRetryTimer);
     footballRetryTimer = setTimeout(() => {
       footballRetryTimer = null;
       if (client.active && document.visibilityState === 'visible') refreshFootballResults({ silent: true });
-    }, Math.min(2147483000, Math.max(1000, retryAfterSeconds * 1000)));
+    }, boundedRetryAfter * 1000);
   }
   let closeCompetitionArmed = false, closeCompetitionTimer = null;
   const modal = $('sync-modal');
@@ -196,6 +208,8 @@
     if (footballRetryTimer) clearTimeout(footballRetryTimer);
     footballAutoRefreshTimer = null;
     footballRetryTimer = null;
+    setFootballRoundIndexPending(false);
+    footballRetryAttempts = 0;
     footballFixtures = [];
     footballRefreshPromise = null;
     client.stop();
@@ -774,6 +788,8 @@
     const request = (async () => {
       try {
         const response = await client.footballFixtures(null, null, round);
+        setFootballRoundIndexPending(false);
+        footballRetryAttempts = 0;
         const fixtures = response.data.results;
         footballFixtures = fixtures;
         const seeded = buildSchedinaFromFixtures(fixtures);
@@ -834,10 +850,12 @@
           message += ' Verificare la configurazione server della chiave Big Balls.';
         } else if (diagnostic === 'provider_rate_limited') {
           message += ' Limite richieste del provider raggiunto; riprovare più tardi.';
-        } else if (error.status === 429 && !diagnostic && Number(error.retryAfter) > 0) {
-          message += ' Il servizio sta rispettando il limite interno: riprendo automaticamente tra ' +
-            Math.ceil(Number(error.retryAfter)) + ' secondi.';
-          scheduleFootballRoundIndexResume(Number(error.retryAfter));
+        } else if (error.status === 429 && !diagnostic) {
+          const retryAfter = Math.min(FOOTBALL_RETRY_MAX_SECONDS,
+            Math.max(FOOTBALL_RETRY_MIN_SECONDS, Number(error.retryAfter) || 30));
+          message += ' Il servizio sta rispettando il limite interno: ripresa automatica tra ' +
+            Math.ceil(retryAfter) + ' secondi (tentativo ' + (footballRetryAttempts + 1) + '/' + FOOTBALL_RETRY_MAX_ATTEMPTS + ').';
+          scheduleFootballRoundIndexResume(retryAfter);
         } else if (diagnostic === 'round_index_building' || diagnostic === 'round_index_worker_busy') {
           const progress = error.roundIndexProgress;
           const progressText = progress && Number.isFinite(progress.completed) && Number.isFinite(progress.total)
@@ -861,6 +879,8 @@
             (missing === null ? 'partite non classificate' : missing + ' partite senza turno') +
             '). Ho sospeso le richieste di dettaglio per non consumare altra quota; nessuna giornata sarà inventata.';
         } else if (diagnostic === 'round_metadata_missing') {
+          setFootballRoundIndexPending(false);
+          footballRetryAttempts = 0;
           message += ' Non verranno inventate associazioni tra partite e giornate.';
         } else if (diagnostic) {
           message += ' [diagnostica: ' + diagnostic + ']';
