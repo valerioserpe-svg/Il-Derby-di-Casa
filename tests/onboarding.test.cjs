@@ -38,14 +38,14 @@ test('onboarding can be reopened from Home and does not persist completion or fi
 });
 
 test('skip, previous, next and Escape close the guide without changing application data', () => {
-  assert.match(app, /$('onboarding-next').addEventListener\('click'/);
-  assert.match(app, /$('onboarding-back').addEventListener\('click'/);
-  assert.match(app, /$('onboarding-skip').addEventListener\('click', closeOnboarding\)/);
+  assert.ok(app.includes("$('onboarding-next').addEventListener('click'"));
+  assert.ok(app.includes("$('onboarding-back').addEventListener('click'"));
+  assert.ok(app.includes("$('onboarding-skip').addEventListener('click', closeOnboarding)"));
   assert.match(app, /if \(event.key === 'Escape'\)[\s\S]*closeOnboarding\(\)/);
-  assert.match(app, /$('onboarding').addEventListener\('keydown'/);
+  assert.ok(app.includes("$('onboarding').addEventListener('keydown'"));
   assert.match(app, /focusable\[0\]/);
   assert.match(app, /last\.focus\(\)/);
-  assert.match(app, /$('onboarding')\?\.classList.add\('hidden'\)/);
+  assert.ok(app.includes("$('onboarding')?.classList.add('hidden')"));
 });
 
 test('PWA cache revision advances for the onboarding frontend assets', () => {
