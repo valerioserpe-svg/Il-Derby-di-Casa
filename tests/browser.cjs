@@ -288,6 +288,75 @@ async function main() {
     assert.equal(await page.locator('#home-c-wins').textContent(), '5 vittorie');
     assert.equal(await page.locator('#home-played-badge').textContent(), '12 giornate');
 
+    // Verify actual approved rendering on production HTML/CSS and capture both screens.
+    browserPhase = 'classifica: rendering approvato e stili calcolati';
+    const homeStandings = page.locator('#home-standings-to-albo > div');
+    await homeStandings.waitFor({ state: 'visible' });
+    const standingsStyle = await page.evaluate(() => {
+      const card = document.querySelector('#home-standings-to-albo > div');
+      const grid = card?.querySelector('.grid.grid-cols-2');
+      const values = [...document.querySelectorAll('#home-v-points,#home-c-points')];
+      const style = card ? getComputedStyle(card) : null;
+      const gridStyle = grid ? getComputedStyle(grid) : null;
+      return {
+        cardBackground: style?.backgroundImage || '',
+        cardRadius: style?.borderRadius || '',
+        cardShadow: style?.boxShadow || '',
+        gridBackground: gridStyle?.backgroundImage || '',
+        gridBorder: gridStyle?.borderTopWidth || '',
+        values: values.map(node => ({ fontSize: getComputedStyle(node).fontSize, lineHeight: getComputedStyle(node).lineHeight })),
+        cardRect: card?.getBoundingClientRect().toJSON()
+      };
+    });
+    assert.match(standingsStyle.cardBackground, /linear-gradient/i, 'Classifica: sfondo del riquadro di confronto applicato');
+    assert.match(standingsStyle.cardRadius, /20px/, 'Classifica: raggio card approvato');
+    assert.notEqual(standingsStyle.cardShadow, 'none', 'Classifica: ombra card applicata');
+    assert.match(standingsStyle.gridBackground, /linear-gradient/i, 'Classifica: superficie graduata della griglia');
+    assert.ok(standingsStyle.values.every(v => parseFloat(v.fontSize) >= 34), 'Classifica: punteggi gerarchicamente evidenti');
+    await page.screenshot({ path: path.join(root, 'artifacts', 'classifica-approved.png'), fullPage: true });
+
+    browserPhase = 'schedina: rendering approvato e stili calcolati';
+    await page.locator('button[data-tab="schedina"]').evaluate(button => button.click());
+    await page.waitForFunction(() => document.querySelectorAll('#matches-list .match-card').length > 0);
+    const matchCard = page.locator('#matches-list .match-card').first();
+    const schedinaStyle = await matchCard.evaluate(card => {
+      const teams = card.querySelector('.match-teams');
+      const crest = card.querySelector('.match-team-crest');
+      const players = card.querySelector('.player-row');
+      const goal = card.querySelector('.goal-stepper .goal');
+      const style = getComputedStyle(card);
+      return {
+        background: style.backgroundImage,
+        radius: style.borderRadius,
+        shadow: style.boxShadow,
+        padding: style.padding,
+        crestWidth: crest ? getComputedStyle(crest).width : null,
+        teamsGap: teams ? getComputedStyle(teams).gap : null,
+        playerBackground: players ? getComputedStyle(players).backgroundImage : null,
+        goalHeight: goal ? getComputedStyle(goal).height : null,
+        rect: card.getBoundingClientRect().toJSON()
+      };
+    });
+    assert.match(schedinaStyle.background, /linear-gradient/i, 'Schedina: superficie broadcast scura applicata');
+    assert.match(schedinaStyle.radius, /22px/, 'Schedina: raggio card approvato');
+    assert.notEqual(schedinaStyle.shadow, 'none', 'Schedina: ombra card applicata');
+    assert.ok(parseFloat(schedinaStyle.crestWidth) >= 54, 'Schedina: stemmi leggibili su mobile');
+    assert.ok(parseFloat(schedinaStyle.goalHeight) >= 40, 'Schedina: input risultato con touch target minimo');
+    await page.screenshot({ path: path.join(root, 'artifacts', 'schedina-approved.png'), fullPage: true });
+
+    for (const width of [320, 360, 390, 430]) {
+      await page.setViewportSize({ width, height: 844 });
+      const overflow = await page.evaluate(() => ({
+        documentWidth: document.documentElement.scrollWidth,
+        viewportWidth: window.innerWidth,
+        cardRight: document.querySelector('#matches-list .match-card')?.getBoundingClientRect().right
+      }));
+      assert.ok(overflow.documentWidth <= width && overflow.cardRight <= width + 1,
+        'Schedina senza overflow a ' + width + 'px: ' + JSON.stringify(overflow));
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.locator('button[data-tab="home"]').evaluate(button => button.click());
+
     // Il Volante è disponibile solo sulle partite iniziate e non terminate.
     browserPhase = 'volante: selettore partita live';
     await page.locator('button[data-tab="schedina"]').click();
