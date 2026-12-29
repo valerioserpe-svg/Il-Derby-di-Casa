@@ -217,6 +217,8 @@
     modal.close();
     $('app-shell').hidden = true;
     $('app-shell').classList.add('hidden');
+    $('onboarding')?.classList.add('hidden');
+    $('champion-welcome')?.classList.add('hidden');
     $('login-screen').hidden = false;
     $('login-screen').classList.remove('hidden');
     $('toast').hidden = true;
@@ -1493,7 +1495,7 @@
       return;
     }
     if (event.key !== 'Tab') return;
-    const focusable = [...$('onboarding').querySelectorAll('button:not([disabled])')];
+    const focusable = [...$('onboarding').querySelectorAll('button:not([disabled])')].filter(element => element.getClientRects().length);
     const first = focusable[0], last = focusable[focusable.length - 1];
     if (event.shiftKey && document.activeElement === first) {
       event.preventDefault();
