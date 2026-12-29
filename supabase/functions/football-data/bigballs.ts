@@ -230,7 +230,7 @@ export async function fetchBigBallsMatchRounds(
         const url = new URL("https://api.bigballsdata.com/v1/matches/" + encodeURIComponent(id));
         const response = await fetcher(url, {
           method: "GET",
-          headers: { Authorization: `Bearer ${apiKey}` },
+          headers: { Authorization: `Bearer ${apiKey}`, "Bbs-Version": "2026-11-09" },
           signal: AbortSignal.timeout(10000),
         });
         count(httpStatusCounts, String(response.status));
