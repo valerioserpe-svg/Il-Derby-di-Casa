@@ -50,9 +50,9 @@ test('Big Balls logger arguments never include match identifiers or provider pay
   const calls = extractLoggerCalls(edge + '\n' + provider);
   assert.ok(calls.length > 0, 'Expected structured diagnostics to be present');
   for (const call of calls) {
-    assert.doesNotMatch(call, /\b(?:source_id|match_id|fixture_id|detailKeys|leagueKeys|payload|home|away)\s*:/,
+    assert.doesNotMatch(call, /\b(?:id|source_?id|match_?id|fixture_?id|detailKeys|leagueKeys|contractDiagnostics|contract_diagnostics|payload|home|away)\s*:/i,
       'Unsafe diagnostic field in logger call');
-    assert.doesNotMatch(call, /\b(?:fixture|match|detail)\.(?:id|source_id|home|away)\b/,
+    assert.doesNotMatch(call, /\b(?:fixture|match|detail|row|result)\.(?:id|source_?id|home|away)\b/i,
       'Per-match data referenced by logger call');
   }
 });
