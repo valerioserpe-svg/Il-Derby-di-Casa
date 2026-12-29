@@ -9,6 +9,7 @@ const root = path.resolve(__dirname, '..');
 const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
 const testCss = fs.readFileSync(path.join(root, 'test', 'style.css'), 'utf8');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const worker = fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8');
 
 test('Professional UI styles remain mirrored in the isolated TEST PWA', () => {
   assert.equal(testCss, css, 'test/style.css must be byte-identical to style.css');
