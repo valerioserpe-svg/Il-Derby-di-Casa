@@ -22,7 +22,7 @@ function extractLoggerCalls(source) {
       const char = source[i];
       if (quote) {
         if (escaped) escaped = false;
-        else if (char === '\\\\') escaped = true;
+        else if (char === '\\') escaped = true;
         else if (char === quote) quote = null;
         continue;
       }
@@ -47,20 +47,20 @@ test('Big Balls diagnostic source contains no per-match contract payload', () =>
 });
 
 test('Big Balls logger arguments never include match identifiers or provider payloads', () => {
-  const calls = extractLoggerCalls(edge + '\\n' + provider);
+  const calls = extractLoggerCalls(edge + '\n' + provider);
   assert.ok(calls.length > 0, 'Expected structured diagnostics to be present');
   for (const call of calls) {
-    assert.doesNotMatch(call, /\\b(?:source_id|match_id|fixture_id|detailKeys|leagueKeys|payload|home|away)\\s*:/,
+    assert.doesNotMatch(call, /\b(?:source_id|match_id|fixture_id|detailKeys|leagueKeys|payload|home|away)\s*:/,
       'Unsafe diagnostic field in logger call');
-    assert.doesNotMatch(call, /\\b(?:fixture|match|detail)\\.(?:id|source_id|home|away)\\b/,
+    assert.doesNotMatch(call, /\b(?:fixture|match|detail)\.(?:id|source_id|home|away)\b/,
       'Per-match data referenced by logger call');
   }
 });
 
 test('Big Balls detail diagnostics expose aggregate counters only', () => {
-  assert.match(edge, /http_status_counts:\\s*lookup\\.httpStatusCounts/);
-  assert.match(edge, /failure_counts:\\s*lookup\\.failureCounts/);
-  assert.match(edge, /batch_size:\\s*lookup\\.requestsMade/);
-  assert.match(edge, /failed_count:\\s*lookup\\.failed\\.length/);
-  assert.doesNotMatch(edge, /lookup\\.contractDiagnostics/);
+  assert.match(edge, /http_status_counts:\s*lookup\.httpStatusCounts/);
+  assert.match(edge, /failure_counts:\s*lookup\.failureCounts/);
+  assert.match(edge, /batch_size:\s*lookup\.requestsMade/);
+  assert.match(edge, /failed_count:\s*lookup\.failed\.length/);
+  assert.doesNotMatch(edge, /lookup\.contractDiagnostics/);
 });
