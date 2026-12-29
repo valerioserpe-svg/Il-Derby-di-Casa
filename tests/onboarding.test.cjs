@@ -30,9 +30,9 @@ test('the first authenticated entry opens onboarding before the optional champio
   assert.match(close, /else if \(returnTarget/);
 });
 
-  assert.ok(app.includes("$('open-onboarding').addEventListener('click', () => openOnboarding())"));
+test('onboarding can be reopened from Home and does not persist completion or first-run state', () => {
   assert.match(html, /id="open-onboarding"/);
-  assert.match(app, /$('open-onboarding').addEventListener\('click', \(\) => openOnboarding\(\)\)/);
+  assert.ok(app.includes("$('open-onboarding').addEventListener('click', () => openOnboarding())"));
   assert.doesNotMatch(app, /(?:localStorage|sessionStorage)\.(?:setItem|getItem)\([^)]*(?:onboard|first.?run)/i);
   assert.doesNotMatch(app, /onboarding[^\n]*(?:completed|complete|seen|first)/i);
 });
