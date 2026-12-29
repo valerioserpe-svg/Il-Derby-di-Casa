@@ -1481,3 +1481,331 @@ dialog .actions button {flex-grow:1}
     font-size: 16px;
   }
 }
+
+/* Rendering approvati — Classifica e Schedina
+   Solo presentazione CSS: nessun cambio a markup, dati, handler o flussi. */
+
+/* CLASSIFICA — confronto compatto e gerarchia mobile del rendering. */
+#app-shell #tab-home {
+  gap: 14px;
+}
+#app-shell #tab-home #home-standings-to-albo > div {
+  padding: clamp(16px, 3.8vw, 22px);
+  gap: 14px;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #fff 0%, #fbfcfe 100%);
+  box-shadow: 0 2px 5px rgba(15,35,55,.045), 0 10px 24px rgba(15,35,55,.055);
+}
+#app-shell #tab-home #home-standings-to-albo > div > .flex:first-child {
+  align-items: center;
+  gap: 10px;
+}
+#app-shell #tab-home #home-standings-to-albo > div > .flex:first-child > span:first-child {
+  color: #17283b;
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: -.025em;
+}
+#app-shell #tab-home #home-played-badge {
+  background: #edf1f5;
+  border: 0;
+  color: #526477;
+  font-size: .78rem;
+  padding: 5px 11px;
+}
+#app-shell #tab-home #home-standings-to-albo .grid.grid-cols-2 {
+  position: relative;
+  gap: 0;
+  padding: 12px 0;
+  border: 1px solid #dce3e9;
+  border-radius: 15px;
+  background: linear-gradient(135deg,#fbfcfd,#f5f7f9);
+}
+#app-shell #tab-home #home-standings-to-albo .grid.grid-cols-2 > div {
+  min-height: 132px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  gap: 5px;
+}
+#app-shell #tab-home #home-standings-to-albo .grid.grid-cols-2 > div + div {
+  border-left: 1px solid #dce3e9;
+}
+#app-shell #tab-home #home-v-points,
+#app-shell #tab-home #home-c-points {
+  margin: 3px 0 1px;
+  font-size: clamp(2.5rem, 9vw, 3rem);
+  line-height: .96;
+  letter-spacing: -.055em;
+  font-weight: 800;
+}
+#app-shell #tab-home #home-v-wins,
+#app-shell #tab-home #home-c-wins {
+  align-self: flex-start;
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: .76rem;
+  font-weight: 700;
+}
+#app-shell #tab-home #home-v-bar,
+#app-shell #tab-home #home-c-bar {
+  height: 11px;
+  border-radius: 999px;
+}
+#app-shell #tab-home #home-gap-text {
+  margin-top: 1px;
+  color: #263c52;
+  font-size: .98rem;
+  font-weight: 700;
+  text-align: left;
+}
+#app-shell #tab-home .home-stadium-card {
+  min-height: 190px;
+  padding: 20px;
+  border-radius: 18px;
+  background-position: center, center 58%;
+}
+#app-shell #tab-home .home-stadium-card [data-derby-action] {
+  min-height: 44px;
+  border-radius: 11px;
+}
+#app-shell #tab-home > .grid.grid-cols-3 > div {
+  min-height: 82px;
+  border-radius: 14px;
+  padding: 12px;
+}
+#app-shell #tab-home [aria-labelledby="fixtures-title"] {
+  border-radius: 17px;
+}
+@media (min-width: 760px) {
+  #app-shell #tab-home {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 860px;
+  }
+  #app-shell #tab-home > #home-standings-to-albo,
+  #app-shell #tab-home > .home-stadium-card,
+  #app-shell #tab-home > .grid.grid-cols-3,
+  #app-shell #tab-home > [aria-labelledby="fixtures-title"] {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  #app-shell #tab-home .home-stadium-card { min-height: 190px; }
+}
+@media (max-width: 540px) {
+  #app-shell #tab-home #home-standings-to-albo .grid.grid-cols-2 > div {
+    min-height: 126px;
+    padding: 9px 11px;
+  }
+  #app-shell #tab-home #home-v-points,
+  #app-shell #tab-home #home-c-points {
+    font-size: clamp(2.25rem, 10vw, 2.75rem);
+  }
+  #app-shell #tab-home #home-gap-text { font-size: .9rem; }
+}
+@media (max-width: 360px) {
+  #app-shell #tab-home #home-standings-to-albo .grid.grid-cols-2 > div {
+    min-height: 118px;
+    padding-inline: 8px;
+  }
+  #app-shell #tab-home #home-v-points,
+  #app-shell #tab-home #home-c-points { font-size: 2.15rem; }
+}
+
+/* SCHEDINA — card gara in stile broadcast, stemmi e pronostici protagonisti. */
+#app-shell #tab-schedina #matches-list { gap: 16px; }
+#app-shell #tab-schedina .match-card {
+  padding: clamp(17px, 3.4vw, 26px);
+  border-radius: 22px;
+  border: 1px solid #29485f;
+  background: linear-gradient(145deg,#102b40 0%,#0b1d2c 72%,#0a1a28 100%);
+  box-shadow: 0 12px 28px rgba(5,20,34,.18);
+}
+#app-shell #tab-schedina .match-card .match-card-head {
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(164,190,208,.14);
+}
+#app-shell #tab-schedina .match-card .match-meta { gap: 10px; }
+#app-shell #tab-schedina .match-card .match-competition {
+  min-height: 34px;
+  padding: 6px 13px;
+  background: rgba(224,238,247,.12);
+  border-color: rgba(193,215,230,.32);
+  color: #e0edf5;
+  font-size: .78rem;
+  letter-spacing: .09em;
+}
+#app-shell #tab-schedina .match-card .match-status {
+  min-height: 36px;
+  padding: 7px 13px;
+  background: rgba(20,103,103,.25);
+  border-color: #347b88;
+  color: #9de7ef;
+  font-size: .82rem;
+}
+#app-shell #tab-schedina .match-card .match-meta input.kick {
+  box-sizing: border-box;
+  width: clamp(118px, 32vw, 132px);
+  min-width: 118px;
+  max-width: 132px;
+  min-height: 40px;
+  height: 40px;
+  padding: 6px 7px;
+  border: 0;
+  border-radius: 11px;
+  color: #d3e1eb;
+  font-size: 16px;
+  line-height: 1.2;
+  text-align: center;
+  flex: 0 1 auto;
+}
+#app-shell #tab-schedina .match-card .match-teams {
+  align-items: center;
+  gap: clamp(12px, 4vw, 28px);
+  max-width: 700px;
+  margin: 18px auto 20px;
+  padding: 8px 0;
+}
+#app-shell #tab-schedina .match-team { gap: 10px; }
+#app-shell #tab-schedina .match-team-crest {
+  width: clamp(66px, 12vw, 88px);
+  height: clamp(66px, 12vw, 88px);
+  padding: 10px;
+  border-radius: 19px;
+  background: linear-gradient(145deg,#fff,#eaf1f7);
+  box-shadow: 0 7px 18px rgba(0,0,0,.2);
+}
+#app-shell #tab-schedina .match-team-name {
+  font-size: clamp(1.05rem, 3.5vw, 1.4rem);
+  font-weight: 850;
+  color: #f7fafc;
+}
+#app-shell #tab-schedina .match-vs {
+  padding: 9px 13px;
+  border-color: rgba(178,202,219,.28);
+  background: rgba(180,204,220,.1);
+  color: #c4d5e2;
+  font-size: .9rem;
+}
+#app-shell #tab-schedina .match-card .match-players {
+  gap: 10px;
+}
+#app-shell #tab-schedina .match-card .player-row {
+  min-height: 82px;
+  grid-template-columns: minmax(0,1fr);
+  align-items: center;
+  padding: 14px 16px;
+  border-radius: 16px;
+}
+#app-shell #tab-schedina .match-card .player-row.v {
+  background: linear-gradient(105deg,#0d493b,#103b33);
+  border-color: #27765c;
+}
+#app-shell #tab-schedina .match-card .player-row.c {
+  background: linear-gradient(105deg,#123b55,#102e43);
+  border-color: #326b91;
+}
+#app-shell #tab-schedina .match-player-head {
+  gap: 14px;
+}
+#app-shell #tab-schedina .match-player-name {
+  font-size: clamp(1.05rem,3vw,1.3rem);
+  font-weight: 850;
+}
+#app-shell #tab-schedina .match-player-identity .pts {
+  font-size: .9rem;
+}
+#app-shell #tab-schedina .match-card .goal-stepper { gap: 8px; }
+#app-shell #tab-schedina .match-card .goal-stepper .goal {
+  width: 58px;
+  min-width: 58px;
+  height: 58px;
+  min-height: 58px;
+  border-radius: 13px;
+  font-size: 1.65rem;
+  font-weight: 850;
+}
+#app-shell #tab-schedina .match-card .goal-step {
+  width: 48px;
+  min-width: 48px;
+  height: 54px;
+  min-height: 54px;
+  border-radius: 50%;
+  font-size: 1.55rem;
+}
+#app-shell #tab-schedina .match-card .goal-separator {
+  padding-inline: 4px;
+  font-size: 1.15rem;
+}
+#app-shell #tab-schedina .match-card .match-details-summary {
+  min-height: 42px;
+  font-size: .86rem;
+}
+#app-shell #tab-schedina .match-card .match-result-row {
+  margin-top: 12px;
+  padding: 13px 15px;
+  border-radius: 14px;
+}
+@media (max-width: 540px) {
+  #app-shell #tab-schedina .match-card { padding: 14px; }
+  #app-shell #tab-schedina .match-card .match-meta { gap: 7px; }
+  #app-shell #tab-schedina .match-card .match-status { margin-left: 0; }
+  #app-shell #tab-schedina .match-card .match-teams {
+    gap: 8px;
+    margin-block: 15px;
+  }
+  #app-shell #tab-schedina .match-team-crest {
+    width: 64px;
+    height: 64px;
+    padding: 8px;
+    border-radius: 16px;
+  }
+  #app-shell #tab-schedina .match-team-name { font-size: 1rem; }
+  #app-shell #tab-schedina .match-vs { padding: 7px 9px; font-size: .75rem; }
+  #app-shell #tab-schedina .match-card .player-row { padding: 12px 10px; }
+  #app-shell #tab-schedina .match-player-head {
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+  #app-shell #tab-schedina .match-player-identity {
+    flex: 1 1 auto;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  #app-shell #tab-schedina .match-player-name { font-size: .91rem; }
+  #app-shell #tab-schedina .match-card .goal-stepper { gap: 4px; }
+  #app-shell #tab-schedina .match-card .goal-stepper .goal {
+    width: 42px;
+    min-width: 42px;
+    height: 46px;
+    min-height: 46px;
+    font-size: 1.25rem;
+  }
+  #app-shell #tab-schedina .match-card .goal-step {
+    width: 34px;
+    min-width: 34px;
+    height: 42px;
+    min-height: 42px;
+    font-size: 1.15rem;
+  }
+}
+@media (max-width: 380px) {
+  #app-shell #tab-schedina .match-team-crest {
+    width: 54px;
+    height: 54px;
+    padding: 7px;
+  }
+  #app-shell #tab-schedina .match-team-name { font-size: .88rem; }
+  #app-shell #tab-schedina .match-player-head { flex-wrap: wrap; }
+  #app-shell #tab-schedina .match-card .goal-stepper {
+    width: 100%;
+    justify-content: flex-start;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #app-shell #tab-home #home-v-bar,
+  #app-shell #tab-home #home-c-bar,
+  #app-shell #tab-schedina .match-card { transition: none !important; }
+}
