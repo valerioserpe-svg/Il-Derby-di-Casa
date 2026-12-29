@@ -49,11 +49,13 @@ Deno.test("selects provider rounds by exact canonical label, as production does"
   assertEquals(selectBigBallsRound(fixtures, "Regular Season - 1").length, 0);
 });
 
-Deno.test("resolves round labels from the documented match-detail response", async () => {
+Deno.test("resolves round labels and sends the same API version header on match details", async () => {
   const requested: string[] = [];
-  const result = await fetchBigBallsMatchRounds("test-key", ["match-1", "match-2"], async input => {
+  const headersSeen: Headers[] = [];
+  const result = await fetchBigBallsMatchRounds("test-key", ["match-1", "match-2"], async (input, init) => {
     const url = new URL(String(input));
     requested.push(url.pathname);
+    headersSeen.push(new Headers(init?.headers));
     return new Response(JSON.stringify({
       data: { id: url.pathname.split("/").pop(), round: url.pathname.endsWith("match-1") ? "Regular Season - 1" : "Regular Season - 2" },
       error: null,
@@ -63,6 +65,8 @@ Deno.test("resolves round labels from the documented match-detail response", asy
   assertEquals(result.attempted.sort(), ["match-1", "match-2"]);
   assertEquals(result.failed, []);
   assertEquals(requested.sort(), ["/v1/matches/match-1", "/v1/matches/match-2"]);
+  assertEquals(headersSeen.every(headers => headers.get("Bbs-Version") === "2026-11-09"), true);
+  assertEquals(headersSeen.every(headers => headers.get("Authorization") === "Bearer test-key"), true);
 });
 
 Deno.test("keeps detail responses without a canonical round retryable", async () => {
