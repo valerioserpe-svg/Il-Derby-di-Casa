@@ -65,4 +65,5 @@ test('TEST football fetch is aborted when the client session stops', () => {
   assert.match(sync, /this\.footballRequest = controller/);
   assert.match(sync, /this\.footballRequest\?\.abort\(\)/);
   assert.match(sync, /requestEpoch !== this\.epoch \|\| !this\.active/);
+  assert.match(sync, /catch \{[\s\S]*?requestEpoch !== this\.epoch \|\| !this\.active[\s\S]*?Sessione terminata/);
 });
