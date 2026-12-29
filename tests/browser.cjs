@@ -226,7 +226,7 @@ async function main() {
       await guide.waitFor({ state: 'visible' });
       await page.locator('#onboarding-skip').click();
       await guide.waitFor({ state: 'hidden' });
-      const completionKeysAfter = await page.evaluate(() => [...localStorage, ...sessionStorage].filter(key => /onboard|first.?run/i.test(key)));
+      const completionKeysAfter = await page.evaluate(() => [...Object.keys(localStorage), ...Object.keys(sessionStorage)].filter(key => /onboard|first.?run/i.test(key)));
       assert.deepEqual(completionKeysAfter, [], 'La chiusura o Salta non devono persistere il completamento');
 
 
