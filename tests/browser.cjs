@@ -203,6 +203,54 @@ async function main() {
     await page.goto('http://127.0.0.1:' + address.port + '/', { waitUntil: 'domcontentloaded' });
     try {
       await page.locator('#app-shell:not(.hidden)').waitFor({ timeout: 10000 });
+
+    // Bottom navigation legibility and screenshot evidence at the requested mobile widths.
+    browserPhase = 'navigazione mobile: etichette e spaziatura';
+    const navEvidence = [];
+    fs.mkdirSync(path.join(root, 'artifacts'), { recursive: true });
+    for (const width of [320, 360, 390, 430]) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.evaluate(() => window.dispatchEvent(new Event('resize')));
+      const metrics = await page.evaluate(() => {
+        const nav = document.querySelector('.derby-nav');
+        const buttons = [...(nav?.querySelectorAll('.nav-btn') || [])];
+        const labels = buttons.map(button => {
+          const label = button.querySelector('span');
+          const style = label ? getComputedStyle(label) : null;
+          const rect = label?.getBoundingClientRect();
+          return {
+            text: label?.textContent?.trim() || '',
+            fontSize: style ? parseFloat(style.fontSize) : 0,
+            clipped: Boolean(label && (label.scrollWidth > label.clientWidth + 1)),
+            visible: Boolean(rect && rect.width > 0 && rect.height > 0 &&
+              rect.left >= 0 && rect.right <= window.innerWidth)
+          };
+        });
+        const rects = buttons.map(button => button.getBoundingClientRect());
+        const overlaps = rects.some((rect, index) => index > 0 &&
+          rect.left < rects[index - 1].right - 1);
+        return {
+          count: buttons.length,
+          labels,
+          overlaps,
+          bodyWidth: document.body.scrollWidth,
+          viewportWidth: window.innerWidth,
+          navHeight: nav?.getBoundingClientRect().height || 0,
+          buttonHeights: rects.map(rect => rect.height)
+        };
+      });
+      assert.equal(metrics.count, 6, 'La navigazione deve mantenere tutte e sei le destinazioni a ' + width + 'px');
+      assert.ok(metrics.labels.every(label => label.text && label.fontSize >= 11 && !label.clipped && label.visible),
+        'Le etichette devono restare leggibili e non tagliate a ' + width + 'px: ' + JSON.stringify(metrics));
+      assert.equal(metrics.overlaps, false, 'I pulsanti della navigazione non devono sovrapporsi a ' + width + 'px');
+      assert.ok(metrics.bodyWidth <= metrics.viewportWidth, 'La pagina non deve avere overflow orizzontale a ' + width + 'px');
+      assert.ok(metrics.buttonHeights.every(height => height >= 44), 'I target touch devono restare almeno 44px a ' + width + 'px');
+      navEvidence.push({ width, ...metrics });
+      await page.screenshot({ path: path.join(root, 'artifacts', 'mobile-nav-' + width + '.png') });
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.evaluate(() => window.dispatchEvent(new Event('resize')));
+
     browserPhase = 'bootstrap: punteggi Home e archivio';
     await page.waitForFunction(() =>
       document.getElementById('home-v-points')?.textContent === '121' &&
