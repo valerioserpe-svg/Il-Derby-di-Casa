@@ -134,6 +134,9 @@ test('Schedina con dieci partite: leggibilità mobile, input senza auto-zoom e p
     });
     await page.goto(`http://127.0.0.1:${port}/`, { waitUntil: 'domcontentloaded' });
     await page.locator('#app-shell:not(.hidden)').waitFor({ timeout: 15000 });
+    await page.locator('#onboarding').waitFor({ state: 'visible', timeout: 10000 });
+    await page.locator('#onboarding-skip').click();
+    await page.locator('#onboarding').waitFor({ state: 'hidden' });
     await page.locator('button[data-tab="schedina"]').click();
     await page.waitForFunction(() => document.querySelectorAll('#matches-list .match').length === 10);
 

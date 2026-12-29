@@ -203,6 +203,33 @@ async function main() {
     await page.goto('http://127.0.0.1:' + address.port + '/', { waitUntil: 'domcontentloaded' });
     try {
       await page.locator('#app-shell:not(.hidden)').waitFor({ timeout: 10000 });
+      // Onboarding reale: ordine iniziale, navigazione, skip, riapertura e assenza di persistenza.
+      browserPhase = 'onboarding iniziale e accessibilità';
+      const guide = page.locator('#onboarding');
+      await guide.waitFor({ state: 'visible', timeout: 10000 });
+      assert.match(await page.locator('#onboarding-title').textContent(), /La sfida è/);
+      assert.equal(await page.locator('#onboarding-step').textContent(), '1 di 4');
+      const completionKeys = await page.evaluate(() => [...Object.keys(localStorage), ...Object.keys(sessionStorage)].filter(key => /onboard|first.?run/i.test(key)));
+      assert.deepEqual(completionKeys, [], 'L’onboarding non deve salvare flag o completamenti nel browser');
+      await page.locator('#onboarding-next').click();
+      assert.match(await page.locator('#onboarding-title').textContent(), /schedina/i);
+      await page.locator('#onboarding-back').click();
+      assert.match(await page.locator('#onboarding-title').textContent(), /La sfida è/);
+      await page.locator('#onboarding-next').click();
+      await page.locator('#onboarding-next').click();
+      await page.locator('#onboarding-next').click();
+      assert.match(await page.locator('#onboarding-title').textContent(), /Tutto il Derby/);
+      assert.equal(await page.locator('#onboarding-step').textContent(), '4 di 4');
+      await page.locator('#onboarding-next').click();
+      await guide.waitFor({ state: 'hidden' });
+      await page.locator('#open-onboarding').click();
+      await guide.waitFor({ state: 'visible' });
+      await page.locator('#onboarding-skip').click();
+      await guide.waitFor({ state: 'hidden' });
+      const completionKeysAfter = await page.evaluate(() => [...Object.keys(localStorage), ...Object.keys(sessionStorage)].filter(key => /onboard|first.?run/i.test(key)));
+      assert.deepEqual(completionKeysAfter, [], 'La chiusura o Salta non devono persistere il completamento');
+
+
 
     // Bottom navigation legibility and screenshot evidence at the requested mobile widths.
     browserPhase = 'navigazione mobile: etichette e spaziatura';
@@ -607,6 +634,10 @@ async function main() {
     }];
     await page.reload({ waitUntil: 'domcontentloaded' });
     await page.locator('#app-shell:not(.hidden)').waitFor({ timeout: 10000 });
+    // La guida non memorizza il completamento: a ogni nuova autenticazione è proposta di nuovo.
+    await page.locator('#onboarding').waitFor({ state: 'visible', timeout: 10000 });
+    await page.locator('#onboarding-skip').click();
+    await page.locator('#onboarding').waitFor({ state: 'hidden' });
     await page.locator('button[data-tab="albo"]').click();
     await page.locator('#historic-albo-live-days button').waitFor({ state: 'visible', timeout: 5000 });
     assert.match(await page.locator('#historic-albo-live-days').textContent(), /G16/);

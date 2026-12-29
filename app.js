@@ -48,6 +48,16 @@
     return el;
   }
 
+  let onboardingStep = 0;
+  let onboardingOpensCelebration = false;
+  let onboardingReturnFocus = null;
+  const onboardingSlides = [
+    { kicker: 'BENVENUTO NEL DERBY', title: 'La sfida è\ndi casa.', copy: 'Il Derby di Casa è il gioco dei pronostici tra amici: segui le partite, metti alla prova il tuo intuito e conquista la vetta.', art: '⚽', caption: 'UNA SFIDA, TANTE GIORNATE' },
+    { kicker: 'COME SI GIOCA', title: 'La tua schedina,\npartita dopo partita.', copy: 'Apri la Schedina, scegli il risultato che prevedi per ogni incontro e completa i pronostici della giornata. Puoi controllarli prima del fischio d’inizio.', art: '📝', caption: 'SCEGLI I TUOI PRONOSTICI' },
+    { kicker: 'PUNTI E CLASSIFICA', title: 'Ogni pronostico\npuò fare la differenza.', copy: 'I pronostici corretti valgono punti secondo il regolamento. La Classifica mostra i risultati e racconta come cambia la sfida.', art: '🏆', caption: 'SCALA LA CLASSIFICA' },
+    { kicker: 'ESPLORA IL DERBY', title: 'Tutto il Derby\nin un solo posto.', copy: 'Consulta giornate e risultati, scopri l’Albo d’Oro e i Tornei, segui la Serie A e torna alla Schedina quando vuoi.', art: '🏟️', caption: 'LA GUIDA RESTA SEMPRE DISPONIBILE' }
+  ];
+
   let pendingPredictionChange = null;
   let championWelcomeReturnFocus = null;
 
@@ -207,6 +217,8 @@
     modal.close();
     $('app-shell').hidden = true;
     $('app-shell').classList.add('hidden');
+    $('onboarding')?.classList.add('hidden');
+    $('champion-welcome')?.classList.add('hidden');
     $('login-screen').hidden = false;
     $('login-screen').classList.remove('hidden');
     $('toast').hidden = true;
@@ -237,7 +249,7 @@
       $('login-screen').classList.add('hidden');
       $('app-shell').hidden = false;
       $('app-shell').classList.remove('hidden');
-      showChampionWelcomeIfNeeded();
+      openOnboarding({ after: true });
       if (client.dirty) notify('Ho recuperato le modifiche salvate su questo dispositivo.');
     } catch (error) {
       lock(error.status === 401 && code === undefined ? 'Sessione scaduta. Accedi di nuovo.' : error.message);
@@ -1412,6 +1424,96 @@
     overlay.classList.remove('hidden');
     $('champion-welcome-enter').focus({preventScroll:true});
   }
+
+  function renderOnboarding() {
+    const slide = onboardingSlides[onboardingStep];
+    $('onboarding-kicker').textContent = slide.kicker;
+    $('onboarding-title').textContent = slide.title;
+    $('onboarding-copy').textContent = slide.copy;
+    $('onboarding-step').textContent = (onboardingStep + 1) + ' di 4';
+    $('onboarding-art').replaceChildren();
+    const art = document.createElement('div');
+    art.className = 'text-center';
+    const icon = document.createElement('div');
+    icon.className = 'text-5xl';
+    icon.textContent = slide.art;
+    const caption = document.createElement('div');
+    caption.className = 'mt-4 text-sm font-extrabold tracking-[.12em] text-sky-100';
+    caption.textContent = slide.caption;
+    art.append(icon, caption);
+    $('onboarding-art').append(art);
+    $('onboarding-back').disabled = onboardingStep === 0;
+    $('onboarding-back').style.visibility = onboardingStep === 0 ? 'hidden' : 'visible';
+    $('onboarding-next').textContent = onboardingStep === 3 ? 'Entra nel Derby' : 'Avanti';
+    [...$('onboarding-progress').children].forEach((item, index) => {
+      item.classList.toggle('bg-sky-400', index <= onboardingStep);
+      item.classList.toggle('bg-white/20', index > onboardingStep);
+    });
+  }
+
+  function openOnboarding({ after = false } = {}) {
+    onboardingStep = 0;
+    onboardingOpensCelebration = after;
+    onboardingReturnFocus = document.activeElement;
+    renderOnboarding();
+    const dialog = $('onboarding');
+    dialog.hidden = false;
+    dialog.style.display = 'flex';
+    dialog.style.visibility = 'visible';
+    dialog.style.pointerEvents = 'auto';
+    dialog.classList.remove('hidden');
+    dialog.focus({ preventScroll: true });
+    $('onboarding-next').focus({ preventScroll: true });
+  }
+
+  function closeOnboarding() {
+    const dialog = $('onboarding');
+    dialog.classList.add('hidden');
+    dialog.style.display = 'none';
+    dialog.style.visibility = 'hidden';
+    dialog.style.pointerEvents = 'none';
+    dialog.hidden = true;
+    const shouldCelebrate = onboardingOpensCelebration;
+    onboardingOpensCelebration = false;
+    const returnTarget = onboardingReturnFocus;
+    onboardingReturnFocus = null;
+    if (shouldCelebrate) showChampionWelcomeIfNeeded();
+    else if (returnTarget?.isConnected && !returnTarget.closest('.hidden')) returnTarget.focus({ preventScroll: true });
+    else $('open-onboarding')?.focus({ preventScroll: true });
+  }
+
+  $('onboarding-next').addEventListener('click', () => {
+    if (onboardingStep < onboardingSlides.length - 1) {
+      onboardingStep += 1;
+      renderOnboarding();
+      $('onboarding-next').focus({ preventScroll: true });
+    } else closeOnboarding();
+  });
+  $('onboarding-back').addEventListener('click', () => {
+    if (onboardingStep > 0) onboardingStep -= 1;
+    renderOnboarding();
+    $('onboarding-back').focus({ preventScroll: true });
+  });
+  $('onboarding-skip').addEventListener('click', closeOnboarding);
+  $('open-onboarding').addEventListener('click', () => openOnboarding());
+
+  $('onboarding').addEventListener('keydown', event => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      closeOnboarding();
+      return;
+    }
+    if (event.key !== 'Tab') return;
+    const focusable = [...$('onboarding').querySelectorAll('button:not([disabled])')].filter(element => element.getClientRects().length);
+    const first = focusable[0], last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  });
 
   function showCupView(view) {
     const views={hub:'cup-view-hub',supercoppa:'cup-view-supercoppa',italia:'cup-view-italia'};
