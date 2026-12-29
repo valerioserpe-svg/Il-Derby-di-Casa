@@ -36,6 +36,14 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Esegue smoke test browser Supercoppa
         run: node tests/browser.cjs
+      - name: Pubblica screenshot navigazione mobile
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mobile-nav-preview-${{ github.sha }}
+          path: artifacts/mobile-nav-*.png
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Controlla la sintassi dei moduli principali
         run: node --check app.js && node --check sync.js && node --check rules.js
       - name: Controlla la sintassi di tutti gli script JavaScript
