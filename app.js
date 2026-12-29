@@ -1457,13 +1457,22 @@
     onboardingReturnFocus = document.activeElement;
     renderOnboarding();
     const dialog = $('onboarding');
+    dialog.hidden = false;
+    dialog.style.display = 'flex';
+    dialog.style.visibility = 'visible';
+    dialog.style.pointerEvents = 'auto';
     dialog.classList.remove('hidden');
     dialog.focus({ preventScroll: true });
     $('onboarding-next').focus({ preventScroll: true });
   }
 
   function closeOnboarding() {
-    $('onboarding').classList.add('hidden');
+    const dialog = $('onboarding');
+    dialog.classList.add('hidden');
+    dialog.style.display = 'none';
+    dialog.style.visibility = 'hidden';
+    dialog.style.pointerEvents = 'none';
+    dialog.hidden = true;
     const shouldCelebrate = onboardingOpensCelebration;
     onboardingOpensCelebration = false;
     const returnTarget = onboardingReturnFocus;
