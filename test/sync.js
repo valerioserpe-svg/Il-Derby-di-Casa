@@ -168,6 +168,9 @@ const DerbySync = (() => {
         });
         raw = await response.text();
       } catch {
+        if (requestEpoch !== this.epoch || !this.active) {
+          throw new Error('Sessione terminata: richiesta risultati annullata.');
+        }
         throw new Error('Servizio risultati non raggiungibile. Le modifiche locali non sono state toccate.');
       } finally {
         clearTimeout(timeout);
