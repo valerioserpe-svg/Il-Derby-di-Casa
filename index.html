@@ -207,8 +207,8 @@
     #app-shell nav.derby-nav {
       display: grid;
       grid-template-columns: repeat(6, minmax(0, 1fr));
-      gap: 3px;
-      padding: 7px 6px calc(7px + env(safe-area-inset-bottom, 0px));
+      gap: 2px;
+      padding: 7px 2px calc(7px + env(safe-area-inset-bottom, 0px));
       border: 1px solid rgba(210,224,231,.95);
       border-bottom: 0;
       border-radius: 19px 19px 0 0;
@@ -218,7 +218,7 @@
     #app-shell .nav-btn {
       min-width: 0;
       min-height: 59px;
-      padding: 6px 1px;
+      padding: 6px 0;
       gap: 2px;
       border-radius: 15px;
       color: #738395;
@@ -238,14 +238,12 @@
       max-width: 100%;
       font-size: 11px;
       line-height: 1.2;
-      letter-spacing: -.02em;
+      letter-spacing: -.06em;
       text-align: center;
       white-space: normal;
       overflow-wrap: anywhere;
     }
-    @media (max-width: 360px) {
-      #app-shell .derby-nav .nav-btn > span { font-size: 10px; }
-    }
+    /* Mantieni le etichette leggibili anche sui viewport compatti. */
     #app-shell .nav-albo-icon {
       width: 27px;
       height: 27px;
