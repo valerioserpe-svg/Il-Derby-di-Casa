@@ -15,7 +15,7 @@
 - Supabase produzione: progetto `jnxwcjzmfnqkscmlwebk`, stato `ACTIVE_HEALTHY`; Edge Function `derby-auth` v34 e `football-data` v10.
 - Supabase test: progetto `zpzoneiujrmffibwefwv`, stato `ACTIVE_HEALTHY`; Edge Function `derby-auth` v79 e `football-data` v21.
 - La presenza delle funzioni in stato `ACTIVE` conferma il deploy, ma non certifica da sola l'autenticazione Big Balls né una risposta live del provider. Il round-trip live e il login admin positivo restano da verificare con una sessione TEST valida.
-- La PR #170, relativa al retry dell'indice giornata e alla pulizia al logout, è ancora da considerare non integrata finché CI e test browser sul commit finale non risultano completati. Non anticipare il suo stato nei rilasci.
+- La PR #170, relativa al retry dell'indice giornata e alla pulizia al logout, ha CI automatica completata con esito positivo (172 test Node e suite Deno/browser superate). Restano aperte le verifiche manuali nell'ambiente TEST: sequenza di 5 risposte 429, cambio visibilità/risposta positiva/`round_metadata_missing`, logout durante una fetch e nuovo login. La PR resta draft e non va integrata finché questi controlli non sono documentati.
 - Le tabelle applicative e di cache verificate hanno RLS attivo. L'accesso previsto è server-side; non aggiungere policy pubbliche senza un audit del modello di autorizzazione.
 - La RPC `claim_football_api_request(integer, integer)` non concede `EXECUTE` ad `anon` o `authenticated`; l'accesso è riservato a `service_role` e `postgres`.
 - Sentry mantiene `sendDefaultPii: false`; la separazione degli eventi TEST è gestita dalla configurazione dedicata. Verificare gli eventi sul dominio distribuito prima di cambiare i filtri.
