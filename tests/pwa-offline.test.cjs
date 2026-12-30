@@ -100,7 +100,7 @@ test('PWA serves the app and compiled CSS offline, then activates an updated cac
       navigator.serviceWorker.controller !== window.__oldServiceWorkerController, { timeout: 20000 });
     await page.waitForFunction(async () => {
       const keys = await caches.keys();
-      return keys.some(key => key.endsWith(':v74')) && !keys.some(key => key.endsWith(':v74'));
+      return keys.some(key => key.endsWith(':v75')) && !keys.some(key => key.endsWith(':v74'));
     }, { timeout: 20000 });
     const updatedCache = await page.evaluate(async () => {
       const keys = await caches.keys();
