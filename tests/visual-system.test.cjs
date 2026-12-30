@@ -173,6 +173,7 @@ test('GitHub Pages publishes the production entry point and local production sty
   assert.equal((html.match(/id="tab-home"/g) || []).length, 1);
   assert.equal((html.match(/id="tab-schedina"/g) || []).length, 1);
   assert.match(worker, /'index\.html'[\s\S]*'style\.css'[\s\S]*'tailwind\.generated\.css'/);
+  assert.ok(worker.includes("'ui-release.css'"));
 });
 
 
