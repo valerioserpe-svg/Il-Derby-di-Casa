@@ -800,6 +800,30 @@ async function main() {
       assert.notEqual(styles.color, 'rgb(115, 131, 149)', tab + ' deve evidenziare testo e icona rispetto alle schede inattive');
     }
 
+    // Keyboard accessibility: native tab order must reach the six navigation
+    // buttons in DOM order and the focused control must expose a visible ring.
+    const firstNavButton = page.locator('.derby-nav button[data-tab="home"]');
+    await firstNavButton.focus();
+    await page.keyboard.press('Tab');
+    assert.equal(
+      await page.evaluate(() => document.activeElement?.dataset.tab || null),
+      'schedina',
+      'Tab deve spostare il focus dalla Classifica alla Schedina'
+    );
+    const keyboardFocus = await page.locator('.derby-nav button[data-tab="schedina"]').evaluate(node => ({
+      matches: node.matches(':focus-visible'),
+      outlineStyle: getComputedStyle(node).outlineStyle,
+      outlineWidth: getComputedStyle(node).outlineWidth
+    }));
+    assert.equal(keyboardFocus.matches, true, 'La navigazione da tastiera deve mostrare :focus-visible');
+    assert.equal(keyboardFocus.outlineStyle, 'solid', 'Il focus tastiera deve avere un contorno visibile');
+    assert.equal(keyboardFocus.outlineWidth, '3px', 'Il contorno focus deve essere di 3px');
+    await page.keyboard.press('Shift+Tab');
+    assert.equal(
+      await page.evaluate(() => document.activeElement?.dataset.tab || null),
+      'home',
+      'Shift+Tab deve riportare il focus alla Classifica'
+    );
 
     // Matrice responsive della navigazione: barra e sei controlli sempre nel viewport.
     for (const width of [320, 360, 375, 390, 430, 768, 1024, 1440]) {
