@@ -79,6 +79,7 @@ test('install precaches the declared local PWA assets and activates the worker',
   assert.ok(cached.includes('https://example.test/derby/app.js'));
   assert.ok(cached.includes('https://example.test/derby/tailwind.generated.css'));
   assert.ok(cached.includes('https://example.test/derby/ui-release.css'));
+  assert.ok(cached.includes('https://example.test/derby/ui-release.css'));
   assert.ok(cached.includes('https://example.test/derby/historical/albo-storico-serie-a-2026-27.json'));
   assert.equal(worker.calls.skipWaiting, 1);
 });
