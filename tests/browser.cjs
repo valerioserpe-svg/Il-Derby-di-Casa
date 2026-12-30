@@ -406,6 +406,28 @@ async function main() {
     assert.notEqual(standingsStyle.cardShadow, 'none', 'Classifica: ombra card applicata');
     assert.match(standingsStyle.gridBackground, /linear-gradient/i, 'Classifica: superficie graduata della griglia');
     assert.ok(standingsStyle.values.every(v => parseFloat(v.fontSize) >= 34), 'Classifica: punteggi gerarchicamente evidenti');
+    for (const width of [320, 360, 390, 430]) {
+      await page.setViewportSize({ width, height: 844 });
+      const layout = await page.locator('#home-standings-to-albo .grid.grid-cols-2').evaluate(grid => {
+        const children = [...grid.children].slice(0, 2).map(node => node.getBoundingClientRect());
+        const style = getComputedStyle(grid);
+        return {
+          columns: style.gridTemplateColumns.split(' ').filter(Boolean).length,
+          template: style.gridTemplateColumns,
+          first: children[0] ? { left: children[0].left, right: children[0].right, width: children[0].width } : null,
+          second: children[1] ? { left: children[1].left, right: children[1].right, width: children[1].width } : null,
+          scrollWidth: document.documentElement.scrollWidth,
+          clientWidth: document.documentElement.clientWidth
+        };
+      });
+      assert.equal(layout.columns, 2, 'Classifica: confronto affiancato a ' + width + 'px: ' + JSON.stringify(layout));
+      assert.ok(layout.first && layout.second && layout.second.left >= layout.first.right - 1,
+        'Classifica: le due colonne non devono sovrapporsi a ' + width + 'px');
+      assert.ok(layout.scrollWidth <= layout.clientWidth,
+        'Classifica: nessun overflow orizzontale a ' + width + 'px');
+      await page.screenshot({ path: path.join(root, 'artifacts', 'classifica-' + width + '.png'), fullPage: true });
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
     await page.screenshot({ path: path.join(root, 'artifacts', 'classifica-approved.png'), fullPage: true });
 
     browserPhase = 'schedina: rendering approvato e stili calcolati';
