@@ -167,7 +167,9 @@ test('Classifica and Schedina approved rendering selectors target the live marku
 test('GitHub Pages publishes the production entry point and local production styles at root', () => {
   assert.match(html, /href="\.\/tailwind\.generated\.css"/);
   assert.match(html, /href="\.\/style\.css"/);
-  assert.equal((html.match(/<link[^>]+rel="stylesheet"/g) || []).length, 2);
+  assert.match(html, /href="\.\/ui-release\.css"/);
+  assert.ok(html.indexOf('</style>') < html.indexOf('ui-release.css'));
+  assert.equal((html.match(/<link[^>]+rel="stylesheet"/g) || []).length, 3);
   assert.equal((html.match(/id="tab-home"/g) || []).length, 1);
   assert.equal((html.match(/id="tab-schedina"/g) || []).length, 1);
   assert.match(worker, /'index\.html'[\s\S]*'style\.css'[\s\S]*'tailwind\.generated\.css'/);
