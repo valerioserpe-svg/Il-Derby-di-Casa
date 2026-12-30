@@ -8,6 +8,7 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
 const testCss = fs.readFileSync(path.join(root, 'test', 'style.css'), 'utf8');
+const releaseCss = fs.readFileSync(path.join(root, 'ui-release.css'), 'utf8');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const worker = fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8');
 
@@ -18,6 +19,8 @@ test('Professional UI styles remain mirrored in the isolated TEST PWA', () => {
   assert.match(css, /#app-shell \.match-card/);
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
   assert.match(html, /href="\.\/style\.css"/);
+  assert.match(html, /href="\.\/ui-release\.css"/);
+  assert.ok(html.indexOf('</style>') < html.indexOf('ui-release.css'));
 });
 
 test('Primary navigation and keyboard skip link have accessible names and targets', () => {
@@ -164,13 +167,16 @@ test('Classifica and Schedina approved rendering selectors target the live marku
 test('GitHub Pages publishes the production entry point and local production styles at root', () => {
   assert.match(html, /href="\.\/tailwind\.generated\.css"/);
   assert.match(html, /href="\.\/style\.css"/);
-  assert.equal((html.match(/<link[^>]+rel="stylesheet"/g) || []).length, 2);
+  assert.match(html, /href="\.\/ui-release\.css"/);
+  assert.ok(html.indexOf('</style>') < html.indexOf('ui-release.css'));
+  assert.equal((html.match(/<link[^>]+rel="stylesheet"/g) || []).length, 3);
   assert.equal((html.match(/id="tab-home"/g) || []).length, 1);
   assert.equal((html.match(/id="tab-schedina"/g) || []).length, 1);
   assert.match(worker, /'index\.html'[\s\S]*'style\.css'[\s\S]*'tailwind\.generated\.css'/);
+  assert.ok(worker.includes("'ui-release.css'"));
 });
 
 
 test('Production PWA cache revision advances when publishing refreshed Classifica and Schedina assets', () => {
-  assert.match(worker, /const cacheName = prefix \+ 'v72';/);
+  assert.match(worker, /const cacheName = prefix \+ 'v73';/);
 });

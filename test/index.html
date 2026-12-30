@@ -325,6 +325,8 @@
       letter-spacing: .045em;
     }
   </style>
+  <!-- Release overrides: loaded after legacy inline rules so the current UIX wins the cascade. -->
+  <link rel="stylesheet" href="./ui-release.css">
   <!-- Sentry: error monitoring isolated by the TEST environment -->
   <script src="https://browser.sentry-cdn.com/8.47.0/bundle.min.js" crossorigin="anonymous"></script>
   <script>
