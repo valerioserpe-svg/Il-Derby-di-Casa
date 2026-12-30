@@ -1,10 +1,10 @@
 'use strict';
 
 // Incrementare a ogni rilascio del frontend per aggiornare anche le icone PWA.
-// Release UI 2026-12-30: Classifica readability and CTA hierarchy.
+// Release UI 2026-12-30: Mobile navigation label wrapping.
 const scope = self.registration.scope;
 const prefix = 'derby-casa:' + scope + ':';
-const cacheName = prefix + 'v73';
+const cacheName = prefix + 'v74';
 const files = [
   'index.html',
   'manifest.json', 'icon.svg', 'icon-192.png', 'apple-touch-icon.png',
