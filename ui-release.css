@@ -207,6 +207,6 @@
 @media (max-width: 360px) {
   #app-shell nav.derby-nav .nav-btn > span {
     font-size: 11px;
-    letter-spacing: -.075em;
+    letter-spacing: -.12em;
   }
 }
