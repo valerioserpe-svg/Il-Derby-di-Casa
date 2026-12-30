@@ -20,7 +20,6 @@ const mime = {
 };
 
   let workerRevision = 'v72';
-  let workerRevision = 'v73';
   const server = http.createServer((request, response) => {
     const pathname = decodeURIComponent(new URL(request.url, 'http://127.0.0.1').pathname);
     if (pathname === '/service-worker.js') {
