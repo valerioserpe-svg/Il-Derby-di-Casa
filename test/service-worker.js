@@ -1,6 +1,7 @@
 'use strict';
 
 // Incrementare a ogni rilascio del frontend per aggiornare anche le icone PWA.
+// Release UI 2026-12-30: reinstalla il precache CSS aggiornato anche a cache revision invariata.
 const scope = self.registration.scope;
 const prefix = 'derby-casa-test:' + scope + ':';
 const cacheName = prefix + 'v10';
