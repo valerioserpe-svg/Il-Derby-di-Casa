@@ -19,6 +19,7 @@ const mime = {
   '.woff2': 'font/woff2',
 };
 
+test('PWA serves the app and compiled CSS offline, then activates an updated cache', { timeout: 45000 }, async () => {
   let workerRevision = 'v72';
   const server = http.createServer((request, response) => {
     const pathname = decodeURIComponent(new URL(request.url, 'http://127.0.0.1').pathname);
