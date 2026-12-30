@@ -44,6 +44,16 @@ jobs:
           path: artifacts/mobile-nav-*.png
           if-no-files-found: ignore
           retention-days: 7
+      - name: Pubblica preview Classifica e Schedina
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: approved-ui-preview-${{ github.sha }}
+          path: |
+            artifacts/classifica-approved.png
+            artifacts/schedina-approved.png
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Controlla la sintassi dei moduli principali
         run: node --check app.js && node --check sync.js && node --check rules.js
       - name: Controlla la sintassi di tutti gli script JavaScript
