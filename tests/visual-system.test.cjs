@@ -169,3 +169,8 @@ test('GitHub Pages publishes the production entry point and local production sty
   assert.equal((html.match(/id="tab-schedina"/g) || []).length, 1);
   assert.match(worker, /'index\.html'[\s\S]*'style\.css'[\s\S]*'tailwind\.generated\.css'/);
 });
+
+
+test('Production PWA cache revision advances when publishing refreshed Classifica and Schedina assets', () => {
+  assert.match(worker, /const cacheName = prefix \+ 'v70';/);
+});
