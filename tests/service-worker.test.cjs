@@ -73,7 +73,7 @@ test('install precaches the declared local PWA assets and activates the worker',
   await runLifecycle(worker, 'install');
   const cacheNames = [...worker.store.keys()];
   assert.equal(cacheNames.length, 1);
-  assert.match(cacheNames[0], /^derby-casa:https:\/\/example\.test\/derby\/:v73$/);
+  assert.match(cacheNames[0], /^derby-casa:https:\/\/example\.test\/derby\/:v74$/);
   const cached = [...worker.store.get(cacheNames[0]).keys()];
   assert.ok(cached.includes('https://example.test/derby/index.html'));
   assert.ok(cached.includes('https://example.test/derby/app.js'));
@@ -162,6 +162,6 @@ test('navigation falls back to cached HTML when the network is unavailable', asy
 
 test('TEST service worker advances its own cache revision independently', () => {
   assert.match(testSource, /const prefix = 'derby-casa-test:' \+ scope \+ ':';/);
-  assert.match(testSource, /const cacheName = prefix \+ 'v13';/);
+  assert.match(testSource, /const cacheName = prefix \+ 'v14';/);
   assert.doesNotMatch(testSource, /const cacheName = prefix \+ 'v10';/);
 });
