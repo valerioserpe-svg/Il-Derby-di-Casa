@@ -8,6 +8,7 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
 const testCss = fs.readFileSync(path.join(root, 'test', 'style.css'), 'utf8');
+const releaseCss = fs.readFileSync(path.join(root, 'ui-release.css'), 'utf8');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const worker = fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8');
 
@@ -18,6 +19,8 @@ test('Professional UI styles remain mirrored in the isolated TEST PWA', () => {
   assert.match(css, /#app-shell \.match-card/);
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
   assert.match(html, /href="\.\/style\.css"/);
+  assert.match(html, /href="\.\/ui-release\.css"/);
+  assert.ok(html.indexOf('</style>') < html.indexOf('ui-release.css'));
 });
 
 test('Primary navigation and keyboard skip link have accessible names and targets', () => {
@@ -172,5 +175,5 @@ test('GitHub Pages publishes the production entry point and local production sty
 
 
 test('Production PWA cache revision advances when publishing refreshed Classifica and Schedina assets', () => {
-  assert.match(worker, /const cacheName = prefix \+ 'v72';/);
+  assert.match(worker, /const cacheName = prefix \+ 'v73';/);
 });
