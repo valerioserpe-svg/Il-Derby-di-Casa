@@ -55,6 +55,7 @@ Deno.test("resolves round labels and sends the same API version header on match 
   const result = await fetchBigBallsMatchRounds("test-key", ["match-1", "match-2"], async (input, init) => {
     const url = new URL(String(input));
     requested.push(url.pathname);
+    assertEquals(url.searchParams.get("sport"), "football");
     headersSeen.push(new Headers(init?.headers));
     return new Response(JSON.stringify({
       data: { id: url.pathname.split("/").pop(), round: url.pathname.endsWith("match-1") ? "Regular Season - 1" : "Regular Season - 2" },
@@ -468,7 +469,9 @@ Deno.test("fetches official match-detail rounds in bounded batches and records s
   const result = await fetchBigBallsMatchRounds("test-key", ids, async input => {
     active++;
     maxActive = Math.max(maxActive, active);
-    const id = new URL(String(input)).pathname.split("/").pop()!;
+    const url = new URL(String(input));
+    assertEquals(url.searchParams.get("sport"), "football");
+    const id = url.pathname.split("/").pop()!;
     await Promise.resolve();
     active--;
     return new Response(JSON.stringify({

@@ -228,6 +228,9 @@ export async function fetchBigBallsMatchRounds(
       requestsMade++;
       try {
         const url = new URL("https://api.bigballsdata.com/v1/matches/" + encodeURIComponent(id));
+        // Explicit sport selects the provider live envelope, which may include
+        // canonical round metadata omitted by the stored/default detail response.
+        url.searchParams.set("sport", "football");
         const response = await fetcher(url, {
           method: "GET",
           headers: { Authorization: `Bearer ${apiKey}`, "Bbs-Version": "2026-11-09" },

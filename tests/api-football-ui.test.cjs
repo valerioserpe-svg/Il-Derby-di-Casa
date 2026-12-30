@@ -155,6 +155,10 @@ test('long matchday enrichment timeout applies only to football fixtures', () =>
   assert.ok(genericCall >= 0 && genericTimeout > genericCall);
   assert.ok(footballCall > genericCall && footballTimeout > footballCall);
 });
+test('Big Balls detail lookup explicitly requests the live football envelope', () => {
+  assert.match(provider, /url\.searchParams\.set\("sport", "football"\)/);
+});
+
 test('Big Balls missing list rounds use bounded detail enrichment', () => {
   assert.match(edge, /fetchBigBallsMatchRounds/);
   assert.match(edge, /retryableIds\.slice\(0, Math\.min\(10/);
