@@ -45,3 +45,25 @@ test('TEST toast exposes accessible status semantics', () => {
   assert.match(toast, /aria-live="polite"/);
   assert.match(toast, /aria-atomic="true"/);
 });
+
+
+test('TEST retry policy bounds attempts and delay', () => {
+  assert.match(app, /FOOTBALL_RETRY_MAX_ATTEMPTS\s*=\s*5/);
+  assert.match(app, /FOOTBALL_RETRY_MIN_SECONDS\s*=\s*5/);
+  assert.match(app, /FOOTBALL_RETRY_MAX_SECONDS\s*=\s*86400/);
+  assert.match(app, /FOOTBALL_RATE_LIMIT_MAX_SECONDS\s*=\s*900/);
+  assert.match(app, /footballRetryAttempts\s*>=\s*FOOTBALL_RETRY_MAX_ATTEMPTS/);
+});
+
+test('TEST pending state is cleared on logout, success and missing round metadata', () => {
+  assert.match(app, /function lock\([\s\S]*?setFootballRoundIndexPending\(false\)/);
+  assert.match(app, /const response = await client\.footballFixtures[\s\S]*?setFootballRoundIndexPending\(false\)/);
+  assert.match(app, /diagnostic === 'round_metadata_missing'[\s\S]*?setFootballRoundIndexPending\(false\)/);
+});
+
+test('TEST football fetch is aborted when the client session stops', () => {
+  assert.match(sync, /this\.footballRequest = controller/);
+  assert.match(sync, /this\.footballRequest\?\.abort\(\)/);
+  assert.match(sync, /requestEpoch !== this\.epoch \|\| !this\.active/);
+  assert.match(sync, /catch \{[\s\S]*?requestEpoch !== this\.epoch \|\| !this\.active[\s\S]*?Sessione terminata/);
+});
