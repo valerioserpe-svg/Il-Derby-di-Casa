@@ -1515,6 +1515,7 @@ dialog .actions button {flex-grow:1}
 }
 #app-shell #tab-home #home-standings-to-albo .grid.grid-cols-2 {
   position: relative;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0;
   padding: 12px 0;
   border: 1px solid #dce3e9;
