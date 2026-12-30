@@ -197,3 +197,16 @@
 @media (prefers-reduced-motion: reduce) {
   #app-shell #tab-home #home-standings-to-albo > div { transition: none; }
 }
+
+/* Mobile navigation labels: prevent mid-word wrapping on 320–360px screens. */
+#app-shell nav.derby-nav .nav-btn > span {
+  white-space: nowrap;
+  overflow-wrap: normal;
+  word-break: keep-all;
+}
+@media (max-width: 360px) {
+  #app-shell nav.derby-nav .nav-btn > span {
+    font-size: .56rem;
+    letter-spacing: -.035em;
+  }
+}
