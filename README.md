@@ -13,7 +13,7 @@
 - Frontend PWA: Service Worker produzione `v74` e ambiente TEST `v14` (verificati su `main` il 30 dicembre 2026), con Tailwind CSS 3.4.17 compilato localmente. Incrementare la cache a ogni modifica degli asset pubblicati.
 - Fonte dati Serie A: Big Balls Sports Data tramite Edge Function server-side `football-data`. Il browser non deve chiamare direttamente il provider.
 - Supabase produzione: progetto `jnxwcjzmfnqkscmlwebk`, stato `ACTIVE_HEALTHY`; Edge Function `derby-auth` v34 e `football-data` v10.
-- Supabase test: progetto `zpzoneiujrmffibwefwv`, stato `ACTIVE_HEALTHY`; Edge Function `derby-auth` v79 e `football-data` v21.
+- Supabase test: progetto `zpzoneiujrmffibwefwv`, stato `ACTIVE_HEALTHY`; Edge Function `derby-auth` v79 e `football-data` v22 (read-back del sorgente distribuito verificato il 30 dicembre 2026).
 - La presenza delle funzioni in stato `ACTIVE` conferma il deploy, ma non certifica da sola l'autenticazione Big Balls né una risposta live del provider. Il round-trip live e il login admin positivo restano da verificare con una sessione TEST valida.
 - Le modifiche TEST per retry dell'indice giornata, pulizia al logout e protezione delle sessioni sono già integrate in `main` tramite PR #177 (commit `9cbb136`). La CI post-merge `52646112822` è completata con esito positivo. La PR #170 è stata chiusa senza merge perché ridondante: i quattro file del suo diff hanno contenuto e blob SHA identici a quelli di `main`. Restano da eseguire i collaudi UI TEST manuali con 429 mockato, cambio visibilità, risposta positiva/`round_metadata_missing` e logout/nuovo login.
 - Le tabelle applicative e di cache verificate hanno RLS attivo. L'accesso previsto è server-side; non aggiungere policy pubbliche senza un audit del modello di autorizzazione.
