@@ -1809,3 +1809,134 @@ dialog .actions button {flex-grow:1}
   #app-shell #tab-home #home-c-bar,
   #app-shell #tab-schedina .match-card { transition: none !important; }
 }
+
+
+/* Release UI 2026-12-30 — rifinitura coerente delle sezioni secondarie e navigazione.
+   Presentazione only: non modifica markup, dati, calcoli o interazioni. */
+#app-shell .derby-nav {
+  display: grid;
+  grid-template-columns: repeat(6,minmax(0,1fr));
+  align-items: stretch;
+  gap: 4px;
+  padding: 8px max(10px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-right));
+  border: 1px solid rgba(213,225,237,.9);
+  border-bottom: 0;
+  border-radius: 20px 20px 0 0;
+  background: rgba(255,255,255,.96);
+  box-shadow: 0 -8px 28px rgba(9,35,67,.10);
+}
+#app-shell .derby-nav .nav-btn {
+  min-width: 0;
+  min-height: 54px;
+  gap: 3px;
+  padding: 6px 2px;
+  border: 1px solid transparent;
+  border-radius: 13px;
+  color: #64758a;
+  font-size: .68rem;
+  font-weight: 750;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+#app-shell .derby-nav .nav-btn .nav-icon {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.8;
+}
+#app-shell .derby-nav .nav-btn[aria-current],
+#app-shell .derby-nav .nav-btn[aria-selected="true"] {
+  border-color: #d7e7f7;
+  background: linear-gradient(180deg,#edf6ff,#e5f0fb);
+  color: #095dbf;
+  box-shadow: inset 0 1px 0 #fff;
+}
+#app-shell .derby-nav .nav-btn:focus-visible {
+  outline: 3px solid #2184e7;
+  outline-offset: -2px;
+}
+#app-shell #tab-home #open-onboarding {
+  border-color: #dbe8f5;
+  box-shadow: 0 3px 12px rgba(11,37,70,.045);
+}
+#app-shell #tab-home #home-standings-to-albo > div {
+  border-color: #d9e3ed;
+  box-shadow: 0 8px 24px rgba(11,37,70,.07);
+}
+#app-shell #tab-albo #albo-storico,
+#app-shell #tab-coppe #cup-view-hub > section,
+#app-shell #tab-seriea > .bg-white,
+#app-shell #tab-regole > .bg-white {
+  border-color: #dbe5ef;
+  border-radius: 20px;
+  box-shadow: 0 8px 24px rgba(11,37,70,.06);
+}
+#app-shell #tab-albo #albo-storico > div:first-child,
+#app-shell #tab-coppe #cup-view-hub > section > div:first-child,
+#app-shell #tab-regole > .bg-white > div:first-child {
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e8eef4;
+}
+#app-shell #tab-albo #historic-albo-list > *,
+#app-shell #tab-albo #historic-albo-live-days > * {
+  min-height: 54px;
+}
+#app-shell #tab-albo #historic-albo-list button,
+#app-shell #tab-albo #historic-albo-live-days button {
+  min-height: 48px;
+  border-radius: 12px;
+}
+#app-shell #tab-coppe #cup-view-hub article {
+  border-radius: 16px;
+  border-color: #d8e6f3;
+  box-shadow: 0 4px 14px rgba(11,37,70,.045);
+}
+#app-shell #tab-regole > .bg-white > .space-y-2\.5 {
+  gap: 12px;
+}
+#app-shell #tab-regole > .bg-white button[data-derby-action="badge"] {
+  border-color: #ead9ae;
+  box-shadow: 0 4px 14px rgba(110,75,15,.06);
+}
+#app-shell #tab-seriea > .bg-white #seriea-fixtures > * {
+  border: 1px solid #e2eaf2;
+  border-radius: 14px;
+  background: #fbfdff;
+  padding: 12px;
+}
+#app-shell #tab-schedina > .bg-white:first-child {
+  border-color: #dbe5ef;
+  border-radius: 18px;
+  box-shadow: 0 6px 20px rgba(11,37,70,.055);
+}
+@media (min-width: 1024px) {
+  #app-shell .derby-nav {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border: 1px solid rgba(213,225,237,.9);
+    border-radius: 18px;
+    margin: 0 auto 12px;
+    max-width: 760px;
+    box-shadow: 0 5px 18px rgba(9,35,67,.07);
+  }
+  #app-shell .derby-nav .nav-btn {
+    flex: 1 1 0;
+    min-height: 48px;
+    flex-direction: row;
+    gap: 8px;
+    padding-inline: 12px;
+  }
+}
+@media (max-width: 380px) {
+  #app-shell .derby-nav { gap: 2px; padding-inline: 6px; }
+  #app-shell .derby-nav .nav-btn { font-size: .62rem; }
+  #app-shell .derby-nav .nav-btn .nav-icon { width: 18px; height: 18px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #app-shell .derby-nav .nav-btn { transition: background-color .18s ease,border-color .18s ease,color .18s ease; }
+  #app-shell #tab-albo #historic-albo-list button,
+  #app-shell #tab-albo #historic-albo-live-days button { transition: background-color .18s ease; }
+  #app-shell #tab-albo #historic-albo-list button:hover,
+  #app-shell #tab-albo #historic-albo-live-days button:hover { background: #f2f7fc; }
+}
