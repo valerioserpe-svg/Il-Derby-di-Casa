@@ -160,6 +160,6 @@ test('navigation falls back to cached HTML when the network is unavailable', asy
 
 test('TEST service worker advances its own cache revision independently', () => {
   assert.match(testSource, /const prefix = 'derby-casa-test:' \+ scope \+ ':';/);
-  assert.match(testSource, /const cacheName = prefix \\+ 'v10';/);
+  assert.match(testSource, /const cacheName = prefix \+ 'v10';/);
   assert.doesNotMatch(testSource, /const cacheName = prefix \+ 'v8';/);
 });
