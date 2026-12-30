@@ -4,12 +4,12 @@
 // Release UI 2026-12-30: Classifica readability and CTA hierarchy.
 const scope = self.registration.scope;
 const prefix = 'derby-casa-test:' + scope + ':';
-const cacheName = prefix + 'v12';
+const cacheName = prefix + 'v13';
 const files = [
   'index.html',
   'manifest.json', 'icon.svg', 'icon-192.png', 'apple-touch-icon.png',
   'stadio.svg', 'stadio-prossimo-turno.svg', 'albo-trophy.svg', 'supercoppa-lazio-celebration.svg', 'champion-stadium.svg', 'inter.woff2', 'barlow.woff2',
-  'style.css', 'tailwind.generated.css', 'config.js', 'rules.js', 'sync.js', 'app.js',
+  'style.css', 'ui-release.css', 'tailwind.generated.css', 'config.js', 'rules.js', 'sync.js', 'app.js',
   'historical/albo-storico-serie-a-2026-27.json'
 ].map(path => new URL(path, scope).href);
 
