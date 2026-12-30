@@ -1,10 +1,10 @@
 'use strict';
 
 // Incrementare a ogni rilascio del frontend per aggiornare anche le icone PWA.
-// Release UI 2026-12-30: reinstalla il precache CSS aggiornato anche a cache revision invariata.
+// Release UI 2026-12-30: cache revision bump per forzare il rinnovo degli asset UI su Pages e PWA TEST.
 const scope = self.registration.scope;
 const prefix = 'derby-casa-test:' + scope + ':';
-const cacheName = prefix + 'v10';
+const cacheName = prefix + 'v11';
 const files = [
   'index.html',
   'manifest.json', 'icon.svg', 'icon-192.png', 'apple-touch-icon.png',
