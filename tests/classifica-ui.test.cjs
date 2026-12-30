@@ -29,7 +29,7 @@ test('production and TEST share the same presentation stylesheet', () => {
 
 test('release overrides load after legacy inline styles in production and TEST', () => {
   assert.equal(releaseCss, testReleaseCss);
-  assert.match(releaseCss, /#app-shell nav\\.derby-nav/);
+  assert.ok(releaseCss.includes('#app-shell nav.derby-nav'));
   for (const html of [fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8'), fs.readFileSync(path.join(__dirname, '..', 'test', 'index.html'), 'utf8')]) {
     assert.ok(html.indexOf('</style>') < html.indexOf('ui-release.css'), 'release CSS must load after the inline legacy styles');
   }
