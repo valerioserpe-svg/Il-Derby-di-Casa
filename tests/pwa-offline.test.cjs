@@ -20,7 +20,7 @@ const mime = {
 };
 
 test('PWA serves the app and compiled CSS offline, then activates an updated cache', { timeout: 45000 }, async () => {
-  let workerRevision = 'v71';
+  let workerRevision = 'v70';
   const server = http.createServer((request, response) => {
     const pathname = decodeURIComponent(new URL(request.url, 'http://127.0.0.1').pathname);
     if (pathname === '/service-worker.js') {
@@ -66,7 +66,7 @@ test('PWA serves the app and compiled CSS offline, then activates an updated cac
 
     const initialCache = await page.evaluate(async () => {
       const keys = await caches.keys();
-      const cacheName = keys.find(key => key.endsWith(':v71'));
+      const cacheName = keys.find(key => key.endsWith(':v70'));
       if (!cacheName) return null;
       const cache = await caches.open(cacheName);
       const css = await cache.match(new URL('tailwind.generated.css', location.href).href);
