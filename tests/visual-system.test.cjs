@@ -9,6 +9,7 @@ const root = path.resolve(__dirname, '..');
 const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
 const testCss = fs.readFileSync(path.join(root, 'test', 'style.css'), 'utf8');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const worker = fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8');
 
 test('Professional UI styles remain mirrored in the isolated TEST PWA', () => {
   assert.equal(testCss, css, 'test/style.css must be byte-identical to style.css');
@@ -123,4 +124,53 @@ test('Schedina renders a Supercoppa-style team matchup with crest fallbacks', ()
   assert.match(css, /#app-shell #tab-schedina \.match-team-crest img/);
   assert.match(css, /#app-shell #tab-schedina \.match-team-initials/);
   assert.match(testCss, /#app-shell #tab-schedina \.match-teams/);
+});
+
+
+test('root and TEST PWA publish separate, explicit local asset builds', () => {
+  const rootHtml = html;
+  const testHtml = fs.readFileSync(path.join(root, 'test', 'index.html'), 'utf8');
+  const rootTailwind = fs.readFileSync(path.join(root, 'tailwind.generated.css'), 'utf8');
+  const testTailwind = fs.readFileSync(path.join(root, 'test', 'tailwind.generated.css'), 'utf8');
+  assert.match(rootHtml, /href="\.\/style\.css"/);
+  assert.match(rootHtml, /href="\.\/tailwind\.generated\.css"/);
+  assert.match(testHtml, /href="\.\/style\.css"/);
+  assert.match(testHtml, /href="\.\/tailwind\.generated\.css"/);
+  assert.notEqual(rootTailwind, testTailwind,
+    'The TEST Tailwind bundle is separately built and must never be treated as the production root asset');
+  assert.equal(css, testCss, 'The presentation CSS shared by root and TEST must stay byte-identical');
+});
+
+test('Classifica and Schedina approved rendering selectors target the live markup structure', () => {
+  const panel = id => {
+    const start = html.indexOf('id="' + id + '"');
+    assert.ok(start >= 0, 'Missing panel ' + id);
+    const end = html.indexOf('</section>', start);
+    return html.slice(start, end);
+  };
+  const home = panel('tab-home');
+  const schedina = panel('tab-schedina');
+  assert.match(home, /<button[^>]*id="home-standings-to-albo"/);
+  assert.match(home, /id="home-v-points"/);
+  assert.match(home, /id="home-c-points"/);
+  assert.match(home, /class="grid grid-cols-2 gap-3"/);
+  assert.match(schedina, /id="matches-list"/);
+  assert.match(css, /#app-shell #tab-home #home-standings-to-albo/);
+  assert.match(css, /#app-shell #tab-schedina #matches-list/);
+  assert.match(css, /#app-shell #tab-schedina \.match-card/);
+  assert.match(css, /\.tab-panel\.hidden\s*\{\s*display:\s*none\s*!important/);
+});
+
+test('GitHub Pages publishes the production entry point and local production styles at root', () => {
+  assert.match(html, /href="\.\/tailwind\.generated\.css"/);
+  assert.match(html, /href="\.\/style\.css"/);
+  assert.equal((html.match(/<link[^>]+rel="stylesheet"/g) || []).length, 2);
+  assert.equal((html.match(/id="tab-home"/g) || []).length, 1);
+  assert.equal((html.match(/id="tab-schedina"/g) || []).length, 1);
+  assert.match(worker, /'index\.html'[\s\S]*'style\.css'[\s\S]*'tailwind\.generated\.css'/);
+});
+
+
+test('Production PWA cache revision advances when publishing refreshed Classifica and Schedina assets', () => {
+  assert.match(worker, /const cacheName = prefix \+ 'v70';/);
 });
