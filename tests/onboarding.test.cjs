@@ -49,5 +49,5 @@ test('skip, previous, next and Escape close the guide without changing applicati
 });
 
 test('PWA cache revision advances for the onboarding frontend assets', () => {
-  assert.match(worker, /const cacheName = prefix \+ 'v70';/);
+  assert.match(worker, /const cacheName = prefix \+ 'v71';/);
 });
