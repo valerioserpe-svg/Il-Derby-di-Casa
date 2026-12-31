@@ -244,6 +244,16 @@ async function main() {
 
 
 
+    // Offline event must not promise persistence or successful cloud synchronization.
+    browserPhase = 'offline: messaggio prudente';
+    await page.evaluate(() => window.dispatchEvent(new Event('offline')));
+    const offlineMessage = await page.locator('#modal-status-text').textContent();
+    assert.match(offlineMessage, /Connessione assente/);
+    assert.match(offlineMessage, /possono essere conservate/);
+    assert.match(offlineMessage, /verrà tentata la sincronizzazione/);
+    assert.match(offlineMessage, /Verifica l.esito del salvataggio/);
+    await page.evaluate(() => window.dispatchEvent(new Event('online')));
+
     // Bottom navigation legibility and screenshot evidence at the requested mobile widths.
     browserPhase = 'navigazione mobile: etichette e spaziatura';
     const navEvidence = [];
