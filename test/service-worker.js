@@ -1,10 +1,10 @@
 'use strict';
 
 // Incrementare a ogni rilascio del frontend per aggiornare anche le icone PWA.
-// Manutenzione 2026-12-31: stemmi completi, cache snellita e parità badge.
+// Collaudo badge 2026-12-31: conteggio condiviso e recupero verificabile.
 const scope = self.registration.scope;
 const prefix = 'derby-casa-test:' + scope + ':';
-const cacheName = prefix + 'v18';
+const cacheName = prefix + 'v19';
 const files = [
   'index.html',
   'manifest.json', 'icon.svg', 'icon-192.png', 'icon-512.png', 'icon-32.png', 'apple-touch-icon.png',
