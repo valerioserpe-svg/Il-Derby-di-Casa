@@ -45,7 +45,12 @@ function safeErrorMessage(error: unknown): string {
   return "unclassified";
 }
 
-export function handler(env: Pick<typeof Deno.env, "get">, transport: typeof fetch, approval?: Approval) {
+export function handler(
+  env: Pick<typeof Deno.env, "get">,
+  transport: typeof fetch,
+  approval?: Approval,
+  readProviderKey = () => env.get("BBS_API_KEY"),
+) {
  return async (req: Request) => {
   const origin = req.headers.get("Origin");
   const respond = (data: unknown, status = 200, extra: Record<string, string> = {}) => reply(data, status, origin, extra);
@@ -54,7 +59,7 @@ export function handler(env: Pick<typeof Deno.env, "get">, transport: typeof fet
 
   try {
     const secret = env.get("DERBY_SESSION_SECRET");
-    const apiKey = env.get("BBS_API_KEY");
+    const apiKey = readProviderKey();
     const url = env.get("SUPABASE_URL");
     let service = "";
     try {
@@ -470,4 +475,4 @@ export function handler(env: Pick<typeof Deno.env, "get">, transport: typeof fet
  };
 }
 
-Deno.serve(handler(Deno.env, fetch, approvedTest));
+Deno.serve(handler(Deno.env, fetch, approvedTest, () => Deno.env.get("BBS_API_KEY")));
