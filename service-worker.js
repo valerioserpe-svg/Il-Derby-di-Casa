@@ -1,10 +1,10 @@
 'use strict';
 
 // Incrementare a ogni rilascio del frontend per aggiornare anche le icone PWA.
-// Collaudo badge 2026-12-31: conteggio condiviso e recupero verificabile.
+// Onboarding 2026-12-31: guida visiva e testi approvati.
 const scope = self.registration.scope;
 const prefix = 'derby-casa:' + scope + ':';
-const cacheName = prefix + 'v79';
+const cacheName = prefix + 'v80';
 const files = [
   'index.html',
   'manifest.json', 'icon.svg', 'icon-192.png', 'icon-512.png', 'icon-32.png', 'apple-touch-icon.png',
