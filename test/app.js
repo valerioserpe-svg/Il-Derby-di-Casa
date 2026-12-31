@@ -493,14 +493,6 @@
     $('albo-detail').scrollIntoView({ behavior: 'auto', block: 'start' });
   }
 
-  function goalInputs(who) {
-    return `<div class="goals">
-      <input class="goal" data-field="${who}h" type="text" inputmode="numeric" placeholder="–">
-      <span>:</span>
-      <input class="goal" data-field="${who}a" type="text" inputmode="numeric" placeholder="–">
-    </div>`;
-  }
-
   function renderDay() {
     const matches = state.md16;
     text('md-title', 'Schedina · ' + state.md + 'ª');
@@ -525,9 +517,18 @@
     list.replaceChildren();
     const teamLogoIds = {
       atalanta: 499, bologna: 500, cagliari: 490, como: 895, cremonese: 520,
-      fiorentina: 502, genoa: 495, inter: 505, juventus: 496, lazio: 487,
-      lecce: 867, milan: 489, napoli: 492, parma: 523, roma: 497,
-      sassuolo: 488, torino: 503, udinese: 494, verona: 504
+      fiorentina: 502, frosinone: 512, genoa: 495, inter: 505, juventus: 496, lazio: 487,
+      lecce: 867, milan: 489, monza: 1579, napoli: 492, parma: 523, roma: 497,
+      sassuolo: 488, torino: 503, udinese: 494, venezia: 517, verona: 504
+    };
+    // Presentation only: canonical names for crests, unrelated to match/result lookup.
+    const crestAliases = {
+      acmilan: 'milan', asroma: 'roma', intermilan: 'inter', internazionale: 'inter',
+      como1907: 'como', veneziafc: 'venezia', acmonza: 'monza', frosinonecalcio: 'frosinone',
+      parmacalcio1913: 'parma', torinofc: 'torino', cagliaricalcio: 'cagliari',
+      acffiorentina: 'fiorentina', genoacfc: 'genoa', juventusfc: 'juventus', sslazio: 'lazio',
+      uslecce: 'lecce', sscnapoli: 'napoli', udinesecalcio: 'udinese',
+      atalantabc: 'atalanta', bolognafc1909: 'bologna', sassuolocalcio: 'sassuolo'
     };
     const createTeamCrest = teamName => {
       const normalized = String(teamName || '').trim().toLowerCase()
@@ -536,7 +537,9 @@
       const initials = normalized.split(/\s+/).filter(Boolean).slice(0, 2)
         .map(part => part[0]).join('').toUpperCase() || 'FC';
       const fallback = node('span', initials, 'match-team-initials');
-      const teamId = teamLogoIds[normalized];
+      const slug = normalized.replace(/[^a-z0-9]/g, '');
+      const canonical = Object.hasOwn(crestAliases, slug) ? crestAliases[slug] : slug;
+      const teamId = Object.hasOwn(teamLogoIds, canonical) ? teamLogoIds[canonical] : null;
       if (!teamId) {
         crest.append(fallback);
         return crest;
@@ -1334,22 +1337,9 @@
     const dayLabel = $('badge-day');
     if (!board || !dayLabel) return;
     dayLabel.textContent = state.md + 'ª';
-    const matches = Array.isArray(state.md16) ? state.md16 : [];
-    const totals = R.totals(matches, state.volante, state.md);
-    let exactV = false, exactC = false, bonusV = 0, bonusC = 0, allFinished = matches.length > 0;
-    for (const match of matches) {
-      const v = R.legacyCalcMatch(match.vh, match.va, match.vScorers, match.rh, match.ra, match.rScorers);
-      const c = R.legacyCalcMatch(match.ch, match.ca, match.cScorers, match.rh, match.ra, match.rScorers);
-      exactV ||= v.base === 5 || v.base === 6;
-      exactC ||= c.base === 5 || c.base === 6;
-      bonusV += v.bonus;
-      bonusC += c.bonus;
-      if (!R.finished(match)) allFinished = false;
-    }
-    const volanteV = R.volantePoints(matches, state.volante, state.md, 'v');
-    const volanteC = R.volantePoints(matches, state.volante, state.md, 'c');
-    const lead = totals.v - totals.c;
-    const winner = allFinished && lead !== 0 ? (lead > 0 ? names.v : names.c) : '';
+    const summary = R.badgeSummary(state.md16, state.volante, state.md);
+    const { totals, exactV, exactC, bonusV, bonusC, volanteV, volanteC, lead, winner } = summary;
+
     const cards = [
       {name:'En Plein',icon:'🎯',desc:'Centra almeno un risultato esatto nella giornata.',unlocked:exactV||exactC,detail:exactV||exactC?'Risultato esatto centrato da '+(exactV&&exactC?'entrambi':exactV?names.v:names.c)+'.':'Serve almeno un esito esatto.'},
       {name:'Re dei Marcatori',icon:'👑',desc:'Guida i punti bonus marcatori verificati.',unlocked:bonusV+bonusC>0,detail:'Bonus marcatori · Valerio +'+bonusV+' pt · Clarissa +'+bonusC+' pt.'},

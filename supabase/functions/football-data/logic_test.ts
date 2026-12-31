@@ -1,5 +1,5 @@
 import { assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
-import { hasApiFootballErrors, isApiFootballPayload, isIsoDate, isValidDateRange, isValidRound, normalizeFixture, staleFallback } from "./logic.ts";
+import { isCacheFresh, isIsoDate, isValidDateRange, isValidRound, staleFallback } from "./logic.ts";
 
 Deno.test("accepts only real ISO calendar dates", () => {
   assertEquals(isIsoDate("2026-12-23"), true);
@@ -9,25 +9,14 @@ Deno.test("accepts only real ISO calendar dates", () => {
   assertEquals(isIsoDate(null), false);
 });
 
-Deno.test("normalizes fixture identity, teams, scores and status", () => {
-  const value = normalizeFixture({
-    fixture: { id: 123, date: "2026-12-23T19:45:00+01:00", status: { short: "FT", long: "Match Finished" } },
-    league: { id: 135, name: "Serie A", season: 2026, round: "Regular Season - 17" },
-    teams: { home: { id: 487, name: "Lazio" }, away: { id:  489, name: "Roma" } },
-    goals: { home: 2, away: 1 },
-    score: { halftime: { home: 1, away: 0 }, fulltime: { home: 2, away: 1 } },
-  });
-  assertEquals(value?.id, 123);
-  assertEquals(value?.home.name, "Lazio");
-  assertEquals(value?.away.name, "Roma");
-  assertEquals(value?.goals, { home: 2, away: 1 });
-  assertEquals(value?.status.short, "FT");
+Deno.test("cache is fresh only strictly before its expiry", () => {
+  const now = Date.parse("2026-12-31T12:00:00Z");
+  assertEquals(isCacheFresh({ expires_at: "2026-12-31T12:00:01Z" }, now), true);
+  assertEquals(isCacheFresh({ expires_at: "2026-12-31T12:00:00Z" }, now), false);
+  assertEquals(isCacheFresh({ expires_at: "invalid" }, now), false);
+  assertEquals(isCacheFresh({}, now), false);
+  assertEquals(isCacheFresh(null, now), false);
 });
-
-Deno.test("rejects malformed provider rows", () => {
-  assertEquals(normalizeFixture({ fixture: { id: 12 }, teams: { home: { name: "Lazio" } } }), null);
-});
-
 
 Deno.test("accepts a fixture date range of at most seven calendar days", () => {
   assertEquals(isValidDateRange("2026-12-23", "2026-12-29"), true);
@@ -50,22 +39,16 @@ Deno.test("does not fabricate stale data when no cached payload exists", () => {
   assertEquals(staleFallback({ payload: null }, "invalid_response"), null);
 });
 
-Deno.test("accepts valid API-Football envelopes including an empty fixture day", () => {
-  assertEquals(isApiFootballPayload({ get: "fixtures", errors: {}, results: 0, response: [] }), true);
-  assertEquals(isApiFootballPayload({ errors: null, response: [{ fixture: { id: 1 } }] }), true);
+Deno.test("stale data preserves supplied payload but never claims freshness", () => {
+  assertEquals(staleFallback({ payload: { results: [] } }, "provider_unavailable"), {
+    data: { results: [] }, cache: { hit: true, stale: true, fetched_at: null },
+    provider_error: "provider_unavailable",
+  });
+  assertEquals(staleFallback({}, "missing"), null);
 });
 
-Deno.test("rejects malformed or provider-error API-Football envelopes", () => {
-  assertEquals(isApiFootballPayload(null), false);
-  assertEquals(isApiFootballPayload([]), false);
-  assertEquals(isApiFootballPayload({ errors: {}, response: null }), false);
-  assertEquals(isApiFootballPayload({ errors: { token: "invalid" }, response: [] }), false);
-  assertEquals(isApiFootballPayload({ errors: "Unauthorized", response: [] }), false);
-  assertEquals(hasApiFootballErrors({}), false);
-  assertEquals(hasApiFootballErrors({ token: "invalid" }), true);
-  assertEquals(hasApiFootballErrors("Unauthorized"), true);
-});
-
+// Big Balls envelope and fixture normalization are covered by bigballs_test.ts.
+// Obsolete API-Football cases remain recoverable in the Git history.
 Deno.test("accepts Serie A regular-season round filters", () => {
   assertEquals(isValidRound("Regular Season - 17"), true);
   assertEquals(isValidRound("Regular Season - 38"), true);

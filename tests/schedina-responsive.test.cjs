@@ -20,10 +20,10 @@ const mime = {
 
 function createTenMatchState() {
   const fixtures = [
-    ['Cagliari', 'Genoa'], ['Juventus', 'Milan'], ['Inter', 'Napoli'],
-    ['Atalanta', 'Bologna'], ['Fiorentina', 'Torino'], ['Lazio', 'Como'],
-    ['Roma', 'Udinese'], ['Parma', 'Verona'], ['Lecce', 'Empoli'],
-    ['Sassuolo', 'Monza']
+    ['Cagliari', 'Genoa'], ['Fiorentina', 'Lazio'], ['Torino', 'Venezia FC'],
+    ['AS Roma', 'Frosinone'], ['Monza', 'AC Milan'], ['Inter Milan', 'Sassuolo'],
+    ['Como 1907', 'Lecce'], ['Udinese', 'Atalanta'], ['Parma', 'Napoli'],
+    ['Bologna', 'Juventus']
   ];
   return {
     md: 16,
@@ -180,6 +180,9 @@ for (const entry of ['/', '/test/index.html']) test('Schedina ' + entry + ': dis
     await page.setViewportSize({ width:390, height:844 });
     await page.locator('button[data-tab="schedina"]').click();
     await page.waitForFunction(() => document.querySelectorAll('#matches-list .match').length === 10);
+    const crestSources = await page.locator('#matches-list .match-team-crest img').evaluateAll(imgs => imgs.map(img=>Number(img.getAttribute('src').match(/(\d+)\.png$/)?.[1])));
+    assert.equal(crestSources.length, 20, 'Tutti i 20 stemmi G17 devono avere una sorgente');
+    assert.deepEqual([...crestSources].sort((a,b)=>a-b), [487,488,489,490,492,494,495,496,497,499,500,502,503,505,512,517,523,867,895,1579].sort((a,b)=>a-b));
 
     const match = page.locator('#matches-list .match').first();
     assert.equal(await match.locator('.match-score-details[open]').count(), 0);

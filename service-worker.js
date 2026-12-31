@@ -1,15 +1,15 @@
 'use strict';
 
 // Incrementare a ogni rilascio del frontend per aggiornare anche le icone PWA.
-// Release UI 2026-12-31: marchio B e icona installabile D.
+// Manutenzione 2026-12-31: stemmi completi, cache snellita e parità badge.
 const scope = self.registration.scope;
 const prefix = 'derby-casa:' + scope + ':';
-const cacheName = prefix + 'v77';
+const cacheName = prefix + 'v78';
 const files = [
   'index.html',
   'manifest.json', 'icon.svg', 'icon-192.png', 'icon-512.png', 'icon-32.png', 'apple-touch-icon.png',
   'marchio-B-light.svg', 'marchio-B-background.svg',
-  'stadio.svg', 'stadio-prossimo-turno.svg', 'albo-trophy.svg', 'supercoppa-lazio-celebration.svg', 'champion-stadium.svg', 'inter.woff2', 'barlow.woff2',
+  'stadio.svg', 'stadio-prossimo-turno.svg', 'supercoppa-lazio-celebration.svg', 'inter.woff2', 'barlow.woff2',
   'style.css', 'ui-release.css', 'tailwind.generated.css', 'config.js', 'rules.js', 'sync.js', 'app.js',
   'historical/albo-storico-serie-a-2026-27.json'
 ].map(path => new URL(path, scope).href);
