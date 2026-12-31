@@ -10,7 +10,8 @@ import {
 } from "./bigballs.ts";
 import { validSession } from "./test_helpers.ts";
 
-const ROOM = "derby-casa-2627";
+import { approvedTest, type Approval, cacheRows, calendarView } from "./calendar_gate.ts";
+
 const ALLOWED_ORIGINS = new Set([
   "https://valerioserpe-svg.github.io",
 ]);
@@ -44,22 +45,23 @@ function safeErrorMessage(error: unknown): string {
   return "unclassified";
 }
 
-Deno.serve(async (req: Request) => {
+export function handler(env: Pick<typeof Deno.env, "get">, transport: typeof fetch, approval?: Approval) {
+ return async (req: Request) => {
   const origin = req.headers.get("Origin");
   const respond = (data: unknown, status = 200, extra: Record<string, string> = {}) => reply(data, status, origin, extra);
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders(origin) });
   if (req.method !== "POST") return respond({ error: "Metodo non consentito" }, 405);
 
   try {
-    const secret = Deno.env.get("DERBY_SESSION_SECRET");
-    const apiKey = Deno.env.get("BBS_API_KEY");
-    const url = Deno.env.get("SUPABASE_URL");
+    const secret = env.get("DERBY_SESSION_SECRET");
+    const apiKey = env.get("BBS_API_KEY");
+    const url = env.get("SUPABASE_URL");
     let service = "";
     try {
-      const keys = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "{}");
+      const keys = JSON.parse(env.get("SUPABASE_SECRET_KEYS") || "{}");
       service = typeof keys.default === "string" ? keys.default : "";
     } catch { /* use legacy key fallback below */ }
-    service = service || Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+    service = service || env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
     if (!secret || !apiKey || !url || !service) {
       return respond({ error: "Servizio calcio non configurato. Verifica i secrets server." }, 503);
     }
@@ -90,18 +92,23 @@ Deno.serve(async (req: Request) => {
 
     const from = byDate ? fromInput as string : null;
     const to = byDate ? toInput as string : null;
-    const season = Number(Deno.env.get("BBS_SERIE_A_SEASON") || "2026");
+    const season = Number(env.get("BBS_SERIE_A_SEASON") || "2026");
     if (!Number.isInteger(season) || season < 2000 || season > 2100) {
       return respond({ error: "Configurazione stagione non valida." }, 500);
     }
 
-    const db = createClient(url, service, { auth: { persistSession: false } });
+    const preview = env.get("DERBY_CALENDAR_TEST") === "1";
+    if (preview && (!approval || !approval.revision || approval.pins.size !== 10 || url !== approval.url ||
+        season !== 2026 || round !== "Regular Season - 17" || byDate)) {
+      return respond({ error: "Anteprima TEST non autorizzata" }, 403);
+    }
+    const db = createClient(url, service, { auth: { persistSession: false }, global: { fetch: transport } });
     const startedAt = Date.now();
-    const cacheKey = byRound
+    const cacheKey = preview ? `preview:lega:v1:2026:17:${approval!.revision}` : byRound
       ? `fixtures:serie-a:bigballs:${season}:round:${round}:Europe-Rome`
       : `fixtures:serie-a:bigballs:${season}:${from}:${to}:Europe-Rome`;
     const roundIndexKey = `round-index:serie-a:bigballs:${season}`;
-    const { data: cached, error: cacheReadError } = await db
+    const { data: stored, error: cacheReadError } = await db
       .from("football_api_cache")
       .select("payload,fetched_at,expires_at")
       .eq("cache_key", cacheKey)
@@ -111,16 +118,24 @@ Deno.serve(async (req: Request) => {
       throw cacheReadError;
     }
 
+    let cached = stored;
+    if (preview && stored) {
+      try {
+        cached = { ...stored, payload: { preview: calendarView(stored.payload, approval!.pins), informational_only: true } };
+      } catch {
+        cached = null;
+      }
+    }
     const now = Date.now();
     const cacheFresh = cached !== null && isCacheFresh(cached, now);
-    if (cacheFresh) {
+    if (cacheFresh && cached) {
       return respond({ data: cached.payload, cache: { hit: true, stale: false, fetched_at: cached.fetched_at } });
     }
 
     let roundIndexCache: { payload?: unknown; fetched_at?: string; expires_at?: string } | null = null;
     let savedIndex: Record<string, unknown> = {};
     let indexFresh = false;
-    if (byRound) {
+    if (byRound && !preview) {
       const { data, error } = await db.from("football_api_cache")
         .select("payload,fetched_at,expires_at")
         .eq("cache_key", roundIndexKey)
@@ -174,7 +189,7 @@ Deno.serve(async (req: Request) => {
 
     let sourceMatches;
     try {
-      sourceMatches = await fetchBigBallsSeason(apiKey, fetch, 5, season, diagnostics => {
+      sourceMatches = await fetchBigBallsSeason(apiKey, transport, preview ? 2 : 5, season, diagnostics => {
         console.info("football-data Big Balls list contract", {
           stage: "provider_list_contract",
           ...diagnostics,
@@ -198,6 +213,27 @@ Deno.serve(async (req: Request) => {
         error: status === 503 ? "La chiave Big Balls non è stata accettata." : status === 429 ? "Limite richieste Big Balls raggiunto." : "Big Balls non raggiungibile o risposta non valida.",
         diagnostic_code: status === 503 ? "provider_unauthorized" : status === 429 ? "provider_rate_limited" : "provider_unavailable",
       }, status, status === 429 ? { "Retry-After": "60" } : {});
+    }
+
+    if (preview) {
+      let payload;
+      try {
+        payload = cacheRows(sourceMatches, approval!.pins);
+      } catch {
+        const stale = staleFallback(cached, "calendar_unverified");
+        if (stale) return respond(stale);
+        return respond({ error: "G17 non verificata", diagnostic_code: "calendar_unverified" }, 502);
+      }
+      const fetched_at = new Date().toISOString();
+      const { error } = await db.from("football_api_cache").upsert({
+        cache_key: cacheKey, payload, fetched_at, provider_status: 200,
+        expires_at: new Date(Date.now() + 60000).toISOString(),
+      }, { onConflict: "cache_key" });
+      if (error) throw error;
+      return respond({
+        data: { preview: calendarView(payload, approval!.pins), informational_only: true },
+        cache: { hit: false, stale: false, fetched_at },
+      });
     }
 
     const normalized = normalizeBigBallsMatches({ data: sourceMatches, error: null }, season);
@@ -280,7 +316,7 @@ Deno.serve(async (req: Request) => {
         }
         if (retryableIds.length) {
           const batch = retryableIds.slice(0, Math.min(10, dailyDetailBudget - detailCallsToday));
-          const lookup = await fetchBigBallsMatchRounds(apiKey, batch, fetch, batch.length);
+          const lookup = await fetchBigBallsMatchRounds(apiKey, batch, transport, batch.length);
           detailCallsToday += lookup.requestsMade;
           Object.assign(savedRounds, lookup.rounds);
           const retryAt = new Date(Date.now() + 5 * 60 * 1000).toISOString();
@@ -431,4 +467,7 @@ Deno.serve(async (req: Request) => {
     });
     return respond({ error: "Errore temporaneo nel servizio risultati.", diagnostic_code: "internal_error" }, 500);
   }
-});
+ };
+}
+
+Deno.serve(handler(Deno.env, fetch, approvedTest));
