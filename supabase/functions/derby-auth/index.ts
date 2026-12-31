@@ -195,23 +195,42 @@ Deno.serve(async (req: Request) => {
       next.adminCorrections=Array.isArray(current.data.adminCorrections)?current.data.adminCorrections:[];
       const old=Array.isArray(current.data.md16)?current.data.md16:[];
       const incoming=Array.isArray(next.md16)?next.md16:[];
-      const byId=new Map(incoming.map((m:any)=>[String(m.id),m]));
-      // A completed match is still protected. Only the existing close/undo
-      // transitions may replace the active fixture list, with its snapshot intact.
+      // Compare snapshots by value, not JSON object key order (jsonb may reorder keys).
+      const stableJson=(value:unknown)=>JSON.stringify(value??null, (_key,v)=>
+        v && typeof v==="object" && !Array.isArray(v)
+          ? Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])) : v);
+      const snapshotEqual=(a:unknown,b:unknown)=>stableJson(a)===stableJson(b);
+      const protectedFields=["time","home","away","vh","va","vScorers","ch","ca","cScorers"];
       const snapshotKeys=["md","baseStandings","md16","md16Prize","albo"];
+      const archived=Array.isArray(next.undo?.md16)?next.undo.md16:[];
+      const archivedById=new Map(archived.map((m:any)=>[String(m.id),m]));
       const closingDay=Number.isInteger(current.data.md) &&
-        next.md===current.data.md+1 && Array.isArray(next.md16) && incoming.length===0 &&
-        !!next.undo && snapshotKeys.every(k=>same(next.undo[k],current.data[k]));
+        next.md===current.data.md+1 && Array.isArray(next.md16) &&
+        !!next.undo && Array.isArray(next.undo.md16) &&
+        archived.length===old.length && archivedById.size===old.length &&
+        old.every((m:any)=>archivedById.has(String(m.id))) &&
+        ["md","baseStandings","albo"].every(k=>snapshotEqual(next.undo[k],current.data[k]));
       const reopeningDay=!!current.data.undo && Number.isInteger(current.data.md) &&
         next.md===current.data.md-1 && next.undo===null &&
-        snapshotKeys.every(k=>same(next[k],current.data.undo[k]));
+        snapshotKeys.every(k=>snapshotEqual(next[k],current.data.undo[k]));
+      if(next.md!==current.data.md && !closingDay && !reopeningDay)
+        return respond({error:"Transizione giornata non valida"},423);
+      if(!closingDay && !reopeningDay && !snapshotEqual(next.undo,current.data.undo))
+        return respond({error:"Archivio della giornata precedente non modificabile"},423);
+      const byId=closingDay?archivedById:new Map(incoming.map((m:any)=>[String(m.id),m]));
       for(const m of old) {
         const start=kickoffTimestamp(m.time);
         const completed=validScore(m.rh)&&validScore(m.ra);
-        if(completed ? (closingDay || reopeningDay) : (start===null || Date.now()<start)) continue;
+        if(!completed && (start===null || Date.now()<start)) continue;
+        if(completed && reopeningDay) continue;
         const n:any=byId.get(String(m.id));
         if(!n) return respond({error:"Non puoi rimuovere una partita iniziata"},423);
-        for(const f of ["time","home","away","vh","va","vScorers","ch","ca","cScorers"]) if(!same(m[f],n[f])) return respond({error:"Pronostici bloccati dopo il calcio d'inizio"},423);
+        for(const f of protectedFields) if(!same(m[f],n[f]))
+          return respond({error:"Pronostici bloccati dopo il calcio d'inizio"},423);
+        // Preserve the prior server refusal for an unfinished started match;
+        // accept a composite close when its official result is now complete.
+        if(closingDay && !completed && !(validScore(n.rh)&&validScore(n.ra)))
+          return respond({error:"Partita iniziata senza risultato completo"},423);
       }
       if(!await cas(db,current,next)) return respond({error:"Dati aggiornati dall'altro dispositivo. Ricarica e riprova."},409);
       return respond({success:true});
