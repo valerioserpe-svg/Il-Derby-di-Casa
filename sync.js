@@ -151,6 +151,9 @@ const DerbySync = (() => {
     async footballFixtures(from, to, round = '') {
       if (!this.active || !this.token) throw new Error('Sessione non attiva. Accedi di nuovo.');
       const controller = new AbortController();
+      this.footballRequest?.abort();
+      this.footballRequest = controller;
+      const requestEpoch = this.epoch;
       const timeout = setTimeout(() => controller.abort(), 90000);
       let response, raw;
       try {
@@ -167,9 +170,16 @@ const DerbySync = (() => {
         });
         raw = await response.text();
       } catch {
+        if (requestEpoch !== this.epoch || !this.active) {
+          throw new Error('Sessione terminata: richiesta risultati annullata.');
+        }
         throw new Error('Servizio risultati non raggiungibile. Le modifiche locali non sono state toccate.');
       } finally {
         clearTimeout(timeout);
+        if (this.footballRequest === controller) this.footballRequest = null;
+      }
+      if (requestEpoch !== this.epoch || !this.active) {
+        throw new Error('Sessione terminata: richiesta risultati annullata.');
       }
       let result;
       try { result = JSON.parse(raw); } catch { /* risposta non JSON */ }
