@@ -722,7 +722,8 @@ async function main() {
     await page.locator('#historic-albo-active-day-open').click();
     await page.locator('#albo-detail:not(.hidden)').waitFor();
     assert.match(await page.locator('#albo-detail-title').textContent(), /G16/);
-    assert.equal(await page.locator('#albo-detail-table article').count(), 2);
+    assert.equal(await page.locator('#albo-detail-table article').count(), 3);
+    assert.match(await page.locator('#albo-detail-table').textContent(), /Torino/);
     assert.match(await page.locator('#albo-detail-table').textContent(), /Lazio/);
     assert.match(await page.locator('#albo-detail-table').textContent(), /Juventus/);
     assert.equal(saveCount, saveCountBeforeHistory, 'Aprire G16 in sola lettura non deve salvare dati cloud');
