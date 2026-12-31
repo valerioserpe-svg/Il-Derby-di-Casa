@@ -252,3 +252,34 @@ test('sync client expires and clears its session after a 401 during polling', as
   assert.equal(client.token, null);
   assert.equal(client.events.expired, 1);
 });
+
+
+test('sync client aborts an in-flight football request when the session stops', async () => {
+  const client = mockClient();
+  client.footballRequest = null;
+  let resolveFetch;
+  let requestSignal;
+  const previousFetch = global.fetch;
+  global.fetch = async (_url, options) => {
+    requestSignal = options.signal;
+    return new Promise(resolve => { resolveFetch = resolve; });
+  };
+  try {
+    const pending = client.footballFixtures('2026-12-01', '2026-12-31');
+    await Promise.resolve();
+    assert.ok(requestSignal, 'football request should receive an abort signal');
+    assert.equal(requestSignal.aborted, false);
+    client.stop();
+    assert.equal(requestSignal.aborted, true, 'logout should abort the pending provider request');
+    resolveFetch({
+      ok: true,
+      status: 200,
+      text: async () => JSON.stringify({ data: { results: [] } })
+    });
+    await assert.rejects(pending, /Sessione terminata: richiesta risultati annullata/);
+    assert.equal(client.footballRequest, null);
+    assert.equal(client.active, false);
+  } finally {
+    global.fetch = previousFetch;
+  }
+});
