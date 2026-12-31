@@ -66,3 +66,38 @@ test('finished match allows a correction to official score without prediction ch
   const m={...fixture,rh:'0',ra:'0'};
   assert.equal(check(state(m),state({...m,rh:'1'})),200);
 });
+
+test('finished match cannot be removed from the same day', () => {
+  const m={...fixture,rh:'0',ra:'0'};
+  assert.equal(check(state(m),{md:17,md16:[]}),423);
+});
+test('incrementing the day without a valid archive snapshot cannot remove a finished match', () => {
+  const m={...fixture,rh:'0',ra:'0'};
+  assert.equal(check(state(m),{md:18,md16:[]}),423);
+});
+test('a closing snapshot cannot contain a modified prediction', () => {
+  const before = {
+    md:17, md16:[{...fixture,rh:'0',ra:'0',vScorers:'',cScorers:'',rScorers:''}],
+    md16Prize:'', albo:[], undo:null,
+    baseStandings:{valerioPts:0,clarissaPts:0,valerioWins:0,clarissaWins:0,playedDays:0}
+  };
+  const after = structuredClone(before);
+  R.closeDay(after);
+  after.undo.md16[0].vh='9';
+  assert.equal(check(before,after),423);
+});
+test('existing undo may replace a completed new-day fixture with the exact archived snapshot', () => {
+  const previous = {
+    md:17, md16:[{...fixture,rh:'0',ra:'0',vScorers:'',cScorers:'',rScorers:''}],
+    md16Prize:'', albo:[], undo:null,
+    baseStandings:{valerioPts:0,clarissaPts:0,valerioWins:0,clarissaWins:0,playedDays:0}
+  };
+  const current = structuredClone(previous);
+  R.closeDay(current);
+  current.md16=[{...fixture,home:'C',away:'D',rh:'1',ra:'1'}];
+  const reopened=structuredClone(current);
+  R.undoClose(reopened);
+  assert.equal(check(current,reopened),200);
+  reopened.md16[0].vh='9';
+  assert.equal(check(current,reopened),423);
+});
