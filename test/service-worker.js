@@ -4,7 +4,7 @@
 // Release UI 2026-12-30: Mobile navigation label wrapping.
 const scope = self.registration.scope;
 const prefix = 'derby-casa-test:' + scope + ':';
-const cacheName = prefix + 'v14';
+const cacheName = prefix + 'v15';
 const files = [
   'index.html',
   'manifest.json', 'icon.svg', 'icon-192.png', 'apple-touch-icon.png',

@@ -244,6 +244,16 @@ async function main() {
 
 
 
+    // Offline event must not promise persistence or successful cloud synchronization.
+    browserPhase = 'offline: messaggio prudente';
+    await page.evaluate(() => window.dispatchEvent(new Event('offline')));
+    const offlineMessage = await page.locator('#modal-status-text').textContent();
+    assert.match(offlineMessage, /Connessione assente/);
+    assert.match(offlineMessage, /possono essere conservate/);
+    assert.match(offlineMessage, /verrà tentata la sincronizzazione/);
+    assert.match(offlineMessage, /Verifica l.esito del salvataggio/);
+    await page.evaluate(() => window.dispatchEvent(new Event('online')));
+
     // Bottom navigation legibility and screenshot evidence at the requested mobile widths.
     browserPhase = 'navigazione mobile: etichette e spaziatura';
     const navEvidence = [];
@@ -472,8 +482,19 @@ async function main() {
     assert.ok(parseFloat(schedinaStyle.goalHeight) >= 40, 'Schedina: input risultato con touch target minimo');
     await page.screenshot({ path: path.join(root, 'artifacts', 'schedina-approved.png'), fullPage: true });
 
-    for (const width of [320, 360, 390, 430]) {
+    for (const width of [320, 360, 375, 390, 430]) {
       await page.setViewportSize({ width, height: 844 });
+      const targets = await page.locator('#matches-list .goal-stepper button.goal-step:visible').evaluateAll(buttons =>
+        buttons.map(button => {
+          const rect = button.getBoundingClientRect();
+          return { field: button.dataset.goalStepFor, step: button.dataset.goalStep, width: rect.width, height: rect.height };
+        }));
+      assert.ok(targets.some(target => target.step === '1') && targets.some(target => target.step === '-1'),
+        'Schedina: entrambi i tipi di pulsante devono essere presenti');
+      for (const target of targets) {
+        assert.ok(target.width >= 44 && target.height >= 44,
+          'Schedina: touch target minimo 44×44 a ' + width + 'px: ' + JSON.stringify(target));
+      }
       const overflow = await page.evaluate(() => ({
         documentWidth: document.documentElement.scrollWidth,
         viewportWidth: window.innerWidth,
