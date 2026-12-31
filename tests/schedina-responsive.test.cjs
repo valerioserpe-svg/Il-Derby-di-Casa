@@ -134,10 +134,16 @@ for (const entry of ['/', '/test/index.html']) test('Schedina ' + entry + ': dis
 
     await page.addInitScript(() => {
       sessionStorage.setItem('derby_di_casa_session_v1', 'responsive-test-token');
-      sessionStorage.setItem('derby_test_di_casa_session_v1', 'responsive-test-token');
+      // TEST uses a namespaced storage adapter; seed the exact storage key.
+      sessionStorage.setItem('derby_test:derby_test_di_casa_session_v1', 'responsive-test-token');
     });
     await page.goto(`http://127.0.0.1:${port}${entry}`, { waitUntil: 'domcontentloaded' });
-    await page.locator('#app-shell:not(.hidden)').waitFor({ timeout: 15000 });
+    try {
+      await page.locator('#app-shell:not(.hidden)').waitFor({ timeout: 15000 });
+    } catch (error) {
+      const message = await page.locator('#login-message').textContent().catch(() => '');
+      throw new Error(`Avvio ${entry}: ${message || 'login non completato'}; errori JS: ${pageErrors.join('; ')}`, { cause: error });
+    }
     if (entry === '/') {
       await page.locator('#onboarding').waitFor({ state: 'visible', timeout: 10000 });
       await page.locator('#onboarding-skip').click();
