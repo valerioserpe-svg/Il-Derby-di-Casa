@@ -56,7 +56,8 @@ Gli stati proposti devono derivare dalla callback globale `client.events.status(
 
 ## Pulizia documentale
 
-Le sezioni successive che riportano API-Football, versioni v1/v3/v7, vecchi checkpoint PWA e stati Supabase di dicembre sono archivio storico. Non cancellarle: servono alla tracciabilità. Per lo stato corrente valgono esclusivamente i punti di questa sezione e gli audit successivi datati. Nessun segreto, dato storico o file di gara va rimosso come “obsoleto”.
+Il checkpoint sottostante conserva il testo di main; la dicitura «versioni candidate» è superata dal merge #204 documentato sopra, mentre il deploy sul dominio resta da verificare. Le sezioni successive che riportano API-Football, versioni v1/v3/v7, vecchi checkpoint PWA e stati Supabase di dicembre sono archivio storico. Non cancellarle: servono alla tracciabilità. Per lo stato corrente valgono esclusivamente i punti di questa sezione e gli audit successivi datati. Nessun segreto, dato storico o file di gara va rimosso come “obsoleto”.
+
 
 ---
 
@@ -67,10 +68,10 @@ Le sezioni successive che riportano API-Football, versioni v1/v3/v7, vecchi chec
 - Gli URL `media.api-sports.io` ancora presenti nell'interfaccia sono riferimenti a immagini degli stemmi e non indicano la fonte dei risultati sportivi.
 - Le note seguenti relative a API-Football descrivono esclusivamente la migrazione storica e non sono istruzioni operative correnti.
 
-## Stato operativo precedente — checkpoint 30 dicembre 2026
+## Stato operativo corrente — verificato 30 dicembre 2026
 
 - Repository: `valerioserpe-svg/Il-Derby-di-Casa`; branch di rilascio `main`.
-- Frontend PWA: Service Worker produzione `v75` e ambiente TEST `v15` (sorgenti main dopo #204; pubblicazione sul dominio da verificare), con Tailwind CSS 3.4.17 compilato localmente. Incrementare la cache a ogni modifica degli asset pubblicati.
+- Frontend PWA: Service Worker produzione `v75` e ambiente TEST `v15` (versioni candidate al rilascio, non ancora pubblicate), con Tailwind CSS 3.4.17 compilato localmente. Incrementare la cache a ogni modifica degli asset pubblicati.
 - Fonte dati Serie A: Big Balls Sports Data tramite Edge Function server-side `football-data`. Il browser non deve chiamare direttamente il provider.
 - Supabase produzione: progetto `jnxwcjzmfnqkscmlwebk`, stato `ACTIVE_HEALTHY`; Edge Function `derby-auth` v34 e `football-data` v10.
 - Supabase test: progetto `zpzoneiujrmffibwefwv`, stato `ACTIVE_HEALTHY`; Edge Function `derby-auth` v79 e `football-data` v22 (read-back del sorgente distribuito verificato il 30 dicembre 2026).
