@@ -101,3 +101,34 @@ test('existing undo may replace a completed new-day fixture with the exact archi
   reopened.md16[0].vh='9';
   assert.equal(check(current,reopened),423);
 });
+
+function compositeDay() {
+  return {
+    md:17, md16:[{...fixture,rh:'',ra:'',vScorers:'',cScorers:'',rScorers:''}],
+    md16Prize:'', albo:[], undo:null,
+    baseStandings:{valerioPts:0,clarissaPts:0,valerioWins:0,clarissaWins:0,playedDays:0}
+  };
+}
+test('last official score and close in one save preserve existing flow', () => {
+  const before=compositeDay();
+  const after=structuredClone(before);
+  Object.assign(after.md16[0],{rh:'0',ra:'0'});
+  R.closeDay(after);
+  assert.equal(check(before,after),200);
+});
+test('composite close cannot change a started prediction in archived snapshot', () => {
+  const before=compositeDay();
+  const after=structuredClone(before);
+  Object.assign(after.md16[0],{rh:'0',ra:'0',vh:'9'});
+  R.closeDay(after);
+  assert.equal(check(before,after),423);
+});
+test('same-day save cannot rewrite the previous archive snapshot and then reopen it', () => {
+  const previous=compositeDay();
+  Object.assign(previous.md16[0],{rh:'0',ra:'0'});
+  const current=structuredClone(previous);
+  R.closeDay(current);
+  const tampered=structuredClone(current);
+  tampered.undo.md16[0].vh='9';
+  assert.equal(check(current,tampered),423);
+});
