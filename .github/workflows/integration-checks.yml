@@ -20,8 +20,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
+          # Usa il commit immutabile dell'evento (merge di verifica nelle PR).
           persist-credentials: false
+      - name: Verifica commit effettivamente collaudato
+        run: |
+          actual_sha="$(git rev-parse HEAD)"
+          printf 'Commit collaudato: %s\n' "$actual_sha"
+          test "$actual_sha" = "$GITHUB_SHA"
       - uses: actions/setup-node@v4
         with:
           node-version: 24
