@@ -45,3 +45,24 @@ test('finished nonzero score must still reject prediction edit', () => {
   const m={...fixture,rh:'2',ra:'1'};
   assert.equal(check(state(m),state({...m,ch:'2'})),423);
 });
+
+test('closing a completed day preserves the existing close flow', () => {
+  const before = {
+    md:17, md16:[{...fixture,rh:'0',ra:'0',vScorers:'',cScorers:'',rScorers:''}],
+    md16Prize:'', albo:[], undo:null,
+    baseStandings:{valerioPts:0,clarissaPts:0,valerioWins:0,clarissaWins:0,playedDays:0}
+  };
+  const after = structuredClone(before);
+  R.closeDay(after);
+  assert.equal(after.md,18);
+  assert.equal(after.md16.length,0);
+  assert.equal(check(before,after),200);
+  const reopened = structuredClone(after);
+  R.undoClose(reopened);
+  assert.deepEqual(reopened.md16,before.md16);
+  assert.equal(check(after,reopened),200);
+});
+test('finished match allows a correction to official score without prediction changes', () => {
+  const m={...fixture,rh:'0',ra:'0'};
+  assert.equal(check(state(m),state({...m,rh:'1'})),200);
+});
