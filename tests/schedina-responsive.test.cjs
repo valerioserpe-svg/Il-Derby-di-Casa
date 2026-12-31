@@ -20,9 +20,9 @@ const mime = {
 
 function createTenMatchState() {
   const fixtures = [
-    ['Lazio', 'Roma'], ['Juventus', 'Milan'], ['Inter', 'Napoli'],
-    ['Atalanta', 'Bologna'], ['Fiorentina', 'Torino'], ['Genoa', 'Como'],
-    ['Cagliari', 'Udinese'], ['Parma', 'Verona'], ['Lecce', 'Empoli'],
+    ['Cagliari', 'Genoa'], ['Juventus', 'Milan'], ['Inter', 'Napoli'],
+    ['Atalanta', 'Bologna'], ['Fiorentina', 'Torino'], ['Lazio', 'Como'],
+    ['Roma', 'Udinese'], ['Parma', 'Verona'], ['Lecce', 'Empoli'],
     ['Sassuolo', 'Monza']
   ];
   return {
@@ -31,9 +31,9 @@ function createTenMatchState() {
       id: index + 1,
       home,
       away,
-      time: `26/12 ${String(18 + (index % 4)).padStart(2, '0')}:00`,
-      vh: '1', va: '0', vScorers: '',
-      ch: '0', ca: '1', cScorers: '',
+      time: index === 1 ? '26/12 18:00' : '02/01 12:30',
+      vh: index === 0 ? '0' : '1', va: index === 0 ? '' : '0', vScorers: '',
+      ch: '0', ca: index === 0 ? '0' : '1', cScorers: '',
       rh: '', ra: '', rScorers: '', rOwnGoals: ''
     })),
     md16Prize: '',
@@ -77,7 +77,7 @@ function startStaticServer() {
   });
 }
 
-test('Schedina con dieci partite: leggibilità mobile, input senza auto-zoom e pinch zoom consentito', { timeout: 45000 }, async () => {
+for (const entry of ['/', '/test/index.html']) test('Schedina ' + entry + ': disclosure, leggibilità mobile, input senza auto-zoom e pinch zoom consentito', { timeout: 45000 }, async () => {
   const { server, port } = await startStaticServer();
   const state = createTenMatchState();
   let browser;
@@ -91,6 +91,7 @@ test('Schedina con dieci partite: leggibilità mobile, input senza auto-zoom e p
       serviceWorkers: 'block'
     });
     const page = await context.newPage();
+    await page.clock.setFixedTime(new Date('2026-12-31T12:00:00Z'));
     const pageErrors = [];
     page.on('pageerror', error => pageErrors.push(error.message));
 
@@ -102,6 +103,8 @@ test('Schedina con dieci partite: leggibilità mobile, input senza auto-zoom e p
     await page.route('https://browser.sentry-cdn.com/**', route => route.abort());
     await page.route('https://fonts.googleapis.com/**', route => route.abort());
     await page.route('https://fonts.gstatic.com/**', route => route.abort());
+    await page.route('https://media.api-sports.io/**', route => route.abort());
+    await page.route('**/functions/v1/football-data', route => route.fulfill({ status: 503, headers: { 'Access-Control-Allow-Origin': '*' }, body: '{}' }));
 
     await page.route('**/functions/v1/derby-auth', async route => {
       const cors = {
@@ -131,22 +134,56 @@ test('Schedina con dieci partite: leggibilità mobile, input senza auto-zoom e p
 
     await page.addInitScript(() => {
       sessionStorage.setItem('derby_di_casa_session_v1', 'responsive-test-token');
+      // TEST uses a namespaced storage adapter; seed the exact storage key.
+      sessionStorage.setItem('derby_test:derby_test_di_casa_session_v1', 'responsive-test-token');
     });
-    await page.goto(`http://127.0.0.1:${port}/`, { waitUntil: 'domcontentloaded' });
-    await page.locator('#app-shell:not(.hidden)').waitFor({ timeout: 15000 });
-    await page.locator('#onboarding').waitFor({ state: 'visible', timeout: 10000 });
-    await page.locator('#onboarding-skip').click();
-    await page.locator('#onboarding').waitFor({ state: 'hidden' });
+    await page.goto(`http://127.0.0.1:${port}${entry}`, { waitUntil: 'domcontentloaded' });
+    try {
+      await page.locator('#app-shell:not(.hidden)').waitFor({ timeout: 15000 });
+    } catch (error) {
+      const message = await page.locator('#login-message').textContent().catch(() => '');
+      throw new Error(`Avvio ${entry}: ${message || 'login non completato'}; errori JS: ${pageErrors.join('; ')}`, { cause: error });
+    }
+    if (entry === '/') {
+      await page.locator('#onboarding').waitFor({ state: 'visible', timeout: 10000 });
+      await page.locator('#onboarding-skip').click();
+      await page.locator('#onboarding').waitFor({ state: 'hidden' });
+    }
     await page.locator('button[data-tab="schedina"]').click();
     await page.waitForFunction(() => document.querySelectorAll('#matches-list .match').length === 10);
 
+    const match = page.locator('#matches-list .match').first();
+    assert.equal(await match.locator('.match-score-details[open]').count(), 0);
+    assert.equal(await match.locator('[data-score-for="v"]').textContent(), '0 : –');
+    assert.equal(await match.locator('[data-score-for="c"]').textContent(), '0 : 0');
+    assert.equal(await match.locator('[data-score-for="r"]').textContent(), '– : –');
+    assert.equal(await match.locator('[data-field="vh"]').isVisible(), false);
+    const previewDir = path.join(root, 'artifacts');
+    fs.mkdirSync(previewDir, { recursive: true });
+    const prefix = entry === '/' ? 'web' : 'test';
+    for (const width of [320, 390]) {
+      await page.setViewportSize({ width, height: 844 });
+      await match.screenshot({path: path.join(previewDir, `schedina-compact-${prefix}-${width}.png`)});
+    }
+    const scoreSummary = match.locator('.match-score-details > summary').first();
+    await scoreSummary.focus();
+    await scoreSummary.press('Enter');
+    assert.equal(await match.locator('[data-field="va"]').isVisible(), true);
+    await match.locator('[data-goal-step-for="va"][data-goal-step="1"]').click();
+    assert.equal(await match.locator('[data-score-for="v"]').textContent(), '0 : 1');
+    assert.equal(await match.locator('.match-score-details').first().evaluate(el => el.open), true);
+    const locked = page.locator('#matches-list .match').nth(1);
+    await locked.locator('.match-score-details > summary').first().click();
+    assert.equal(await locked.locator('[data-field="vh"]').isDisabled(), true);
+    assert.equal(await locked.locator('[data-goal-step-for="vh"][data-goal-step="1"]').isDisabled(), true);
+    await locked.locator('.match-score-details > summary').first().click();
     const viewportResults = [];
     for (const [width, height] of [[320, 740], [360, 800], [375, 812], [390, 844], [430, 932]]) {
       await page.setViewportSize({ width, height });
       const layout = await page.evaluate(() => {
         const cards = [...document.querySelectorAll('#matches-list .match')];
         const editInputs = [
-          ...document.querySelectorAll('#matches-list .match .goal-stepper .goal'),
+          ...document.querySelectorAll('#matches-list .match .match-score-details[open] .goal-stepper .goal'),
           ...document.querySelectorAll('#matches-list .match .match-meta input.kick')
         ].filter(el => el.getClientRects().length > 0);
         const labels = [...document.querySelectorAll('#matches-list .match-player-name')];
@@ -160,6 +197,7 @@ test('Schedina con dieci partite: leggibilità mobile, input senza auto-zoom e p
           minEditFont: Math.min(...editInputs.map(el => parseFloat(getComputedStyle(el).fontSize))),
           inputCount: editInputs.length,
           minInputHeight: Math.min(...editInputs.map(el => el.getBoundingClientRect().height)),
+          visibleGoals: [...document.querySelectorAll('.match-score-details[open] .goal-stepper button.goal-step')].filter(el => el.getClientRects().length > 0).map(el => [el.getBoundingClientRect().width, el.getBoundingClientRect().height]),
           metaWidths: [...document.querySelectorAll('#matches-list .match .match-meta input.kick')]
             .filter(el => el.getClientRects().length > 0)
             .map(el => el.getBoundingClientRect().width)
@@ -178,6 +216,7 @@ test('Schedina con dieci partite: leggibilità mobile, input senza auto-zoom e p
         `I controlli visibili devono mantenere un'altezza utile: ${JSON.stringify(layout)}`);
       assert.ok(layout.metaWidths.length === 10 && layout.metaWidths.every(width => width >= 117 && width <= 133),
         `Il campo data/orario deve restare compatto e coerente su mobile: ${JSON.stringify(layout.metaWidths)}`);
+      assert.ok(layout.visibleGoals.length >= 4 && layout.visibleGoals.every(([w,h]) => w >= 44 && h >= 44), `Touch ${width}: ${JSON.stringify(layout.visibleGoals)}`);
       viewportResults.push(layout);
     }
 

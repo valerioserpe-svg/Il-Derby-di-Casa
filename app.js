@@ -516,6 +516,13 @@
       text('new-md-error', '');
     }
     const list = $('matches-list');
+    // Preserve open controls only for the same match identity and round.
+    const openDisclosures = new Set([...list.querySelectorAll('details[data-disclosure][open]')]
+      .map(details => details.dataset.disclosure));
+    const restoreDisclosure = (details, match, section) => {
+      details.dataset.disclosure = JSON.stringify([state.md, match.id, match.home, match.away, section]);
+      details.open = openDisclosures.has(details.dataset.disclosure);
+    };
     list.replaceChildren();
     const teamLogoIds = {
       atalanta: 499, bologna: 500, cagliari: 490, como: 895, cremonese: 520,
@@ -562,9 +569,10 @@
       kickoff.dataset.field = 'time';
       kickoff.title = 'Ora italiana · gg/mm hh:mm';
       kickoff.placeholder = 'Data e orario';
-      meta.append(kickoff);
       const statusBadge = node('span', '', 'badge match-status');
-      meta.append(statusBadge);
+      const kickoffRow = node('div', '', 'match-kickoff-row');
+      kickoffRow.append(node('span', 'CALCIO D’INIZIO', 'match-kickoff-caption'), kickoff);
+      meta.append(statusBadge, kickoffRow);
       const heading = node('h3', '', 'match-title');
       const teams = node('span', '', 'match-teams');
       const homeTeam = node('span', '', 'match-team');
@@ -579,7 +587,9 @@
       const buildGoalStepper = (fields, owner, sideNames) => {
         const stepper = node('div', '', 'goal-stepper');
         for (const [index, field] of fields.entries()) {
-          if (index) stepper.append(node('span', ':', 'goal-separator'));
+          const side = node('div', '', 'goal-stepper-side');
+          side.append(node('span', (index === 0 ? 'Casa · ' : 'Trasferta · ') + sideNames[index], 'goal-side-label'));
+          const controls = node('div', '', 'goal-stepper-controls');
           const label = owner + ' · ' + (index === 0 ? sideNames[0] : sideNames[1]) + ' · ' + title;
           const down = node('button', '−', 'goal-step goal-step-down');
           down.type = 'button';
@@ -600,7 +610,9 @@
           up.dataset.goalStepFor = field;
           up.dataset.goalStep = '1';
           up.setAttribute('aria-label', 'Aumenta ' + label);
-          stepper.append(down, input, up);
+          controls.append(down, input, up);
+          side.append(controls);
+          stepper.append(side);
         }
         return stepper;
       };
@@ -608,19 +620,27 @@
       const predictions = node('div', '', 'predictions match-players');
       for (const who of ['v','c']) {
         const player = node('section', '', 'player-row ' + who);
-        const playerHead = node('div', '', 'match-player-head');
-        const playerIdentity = node('div', '', 'match-player-identity');
+        const scoreDetails = document.createElement('details');
+        scoreDetails.className = 'match-details match-score-details';
+        restoreDisclosure(scoreDetails, m, who + '-score');
+        const playerHead = node('summary', '', 'match-player-head match-details-summary match-score-summary');
+        const playerIdentity = node('span', '', 'match-player-identity');
         playerIdentity.append(
           node('strong', names[who], 'match-player-name'),
-          node('span', '0 pt', 'pts')
+          node('span', '0 pt', 'pts'),
+          node('span', 'Pronostico', 'match-score-caption')
         );
-        playerHead.append(playerIdentity, buildGoalStepper(
-          [who + 'h', who + 'a'], names[who], [m.home, m.away]
-        ));
+        const scoreValue = node('span', '', 'match-score-value');
+        scoreValue.dataset.scoreFor = who;
+        playerHead.append(playerIdentity, scoreValue);
+        const scoreBody = node('div', '', 'match-details-body match-score-body');
+        scoreBody.append(buildGoalStepper([who + 'h', who + 'a'], names[who], [m.home, m.away]));
+        scoreDetails.append(playerHead, scoreBody);
 
         const scorerDetails = document.createElement('details');
         scorerDetails.className = 'match-details match-player-details';
-        const scorerSummary = node('summary', '＋ Marcatori', 'match-details-summary');
+        restoreDisclosure(scorerDetails, m, who + '-scorers');
+        const scorerSummary = node('summary', 'Marcatori', 'match-details-summary');
         const scorerWrap = node('div', '', 'match-details-body');
         const scorerLabel = node('label', 'Marcatori ' + names[who], 'match-field-label');
         const scorers = document.createElement('textarea');
@@ -631,19 +651,28 @@
         scorerLabel.append(scorers);
         scorerWrap.append(scorerLabel);
         scorerDetails.append(scorerSummary, scorerWrap);
-        player.append(playerHead, scorerDetails);
+        player.append(scoreDetails, scorerDetails);
         predictions.append(player);
       }
 
       const resultRow = node('section', '', 'match-result-row');
-      const resultTitle = node('div', '', 'match-result-label');
+      const resultDetails = document.createElement('details');
+      resultDetails.className = 'match-details match-score-details match-real-details';
+      restoreDisclosure(resultDetails, m, 'real-score');
+      const resultSummary = node('summary', '', 'match-details-summary match-score-summary');
+      const resultTitle = node('span', '', 'match-result-label');
       resultTitle.append(node('strong', 'Risultato reale'), node('span', 'Referto ufficiale', 'match-result-caption'));
-      resultRow.append(resultTitle, buildGoalStepper(
-        ['rh','ra'], 'Risultato reale', [m.home, m.away]
-      ));
+      const realScore = node('span', '', 'match-score-value');
+      realScore.dataset.scoreFor = 'r';
+      resultSummary.append(resultTitle, realScore);
+      const resultBody = node('div', '', 'match-details-body match-score-body');
+      resultBody.append(buildGoalStepper(['rh','ra'], 'Risultato reale', [m.home, m.away]));
+      resultDetails.append(resultSummary, resultBody);
+      resultRow.append(resultDetails);
 
       const referee = document.createElement('details');
       referee.className = 'match-details match-referee';
+      restoreDisclosure(referee, m, 'referee');
       const refereeSummary = node('summary', 'Referto · Marcatori reali e autogol', 'match-details-summary');
       const refereeBody = node('div', '', 'match-details-body match-referee-fields');
       const regularLabel = node('label', 'Marcatori reali · gol regolari', 'match-field-label');
@@ -944,6 +973,9 @@
           button.disabled = locked;
         });
       }
+      for (const caption of $(id).querySelectorAll('.match-score-caption')) {
+        caption.textContent = locked ? 'Pronostico chiuso' : 'Pronostico';
+      }
       const badge = $(id).querySelector('.badge');
       badge.dataset.state = R.finished(m) ? 'done' : locked ? 'locked' : 'open';
       badge.textContent = R.finished(m) ? 'Terminata' : locked ? 'In corso' :
@@ -954,6 +986,13 @@
   function updateDay() {
     for (const m of state.md16) {
       const card = $('m-' + m.id);
+      for (const who of ['v', 'c', 'r']) {
+        const score = card.querySelector('[data-score-for="' + who + '"]');
+        const home = R.toInt(m[who + 'h']);
+        const away = R.toInt(m[who + 'a']);
+        score.textContent = (home ?? '–') + ' : ' + (away ?? '–');
+        score.setAttribute('aria-label', (home ?? 'non inserito') + ' a ' + (away ?? 'non inserito'));
+      }
       for (const who of ['v', 'c']) {
         const result = R.matchPoints(m, who);
         card.querySelector('.' + who + ' .pts').textContent = result.ready ?

@@ -52,7 +52,7 @@ test('l’HTML carica una sola pipeline di bootstrap nell’ordine corretto', ()
 });
 
 test('il service worker usa una versione cache esplicita e aggiornata', () => {
-  assert.ok(worker.includes("const cacheName = prefix + 'v75';"));
+  assert.ok(worker.includes("const cacheName = prefix + 'v76';"));
 });
 
 
@@ -120,7 +120,7 @@ test('la nuova icona premium è dichiarata per favicon, PWA e cache offline', ()
   assert.match(html, /rel="apple-touch-icon" href="\.\/apple-touch-icon\.png"/);
   assert.match(worker, /'icon\.svg'/);
   assert.match(worker, /'apple-touch-icon\.png'/);
-  assert.match(worker, /const cacheName = prefix \+ 'v75';/);
+  assert.match(worker, /const cacheName = prefix \+ 'v76';/);
 });
 
 
@@ -173,7 +173,7 @@ test('la PWA controlla gli aggiornamenti quando torna visibile e offre una scelt
 });
 
 test('la cache PWA cambia versione quando viene aggiornato il frontend', () => {
-  assert.match(worker, /const cacheName = prefix \+ 'v75'/);
+  assert.match(worker, /const cacheName = prefix \+ 'v76'/);
   assert.match(worker, /'app\.js'/);
   assert.match(worker, /'style\.css'/);
 });
@@ -205,8 +205,16 @@ test('Schedina mantiene tutte le chiavi data originali e i dettagli richiudibili
   assert.match(renderDay, /regularInput\.dataset\.field = 'rScorers'/);
   assert.match(renderDay, /ownInput\.dataset\.field = 'rOwnGoals'/);
   assert.match(renderDay, /document\.createElement\('details'\)/);
-  assert.match(renderDay, /node\('summary', '＋ Marcatori'/);
+  assert.match(renderDay, /node\('summary', 'Marcatori'/);
   assert.match(renderDay, /node\('summary', 'Referto · Marcatori reali e autogol'/);
+});
+
+test('Schedina espone punteggi compatti e disclosure separate per il risultato', () => {
+  for (const source of [app, fs.readFileSync(path.join(root, 'test', 'app.js'), 'utf8')]) {
+    assert.match(source, /match-score-details/);
+    assert.match(source, /match-score-value/);
+    assert.match(source, /restoreDisclosure/);
+  }
 });
 
 test('i controlli rapidi riutilizzano la delega eventi e le validazioni esistenti', () => {
