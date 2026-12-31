@@ -54,7 +54,7 @@ async function main() {
       rh: '2', ra: '1', rScorers: 'Manual', rOwnGoals: ''
     }, {
       id: 3,
-      home: 'Torino', away: 'Bologna', time: '21/12 21:00',
+      home: 'Torino', away: 'Bologna', time: '01/01 21:00',
       vh: '1', va: '0', vScorers: '',
       ch: '0', ca: '0', cScorers: '',
       rh: '1', ra: '', rScorers: 'Manual parziale', rOwnGoals: ''
@@ -117,7 +117,7 @@ async function main() {
               goals: { home: 3, away: 2 }
             }, {
               id: 7003,
-              date: '2026-12-20T21:00:00+01:00',
+              date: '2027-01-01T21:00:00+01:00',
               status: { short: 'FT', long: 'Match Finished' },
               home: { name: 'Torino' },
               away: { name: 'Bologna' },
