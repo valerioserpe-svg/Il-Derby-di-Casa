@@ -30,6 +30,12 @@ export function validate(schedule: readonly string[]) {
 const rounds = validate(days);
 const aliases = new Map(days[0].split(/[- ]/).map((c) => [c, c]));
 aliases.set("Internazionale", "Inter");
+// Observed verbatim in Big Balls authenticated G17 date-filtered payloads.
+aliases.set("Inter Milan", "Inter");
+aliases.set("AC Milan", "Milan");
+aliases.set("AS Roma", "Roma");
+aliases.set("Como 1907", "Como");
+aliases.set("Venezia FC", "Venezia");
 
 export function matchCalendar(
   rows: (BigBallsMatch & { season?: number })[],

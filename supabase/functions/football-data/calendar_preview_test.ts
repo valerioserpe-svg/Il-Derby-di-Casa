@@ -1,3 +1,4 @@
+import { approvedTest, verifiedG17TestCandidate, calendarView } from "./calendar_gate.ts";
 import { days } from "./lega_2026.ts";
 import {
   liveInterval,
@@ -102,3 +103,37 @@ Deno.test("riserva finali", () =>
     liveInterval(300, 8) === 5 && liveInterval(20, 68) === null &&
       liveInterval(1, 0) === 1,
   ));
+
+// Minimal fixture rows: public teams, schedule, status and match identifiers.
+const providerG17 = [
+  { sport: "football", league: "Serie A", id: "31f92a57-8c38-4e48-a3ef-3ec6c7365b70", home: { name: "Monza" }, away: { name: "AC Milan" }, kickoff_utc: "2027-01-02T19:45:00.000Z", status: "scheduled", score: null, round: null },
+  { sport: "football", league: "Serie A", id: "bb1f917d-9e57-4677-81c9-ca88198f36db", home: { name: "AS Roma" }, away: { name: "Frosinone" }, kickoff_utc: "2027-01-02T17:00:00.000Z", status: "scheduled", score: null, round: null },
+  { sport: "football", league: "Serie A", id: "793f0679-6388-4b70-9026-04f64bb5d4b9", home: { name: "Fiorentina" }, away: { name: "Lazio" }, kickoff_utc: "2027-01-02T14:00:00.000Z", status: "scheduled", score: null, round: null },
+  { sport: "football", league: "Serie A", id: "8c68da49-2853-4384-9cf2-6d3aeb7313eb", home: { name: "Torino" }, away: { name: "Venezia FC" }, kickoff_utc: "2027-01-02T14:00:00.000Z", status: "scheduled", score: null, round: null },
+  { sport: "football", league: "Serie A", id: "7b50ef39-ad22-4402-9551-b8578b51a7a2", home: { name: "Cagliari" }, away: { name: "Genoa" }, kickoff_utc: "2027-01-02T11:30:00.000Z", status: "scheduled", score: null, round: null },
+  { sport: "football", league: "Serie A", id: "05e843ae-2495-47bc-86b9-0409b3ef320b", home: { name: "Bologna" }, away: { name: "Juventus" }, kickoff_utc: "2027-01-03T19:45:00.000Z", status: "scheduled", score: null, round: null },
+  { sport: "football", league: "Serie A", id: "990f752a-5ab6-45c3-bebd-96177e19ef3d", home: { name: "Parma" }, away: { name: "Napoli" }, kickoff_utc: "2027-01-03T17:00:00.000Z", status: "scheduled", score: null, round: null },
+  { sport: "football", league: "Serie A", id: "87aa663c-1ac0-4ec7-9ba4-f59c098bd206", home: { name: "Como 1907" }, away: { name: "Lecce" }, kickoff_utc: "2027-01-03T14:00:00.000Z", status: "scheduled", score: null, round: null },
+  { sport: "football", league: "Serie A", id: "b773639c-2d1a-4029-b613-4c2e3121e6fb", home: { name: "Udinese" }, away: { name: "Atalanta" }, kickoff_utc: "2027-01-03T14:00:00.000Z", status: "scheduled", score: null, round: null },
+  { sport: "football", league: "Serie A", id: "d9decf75-2213-412f-b81a-4250ab9a3087", home: { name: "Inter Milan" }, away: { name: "Sassuolo" }, kickoff_utc: "2027-01-03T11:30:00.000Z", status: "scheduled", score: null, round: null },
+];
+Deno.test("verified G17 candidate: 10 exact directed pairs, round absent, UI preview only", () => {
+  ok(approvedTest === undefined);
+  ok(verifiedG17TestCandidate.pins.size === 10);
+  const views = calendarView(providerG17, verifiedG17TestCandidate.pins);
+  ok(views.length === 10 && views.every(f => f.status === "NS" && f.display_score.home === null && f.display_score.away === null));
+  for (const f of views) ok(verifiedG17TestCandidate.pins.get(f.home + "-" + f.away) === f.source_id);
+  ok(new Set(views.map(f => f.source_id)).size === 10);
+  ok(views.find(f => f.home === "Cagliari")?.date === "2027-01-02T11:30:00.000Z");
+});
+Deno.test("candidate rejects alias or UUID mismatch and a missing record", () => {
+  for (const modified of [
+    [{ ...providerG17[0], id: "11111111-1111-4111-8111-111111111111" }, ...providerG17.slice(1)],
+    [{ ...providerG17[0], away: { name: "Unrecognized FC" } }, ...providerG17.slice(1)],
+    providerG17.slice(1),
+  ]) {
+    let rejected = false;
+    try { calendarView(modified, verifiedG17TestCandidate.pins); } catch { rejected = true; }
+    ok(rejected);
+  }
+});

@@ -88,6 +88,8 @@ jobs:
         run: deno test --no-lock supabase/functions/football-data/bigballs_test.ts
       - name: Testa sessioni protette servizio calcio
         run: deno test --no-lock supabase/functions/football-data/index_test.ts
+      - name: Testa anteprima calendario G17 e gate isolato
+        run: deno test --no-lock supabase/functions/football-data/calendar_preview_test.ts supabase/functions/football-data/calendar_edge_test.ts
       - name: Verifica tipi Edge Function
         run: deno check --no-lock --node-modules-dir=auto supabase/functions/derby-auth/index.ts && deno check --no-lock --node-modules-dir=auto supabase/functions/football-data/index.ts && deno check --no-lock --node-modules-dir=auto supabase/functions/football-data/bigballs.ts
       - name: Crea archivio ZIP dei sorgenti tracciati
