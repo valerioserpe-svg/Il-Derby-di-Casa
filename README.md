@@ -9,7 +9,7 @@
 - Direttiva tecnica: `Derby_di_Casa_Direttiva_Sviluppo_Supporto_UIX_Schedina_31-12-2026.pdf`.
 - PR #201 integrata in `main` tramite merge commit `dfcd6f9c23d4c22322168f28607851522fff69c7`.
 - CI post-merge run `52949332533`: `success`; diagnostica live opt-in login/Big Balls: `skipped`.
-- Service Worker produzione: v74 (ultimo valore verificato nel sorgente); TEST documentato v14. Incrementare la versione cache solo quando cambiano asset pubblicati.
+- Service Worker produzione: v75 e TEST v15, verificati nel sorgente main dopo #204; disponibilità sul dominio pubblicato da verificare. Incrementare la versione cache quando cambiano asset pubblicati.
 - Schedina: stepper, validazione non-negativa, lock al kickoff lato client e protezione server parziale, separazione dei campi pronostico/risultato e sincronizzazione Cloud sono già implementati in `app.js`, `rules.js` e `sync.js`.
 - La sincronizzazione ordinaria usa un archivio condiviso `derby_state`. Le sessioni personali non sono proprietarie di singole righe pronostico: la direttiva che richiede ownership individuale non è quindi certificata dall'architettura attuale. Non introdurre migrazioni DB/RLS/Auth senza decisione e approvazione del Product Owner.
 - Il test PR #201 copre la preservazione di risultato manuale parziale con Cloud/Edge simulati; non equivale a round-trip autenticato Supabase TEST.
@@ -50,8 +50,9 @@ Gli stati proposti devono derivare dalla callback globale `client.events.status(
 ## Evidenze e integrazioni del 31 dicembre
 
 - PR #206: correzione tracciabilità SHA integrata in main (`8d7dd28d4b2e256cb534954a6f611c3c58b84c46`), CI post-merge `52978032393` success.
-- PR #204: regressione touch target RED (`52975295230`, 34×42 px a 320 px) e GREEN con CSS #207 (`52977988588`). Build candidata successiva include microcopy offline #205, cache v75/v15 e test evento offline; non pubblicata. La CI completa del nuovo commit è ancora da certificare.
-- Coordinare il merge del README con la #204, che modifica la riga delle versioni cache: v74/v14 in main; v75/v15 candidate. Evitare duplicazione di modifiche #205/#207.
+- PR #204: regressione touch target RED (`52975295230`, 34×42 px a 320 px) e GREEN con CSS #207 (`52977988588`). CI candidata finale `52980072439`: 202/202 test; verifica SHA del merge candidato `1486ba33f26a63285a2b2c49d20826c49f5afd8c` superata. Merge autorizzato `d2a1e158da53efa0b1b096191c9ddfdbac1e21d7`; CI post-merge `52981590107` success. Diagnostica live opt-in saltata; deploy Pages e dispositivi reali da verificare.
+- PR #205 e #207 chiuse senza merge per consolidamento nella #204: blob app.js identico alla #205; CSS root/TEST identici alla #207; test dimensioni su pulsanti visibili in cinque viewport. I rami sono conservati. Restano aperti zoom 200%, iPhone, persistenza, conflitti, lock server e badge E2E.
+- PR #208 resta sperimentale, P2 solo TEST, esclusa dal rilascio manuale.
 
 ## Pulizia documentale
 
@@ -66,10 +67,10 @@ Le sezioni successive che riportano API-Football, versioni v1/v3/v7, vecchi chec
 - Gli URL `media.api-sports.io` ancora presenti nell'interfaccia sono riferimenti a immagini degli stemmi e non indicano la fonte dei risultati sportivi.
 - Le note seguenti relative a API-Football descrivono esclusivamente la migrazione storica e non sono istruzioni operative correnti.
 
-## Stato operativo corrente — verificato 30 dicembre 2026
+## Stato operativo precedente — checkpoint 30 dicembre 2026
 
 - Repository: `valerioserpe-svg/Il-Derby-di-Casa`; branch di rilascio `main`.
-- Frontend PWA: Service Worker produzione `v74` e ambiente TEST `v14` (verificati su `main` il 30 dicembre 2026), con Tailwind CSS 3.4.17 compilato localmente. Incrementare la cache a ogni modifica degli asset pubblicati.
+- Frontend PWA: Service Worker produzione `v75` e ambiente TEST `v15` (sorgenti main dopo #204; pubblicazione sul dominio da verificare), con Tailwind CSS 3.4.17 compilato localmente. Incrementare la cache a ogni modifica degli asset pubblicati.
 - Fonte dati Serie A: Big Balls Sports Data tramite Edge Function server-side `football-data`. Il browser non deve chiamare direttamente il provider.
 - Supabase produzione: progetto `jnxwcjzmfnqkscmlwebk`, stato `ACTIVE_HEALTHY`; Edge Function `derby-auth` v34 e `football-data` v10.
 - Supabase test: progetto `zpzoneiujrmffibwefwv`, stato `ACTIVE_HEALTHY`; Edge Function `derby-auth` v79 e `football-data` v22 (read-back del sorgente distribuito verificato il 30 dicembre 2026).
