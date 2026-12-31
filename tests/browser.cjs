@@ -52,6 +52,12 @@ async function main() {
       vh: '0', va: '1', vScorers: '',
       ch: '0', ca: '1', cScorers: '',
       rh: '2', ra: '1', rScorers: 'Manual', rOwnGoals: ''
+    }, {
+      id: 3,
+      home: 'Torino', away: 'Bologna', time: '01/01 21:00',
+      vh: '1', va: '0', vScorers: '',
+      ch: '0', ca: '0', cScorers: '',
+      rh: '1', ra: '', rScorers: 'Manual parziale', rOwnGoals: ''
     }],
     md16Prize: '',
     baseStandings: {
@@ -109,6 +115,13 @@ async function main() {
               home: { name: 'Juventus' },
               away: { name: 'Milan' },
               goals: { home: 3, away: 2 }
+            }, {
+              id: 7003,
+              date: '2027-01-01T21:00:00+01:00',
+              status: { short: 'FT', long: 'Match Finished' },
+              home: { name: 'Torino' },
+              away: { name: 'Bologna' },
+              goals: { home: 4, away: 0 }
             }]
           },
           cache: { hit: false, stale: false }
@@ -292,7 +305,7 @@ async function main() {
     browserPhase = 'volante: selettore partita live';
     await page.locator('button[data-tab="schedina"]').click();
     browserPhase = 'schedina: stepper gol e referto';
-    assert.equal(await page.locator('#matches-list .match').count(), 2);
+    assert.equal(await page.locator('#matches-list .match').count(), 3);
     const firstMatch = page.locator('#matches-list .match').first();
     assert.equal(await firstMatch.locator('.player-row').count(), 2);
     assert.equal(await firstMatch.locator('.match-player-details[open]').count(), 0);
@@ -541,11 +554,14 @@ async function main() {
     }
     assert.equal(savedState.md16[0].rh, '2', 'Il risultato ufficiale deve essere salvato nel Cloud');
     assert.equal(savedState.md16[0].ra, '1', 'Il risultato ufficiale deve essere salvato nel Cloud');
-    assert.equal(savedState.md16[1].rh, '2', 'Il risultato manuale esistente non deve essere sovrascritto');
-    assert.equal(savedState.md16[1].ra, '1', 'Il risultato manuale esistente non deve essere sovrascritto');
+    assert.equal(savedState.md16[1].rh, '2', 'Il risultato manuale completo non deve essere sovrascritto');
+    assert.equal(savedState.md16[1].ra, '1', 'Il risultato manuale completo non deve essere sovrascritto');
     assert.equal(savedState.md16[1].rScorers, 'Manual', 'I marcatori manuali devono restare invariati');
-    await page.waitForFunction(() => document.getElementById('football-refresh-status')?.textContent.includes('1 risultato aggiornato'));
-    assert.match(await page.locator('#football-refresh-status').textContent(), /1 risultato aggiornato/);
+    assert.equal(savedState.md16[2].rh, '1', 'Un risultato manuale parziale deve essere preservato');
+    assert.equal(savedState.md16[2].ra, '', 'L’importazione non deve completare un risultato manuale parziale');
+    assert.equal(savedState.md16[2].rScorers, 'Manual parziale', 'I marcatori associati al risultato parziale devono restare invariati');
+    await page.waitForFunction(() => /1 (?:risultato aggiornato|risultati ufficiali acquisiti)/.test(document.getElementById('football-refresh-status')?.textContent || ''));
+    assert.match(await page.locator('#football-refresh-status').textContent(), /1 (?:risultato aggiornato|risultati ufficiali acquisiti)/);
     } catch (error) {
       const diagnostic = {
         browserPhase,
@@ -706,7 +722,8 @@ async function main() {
     await page.locator('#historic-albo-active-day-open').click();
     await page.locator('#albo-detail:not(.hidden)').waitFor();
     assert.match(await page.locator('#albo-detail-title').textContent(), /G16/);
-    assert.equal(await page.locator('#albo-detail-table article').count(), 2);
+    assert.equal(await page.locator('#albo-detail-table article').count(), 3);
+    assert.match(await page.locator('#albo-detail-table').textContent(), /Torino/);
     assert.match(await page.locator('#albo-detail-table').textContent(), /Lazio/);
     assert.match(await page.locator('#albo-detail-table').textContent(), /Juventus/);
     assert.equal(saveCount, saveCountBeforeHistory, 'Aprire G16 in sola lettura non deve salvare dati cloud');
