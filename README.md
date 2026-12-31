@@ -1,3 +1,56 @@
+# Stato operativo aggiornato — 31 dicembre 2026
+
+> Questa sezione prevale sulle fotografie operative più vecchie riportate nell'archivio sottostante. Le note storiche sono conservate per tracciabilità e non sono istruzioni per deploy o configurazioni correnti.
+
+## Roadmap UIX Schedina — scadenza obiettivo 2 gennaio 2027
+
+- Direttiva tecnica: `Derby_di_Casa_Direttiva_Sviluppo_Supporto_UIX_Schedina_31-12-2026.pdf`.
+- PR #201 integrata in `main` tramite merge commit `dfcd6f9c23d4c22322168f28607851522fff69c7`.
+- CI post-merge run `52949332533`: `success`; diagnostica live opt-in login/Big Balls: `skipped`.
+- Service Worker produzione: v74 (ultimo valore verificato nel sorgente); TEST documentato v14. Incrementare la versione cache solo quando cambiano asset pubblicati.
+- Schedina: stepper, validazione non-negativa, lock al kickoff, separazione dei campi pronostico/risultato e sincronizzazione Cloud sono già implementati in `app.js`, `rules.js` e `sync.js`.
+- La sincronizzazione ordinaria usa un archivio condiviso `derby_state`. Le sessioni personali non sono proprietarie di singole righe pronostico: la direttiva che richiede ownership individuale non è quindi certificata dall'architettura attuale. Non introdurre migrazioni DB/RLS/Auth senza decisione e approvazione del Product Owner.
+- Il test PR #201 copre la preservazione di risultato manuale parziale con Cloud/Edge simulati; non equivale a round-trip autenticato Supabase TEST.
+- Big Balls automatico resta P2 e non è requisito bloccante del percorso manuale. Produzione `football-data` v10 e TEST v22 restano disallineate: nessun deploy v22 in produzione senza i gate dedicati.
+
+## Mappa tecnica consegnata a Grafica/UIX
+
+| Esigenza | Implementazione esistente | Vincolo d'integrazione |
+|---|---|---|
+| Card partita | `renderDay()` in `app.js` | Riutilizzare `#matches-list`, `.match` e ID `m-${id}` |
+| Stepper gol | `buildGoalStepper()` in `app.js` | Conservare `data-goal-step-for`, `data-goal-step`, `data-field` |
+| Validazione e lock | `editMatch()`, `applyLocks()`, `DerbyRules.locked()` | Non duplicare regole; mai valori negativi o input malformati |
+| Stato punti | `updateDay()` | Non modificare calcolo punti né adapter legacy |
+| Salvataggio | `client.edit()`, `client.sync('save')` in `sync.js` | Successo solo dopo risposta positiva effettiva del server |
+| Conflitti/retry | `DerbySync.Client` | Mantenere merge, versione, epoch e gestione conflitti |
+| Risultato ufficiale | `rh`, `ra`, `rScorers`, `rOwnGoals` | Non sovrascrivere pronostici e dati manuali |
+
+### Stati UI richiesti
+- `idle`: nessuna modifica in corso.
+- `saving`: richiesta realmente in corso.
+- `saved`: risposta server positiva.
+- `error`: timeout, offline, errore HTTP o conflitto.
+- `locked`: modifica vietata dalla regola esistente.
+
+Gli stati devono derivare da `client.events.status` e dall'esito reale di `client.sync()`, non da timer cosmetici. La UI può cambiare stile e microcopy senza alterare query, policy o punteggi.
+
+### Gate di accettazione entro il 2 gennaio
+1. Stepper: incremento/decremento ripetuto, mai valori negativi, touch target almeno 44×44 CSS px.
+2. Persistenza: save, refresh, nuova sessione; verificare valori identici su ambiente TEST autenticato.
+3. Rete: offline, timeout, 4xx/5xx; nessun falso “Salvato”, retry sicuro.
+4. Concorrenza: doppio tap, richieste ravvicinate e due tab; nessuna regressione inattesa.
+5. Ownership: verificare accesso consentito/negato secondo il modello approvato. Con il modello stanza condivisa attuale non dichiarare ownership individuale.
+6. Lock: rifiuto server-side dopo kickoff.
+7. Separazione: salvare pronostico e aggiornare risultato senza sovrascritture incrociate.
+8. Accessibilità: label, focus tastiera, disabled semantico, annunci, contrasto, zoom 200%, viewport 320/360/375/390/430 px e input numerici almeno 16 px su Safari iOS.
+9. Regressione su build candidata e prove su dispositivi reali.
+
+## Pulizia documentale
+
+Le sezioni successive che riportano API-Football, versioni v1/v3/v7, vecchi checkpoint PWA e stati Supabase di dicembre sono archivio storico. Non cancellarle: servono alla tracciabilità. Per lo stato corrente valgono esclusivamente i punti di questa sezione e gli audit successivi datati. Nessun segreto, dato storico o file di gara va rimosso come “obsoleto”.
+
+---
+
 # Il Derby di Casa
 
 ## Fonte dati Serie A — Big Balls
