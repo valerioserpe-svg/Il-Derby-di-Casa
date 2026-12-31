@@ -494,14 +494,6 @@
     $('albo-detail').scrollIntoView({ behavior: 'auto', block: 'start' });
   }
 
-  function goalInputs(who) {
-    return `<div class="goals">
-      <input class="goal" data-field="${who}h" type="text" inputmode="numeric" placeholder="–">
-      <span>:</span>
-      <input class="goal" data-field="${who}a" type="text" inputmode="numeric" placeholder="–">
-    </div>`;
-  }
-
   function renderDay() {
     const matches = state.md16;
     text('md-title', 'Schedina · ' + state.md + 'ª');
@@ -526,9 +518,18 @@
     list.replaceChildren();
     const teamLogoIds = {
       atalanta: 499, bologna: 500, cagliari: 490, como: 895, cremonese: 520,
-      fiorentina: 502, genoa: 495, inter: 505, juventus: 496, lazio: 487,
-      lecce: 867, milan: 489, napoli: 492, parma: 523, roma: 497,
-      sassuolo: 488, torino: 503, udinese: 494, verona: 504
+      fiorentina: 502, frosinone: 512, genoa: 495, inter: 505, juventus: 496, lazio: 487,
+      lecce: 867, milan: 489, monza: 1579, napoli: 492, parma: 523, roma: 497,
+      sassuolo: 488, torino: 503, udinese: 494, venezia: 517, verona: 504
+    };
+    // Presentation only: canonical names for crests, unrelated to match/result lookup.
+    const crestAliases = {
+      acmilan: 'milan', asroma: 'roma', intermilan: 'inter', internazionale: 'inter',
+      como1907: 'como', veneziafc: 'venezia', acmonza: 'monza', frosinonecalcio: 'frosinone',
+      parmacalcio1913: 'parma', torinofc: 'torino', cagliaricalcio: 'cagliari',
+      acffiorentina: 'fiorentina', genoacfc: 'genoa', juventusfc: 'juventus', sslazio: 'lazio',
+      uslecce: 'lecce', sscnapoli: 'napoli', udinesecalcio: 'udinese',
+      atalantabc: 'atalanta', bolognafc1909: 'bologna', sassuolocalcio: 'sassuolo'
     };
     const createTeamCrest = teamName => {
       const normalized = String(teamName || '').trim().toLowerCase()
@@ -537,7 +538,9 @@
       const initials = normalized.split(/\s+/).filter(Boolean).slice(0, 2)
         .map(part => part[0]).join('').toUpperCase() || 'FC';
       const fallback = node('span', initials, 'match-team-initials');
-      const teamId = teamLogoIds[normalized];
+      const slug = normalized.replace(/[^a-z0-9]/g, '');
+      const canonical = Object.hasOwn(crestAliases, slug) ? crestAliases[slug] : slug;
+      const teamId = Object.hasOwn(teamLogoIds, canonical) ? teamLogoIds[canonical] : null;
       if (!teamId) {
         crest.append(fallback);
         return crest;

@@ -1,19 +1,25 @@
 # Il Derby di Casa
 
-## Stato operativo aggiornato — 31 dicembre 2026
+## Stato verificato — 31 dicembre 2026, ore 17:03 CET
 
-> Questa sezione prevale sulle fotografie operative più vecchie riportate nell'archivio sottostante. Le note storiche sono conservate per tracciabilità e non sono istruzioni per deploy o configurazioni correnti.
+- **Build online verificata:** PR #209 (Schedina compatta) e #210 (marchio B, icona D, Classifica e correzione badge), commit `fff07bf02492079bf741f0051671a9f205321512`; [CI main](https://github.com/valerioserpe-svg/Il-Derby-di-Casa/actions/runs/52994280014) e [Pages](https://github.com/valerioserpe-svg/Il-Derby-di-Casa/actions/runs/52994278167) verdi, confronto hash 18/18 asset web/TEST, aggiornamento PWA confermato dal Product Owner.
+- **Manutenzione corrente:** questa proposta incrementa cache a web v78 / TEST v18, completa gli stemmi e rimuove duplicazioni non necessarie. Non è dichiarata pubblicata finché non passano CI e Pages.
+- **Big Balls:** chiave TEST ruotata e verificata; 10/10 accoppiamenti G17 corrispondono al calendario ufficiale, ma `round` è nullo e i risultati live non sono ancora collaudati. PR #208 in bozza, flag/approvazione spenti. Nessun ulteriore probe senza autorizzazione. Il percorso manuale resta distinto; release automatica dei risultati ancora NO-GO.
+- **Edge Function, metadata osservati ora:** TEST `derby-auth` v80 e `football-data` v23; produzione v34 e v10. Tutte ACTIVE; digest di football-data TEST invariato rispetto a v22 osservata. Versioni non equivalgono a collaudo live.
+- **Prossime verifiche:** #196 (round e fonte live), #197 (login TEST autenticato e persistenza reale), verifica multidispositivo, controllo permessi/lock server. Non fare merge/deploy del cantiere Big Balls in produzione senza approvazione e prove.
+
+Riferimenti correnti: [TEST](test/README.md), [ambiente TEST](test/ENVIRONMENT.md), [contratto Big Balls](supabase/functions/football-data/README.md), [brand B/D](docs/brand/BRAND_B_D_2026-12-31.md), [registro manutenzione](docs/MAINTENANCE_2026-12-31.md). Le sezioni sotto sono riferimenti tecnici e storico, non stati live correnti.
 
 ## Roadmap UIX Schedina — scadenza obiettivo 2 gennaio 2027
 
-- Direttiva tecnica: `Derby_di_Casa_Direttiva_Sviluppo_Supporto_UIX_Schedina_31-12-2026.pdf`.
+- Direttiva originaria conservata: [archivio UIX #202](docs/archive/SCHEDINA_UIX_DIRECTIVE_2026-12-31.md); la presentazione è stata superata dalla #209.
 - PR #201 integrata in `main` tramite merge commit `dfcd6f9c23d4c22322168f28607851522fff69c7`.
 - CI post-merge run `52949332533`: `success`; diagnostica live opt-in login/Big Balls: `skipped`.
-- Service Worker: v76/v16 dopo #209; questa proposta brand incrementa produzione a v77 e TEST a v17. Disponibilità del rilascio sul dominio da verificare. Incrementare la versione cache quando cambiano asset pubblicati.
+- Service Worker: v77/v17 pubblicati con #210; la manutenzione propone v78/v18. Incrementare la cache quando cambiano gli asset pubblicati.
 - Schedina: stepper, validazione non-negativa, lock al kickoff lato client e protezione server parziale, separazione dei campi pronostico/risultato e sincronizzazione Cloud sono già implementati in `app.js`, `rules.js` e `sync.js`.
 - La sincronizzazione ordinaria usa un archivio condiviso `derby_state`. Le sessioni personali non sono proprietarie di singole righe pronostico: la direttiva che richiede ownership individuale non è quindi certificata dall'architettura attuale. Non introdurre migrazioni DB/RLS/Auth senza decisione e approvazione del Product Owner.
 - Il test PR #201 copre la preservazione di risultato manuale parziale con Cloud/Edge simulati; non equivale a round-trip autenticato Supabase TEST.
-- Big Balls automatico resta P2 e non è requisito bloccante del percorso manuale. Produzione `football-data` v10 e TEST v22 restano disallineate: nessun deploy v22 in produzione senza i gate dedicati.
+- Big Balls è una priorità di progetto per i risultati automatici, separata dal percorso manuale. Produzione `football-data` v10 e TEST v23 restano disallineate: nessun deploy automatico senza i gate dedicati.
 
 ## Mappa tecnica per Grafica/UIX
 
@@ -52,11 +58,11 @@ Gli stati proposti devono derivare dalla callback globale `client.events.status(
 - PR #206: correzione tracciabilità SHA integrata in main (`8d7dd28d4b2e256cb534954a6f611c3c58b84c46`), CI post-merge `52978032393` success.
 - PR #204: regressione touch target RED (`52975295230`, 34×42 px a 320 px) e GREEN con CSS #207 (`52977988588`). CI candidata finale `52980072439`: 202/202 test; verifica SHA del merge candidato `1486ba33f26a63285a2b2c49d20826c49f5afd8c` superata. Merge autorizzato `d2a1e158da53efa0b1b096191c9ddfdbac1e21d7`; CI post-merge `52981590107` success. Diagnostica live opt-in saltata; deploy Pages e dispositivi reali da verificare.
 - PR #205 e #207 chiuse senza merge per consolidamento nella #204: blob app.js identico alla #205; CSS root/TEST identici alla #207; test dimensioni su pulsanti visibili in cinque viewport. I rami sono conservati. Restano aperti zoom 200%, iPhone, persistenza, conflitti, lock server e badge E2E.
-- PR #208 resta sperimentale, P2 solo TEST, esclusa dal rilascio manuale.
+- PR #208 resta sperimentale solo TEST, esclusa dal rilascio manuale; dieci accoppiamenti G17 verificati, gate di attivazione disabilitato.
 
 ## Pulizia documentale
 
-Il checkpoint sottostante conserva il testo di main; la dicitura «versioni candidate» è superata dal merge #204 documentato sopra, mentre il deploy sul dominio resta da verificare. Le sezioni successive che riportano API-Football, versioni v1/v3/v7, vecchi checkpoint PWA e stati Supabase di dicembre sono archivio storico. Non cancellarle: servono alla tracciabilità. Per lo stato corrente valgono esclusivamente i punti di questa sezione e gli audit successivi datati. Nessun segreto, dato storico o file di gara va rimosso come “obsoleto”.
+Il checkpoint sottostante è storico e superato dal riepilogo verificato in apertura. Le sezioni successive che riportano API-Football, versioni v1/v3/v7, vecchi checkpoint PWA e stati Supabase di dicembre sono archivio storico. Non cancellarle: servono alla tracciabilità. Per lo stato corrente valgono esclusivamente i punti di questa sezione e gli audit successivi datati. Nessun segreto, dato storico o file di gara va rimosso come “obsoleto”.
 
 
 ---
@@ -68,7 +74,7 @@ Il checkpoint sottostante conserva il testo di main; la dicitura «versioni cand
 - Gli URL `media.api-sports.io` ancora presenti nell'interfaccia sono riferimenti a immagini degli stemmi e non indicano la fonte dei risultati sportivi.
 - Le note seguenti relative a API-Football descrivono esclusivamente la migrazione storica e non sono istruzioni operative correnti.
 
-## Stato operativo corrente — verificato 30 dicembre 2026
+## Checkpoint storico — 30 dicembre 2026 (superato dal riepilogo in apertura)
 
 - Repository: `valerioserpe-svg/Il-Derby-di-Casa`; branch di rilascio `main`.
 - Frontend PWA: Service Worker produzione `v77` e ambiente TEST `v17` (versioni del sorgente di questa proposta brand B/D), con Tailwind CSS 3.4.17 compilato localmente. Incrementare la cache a ogni modifica degli asset pubblicati.

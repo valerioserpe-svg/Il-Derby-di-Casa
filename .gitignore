@@ -1,0 +1,13 @@
+# Local development, generated checks and credentials (never commit secret values)
+node_modules/
+artifacts/
+coverage/
+*.log
+.DS_Store
+.env
+.env.*
+!.env.example
+!.env.*.example
+supabase/.temp/
+supabase/.branches/
+.supabase/
