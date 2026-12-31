@@ -1291,22 +1291,9 @@
     const dayLabel = $('badge-day');
     if (!board || !dayLabel) return;
     dayLabel.textContent = state.md + 'ª';
-    const matches = Array.isArray(state.md16) ? state.md16 : [];
-    const totals = R.totals(matches, state.volante, state.md);
-    let exactV = false, exactC = false, bonusV = 0, bonusC = 0, allFinished = matches.length > 0;
-    for (const match of matches) {
-      const v = R.legacyCalcMatch(match.vh, match.va, match.vScorers, match.rh, match.ra, match.rScorers);
-      const c = R.legacyCalcMatch(match.ch, match.ca, match.cScorers, match.rh, match.ra, match.rScorers);
-      exactV ||= v.base === 5 || v.base === 6;
-      exactC ||= c.base === 5 || c.base === 6;
-      bonusV += v.bonus;
-      bonusC += c.bonus;
-      if (!R.finished(match)) allFinished = false;
-    }
-    const volanteV = R.volantePoints(matches, state.volante, state.md, 'v');
-    const volanteC = R.volantePoints(matches, state.volante, state.md, 'c');
-    const lead = totals.v - totals.c;
-    const winner = allFinished && lead !== 0 ? (lead > 0 ? names.v : names.c) : '';
+    const summary = R.badgeSummary(state.md16, state.volante, state.md);
+    const { exactV, exactC, bonusV, bonusC, volanteV, volanteC, lead, winner } = summary;
+
     const cards = [
       {name:'En Plein',icon:'🎯',desc:'Centra almeno un risultato esatto nella giornata.',unlocked:exactV||exactC,detail:exactV||exactC?'Risultato esatto centrato da '+(exactV&&exactC?'entrambi':exactV?names.v:names.c)+'.':'Serve almeno un esito esatto.'},
       {name:'Re dei Marcatori',icon:'👑',desc:'Guida i punti bonus marcatori verificati.',unlocked:bonusV+bonusC>0,detail:'Bonus marcatori · Valerio +'+bonusV+' pt · Clarissa +'+bonusC+' pt.'},
