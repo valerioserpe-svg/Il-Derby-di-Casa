@@ -1,0 +1,47 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const R = require('../rules.js');
+
+// Execute the actual save guard from the Edge source in isolation.
+// No network, database, credentials or Edge Function deployment.
+// Fail explicitly if the source block changes rather than silently testing a copy.
+const source = fs.readFileSync(path.join(__dirname, '../supabase/functions/derby-auth/index.ts'), 'utf8');
+const start = source.indexOf('      const old=Array.isArray(current.data.md16)');
+const end = source.indexOf('      if(!await cas(db,current,next))', start);
+assert.ok(start >= 0 && end > start, 'Locate actual save guard');
+const guard = source.slice(start, end).replace(/\(m:any\)/g, '(m)').replace(/const n:any=/g, 'const n=');
+const now = Date.parse('2027-01-02T18:00:00+01:00');
+function check(current, next) {
+  return vm.runInNewContext('(function(){' + guard + ';return {status:200};})()', {
+    current: {data: current}, next,
+    kickoffTimestamp: R.kickoff,
+    validScore: x => x !== '' && x !== null && x !== undefined && Number.isInteger(Number(x)) && Number(x) >= 0,
+    same: (a,b) => JSON.stringify(a ?? '') === JSON.stringify(b ?? ''),
+    Date: {now: () => now},
+    respond: (data,status) => ({data,status})
+  }).status;
+}
+const fixture = {id:1, time:'02/01 15:00', home:'A', away:'B', vh:'1',va:'0',ch:'0',ca:'1',rh:'',ra:''};
+const state = m => ({md:17,md16:[m]});
+test('started match rejects prediction edit', () => {
+  assert.equal(check(state(fixture),state({...fixture,vh:'2'})),423);
+});
+test('started match allows official score 0-0', () => {
+  assert.equal(check(state(fixture),state({...fixture,rh:'0',ra:'0'})),200);
+});
+test('future match allows prediction edit', () => {
+  const m={...fixture,time:'03/01 15:00'};
+  assert.equal(check(state(m),state({...m,vh:'2'})),200);
+});
+test('finished 0-0 must still reject prediction edit', () => {
+  const m={...fixture,rh:'0',ra:'0'};
+  assert.equal(check(state(m),state({...m,vh:'2'})),423);
+});
+test('finished nonzero score must still reject prediction edit', () => {
+  const m={...fixture,rh:'2',ra:'1'};
+  assert.equal(check(state(m),state({...m,ch:'2'})),423);
+});
