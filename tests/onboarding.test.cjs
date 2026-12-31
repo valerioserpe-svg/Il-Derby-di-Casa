@@ -49,7 +49,7 @@ test('skip, previous, next and Escape close the guide without changing applicati
 });
 
 test('PWA cache revision advances for the onboarding frontend assets', () => {
-  assert.match(worker, /const cacheName = prefix \+ 'v80';/);
+  assert.match(worker, /const cacheName = prefix \+ 'v81';/);
 });
 
 test('la prima schermata espone il testo approvato e la promessa del gioco', () => {
@@ -78,4 +78,10 @@ test('la guida usa una sola riga di quattro segmenti anche su mobile', () => {
   const css = fs.readFileSync(path.join(root, 'ui-release.css'), 'utf8');
   assert.match(css, /#onboarding #onboarding-progress\s*\{[^}]*grid-template-columns:\s*repeat\(4,\s*minmax\(0,\s*1fr\)\)/);
   assert.match(css, /#onboarding:not\(\.hidden\)\s*\{[^}]*justify-content:\s*flex-start/);
+});
+
+test('la miniatura illustrativa della Schedina mostra Lazio 2–1 Roma', () => {
+  const preview=html.slice(html.indexOf('<template id="onboarding-preview-2">'),html.indexOf('<template id="onboarding-preview-3">'));
+  assert.match(preview, /<strong>Lazio<\/strong>[\s\S]*?<span>2<\/span><b>:<\/b><span>1<\/span>[\s\S]*?<strong>Roma<\/strong>/);
+  assert.match(preview,/ESEMPIO/);
 });

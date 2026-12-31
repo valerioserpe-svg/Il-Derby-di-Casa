@@ -4,7 +4,7 @@
 // Onboarding 2026-12-31: guida visiva e testi approvati.
 const scope = self.registration.scope;
 const prefix = 'derby-casa:' + scope + ':';
-const cacheName = prefix + 'v80';
+const cacheName = prefix + 'v81';
 const files = [
   'index.html',
   'manifest.json', 'icon.svg', 'icon-192.png', 'icon-512.png', 'icon-32.png', 'apple-touch-icon.png',
