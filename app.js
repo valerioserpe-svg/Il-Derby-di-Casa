@@ -52,10 +52,10 @@
   let onboardingOpensCelebration = false;
   let onboardingReturnFocus = null;
   const onboardingSlides = [
-    { kicker: 'BENVENUTO NEL DERBY', title: 'La sfida è\ndi casa.', copy: 'Il Derby di Casa è il gioco dei pronostici tra amici: segui le partite, metti alla prova il tuo intuito e conquista la vetta.', art: '⚽', caption: 'UNA SFIDA, TANTE GIORNATE' },
-    { kicker: 'COME SI GIOCA', title: 'La tua schedina,\npartita dopo partita.', copy: 'Apri la Schedina, scegli il risultato che prevedi per ogni incontro e completa i pronostici della giornata. Puoi controllarli prima del fischio d’inizio.', art: '📝', caption: 'SCEGLI I TUOI PRONOSTICI' },
-    { kicker: 'PUNTI E CLASSIFICA', title: 'Ogni pronostico\npuò fare la differenza.', copy: 'I pronostici corretti valgono punti secondo il regolamento. La Classifica mostra i risultati e racconta come cambia la sfida.', art: '🏆', caption: 'SCALA LA CLASSIFICA' },
-    { kicker: 'ESPLORA IL DERBY', title: 'Tutto il Derby\nin un solo posto.', copy: 'Consulta giornate e risultati, scopri l’Albo d’Oro e i Tornei, segui la Serie A e torna alla Schedina quando vuoi.', art: '🏟️', caption: 'LA GUIDA RESTA SEMPRE DISPONIBILE' }
+    { kicker: 'BENVENUTO NEL DERBY', title: 'La sfida è\ndi casa.', copy: 'Sfida amici, parenti o colleghi di lavoro e trasforma ogni giornata in un piccolo derby.', art: 'onboarding-preview-1', caption: 'UNA SFIDA, TANTE GIORNATE' },
+    { kicker: 'COME SI GIOCA', title: 'La tua schedina.', copy: 'Pronostica risultato e marcatori prima del fischio d’inizio.', art: 'onboarding-preview-2', caption: 'SCEGLI I TUOI PRONOSTICI' },
+    { kicker: 'PUNTI E CLASSIFICA', title: 'Ogni punto conta.', copy: 'Un 2-1 indovinato vale 5 punti. Scala la classifica e conquista i tuoi badge.', art: 'onboarding-preview-3', caption: 'SCALA LA CLASSIFICA' },
+    { kicker: 'ESPLORA IL DERBY', title: 'Costruisci la tua storia.', copy: 'Raccogli vittorie, trofei e ricordi nell’Albo d’Oro.', art: 'onboarding-preview-4', caption: 'LA GUIDA RESTA SEMPRE DISPONIBILE' }
   ];
 
   let pendingPredictionChange = null;
@@ -1462,10 +1462,10 @@
     $('onboarding-step').textContent = (onboardingStep + 1) + ' di 4';
     $('onboarding-art').replaceChildren();
     const art = document.createElement('div');
-    art.className = 'text-center';
+    art.className = 'text-center onboarding-art-content';
     const icon = document.createElement('div');
-    icon.className = 'text-5xl';
-    icon.textContent = slide.art;
+    icon.className = 'text-5xl onboarding-preview-host';
+    icon.append($(slide.art).content.cloneNode(true));
     const caption = document.createElement('div');
     caption.className = 'mt-4 text-sm font-extrabold tracking-[.12em] text-sky-100';
     caption.textContent = slide.caption;

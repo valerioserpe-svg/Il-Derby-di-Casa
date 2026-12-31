@@ -49,5 +49,33 @@ test('skip, previous, next and Escape close the guide without changing applicati
 });
 
 test('PWA cache revision advances for the onboarding frontend assets', () => {
-  assert.match(worker, /const cacheName = prefix \+ 'v79';/);
+  assert.match(worker, /const cacheName = prefix \+ 'v80';/);
+});
+
+test('la prima schermata espone il testo approvato e la promessa del gioco', () => {
+  const copy = 'Sfida amici, parenti o colleghi di lavoro e trasforma ogni giornata in un piccolo derby.';
+  assert.ok(app.includes(copy));
+  assert.ok(html.includes(copy));
+  assert.match(app, /Pronostica risultato e marcatori prima del fischio d’inizio\./);
+  assert.match(app, /Un 2-1 indovinato vale 5 punti\. Scala la classifica e conquista i tuoi badge\./);
+  assert.match(app, /Raccogli vittorie, trofei e ricordi nell’Albo d’Oro\./);
+});
+
+test('onboarding mostra il marchio e quattro anteprime illustrative senza controlli interattivi', () => {
+  const section = html.slice(html.indexOf('<section id="onboarding"'), html.indexOf('<section id="champion-welcome"'));
+  assert.match(section, /src="\.\/marchio-B-background\.svg"/);
+  const templates = [...section.matchAll(/<template id="onboarding-preview-(\d)">([\s\S]*?)<\/template>/g)];
+  assert.equal(templates.length, 4);
+  for (const [,id,content] of templates) {
+    assert.match(content, /ESEMPIO/);
+    assert.doesNotMatch(content, /<(?:button|input|a|select|textarea)\b/);
+    assert.ok(app.includes("art: 'onboarding-preview-"+id+"'"));
+  }
+  assert.match(app, /\$\(slide\.art\)\.content\.cloneNode\(true\)/);
+});
+
+test('la guida usa una sola riga di quattro segmenti anche su mobile', () => {
+  const css = fs.readFileSync(path.join(root, 'ui-release.css'), 'utf8');
+  assert.match(css, /#onboarding #onboarding-progress\s*\{[^}]*grid-template-columns:\s*repeat\(4,\s*minmax\(0,\s*1fr\)\)/);
+  assert.match(css, /#onboarding:not\(\.hidden\)\s*\{[^}]*justify-content:\s*flex-start/);
 });

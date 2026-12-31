@@ -256,3 +256,73 @@
   #app-shell #tab-home > .grid.grid-cols-3 > div > :first-child { font-size: .68rem; }
   #app-shell #tab-home #home-standings-to-albo .grid.grid-cols-2 > div { padding-inline: 8px; }
 }
+
+/* Guida del Derby — approvata 31/12/2026. Solo presentazione del dialog esistente. */
+#onboarding:not(.hidden) {
+  display: flex;
+  justify-content: flex-start;
+  padding: max(20px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  background: radial-gradient(ellipse at 50% 0%, #154663 0, #0b2138 43%, #071727 100%);
+  overflow: auto;
+}
+#onboarding .onboarding-shell { width: 100%; max-width: 440px; margin: 0 auto; flex-shrink: 0; }
+#onboarding .onboarding-header { min-height: 48px; gap: 8px; }
+#onboarding .onboarding-brand { display: flex; align-items: center; gap: 10px; font-size: .73rem; letter-spacing: .12em; }
+#onboarding .onboarding-brand img { width: 40px; height: 40px; border: 1px solid #6b94b7; border-radius: 12px; flex-shrink: 0; }
+#onboarding #onboarding-progress { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; margin-top: 16px; }
+#onboarding #onboarding-progress > span { display: block; min-width: 0; height: 5px; }
+#onboarding .onboarding-card { margin-top: 20px; padding: clamp(17px, 5vw, 26px); }
+#onboarding #onboarding-title { font-size: clamp(2rem, 7vw, 2.45rem); line-height: 1.06; margin-top: 12px; }
+#onboarding #onboarding-copy { font-size: 1rem; line-height: 1.55; margin-top: 14px; }
+#onboarding #onboarding-art { min-height: 175px; padding: 14px; margin-top: 19px; }
+#onboarding .onboarding-art-content, #onboarding .onboarding-preview-host { width: 100%; min-width: 0; }
+#onboarding .onboarding-preview-host { font: 600 .85rem/1.35 Inter, sans-serif; }
+#onboarding .onboarding-art-content > :last-child { margin-top: 10px; font-size: .68rem; letter-spacing: .1em; line-height: 1.35; }
+#onboarding .onboard-preview-frame { color: #102941; border: 1px solid #d5e5f2; border-radius: 15px; background: #f8fbff; padding: 10px; text-align: left; box-shadow: 0 8px 18px #04182748; }
+#onboarding .onboard-preview-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 9px; font-size: .62rem; letter-spacing: .08em; color: #4a6780; line-height: 1.2; }
+#onboarding .onboard-preview-top > span { font-size: .56rem; background: #e4eef8; border-radius: 5px; padding: 3px 5px; white-space: nowrap; }
+#onboarding .onboard-preview-duel, #onboarding .onboard-preview-fixture { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); align-items: center; gap: 7px; }
+#onboarding .onboard-preview-player { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 9px 5px; border-radius: 11px; font-size: .8rem; min-width: 0; }
+#onboarding .onboard-preview-player.is-you { background: #e3f7ed; color: #145a37; border: 1px solid #c5e8d2; }
+#onboarding .onboard-preview-player.is-rival { background: #e3f0ff; color: #174b81; border: 1px solid #c8dff7; }
+#onboarding .onboard-preview-avatar { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; color: #fff; background: #258151; font-size: .7rem; font-weight: 800; }
+#onboarding .is-rival .onboard-preview-avatar { background: #286ba5; }
+#onboarding .onboard-preview-vs { font: 800 .8rem/1 Barlow, Inter, sans-serif; color: #5d758c; }
+#onboarding .onboard-preview-note { margin-top: 8px; text-align: center; font-size: .69rem; color: #4d657b; }
+#onboarding .onboard-preview-fixture > div:not(.onboard-preview-score) { min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: .73rem; }
+#onboarding .onboard-preview-crest { display: grid; place-items: center; width: 29px; height: 29px; border-radius: 50%; font-weight: 800; font-size: .75rem; background: #eee; }
+#onboarding .onboard-preview-crest.is-roma { color: #fff7db; background: #8c2033; border: 1px solid #dba34c; }
+#onboarding .onboard-preview-crest.is-lazio { color: #11405e; background: #d3efff; border: 1px solid #8cc9e5; }
+#onboarding .onboard-preview-score { display: flex; align-items: center; gap: 4px; font-size: 1rem; font-weight: 800; }
+#onboarding .onboard-preview-score span { display: grid; place-items: center; min-width: 27px; height: 29px; border-radius: 7px; background: #0e3456; color: #fff; }
+#onboarding .onboard-preview-select, #onboarding .onboard-preview-achievement { display: flex; align-items: center; justify-content: space-between; gap: 5px; border-radius: 7px; padding: 5px 7px; margin-top: 9px; font-size: .68rem; background: #edf3fa; color: #314d67; }
+#onboarding .onboard-preview-standings { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; }
+#onboarding .onboard-preview-standings .onboard-preview-player { padding: 6px; gap: 1px; align-items: flex-start; }
+#onboarding .onboard-preview-standings .onboard-preview-player > strong { font: 800 1.45rem/1.05 Barlow, Inter, sans-serif; }
+#onboarding .onboard-preview-standings small { font: 600 .7rem/1 Inter, sans-serif; }
+#onboarding .onboard-preview-achievement { justify-content: flex-start; background: #fff0c8; color: #775419; font-weight: 800; }
+#onboarding .onboard-preview-achievement > strong { margin-left: auto; }
+#onboarding .onboard-preview-achievement svg { width: 15px; height: 15px; flex-shrink: 0; }
+#onboarding .onboard-preview-record { display: flex; align-items: center; gap: 8px; border: 1px solid #d6e5f0; border-radius: 10px; padding: 9px 7px; background: #fff; font-size: .75rem; }
+#onboarding .onboard-preview-trophy { display: grid; place-items: center; width: 33px; height: 33px; flex-shrink: 0; border-radius: 9px; background: #fff0c8; color: #94651a; }
+#onboarding .onboard-preview-trophy svg { width: 21px; height: 21px; }
+#onboarding .onboard-preview-record-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+#onboarding .onboard-preview-record-copy > span { color: #4d657b; font-size: .67rem; }
+#onboarding .onboarding-footer { margin-top: 18px; gap: 6px; }
+#onboarding .onboarding-footer button, #onboarding #onboarding-skip { min-height: 44px; }
+#onboarding #onboarding-step { white-space: nowrap; }
+#onboarding #onboarding-next { padding-inline: clamp(10px, 3vw, 24px); white-space: nowrap; }
+#onboarding #onboarding-back { padding-inline: clamp(8px, 2vw, 16px); }
+@media (min-height: 760px) {
+  #onboarding .onboarding-shell { margin-top: 24px; }
+  #onboarding .onboarding-card { display: flex; flex-direction: column; min-height: 434px; }
+  #onboarding #onboarding-copy { margin-bottom: 19px; }
+  #onboarding #onboarding-art { margin-top: auto; }
+}
+@media (max-height: 670px) {
+  #onboarding .onboarding-card { margin-top: 14px; padding: 15px; }
+  #onboarding #onboarding-title { font-size: clamp(1.7rem, 6vw, 2rem); margin-top: 9px; }
+  #onboarding #onboarding-copy { margin-top: 10px; line-height: 1.4; }
+  #onboarding #onboarding-art { min-height: 145px; margin-top: 12px; padding: 10px; }
+  #onboarding .onboarding-footer { margin-top: 12px; }
+}

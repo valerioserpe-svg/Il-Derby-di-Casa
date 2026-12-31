@@ -220,19 +220,54 @@ async function main() {
       browserPhase = 'onboarding iniziale e accessibilità';
       const guide = page.locator('#onboarding');
       await guide.waitFor({ state: 'visible', timeout: 10000 });
+      const onboardingViewport = page.viewportSize();
+      fs.mkdirSync(path.join(root, 'artifacts'), { recursive: true });
+      let guideCtaBottom = null;
+      async function verifyGuideLayout(width, height, step, screenshot = false) {
+        await page.setViewportSize({ width, height });
+        const metrics = await page.evaluate(() => {
+          const box = document.getElementById('onboarding');
+          const bars = [...document.querySelectorAll('#onboarding-progress > span')].map(e=>e.getBoundingClientRect());
+          const next = document.getElementById('onboarding-next').getBoundingClientRect();
+          const header = document.querySelector('#onboarding .onboarding-header').getBoundingClientRect();
+          return { row: bars.length === 4 && bars.every(b=>Math.abs(b.top-bars[0].top) < 1 && b.width > 20) && bars.every((b,i)=>!i || b.left > bars[i-1].right),
+            overflow: box.scrollWidth > box.clientWidth, top:header.top, nextHeight:next.height, nextRight:next.right, nextBottom:next.bottom, previewCount:document.querySelectorAll('#onboarding-art .onboard-preview-frame').length };
+        });
+        assert.equal(metrics.row, true, 'Quattro segmenti su una riga a '+width+'px');
+        assert.equal(metrics.overflow, false, 'Nessun overflow orizzontale onboarding a '+width+'px');
+        assert.ok(metrics.top >= 0 && metrics.top < 100, 'Marchio visibile vicino alla parte superiore');
+        assert.ok(metrics.nextHeight >= 44 && metrics.nextRight <= width, 'CTA accessibile e nel viewport');
+        assert.equal(metrics.previewCount, 1, 'Una sola miniatura visibile per passaggio');
+        if (height >= 760) assert.ok(metrics.nextBottom <= height, 'CTA visibile senza scroll sul dispositivo alto');
+        if (screenshot) {
+          if (guideCtaBottom === null) guideCtaBottom = metrics.nextBottom;
+          else assert.ok(Math.abs(metrics.nextBottom-guideCtaBottom) <= 2, 'CTA mantiene la stessa posizione tra i quattro passaggi');
+          await page.screenshot({path:path.join(root,'artifacts','onboarding-'+step+'-'+width+'.png')});
+        }
+      }
       assert.match(await page.locator('#onboarding-title').textContent(), /La sfida è/);
+      assert.match(await page.locator('#onboarding-copy').textContent(), /Sfida amici, parenti o colleghi di lavoro/);
       assert.equal(await page.locator('#onboarding-step').textContent(), '1 di 4');
+      await verifyGuideLayout(320,640,1);
+      await verifyGuideLayout(390,844,1,true);
       const completionKeys = await page.evaluate(() => [...Object.keys(localStorage), ...Object.keys(sessionStorage)].filter(key => /onboard|first.?run/i.test(key)));
       assert.deepEqual(completionKeys, [], 'L’onboarding non deve salvare flag o completamenti nel browser');
       await page.locator('#onboarding-next').click();
       assert.match(await page.locator('#onboarding-title').textContent(), /schedina/i);
+      await verifyGuideLayout(390,844,2,true);
       await page.locator('#onboarding-back').click();
       assert.match(await page.locator('#onboarding-title').textContent(), /La sfida è/);
       await page.locator('#onboarding-next').click();
       await page.locator('#onboarding-next').click();
+      assert.match(await page.locator('#onboarding-title').textContent(), /Ogni punto conta/);
+      await verifyGuideLayout(390,844,3,true);
       await page.locator('#onboarding-next').click();
-      assert.match(await page.locator('#onboarding-title').textContent(), /Tutto il Derby/);
+      assert.match(await page.locator('#onboarding-title').textContent(), /Costruisci la tua storia/);
       assert.equal(await page.locator('#onboarding-step').textContent(), '4 di 4');
+      await verifyGuideLayout(390,844,4,true);
+      await verifyGuideLayout(320,640,4);
+      await verifyGuideLayout(430,932,4);
+      if (onboardingViewport) await page.setViewportSize(onboardingViewport);
       await page.locator('#onboarding-next').click();
       await guide.waitFor({ state: 'hidden' });
       await page.locator('#open-onboarding').click();

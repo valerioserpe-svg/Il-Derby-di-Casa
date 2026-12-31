@@ -57,6 +57,7 @@ jobs:
           path: |
             artifacts/classifica-*.png
             artifacts/schedina-approved.png
+            artifacts/onboarding-*.png
           if-no-files-found: ignore
           retention-days: 7
       - name: Controlla la sintassi dei moduli principali
