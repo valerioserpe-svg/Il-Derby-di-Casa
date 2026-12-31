@@ -940,6 +940,28 @@ async function main() {
         'Nessun overflow orizzontale a ' + width + 'px');
     }
 
+    // Reflow proxy for desktop browser zoom 200% at a 1280×960 base viewport.
+    // This is a reduced CSS viewport, not a real browser zoom or text-only zoom test.
+    browserPhase = 'accessibilità: reflow 640×480';
+    await page.setViewportSize({ width: 640, height: 480 });
+    for (const tab of await navTabs.evaluateAll(nodes => nodes.map(node => node.dataset.tab))) {
+      const button = page.locator('.derby-nav button[data-tab="' + tab + '"]');
+      await button.evaluate(node => node.click());
+      await page.waitForFunction(value =>
+        document.querySelector('.derby-nav button[aria-current="page"]')?.dataset.tab === value, tab);
+      const geometry = await page.evaluate(() => ({
+        scrollWidth: document.documentElement.scrollWidth,
+        clientWidth: document.documentElement.clientWidth,
+        nav: document.querySelector('.derby-nav').getBoundingClientRect().toJSON(),
+        height: window.innerHeight
+      }));
+      assert.ok(geometry.scrollWidth <= geometry.clientWidth,
+        'Reflow: nessun overflow orizzontale nella sezione ' + tab + ': ' + JSON.stringify(geometry));
+      assert.ok(geometry.nav.top >= -1 && geometry.nav.bottom <= geometry.height + 1,
+        'Reflow: navigazione raggiungibile nella sezione ' + tab);
+      await page.screenshot({ path: path.join(root, 'artifacts', 'reflow-' + tab + '.png'), fullPage: true });
+    }
+
     assert.deepEqual(pageErrors, [], 'La pagina non deve generare errori JavaScript');
     process.stdout.write('Browser test superato: accesso, Supercoppa, salvataggio, conferma modifica, Annulla, Escape, focus trap e risultato reale.\\n');
   } finally {
