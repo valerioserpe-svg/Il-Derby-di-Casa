@@ -1,13 +1,14 @@
 'use strict';
 
 // Incrementare a ogni rilascio del frontend per aggiornare anche le icone PWA.
-// Release UI 2026-12-30: Mobile navigation label wrapping.
+// Release UI 2026-12-31: marchio B e icona installabile D.
 const scope = self.registration.scope;
 const prefix = 'derby-casa-test:' + scope + ':';
-const cacheName = prefix + 'v16';
+const cacheName = prefix + 'v17';
 const files = [
   'index.html',
-  'manifest.json', 'icon.svg', 'icon-192.png', 'apple-touch-icon.png',
+  'manifest.json', 'icon.svg', 'icon-192.png', 'icon-512.png', 'icon-32.png', 'apple-touch-icon.png',
+  'marchio-B-light.svg', 'marchio-B-background.svg',
   'stadio.svg', 'stadio-prossimo-turno.svg', 'albo-trophy.svg', 'supercoppa-lazio-celebration.svg', 'champion-stadium.svg', 'inter.woff2', 'barlow.woff2',
   'style.css', 'ui-release.css', 'tailwind.generated.css', 'config.js', 'rules.js', 'sync.js', 'app.js',
   'historical/albo-storico-serie-a-2026-27.json'

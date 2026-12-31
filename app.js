@@ -1331,7 +1331,7 @@
     if (!board || !dayLabel) return;
     dayLabel.textContent = state.md + 'ª';
     const summary = R.badgeSummary(state.md16, state.volante, state.md);
-    const { exactV, exactC, bonusV, bonusC, volanteV, volanteC, lead, winner } = summary;
+    const { totals, exactV, exactC, bonusV, bonusC, volanteV, volanteC, lead, winner } = summary;
 
     const cards = [
       {name:'En Plein',icon:'🎯',desc:'Centra almeno un risultato esatto nella giornata.',unlocked:exactV||exactC,detail:exactV||exactC?'Risultato esatto centrato da '+(exactV&&exactC?'entrambi':exactV?names.v:names.c)+'.':'Serve almeno un esito esatto.'},

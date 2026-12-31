@@ -41,14 +41,14 @@ function createTenMatchState() {
       valerioPts: 121, clarissaPts: 134,
       valerioWins: 7, clarissaWins: 5, playedDays: 12
     },
-    albo: [],
+    albo: [{day:'G3',winner:'Clarissa',score:'22-4',prize:''},{day:'G16',winner:'Clarissa',score:'18-6',prize:''}],
     undo: null,
     supercoppaPrize: '',
     supercoppa: {
-      esito90: { v: '', c: '', r: '' },
-      scarto90: { v: '', c: '', r: '' },
-      extra: { v: '', c: '', r: '' },
-      winner: { v: '', c: '', r: '' },
+      esito90: { v: '1', c: '2', r: '1' },
+      scarto90: { v: '1', c: '-1', r: '1' },
+      extra: { v: 'No', c: 'Si', r: 'No' },
+      winner: { v: 'Inter', c: 'Lazio', r: 'Inter' },
       closedAt: null,
       champion: ''
     }
@@ -149,6 +149,35 @@ for (const entry of ['/', '/test/index.html']) test('Schedina ' + entry + ': dis
       await page.locator('#onboarding-skip').click();
       await page.locator('#onboarding').waitFor({ state: 'hidden' });
     }
+    const headerMark = page.locator('#app-shell header img[src="./marchio-B-background.svg"]');
+    await headerMark.waitFor({state:'visible'});
+    await page.waitForFunction(() => document.querySelector('#app-shell header img[src="./marchio-B-background.svg"]')?.naturalWidth > 0);
+    const home = page.locator('#tab-home');
+    const homeKpis = home.locator(':scope > .grid.grid-cols-3');
+    assert.equal(await homeKpis.locator(':scope > div').count(), 3);
+    const homePreviewDir = path.join(root, 'artifacts');
+    fs.mkdirSync(homePreviewDir, { recursive: true });
+    const homePrefix = entry === '/' ? 'web' : 'test';
+    for (const width of [320, 360, 375, 390, 430]) {
+      await page.setViewportSize({ width, height: 844 });
+      const layout = await homeKpis.evaluate(grid => {
+        const rect = el => {const r=el.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width};};
+        const [last,record,cup] = [...grid.children].map(rect);
+        const g=rect(grid);
+        return {last,record,cup,g,columns:getComputedStyle(grid).gridTemplateColumns,
+          documentWidth:document.documentElement.scrollWidth, viewportWidth:window.innerWidth,
+          titleColor:getComputedStyle(document.getElementById('home-next-title')).color,
+          heroBackground:getComputedStyle(document.querySelector('.home-stadium-card')).backgroundImage};
+      });
+      assert.ok(Math.abs(layout.last.top-layout.record.top)<=2 && layout.last.right<=layout.record.left+1, `KPI affiancati ${width}: ${JSON.stringify(layout)}`);
+      assert.ok(layout.cup.top>=Math.max(layout.last.bottom,layout.record.bottom)-1 && Math.abs(layout.cup.width-layout.g.width)<=2, `Supercoppa a tutta larghezza ${width}: ${JSON.stringify(layout)}`);
+      assert.ok(layout.documentWidth<=width && layout.g.right<=width, `Classifica senza overflow ${width}: ${JSON.stringify(layout)}`);
+      assert.match(layout.heroBackground,/linear-gradient/);
+      assert.doesNotMatch(layout.heroBackground,/url\(/);
+      assert.equal(layout.titleColor,'rgb(19, 45, 68)');
+      if ([320,390].includes(width)) await home.screenshot({path:path.join(homePreviewDir,`classifica-compact-${homePrefix}-${width}.png`)});
+    }
+    await page.setViewportSize({ width:390, height:844 });
     await page.locator('button[data-tab="schedina"]').click();
     await page.waitForFunction(() => document.querySelectorAll('#matches-list .match').length === 10);
 
