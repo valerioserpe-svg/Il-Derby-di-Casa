@@ -54,7 +54,7 @@ async function main() {
       rh: '2', ra: '1', rScorers: 'Manual', rOwnGoals: ''
     }, {
       id: 3,
-      home: 'Torino', away: 'Bologna', time: '20/12 21:00',
+      home: 'Torino', away: 'Bologna', time: '21/12 21:00',
       vh: '1', va: '0', vScorers: '',
       ch: '0', ca: '0', cScorers: '',
       rh: '1', ra: '', rScorers: 'Manual parziale', rOwnGoals: ''
