@@ -34,3 +34,11 @@ test('release overrides load after legacy inline styles in production and TEST',
     assert.ok(html.indexOf('</style>') < html.indexOf('ui-release.css'), 'release CSS must load after the inline legacy styles');
   }
 });
+
+
+test('Classifica: due KPI affiancati e Supercoppa a tutta larghezza', () => {
+  for (const css of [releaseCss, testReleaseCss]) {
+    assert.match(css, /#app-shell #tab-home > \.grid\.grid-cols-3\s*\{[^}]*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/s);
+    assert.match(css, /#app-shell #tab-home > \.grid\.grid-cols-3 > div:nth-child\(3\)\s*\{[^}]*grid-column:\s*1\s*\/\s*-1/s);
+  }
+});

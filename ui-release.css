@@ -210,3 +210,49 @@
     letter-spacing: -.12em;
   }
 }
+
+/* Classifica mobile — riferimento approvato 31/12: confronto, prossimo turno e KPI. */
+#app-shell #tab-home #home-standings-to-albo > div { padding: clamp(12px,3.8vw,20px); gap: 12px; }
+#app-shell #tab-home #home-standings-to-albo .grid.grid-cols-2 { padding: 8px 0; }
+#app-shell #tab-home #home-standings-to-albo .grid.grid-cols-2 > div { min-height: 106px; padding: 10px 12px; gap: 3px; }
+#app-shell #tab-home #home-standings-to-albo .grid.grid-cols-2 > div:nth-child(2) { align-items: flex-end; text-align: right; }
+#app-shell #tab-home #home-standings-to-albo .grid.grid-cols-2 > div:nth-child(2) > div { text-align: right; }
+#app-shell #tab-home #home-standings-to-albo .grid.grid-cols-2::after { content: 'VS'; position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); background: #f7f9fb; color: #64748b; font-size: .68rem; padding: 4px; line-height: 1; pointer-events: none; }
+#app-shell #tab-home #home-v-points, #app-shell #tab-home #home-c-points { margin: 3px 0 0; }
+#app-shell #tab-home #home-c-points { text-align: right; }
+#app-shell #tab-home #home-v-wins { background: #d7f0e5; border-color: #d7f0e5; }
+#app-shell #tab-home #home-c-wins { background: #e2edfd; border-color: #e2edfd; }
+#app-shell #tab-home #home-standings-to-albo .space-y-1\.5 { display: flex; flex-direction: column; gap: 5px; }
+#app-shell #tab-home #home-standings-to-albo .space-y-1\.5 > * { margin-top: 0 !important; margin-bottom: 0 !important; }
+#app-shell #tab-home #home-standings-to-albo .space-y-1\.5 > .flex:first-child { order: 2; }
+#app-shell #tab-home #home-standings-to-albo .space-y-1\.5 > .flex:nth-child(2) { order: 1; height: 12px; padding: 0; border: 0; gap: 2px; }
+#app-shell #tab-home #home-gap-text { order: 3; }
+#app-shell #tab-home #home-v-bar { background: #0c9d74; border-radius: 999px 0 0 999px; min-width: 0; }
+#app-shell #tab-home #home-c-bar { background: #2366d1; border-radius: 0 999px 999px 0; min-width: 0; }
+#app-shell #tab-home .home-stadium-card { min-height: 0; padding: 17px 14px 14px; background: linear-gradient(135deg,#fcfdff,#e6eef7); border: 1px solid #d5e0eb; border-radius: 16px; box-shadow: 0 5px 16px #17324a12; }
+#app-shell #tab-home .home-stadium-card::after { background: none; }
+#app-shell #tab-home .home-stadium-card::before { content: ''; position: absolute; inset: 0 0 auto; height: 5px; background: linear-gradient(90deg,#061735,#168bf3); pointer-events: none; }
+#app-shell #tab-home .home-stadium-card > div:first-child > span:first-child { color: #087557; }
+#app-shell #tab-home #home-next-time { background: #e6f4ec; color: #145844; padding: 5px 8px; text-align: center; white-space: normal; }
+#app-shell #tab-home .home-stadium-card #home-next-title { color: #132d44 !important; max-width: none; font-size: clamp(1.05rem,3.6vw,1.35rem); line-height: 1.2; }
+#app-shell #tab-home .home-stadium-card #home-next-desc { color: #526477 !important; font-size: .82rem; }
+#app-shell #tab-home .home-stadium-card [data-derby-action="schedina"] { background: #087557; color: white; box-shadow: none; border-color: #087557; }
+#app-shell #tab-home .home-stadium-card [data-derby-action="supercoppa"] { color: #14283d; background: #f5f8fc; border: 1px solid #aebfd0; box-shadow: none; backdrop-filter: none; }
+#app-shell #tab-home .home-stadium-card > div:last-child { display: flex; flex-wrap: nowrap; gap: 8px; }
+#app-shell #tab-home .home-stadium-card > div:last-child button { min-width: 0; }
+#app-shell #tab-home > .grid.grid-cols-3 { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; align-items: stretch; gap: 8px; }
+#app-shell #tab-home > .grid.grid-cols-3 > div { min-width: 0; min-height: 82px; padding: 11px 12px; text-align: left; border: 1px solid #d9e3ed; border-radius: 13px; box-shadow: 0 2px 6px #17324a0c; gap: 2px; }
+#app-shell #tab-home > .grid.grid-cols-3 > div > :first-child { display: block; min-height: auto; font-size: .72rem; color: #566a7e; line-height: 1.3; overflow-wrap: normal; }
+#app-shell #tab-home > .grid.grid-cols-3 > div > :nth-child(2) { font-size: 1.02rem; color: #17283b; font-weight: 800; line-height: 1.25; }
+#app-shell #tab-home > .grid.grid-cols-3 > div > :last-child { min-height: 0; font-size: .76rem; color: #526477; white-space: normal; overflow-wrap: anywhere; }
+#app-shell #tab-home > .grid.grid-cols-3 > div:nth-child(3) { grid-column: 1 / -1; display: flex; flex-direction: row; flex-wrap: wrap; align-items: baseline; justify-content: flex-start; min-height: 0; gap: 3px 6px; }
+#app-shell #tab-home > .grid.grid-cols-3 > div:nth-child(3) > :first-child { flex-basis: 100%; }
+#app-shell #tab-home > .grid.grid-cols-3 > div:nth-child(3) > :first-child::after { content: ' 🏆'; }
+#app-shell #tab-home > .grid.grid-cols-3 > div:nth-child(3) > #cup-summary { color: #17283b; font-size: 1.02rem; font-weight: 800; }
+#app-shell #tab-home > .grid.grid-cols-3 > div:nth-child(3) > #cup-summary:not(:empty)::before { content: '· '; }
+@media (max-width: 360px) {
+  #app-shell #tab-home > .grid.grid-cols-3 { gap: 7px; }
+  #app-shell #tab-home > .grid.grid-cols-3 > div { padding: 10px 8px; }
+  #app-shell #tab-home > .grid.grid-cols-3 > div > :first-child { font-size: .68rem; }
+  #app-shell #tab-home #home-standings-to-albo .grid.grid-cols-2 > div { padding-inline: 8px; }
+}

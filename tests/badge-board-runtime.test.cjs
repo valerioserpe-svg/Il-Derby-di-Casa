@@ -86,7 +86,7 @@ for (const entry of ['/','/test/index.html']) test(`Sessione nuova ${entry}: ris
     await one.page.waitForFunction(()=>document.querySelector('#open-sync-btn')?.dataset.mode==='ok',{timeout:10000});
     assert.equal(cloud.md16[2].rh,'0');assert.equal(cloud.md16[2].ra,'0');assert.equal(cloud.md16[0].rScorers,'Rossi');assert.equal(cloud.md16[2].vh,'0');assert.ok(saveCount>=1);
     const after=await badge(one.page);assert.match(after[4],/Derby King.*Sbloccato.*Valerio/s);
-    await one.page.locator('#open-sync-btn').click();await one.page.locator('#logout').click();await one.page.locator('#login-screen:not(.hidden)').waitFor();await one.context.close();
+    await one.page.locator('#open-sync-btn').click();await one.page.locator('#settings details > summary').click();await one.page.locator('#logout').click();await one.page.locator('#login-screen:not(.hidden)').waitFor();await one.context.close();
     const two=await newSession();assert.equal(loginCount,2);
     await two.page.locator('button[data-tab="schedina"]').evaluate(b=>b.click());assert.equal(await two.page.locator('#m-3 [data-score-for="r"]').textContent(),'0 : 0');
     assert.deepEqual(await badge(two.page),after);await two.context.close();assert.deepEqual(pageErrors,[]);
