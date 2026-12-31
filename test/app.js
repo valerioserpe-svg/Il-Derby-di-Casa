@@ -1414,7 +1414,7 @@
       crest.style.display='';
       if(fallback)fallback.hidden=true;
       crest.onerror=cup?()=>{crest.style.display='none';if(fallback)fallback.hidden=false;}:null;
-      crest.src=cup?'https://media.api-sports.io/football/teams/487.png':'./icon-192.png';
+      crest.src=cup?'https://media.api-sports.io/football/teams/487.png':'./marchio-B-light.svg';
       crest.alt=cup?'Stemma della S.S. Lazio':'Logo Il Derby di Casa';
     }
     $('champion-welcome-label').textContent=award.label;
