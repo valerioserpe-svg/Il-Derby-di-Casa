@@ -285,6 +285,6 @@ const DerbyRules = (() => {
   }
 
   return { clone, toInt, scorers, calcMatch, legacyCalcMatch, matchPoints, finished, totals, volantePoints, cupScore, cupValue,
-    kickoff, locked, parseMatchesText, closeDay, undoClose, validateState, cupKeys, scoreKeys, predictionKeys };
+    kickoff, locked, parseMatchesText, closeDay, undoClose, validateState, cupKeys, scoreKeys, predictionKeys, badgeSummary };
 })();
 if (typeof module !== 'undefined') module.exports = DerbyRules;
