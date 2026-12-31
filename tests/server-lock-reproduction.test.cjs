@@ -13,7 +13,8 @@ const source = fs.readFileSync(path.join(__dirname, '../supabase/functions/derby
 const start = source.indexOf('      const old=Array.isArray(current.data.md16)');
 const end = source.indexOf('      if(!await cas(db,current,next))', start);
 assert.ok(start >= 0 && end > start, 'Locate actual save guard');
-const guard = source.slice(start, end).replace(/\(m:any\)/g, '(m)').replace(/const n:any=/g, 'const n=');
+const guard = source.slice(start, end).replace(/\(m:any\)/g, '(m)').replace(/const n:any=/g, 'const n=')
+  .replace(/\(value:unknown\)/g, '(value)').replace(/\(a:unknown,b:unknown\)/g, '(a,b)');
 const now = Date.parse('2027-01-02T18:00:00+01:00');
 function check(current, next) {
   return vm.runInNewContext('(function(){' + guard + ';return {status:200};})()', {
@@ -131,4 +132,44 @@ test('same-day save cannot rewrite the previous archive snapshot and then reopen
   const tampered=structuredClone(current);
   tampered.undo.md16[0].vh='9';
   assert.equal(check(current,tampered),423);
+});
+
+test('close and load next fixture list in one save retains the archived predictions', () => {
+  const before=compositeDay();
+  const after=structuredClone(before);
+  Object.assign(after.md16[0],{rh:'0',ra:'0'});
+  R.closeDay(after);
+  after.md16=[{...fixture,time:'03/01 15:00',home:'C',away:'D'}];
+  assert.equal(check(before,after),200);
+  after.undo.md16[0].vh='9';
+  assert.equal(check(before,after),423);
+});
+test('equivalent archive with reordered JSON object keys is not an edit', () => {
+  const before=compositeDay();
+  Object.assign(before.md16[0],{rh:'0',ra:'0'});
+  R.closeDay(before);
+  const after=structuredClone(before);
+  after.undo=Object.fromEntries(Object.entries(after.undo).reverse());
+  after.undo.md16[0]=Object.fromEntries(Object.entries(after.undo.md16[0]).reverse());
+  assert.equal(check(before,after),200);
+});
+test('invalid day jump without a valid transition is rejected even with no active fixtures', () => {
+  const before=compositeDay();
+  Object.assign(before.md16[0],{rh:'0',ra:'0'});
+  R.closeDay(before);
+  assert.equal(check(before,{...before,md:20}),423);
+});
+test('composite close with duplicated archived fixture is rejected', () => {
+  const before=compositeDay();
+  const after=structuredClone(before);
+  Object.assign(after.md16[0],{rh:'0',ra:'0'});
+  R.closeDay(after);
+  after.undo.md16.push(structuredClone(after.undo.md16[0]));
+  assert.equal(check(before,after),423);
+});
+test('previous server refusal for closure of a started incomplete match remains', () => {
+  const before=compositeDay();
+  const after=structuredClone(before);
+  R.closeDay(after);
+  assert.equal(check(before,after),423);
 });
