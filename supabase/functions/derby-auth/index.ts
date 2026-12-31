@@ -196,9 +196,19 @@ Deno.serve(async (req: Request) => {
       const old=Array.isArray(current.data.md16)?current.data.md16:[];
       const incoming=Array.isArray(next.md16)?next.md16:[];
       const byId=new Map(incoming.map((m:any)=>[String(m.id),m]));
+      // A completed match is still protected. Only the existing close/undo
+      // transitions may replace the active fixture list, with its snapshot intact.
+      const snapshotKeys=["md","baseStandings","md16","md16Prize","albo"];
+      const closingDay=Number.isInteger(current.data.md) &&
+        next.md===current.data.md+1 && Array.isArray(next.md16) && incoming.length===0 &&
+        !!next.undo && snapshotKeys.every(k=>same(next.undo[k],current.data[k]));
+      const reopeningDay=!!current.data.undo && Number.isInteger(current.data.md) &&
+        next.md===current.data.md-1 && next.undo===null &&
+        snapshotKeys.every(k=>same(next[k],current.data.undo[k]));
       for(const m of old) {
         const start=kickoffTimestamp(m.time);
-        if(start===null || Date.now()<start || (validScore(m.rh)&&validScore(m.ra))) continue;
+        const completed=validScore(m.rh)&&validScore(m.ra);
+        if(completed ? (closingDay || reopeningDay) : (start===null || Date.now()<start)) continue;
         const n:any=byId.get(String(m.id));
         if(!n) return respond({error:"Non puoi rimuovere una partita iniziata"},423);
         for(const f of ["time","home","away","vh","va","vScorers","ch","ca","cScorers"]) if(!same(m[f],n[f])) return respond({error:"Pronostici bloccati dopo il calcio d'inizio"},423);
