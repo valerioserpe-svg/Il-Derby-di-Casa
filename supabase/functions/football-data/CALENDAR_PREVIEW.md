@@ -1,14 +1,14 @@
-# #196 — prova isolata, solo mock
+# #196 — collaudo G17 isolato, draft #208
 
-Da supabase/functions/football-data eseguire `deno test calendar_preview_test.ts bigballs_test.ts index_test.ts`. Il primo file funziona anche offline. Nessun import da index.ts verso il prototipo. preview simula solo il percorso lista con trasporto iniettato.
+Da supabase/functions/football-data eseguire `deno test calendar_preview_test.ts calendar_edge_test.ts bigballs_test.ts index_test.ts`. Deno 2.9.10, nessun permesso runtime. Per la prima risoluzione delle dipendenze servono std e npm Supabase. A cache pronta aggiungere --cached-only. Il test intercetta Deno.serve senza aprire porte, poi esegue lo stesso handler con Request POST, sessioni firmate sintetiche, client Supabase reale e trasporto interamente simulato. Nessun test del gateway distribuito.
 
-## Integrazione proposta per TEST
+## Prima del via
 
-Manifest v1 in lega_2026.ts (PDF e hash in testa). Due pagine, G1–19 e G20–38, OCR da sinistra a destra per riga. Verificare anche la revisione umana prima di abilitare. Nessun orario nel manifest. Ricalcolare la data dalla lista senza spostare giornata o sbloccare pronostici. Se manca kickoff valido bloccare e conservare l'ultima copia.
-
-Dietro flag TEST, dopo fetchBigBallsSeason e prima di normalizeBigBallsMatches, solo per richieste round, passare le righe grezze a matchCalendar con stagione della query, numero del turno validato e mappa coppia→UUID già verificata. Saltare interamente il worker detail anche in errore. Accettare stagione assente nella riga solo se il filtro stagione è garantito. Controllare nomi e alias contro UUID club verificati prima di promuovere la mappa. Conservare source_id e id numerico esistente, mai riassociare automaticamente un vecchio ID sconosciuto. Qualsiasi ambiguità anche fuori turno blocca il lotto. Restituire solo 10 incontri oppure staleFallback con motivo, in assenza di cache errore esplicito. Separare le chiavi cache per versione manifest.
-
-Punteggio live solo in goals per visualizzazione. Per il gioco richiedere UUID verificato, conferma ufficiale indipendente, FT e dati freschi. propose restituisce solo una proposta. Rileggere entrambi i campi nella stessa operazione condizionale di salvataggio, bloccare anche un solo zero manuale. Non modificare marcatori, lock, pronostici, punti o storico.
+- [x] PDF Lega e SHA256 in lega_2026.ts. Secondo controllo con pdfimages nativo 4960×3505, ritagli per turno e OCR indipendente dalla prima rasterizzazione. Intestazioni G1–19 e G20–38 in ordine, 377 coppie coincidenti direttamente e tre separatori OCR dubbi verificati visivamente (G17 Parma–Napoli, G34 Como–Inter, G35 Parma–Milan). Totale 380/380. Non certifica orari né rinvii.
+- [x] Flag DERBY_CALENDAR_TEST assente o diverso da 1 conserva il percorso legacy. Con 1 la sola richiesta ammessa è POST fixtures Regular Season - 17, stagione server 2026. Senza approvazione compilata risponde 403 dopo autenticazione, prima di cache e provider.
+- [ ] Dopo autorizzazione separata verificare URL esatto del progetto TEST e dieci associazioni coppia diretta→UUID canonico su fonte verificata. Il probe anonimizzato da solo non costituisce una mappa. Verificare alias e significato del filtro stagione. Inserire solo con nuova revisione in approvedTest di calendar_gate.ts URL, pins e revision univoca. Oggi undefined. Mai ricavare questi dati dal body. Nessun UUID mock in configurazione.
+- [ ] Autorizzare separatamente distribuzione e attivazione TEST. Il 2 gennaio è un obiettivo. Non abilitare in produzione. Il percorso attivo usa cache preview separata con TTL 60 s, ricontrolla le associazioni anche su cache e salta sempre il worker detail. Una data valida può cambiare senza muovere il turno. Un kickoff mancante blocca il lotto.
+- [ ] Usare solo client diagnostico. La risposta contiene data.preview e informational_only, nessun data.results. display_score anche FT resta informativo. Nessun aggiornamento automatico, nessuna chiusura. Verificare con il reparto UI prima di qualsiasi connessione al gioco. Per un futuro import ufficiale verificare UUID, FT, conferma ufficiale indipendente e dati freschi. Ripetere il controllo di entrambi i campi vuoti al salvataggio atomico. Anche un solo zero manuale blocca. Mai cambiare marcatori, lock, pronostici, punti o storico.
 
 ## Probe futuro autorizzato
 
@@ -19,3 +19,11 @@ Solo TEST, con client server che riceve la chiave da env nel Bearer in memoria, 
 Per entrambe le sessioni stessa cache server e lease atomico per stagione e provider, ricontrollo dopo acquisizione, scadenza e blocco delle scritture da lease superato. Contatore condiviso anche con richieste manuali e altri turni. Minimo 60 s, TTL 60 s, massimo 80 refresh/giorno. Proposta di riservarne 12 per conferme finali. liveInterval calcola minuti tra tentativi sulle finestre residue di gara unite, arrotondando in alto. Con 300 minuti e 8 usati restano 60 ordinari, uno ogni 5 minuti. Fuori gara niente polling provider, solo cache o verifica pianificata prima del calcio d'inizio. Ad esaurimento stop. Nel percorso lista limitato a due pagine massimo 160 GET per 80 cicli, contabilizzare ogni GET anche fallita e altri consumi prima di partire. Se il piano residuo non basta rallentare o fermarsi. Nessun aumento, WebSocket o servizio aggiuntivo.
 
 Il reparto UI potrà rileggere la cache ogni minuto a vista attiva durante gara (oggi 10 minuti), senza forzare refresh. Mostrare ora ultimo dato valido, fonte, stale oppure offline anche con HTTP 200 da cache, distinguere stored da live. Su 429 rispettare Retry-After, su 401 fermare, su 5xx backoff condiviso. Prima del via verificare concorrenza due sessioni, scadenza lease, budget e persistenza su TEST. Rollback disattivando il flag.
+
+
+## Esito e rollback
+
+- GO solo mock se suite verde e zero detail. NO-GO online finché manca anche uno dei controlli sopra. Il probe diretto è separato dal collaudo Edge e non autorizza refresh aggiuntivi.
+- Dopo ulteriore via libera TEST, due sessioni valide simultanee a cache fredda devono produrre un solo refresh (massimo due GET lista, zero detail), seconda risposta da cache oppure 429/stale esplicito durante il refresh. Ripetere entro 60 s e verificare stesso fetched_at e zero GET aggiuntive. Verificare che una sessione scaduta dia 401 prima della quota. Non provocare 429 reali.
+- Verificare dieci coppie e UUID, freschezza reale lato provider, assenza di mutazioni del gioco anche con risultato parziale preesistente e FT. Stop per duplicati, mismatch, timeout, cache contaminata, quota incerta o due refresh. Disattivare il flag e fermare il client diagnostico. Il percorso legacy può ancora usare detail.
+- Il mock assume claim atomico. Lease distribuito, rispetto dinamico del Retry-After del provider (oggi fallback fisso 60 s), budget adattivo, verifica fonte live e interfaccia utente restano da integrare prima del polling. Non attivare polling in questa fase.
