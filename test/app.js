@@ -1655,7 +1655,7 @@
   window.addEventListener('online', refresh);
   window.addEventListener('focus', refresh);
   window.addEventListener('offline', () => {
-    if (client.active) status('error', 'Sei offline. Le modifiche restano sul dispositivo.');
+    if (client.active) status('error', 'Connessione assente. Le modifiche non ancora sincronizzate possono essere conservate su questo dispositivo. Al ritorno della connessione verrà tentata la sincronizzazione. Verifica l’esito del salvataggio.');
   });
   if (client.token) enter();
   function registerPwaUpdates() {
