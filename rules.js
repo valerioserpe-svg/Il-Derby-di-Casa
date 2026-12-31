@@ -77,6 +77,31 @@ const DerbyRules = (() => {
     return { v: sum('v'), c: sum('c'), done, all: done > 0 && done === matches.length };
   }
 
+
+  // Riepilogo deterministico dei badge della giornata attiva.
+  // Mantiene intenzionalmente legacyCalcMatch per esatto e marcatori,
+  // mentre distacco e punteggio complessivo restano basati su totals().
+  function badgeSummary(matches, volante = null, day = null) {
+    const list = Array.isArray(matches) ? matches : [];
+    const score = totals(list, volante, day);
+    let exactV = false, exactC = false, bonusV = 0, bonusC = 0;
+    let allFinished = list.length > 0;
+    for (const match of list) {
+      const v = legacyCalcMatch(match.vh, match.va, match.vScorers, match.rh, match.ra, match.rScorers);
+      const c = legacyCalcMatch(match.ch, match.ca, match.cScorers, match.rh, match.ra, match.rScorers);
+      exactV ||= v.base === 5 || v.base === 6;
+      exactC ||= c.base === 5 || c.base === 6;
+      bonusV += v.bonus;
+      bonusC += c.bonus;
+      if (!finished(match)) allFinished = false;
+    }
+    const volanteV = volantePoints(list, volante, day, 'v');
+    const volanteC = volantePoints(list, volante, day, 'c');
+    const lead = score.v - score.c;
+    const winner = allFinished && lead !== 0 ? (lead > 0 ? 'Valerio' : 'Clarissa') : '';
+    return { totals: score, exactV, exactC, bonusV, bonusC, volanteV, volanteC, lead, allFinished, winner };
+  }
+
   function cupValue(key, value) {
     const v = norm(value);
     if (key === 'scarto90') return /^[+-]?\d+$/.test(v) ? String(Number(v)) : '';
