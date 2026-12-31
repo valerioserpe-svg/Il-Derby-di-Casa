@@ -10,7 +10,7 @@
 ## Stato operativo corrente — verificato 31 dicembre 2026
 
 - Repository: `valerioserpe-svg/Il-Derby-di-Casa`; branch di rilascio `main`.
-- Frontend PWA: Service Worker produzione `v74` e ambiente TEST `v14` (sorgenti su `main` al 31 dicembre 2026), con Tailwind CSS 3.4.17 compilato localmente. Incrementare la cache a ogni modifica degli asset pubblicati.
+- Frontend PWA: Service Worker produzione `v77` e ambiente TEST `v17` (versioni del sorgente di questa proposta brand B/D), con Tailwind CSS 3.4.17 compilato localmente. Incrementare la cache a ogni modifica degli asset pubblicati.
 - Fonte dati Serie A: Big Balls Sports Data tramite Edge Function server-side `football-data`. Il browser non deve chiamare direttamente il provider.
 - Supabase produzione: progetto `jnxwcjzmfnqkscmlwebk`, stato `ACTIVE_HEALTHY`; Edge Function `derby-auth` v34 e `football-data` v10.
 - Supabase test: progetto `zpzoneiujrmffibwefwv`, stato `ACTIVE_HEALTHY`; Edge Function `derby-auth` v79 e `football-data` v22 (read-back del sorgente distribuito verificato il 30 dicembre 2026).

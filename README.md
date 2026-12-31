@@ -9,7 +9,7 @@
 - Direttiva tecnica: `Derby_di_Casa_Direttiva_Sviluppo_Supporto_UIX_Schedina_31-12-2026.pdf`.
 - PR #201 integrata in `main` tramite merge commit `dfcd6f9c23d4c22322168f28607851522fff69c7`.
 - CI post-merge run `52949332533`: `success`; diagnostica live opt-in login/Big Balls: `skipped`.
-- Service Worker produzione: v75 e TEST v15, verificati nel sorgente main dopo #204; disponibilità sul dominio pubblicato da verificare. Incrementare la versione cache quando cambiano asset pubblicati.
+- Service Worker: v76/v16 dopo #209; questa proposta brand incrementa produzione a v77 e TEST a v17. Disponibilità del rilascio sul dominio da verificare. Incrementare la versione cache quando cambiano asset pubblicati.
 - Schedina: stepper, validazione non-negativa, lock al kickoff lato client e protezione server parziale, separazione dei campi pronostico/risultato e sincronizzazione Cloud sono già implementati in `app.js`, `rules.js` e `sync.js`.
 - La sincronizzazione ordinaria usa un archivio condiviso `derby_state`. Le sessioni personali non sono proprietarie di singole righe pronostico: la direttiva che richiede ownership individuale non è quindi certificata dall'architettura attuale. Non introdurre migrazioni DB/RLS/Auth senza decisione e approvazione del Product Owner.
 - Il test PR #201 copre la preservazione di risultato manuale parziale con Cloud/Edge simulati; non equivale a round-trip autenticato Supabase TEST.
@@ -71,7 +71,7 @@ Il checkpoint sottostante conserva il testo di main; la dicitura «versioni cand
 ## Stato operativo corrente — verificato 30 dicembre 2026
 
 - Repository: `valerioserpe-svg/Il-Derby-di-Casa`; branch di rilascio `main`.
-- Frontend PWA: Service Worker produzione `v75` e ambiente TEST `v15` (versioni candidate al rilascio, non ancora pubblicate), con Tailwind CSS 3.4.17 compilato localmente. Incrementare la cache a ogni modifica degli asset pubblicati.
+- Frontend PWA: Service Worker produzione `v77` e ambiente TEST `v17` (versioni del sorgente di questa proposta brand B/D), con Tailwind CSS 3.4.17 compilato localmente. Incrementare la cache a ogni modifica degli asset pubblicati.
 - Fonte dati Serie A: Big Balls Sports Data tramite Edge Function server-side `football-data`. Il browser non deve chiamare direttamente il provider.
 - Supabase produzione: progetto `jnxwcjzmfnqkscmlwebk`, stato `ACTIVE_HEALTHY`; Edge Function `derby-auth` v34 e `football-data` v10.
 - Supabase test: progetto `zpzoneiujrmffibwefwv`, stato `ACTIVE_HEALTHY`; Edge Function `derby-auth` v79 e `football-data` v22 (read-back del sorgente distribuito verificato il 30 dicembre 2026).

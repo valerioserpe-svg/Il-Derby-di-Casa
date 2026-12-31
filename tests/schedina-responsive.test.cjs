@@ -149,6 +149,9 @@ for (const entry of ['/', '/test/index.html']) test('Schedina ' + entry + ': dis
       await page.locator('#onboarding-skip').click();
       await page.locator('#onboarding').waitFor({ state: 'hidden' });
     }
+    const headerMark = page.locator('#app-shell header img[src="./marchio-B-background.svg"]');
+    await headerMark.waitFor({state:'visible'});
+    await page.waitForFunction(() => document.querySelector('#app-shell header img[src="./marchio-B-background.svg"]')?.naturalWidth > 0);
     await page.locator('button[data-tab="schedina"]').click();
     await page.waitForFunction(() => document.querySelectorAll('#matches-list .match').length === 10);
 
