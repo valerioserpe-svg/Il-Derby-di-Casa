@@ -320,13 +320,19 @@ async function main() {
     assert.equal(await firstMatch.locator('.player-row').count(), 2);
     assert.equal(await firstMatch.locator('.match-player-details[open]').count(), 0);
     assert.equal(await firstMatch.locator('.match-referee[open]').count(), 0);
+    assert.equal(await firstMatch.locator('.match-score-details[open]').count(), 0);
+    assert.equal(await firstMatch.locator('[data-score-for="v"]').textContent(), '2 : 1');
+    assert.equal(await firstMatch.locator('[data-score-for="r"]').textContent(), '– : –');
+    await firstMatch.locator('.match-real-details > summary').click();
     const realHome = firstMatch.locator('[data-field="rh"]');
     await firstMatch.locator('button[data-goal-step-for="rh"][data-goal-step="1"]').click();
     assert.equal(await realHome.inputValue(), '1', 'Il pulsante + deve incrementare il risultato reale');
+    assert.equal(await firstMatch.locator('[data-score-for="r"]').textContent(), '1 : –');
     await firstMatch.locator('button[data-goal-step-for="rh"][data-goal-step="-1"]').click();
     assert.equal(await realHome.inputValue(), '0', 'Il pulsante − deve decrementare il risultato reale');
     await realHome.fill('');
     assert.equal(await realHome.inputValue(), '', 'Il test ripristina il campo reale vuoto');
+    await firstMatch.locator('.match-real-details > summary').click();
     await firstMatch.locator('.match-player-details > summary').first().click();
     assert.equal(await firstMatch.locator('.match-player-details').first().evaluate(el => el.open), true);
     await firstMatch.locator('.match-player-details > summary').first().click();
@@ -482,6 +488,7 @@ async function main() {
     assert.ok(parseFloat(schedinaStyle.goalHeight) >= 40, 'Schedina: input risultato con touch target minimo');
     await page.screenshot({ path: path.join(root, 'artifacts', 'schedina-approved.png'), fullPage: true });
 
+    await matchCard.locator('.match-real-details > summary').click();
     for (const width of [320, 360, 375, 390, 430]) {
       await page.setViewportSize({ width, height: 844 });
       const targets = await page.locator('#matches-list .goal-stepper button.goal-step:visible').evaluateAll(buttons =>
@@ -503,6 +510,7 @@ async function main() {
       assert.ok(overflow.documentWidth <= width && overflow.cardRight <= width + 1,
         'Schedina senza overflow a ' + width + 'px: ' + JSON.stringify(overflow));
     }
+    await matchCard.locator('.match-real-details > summary').click();
     await page.setViewportSize({ width: 390, height: 844 });
     await page.locator('button[data-tab="home"]').evaluate(button => button.click());
 

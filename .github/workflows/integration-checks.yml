@@ -75,6 +75,14 @@ jobs:
         run: node tests/backend-test-smoke.cjs
       - name: Esegue tutti i test automatici
         run: node --test --test-isolation=none tests/*.test.cjs
+      - name: Pubblica collaudo Schedina compatta
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: compact-schedina-preview-${{ github.sha }}
+          path: artifacts/schedina-compact-*.png
+          if-no-files-found: ignore
+          retention-days: 7
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
