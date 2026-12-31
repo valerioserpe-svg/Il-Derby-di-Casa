@@ -275,6 +275,8 @@ const DerbySync = (() => {
       clearTimeout(this.timer);
       this.timer = null;
       this.request?.abort();
+      this.footballRequest?.abort();
+      this.footballRequest = null;
       this.token = null;
       storage.write('sessionStorage', SESSION, null);
       storage.write('sessionStorage', SESSION + '_room', null);
