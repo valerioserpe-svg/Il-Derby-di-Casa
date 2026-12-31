@@ -23,8 +23,14 @@ for (const scope of ['.', 'test']) test(`Bacheca runtime ${scope}: distacco >=10
   const board=stubNode('div'),day=stubNode('span');
   vm.runInNewContext(app.slice(start,end)+'\nrenderBadgeBoard();',{R,state,names:{v:'Valerio',c:'Clarissa',r:'Reale'},$:id=>({ 'badge-board':board,'badge-day':day })[id],node:stubNode});
   assert.equal(board.children.length,5);
-  assert.match(words(board.children[3]), /Rimontone.*Sbloccato/);
+  assert.match(words(board.children[3]), /Rimontone.*Bloccato/);
   assert.match(words(board.children[4]), /Derby King.*Bloccato/);
+  state.md16 = [fixture(1,'Lazio','Roma',{time:'02/01 15:00',vh:'0',va:'1',ch:'2',ca:'1'}),
+    fixture(2,'Milan','Inter',{time:'02/01 15:00',vh:'0',va:'1',ch:'2',ca:'1'}),
+    fixture(3,'Cagliari','Genoa',{time:'02/01 18:00'}),fixture(4,'Parma','Napoli',{time:'02/01 18:00'})];
+  vm.runInNewContext(app.slice(start,end)+'\nrenderBadgeBoard();',{R,state,names:{v:'Valerio',c:'Clarissa',r:'Reale'},$:id=>({ 'badge-board':board,'badge-day':day })[id],node:stubNode});
+  assert.match(words(board.children[3]), /Rimontone.*Sbloccato.*Valerio.*10 pt/);
+
 });
 const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.woff2':'font/woff2'};
 for (const entry of ['/','/test/index.html']) test(`Sessione nuova ${entry}: risultati, 0 manuale, cinque badge coerenti dopo nuovo login (Cloud simulato)`,{timeout:45000}, async()=>{
@@ -79,7 +85,7 @@ for (const entry of ['/','/test/index.html']) test(`Sessione nuova ${entry}: ris
     }
     const one=await newSession();const before=await badge(one.page);
     assert.match(before[0],/En Plein.*Sbloccato.*Valerio/s);assert.match(before[1],/Re dei Marcatori.*Sbloccato.*Valerio \+2 pt/s);
-    assert.match(before[2],/Volante d’Oro.*Bloccato/s);assert.match(before[3],/Rimontone.*Sbloccato/s);assert.match(before[4],/Derby King.*Bloccato/s);
+    assert.match(before[2],/Volante d’Oro.*Bloccato/s);assert.match(before[3],/Rimontone.*Bloccato/s);assert.match(before[4],/Derby King.*Bloccato/s);
     await one.page.locator('button[data-tab="schedina"]').evaluate(b=>b.click());
     const last=one.page.locator('#m-3');assert.equal(await last.locator('[data-score-for="r"]').textContent(),'0 : –');
     await last.locator('.match-real-details > summary').click();await last.locator('[data-field="ra"]').fill('0');

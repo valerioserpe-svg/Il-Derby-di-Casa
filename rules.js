@@ -78,17 +78,40 @@ const DerbyRules = (() => {
   }
 
 
+  // Ricostruisce solo fasce orarie interamente concluse, in ordine cronologico.
+  // Partite contemporanee sono un unico blocco: nessun ordine inventato.
+  function comebackSummary(matches, volante, day) {
+    const slots = new Map();
+    let recoveryV = 0, recoveryC = 0, lead = 0, deficitV = 0, deficitC = 0;
+    for (const match of matches) {
+      const start = kickoff(match.time);
+      if (start === null) return { recoveryV: 0, recoveryC: 0 };
+      if (!slots.has(start)) slots.set(start, []);
+      slots.get(start).push(match);
+    }
+    for (const start of [...slots.keys()].sort((a,b) => a-b)) {
+      const slot = slots.get(start);
+      if (!slot.every(finished)) break;
+      const score = totals(slot, volante, day);
+      lead += score.v - score.c;
+      recoveryV = Math.max(recoveryV, Math.min(deficitV, deficitV + lead));
+      recoveryC = Math.max(recoveryC, Math.min(deficitC, deficitC - lead));
+      deficitV = Math.max(deficitV, -lead);
+      deficitC = Math.max(deficitC, lead);
+    }
+    return { recoveryV, recoveryC };
+  }
+
   // Riepilogo deterministico dei badge della giornata attiva.
-  // Mantiene intenzionalmente legacyCalcMatch per esatto e marcatori,
-  // mentre distacco e punteggio complessivo restano basati su totals().
+  // Esatto e marcatori usano lo stesso calcolo dei punti della classifica.
   function badgeSummary(matches, volante = null, day = null) {
     const list = Array.isArray(matches) ? matches : [];
     const score = totals(list, volante, day);
     let exactV = false, exactC = false, bonusV = 0, bonusC = 0;
     let allFinished = list.length > 0;
     for (const match of list) {
-      const v = legacyCalcMatch(match.vh, match.va, match.vScorers, match.rh, match.ra, match.rScorers);
-      const c = legacyCalcMatch(match.ch, match.ca, match.cScorers, match.rh, match.ra, match.rScorers);
+      const v = matchPoints(match, 'v');
+      const c = matchPoints(match, 'c');
       exactV ||= v.base === 5 || v.base === 6;
       exactC ||= c.base === 5 || c.base === 6;
       bonusV += v.bonus;
@@ -99,7 +122,7 @@ const DerbyRules = (() => {
     const volanteC = volantePoints(list, volante, day, 'c');
     const lead = score.v - score.c;
     const winner = allFinished && lead !== 0 ? (lead > 0 ? 'Valerio' : 'Clarissa') : '';
-    return { totals: score, exactV, exactC, bonusV, bonusC, volanteV, volanteC, lead, allFinished, winner };
+    return { totals: score, exactV, exactC, bonusV, bonusC, volanteV, volanteC, lead, allFinished, winner, ...comebackSummary(list, volante, day) };
   }
 
   function cupValue(key, value) {

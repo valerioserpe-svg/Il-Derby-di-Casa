@@ -1338,13 +1338,13 @@
     if (!board || !dayLabel) return;
     dayLabel.textContent = state.md + 'ª';
     const summary = R.badgeSummary(state.md16, state.volante, state.md);
-    const { totals, exactV, exactC, bonusV, bonusC, volanteV, volanteC, lead, winner } = summary;
+    const { exactV, exactC, bonusV, bonusC, volanteV, volanteC, recoveryV, recoveryC, winner } = summary;
 
     const cards = [
       {name:'En Plein',icon:'🎯',desc:'Centra almeno un risultato esatto nella giornata.',unlocked:exactV||exactC,detail:exactV||exactC?'Risultato esatto centrato da '+(exactV&&exactC?'entrambi':exactV?names.v:names.c)+'.':'Serve almeno un esito esatto.'},
       {name:'Re dei Marcatori',icon:'👑',desc:'Guida i punti bonus marcatori verificati.',unlocked:bonusV+bonusC>0,detail:'Bonus marcatori · Valerio +'+bonusV+' pt · Clarissa +'+bonusC+' pt.'},
       {name:'Volante d’Oro',icon:'⚡',desc:'Pronostica correttamente il segno 1X2 con il Volante.',unlocked:volanteV+volanteC>0,detail:'Punti Volante · Valerio +'+volanteV+' pt · Clarissa +'+volanteC+' pt.'},
-      {name:'Rimontone',icon:'📈',desc:'Recupera almeno 10 punti sull’avversario.',unlocked:Math.abs(lead)>=10&&(totals.v+totals.c)>0,detail:'Distacco parziale: '+Math.abs(lead)+' pt.'},
+      {name:'Rimontone',icon:'📈',desc:'Recupera almeno 10 punti sull’avversario.',unlocked:recoveryV>=10||recoveryC>=10,detail:'Recupero verificabile · Valerio +'+recoveryV+' pt · Clarissa +'+recoveryC+' pt.'},
       {name:'Derby King',icon:'🏆',desc:'Vinci la giornata corrente.',unlocked:!!winner,detail:winner?'Vincitore provvisorio: '+winner+'.':'Si assegna quando tutti i risultati sono disponibili.'}
     ];
     board.replaceChildren();

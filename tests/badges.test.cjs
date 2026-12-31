@@ -27,7 +27,7 @@ test('En Plein resta bloccato se nessuno centra il risultato esatto', () => {
   assert.equal(summary.exactC, false);
 });
 
-test('Re dei Marcatori usa il matching legacy e attribuisce il bonus al giocatore corretto', () => {
+test('Re dei Marcatori usa i punti classifica e attribuisce il bonus al giocatore corretto', () => {
   const summary = R.badgeSummary([match({ vScorers: 'Rossi', rScorers: 'Rossi' })], null, 16);
   assert.equal(summary.bonusV, 2);
   assert.equal(summary.bonusC, 0);
@@ -62,16 +62,52 @@ test('Volante d’Oro non si sblocca con usi di un’altra giornata', () => {
   assert.equal(summary.volanteC, 0);
 });
 
-test('Rimontone si sblocca a 10 punti di distacco e resta bloccato sotto soglia', () => {
-  const tenPointLead = R.badgeSummary([
-    match({ id: 1 }),
-    match({ id: 2, home: 'Milan', away: 'Inter' })
-  ], null, 16);
-  assert.equal(tenPointLead.lead, 10);
-  assert.equal(Math.abs(tenPointLead.lead) >= 10 && tenPointLead.totals.v + tenPointLead.totals.c > 0, true);
+function recoveryFixture() {
+  const first = [1,2].map(id => match({id,time:'Sab 02/01 15:00',vh:'0',va:'1',ch:'2',ca:'1'}));
+  const second = [3,4].map(id => match({id,time:'Sab 02/01 18:00'}));
+  return [...first,...second];
+}
 
-  const belowThreshold = R.badgeSummary([match()], null, 16);
-  assert.equal(Math.abs(belowThreshold.lead) >= 10 && belowThreshold.totals.v + belowThreshold.totals.c > 0, false);
+test('Rimontone: un vantaggio iniziale di 10 punti non è una rimonta', () => {
+  const summary = R.badgeSummary(recoveryFixture().slice(0,2), null, 17);
+  assert.equal(summary.lead,-10);
+  assert.deepEqual([summary.recoveryV,summary.recoveryC],[0,0]);
+});
+
+test('Rimontone: recupero reale di 10 punti attribuito al giocatore in svantaggio', () => {
+  const summary = R.badgeSummary(recoveryFixture().reverse(), null, 17);
+  assert.deepEqual([summary.recoveryV,summary.recoveryC],[10,0]);
+  assert.equal(summary.lead,0);
+});
+
+test('Rimontone: risultati contemporanei non creano una rimonta artificiale', () => {
+  const summary = R.badgeSummary(recoveryFixture().map(m=>({...m,time:'Sab 02/01 15:00'})), null, 17);
+  assert.deepEqual([summary.recoveryV,summary.recoveryC],[0,0]);
+});
+
+test('Rimontone: una fascia incompleta non consente di ricostruire risultati successivi', () => {
+  const matches = recoveryFixture();
+  matches[1].ra='';
+  const summary = R.badgeSummary(matches, null, 17);
+  assert.deepEqual([summary.recoveryV,summary.recoveryC],[0,0]);
+});
+
+test('Rimontone: 5 punti di svantaggio e vantaggio successivo non equivalgono a recuperare 10 punti', () => {
+  const summary = R.badgeSummary(recoveryFixture().slice(1), null, 17);
+  assert.deepEqual([summary.recoveryV,summary.recoveryC],[5,0]);
+});
+
+test('Rimontone: attribuisce il recupero a Clarissa quando è lei in svantaggio', () => {
+  const matches = recoveryFixture().map(m=>({...m,vh:m.ch,va:m.ca,ch:m.vh,ca:m.va}));
+  const summary = R.badgeSummary(matches, null, 17);
+  assert.deepEqual([summary.recoveryV,summary.recoveryC],[0,10]);
+});
+
+test('Rimontone: orario non valido impedisce una ricostruzione affidabile', () => {
+  const matches = recoveryFixture();
+  matches[0].time='da definire';
+  const summary = R.badgeSummary(matches, null, 17);
+  assert.deepEqual([summary.recoveryV,summary.recoveryC],[0,0]);
 });
 
 test('Derby King richiede tutte le partite concluse e un vincitore non in parità', () => {
@@ -98,4 +134,16 @@ test('la board badge resta vuota e senza vincitore quando non ci sono partite', 
   assert.equal(summary.bonusC, 0);
   assert.equal(summary.volanteV, 0);
   assert.equal(summary.volanteC, 0);
+});
+
+test('Re dei Marcatori coincide con i punti classifica per doppietta', () => {
+  const m = match({vh:'2',va:'0',rh:'2',ra:'0',vScorers:'Rossi,Rossi',rScorers:'Rossi,Rossi'});
+  assert.equal(R.matchPoints(m, 'v').bonus, 4);
+  assert.equal(R.badgeSummary([m], null, 17).bonusV, 4);
+});
+
+test('Re dei Marcatori non conta un marcatore diverso con nome parziale', () => {
+  const m = match({vScorers:'Rossi',rScorers:'Rossini'});
+  assert.equal(R.matchPoints(m, 'v').bonus, 0);
+  assert.equal(R.badgeSummary([m], null, 17).bonusV, 0);
 });
