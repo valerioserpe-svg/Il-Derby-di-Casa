@@ -1785,10 +1785,10 @@ dialog .actions button {flex-grow:1}
     font-size: 1.25rem;
   }
   #app-shell #tab-schedina .match-card .goal-step {
-    width: 34px;
-    min-width: 34px;
-    height: 42px;
-    min-height: 42px;
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
     font-size: 1.15rem;
   }
 }
@@ -2010,4 +2010,28 @@ dialog .actions button {flex-grow:1}
 }
 @media (prefers-reduced-motion: reduce) {
   #app-shell #tab-home #home-standings-to-albo > div { transition: none; }
+}
+
+/* Schedina: keep touch targets intact when available inline space shrinks. */
+#app-shell #tab-schedina .match-card :is(.match-player-head, .match-result-row) {
+  flex-wrap: wrap;
+}
+#app-shell #tab-schedina .match-card .goal-stepper {
+  display: grid;
+  grid-template-columns: repeat(3, max-content);
+  max-width: 100%;
+  width: auto;
+  justify-content: start;
+  gap: 4px;
+}
+#app-shell #tab-schedina .match-card .goal-separator {
+  grid-column: 1 / -1;
+  text-align: center;
+  line-height: 1;
+}
+@media (min-width: 541px) {
+  #app-shell #tab-schedina .match-card .goal-stepper {
+    display: flex;
+    gap: 8px;
+  }
 }
