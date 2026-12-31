@@ -305,7 +305,7 @@ async function main() {
     browserPhase = 'volante: selettore partita live';
     await page.locator('button[data-tab="schedina"]').click();
     browserPhase = 'schedina: stepper gol e referto';
-    assert.equal(await page.locator('#matches-list .match').count(), 2);
+    assert.equal(await page.locator('#matches-list .match').count(), 3);
     const firstMatch = page.locator('#matches-list .match').first();
     assert.equal(await firstMatch.locator('.player-row').count(), 2);
     assert.equal(await firstMatch.locator('.match-player-details[open]').count(), 0);
