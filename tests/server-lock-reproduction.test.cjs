@@ -15,11 +15,19 @@ const end = source.indexOf('      if(!await cas(db,current,next))', start);
 assert.ok(start >= 0 && end > start, 'Locate actual save guard');
 const guard = source.slice(start, end).replace(/\(m:any\)/g, '(m)').replace(/const n:any=/g, 'const n=')
   .replace(/\(value:unknown\)/g, '(value)').replace(/\(a:unknown,b:unknown\)/g, '(a,b)');
+// Use the actual backend kickoff parser, rather than the frontend substitute.
+const volanteSource=fs.readFileSync(path.join(__dirname,'../supabase/functions/derby-auth/volante.ts'),'utf8');
+const parserStart=volanteSource.indexOf('export function kickoffTimestamp(');
+const parserEnd=volanteSource.indexOf('/** Validate a personal bonus',parserStart);
+assert.ok(parserStart>=0 && parserEnd>parserStart,'Locate backend kickoff parser');
+const parser=volanteSource.slice(parserStart,parserEnd)
+  .replace('export function kickoffTimestamp(value: unknown): number | null','function kickoffTimestamp(value)');
+const kickoffTimestamp=vm.runInNewContext(parser+';kickoffTimestamp;');
 const now = Date.parse('2027-01-02T18:00:00+01:00');
 function check(current, next) {
   return vm.runInNewContext('(function(){' + guard + ';return {status:200};})()', {
     current: {data: current}, next,
-    kickoffTimestamp: R.kickoff,
+    kickoffTimestamp,
     validScore: x => x !== '' && x !== null && x !== undefined && Number.isInteger(Number(x)) && Number(x) >= 0,
     same: (a,b) => JSON.stringify(a ?? '') === JSON.stringify(b ?? ''),
     Date: {now: () => now},
@@ -172,4 +180,19 @@ test('previous server refusal for closure of a started incomplete match remains'
   const after=structuredClone(before);
   R.closeDay(after);
   assert.equal(check(before,after),423);
+});
+
+test('actual server kickoff parser resolves winter and summer Rome time', () => {
+  assert.equal(kickoffTimestamp('02/01 15:00'),Date.parse('2027-01-02T14:00:00Z'));
+  assert.equal(kickoffTimestamp('22/08 18:30'),Date.parse('2026-08-22T16:30:00Z'));
+});
+test('finished match with invalid kickoff still rejects prediction changes', () => {
+  const m={...fixture,time:'not scheduled',rh:'0',ra:'0'};
+  assert.equal(kickoffTimestamp(m.time),null);
+  assert.equal(check(state(m),state({...m,vh:'9'})),423);
+});
+test('actual server parser rejects impossible dates and nonexistent DST hour', () => {
+  for(const time of ['31/02 15:00','28/03 02:30','02/01 25:00']) {
+    assert.equal(kickoffTimestamp(time),null,time);
+  }
 });
