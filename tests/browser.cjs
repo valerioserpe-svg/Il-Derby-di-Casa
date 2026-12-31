@@ -524,8 +524,8 @@ async function main() {
     await page.screenshot({ path: path.join(root, 'artifacts', 'schedina-approved.png'), fullPage: true });
 
     await matchCard.locator('.match-real-details > summary').click();
-    for (const width of [320, 360, 375, 390, 430]) {
-      await page.setViewportSize({ width, height: 844 });
+    for (const [width, height] of [[320,844],[360,844],[375,844],[390,844],[430,844],[568,320],[844,390],[932,430]]) {
+      await page.setViewportSize({ width, height });
       const targets = await page.locator('#matches-list .goal-stepper button.goal-step:visible').evaluateAll(buttons =>
         buttons.map(button => {
           const rect = button.getBoundingClientRect();
@@ -907,8 +907,8 @@ async function main() {
     );
 
     // Matrice responsive della navigazione: barra e sei controlli sempre nel viewport.
-    for (const width of [320, 360, 375, 390, 430, 768, 1024, 1440]) {
-      await page.setViewportSize({ width, height: 1000 });
+    for (const [width, height] of [[320,1000],[360,1000],[375,1000],[390,1000],[430,1000],[768,1000],[1024,1000],[1440,1000],[568,320],[844,390],[932,430]]) {
+      await page.setViewportSize({ width, height });
       await page.waitForTimeout(60);
       const geometry = await page.locator('.derby-nav').evaluate(nav => {
         const rect = nav.getBoundingClientRect();
@@ -927,6 +927,8 @@ async function main() {
       assert.ok(geometry.nav.left >= -1 && geometry.nav.right <= width + 1,
         'Barra di navigazione interamente nel viewport a ' + width + 'px');
       assert.equal(geometry.buttons.length, 6, 'Sei destinazioni presenti a ' + width + 'px');
+      assert.ok(geometry.nav.top >= -1 && geometry.nav.bottom <= height + 1,
+        'Barra di navigazione visibile verticalmente a ' + width + '×' + height + 'px');
       for (const [index, button] of geometry.buttons.entries()) {
         assert.ok(button.width > 0 && button.height > 0, 'Pulsante ' + index + ' visibile a ' + width + 'px');
         assert.ok(button.left >= geometry.nav.left - 1 && button.right <= geometry.nav.right + 1,
