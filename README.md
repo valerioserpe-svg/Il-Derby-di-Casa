@@ -1,4 +1,6 @@
-# Stato operativo aggiornato — 31 dicembre 2026
+# Il Derby di Casa
+
+## Stato operativo aggiornato — 31 dicembre 2026
 
 > Questa sezione prevale sulle fotografie operative più vecchie riportate nell'archivio sottostante. Le note storiche sono conservate per tracciabilità e non sono istruzioni per deploy o configurazioni correnti.
 
@@ -8,12 +10,12 @@
 - PR #201 integrata in `main` tramite merge commit `dfcd6f9c23d4c22322168f28607851522fff69c7`.
 - CI post-merge run `52949332533`: `success`; diagnostica live opt-in login/Big Balls: `skipped`.
 - Service Worker produzione: v74 (ultimo valore verificato nel sorgente); TEST documentato v14. Incrementare la versione cache solo quando cambiano asset pubblicati.
-- Schedina: stepper, validazione non-negativa, lock al kickoff, separazione dei campi pronostico/risultato e sincronizzazione Cloud sono già implementati in `app.js`, `rules.js` e `sync.js`.
+- Schedina: stepper, validazione non-negativa, lock al kickoff lato client e protezione server parziale, separazione dei campi pronostico/risultato e sincronizzazione Cloud sono già implementati in `app.js`, `rules.js` e `sync.js`.
 - La sincronizzazione ordinaria usa un archivio condiviso `derby_state`. Le sessioni personali non sono proprietarie di singole righe pronostico: la direttiva che richiede ownership individuale non è quindi certificata dall'architettura attuale. Non introdurre migrazioni DB/RLS/Auth senza decisione e approvazione del Product Owner.
 - Il test PR #201 copre la preservazione di risultato manuale parziale con Cloud/Edge simulati; non equivale a round-trip autenticato Supabase TEST.
 - Big Balls automatico resta P2 e non è requisito bloccante del percorso manuale. Produzione `football-data` v10 e TEST v22 restano disallineate: nessun deploy v22 in produzione senza i gate dedicati.
 
-## Mappa tecnica consegnata a Grafica/UIX
+## Mappa tecnica per Grafica/UIX
 
 | Esigenza | Implementazione esistente | Vincolo d'integrazione |
 |---|---|---|
@@ -28,11 +30,11 @@
 ### Stati UI richiesti
 - `idle`: nessuna modifica in corso.
 - `saving`: richiesta realmente in corso.
-- `saved`: risposta server positiva.
+- `saved`: risposta server positiva e assenza di modifiche locali ancora in attesa; lo stato attuale è globale, non una conferma per singola card.
 - `error`: timeout, offline, errore HTTP o conflitto.
 - `locked`: modifica vietata dalla regola esistente.
 
-Gli stati devono derivare da `client.events.status` e dall'esito reale di `client.sync()`, non da timer cosmetici. La UI può cambiare stile e microcopy senza alterare query, policy o punteggi.
+Gli stati proposti devono derivare dalla callback globale `client.events.status(mode, message)`, dallo stato dirty e dall'esito reale di `client.sync()`, non da timer cosmetici. L'implementazione per singola card richiede un contratto aggiuntivo; non dichiararla già disponibile. La UI può cambiare stile e microcopy senza alterare query, policy o punteggi.
 
 ### Gate di accettazione entro il 2 gennaio
 1. Stepper: incremento/decremento ripetuto, mai valori negativi, touch target almeno 44×44 CSS px.
@@ -40,18 +42,22 @@ Gli stati devono derivare da `client.events.status` e dall'esito reale di `clien
 3. Rete: offline, timeout, 4xx/5xx; nessun falso “Salvato”, retry sicuro.
 4. Concorrenza: doppio tap, richieste ravvicinate e due tab; nessuna regressione inattesa.
 5. Ownership: verificare accesso consentito/negato secondo il modello approvato. Con il modello stanza condivisa attuale non dichiarare ownership individuale.
-6. Lock: rifiuto server-side dopo kickoff.
+6. Lock: rifiuto server-side dopo kickoff, anche per partite terminate; verificare il caso orario non valido. L'audit del sorgente ha rilevato che il controllo save salta questi due casi: gate ancora aperto.
 7. Separazione: salvare pronostico e aggiornare risultato senza sovrascritture incrociate.
 8. Accessibilità: label, focus tastiera, disabled semantico, annunci, contrasto, zoom 200%, viewport 320/360/375/390/430 px e input numerici almeno 16 px su Safari iOS.
 9. Regressione su build candidata e prove su dispositivi reali.
+
+## Evidenze e integrazioni del 31 dicembre
+
+- PR #206: correzione tracciabilità SHA integrata in main (`8d7dd28d4b2e256cb534954a6f611c3c58b84c46`), CI post-merge `52978032393` success.
+- PR #204: regressione touch target RED (`52975295230`, 34×42 px a 320 px) e GREEN con CSS #207 (`52977988588`). Build candidata successiva include microcopy offline #205, cache v75/v15 e test evento offline; non pubblicata. La CI completa del nuovo commit è ancora da certificare.
+- Coordinare il merge del README con la #204, che modifica la riga delle versioni cache: v74/v14 in main; v75/v15 candidate. Evitare duplicazione di modifiche #205/#207.
 
 ## Pulizia documentale
 
 Le sezioni successive che riportano API-Football, versioni v1/v3/v7, vecchi checkpoint PWA e stati Supabase di dicembre sono archivio storico. Non cancellarle: servono alla tracciabilità. Per lo stato corrente valgono esclusivamente i punti di questa sezione e gli audit successivi datati. Nessun segreto, dato storico o file di gara va rimosso come “obsoleto”.
 
 ---
-
-# Il Derby di Casa
 
 ## Fonte dati Serie A — Big Balls
 
