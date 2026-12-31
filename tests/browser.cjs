@@ -472,8 +472,18 @@ async function main() {
     assert.ok(parseFloat(schedinaStyle.goalHeight) >= 40, 'Schedina: input risultato con touch target minimo');
     await page.screenshot({ path: path.join(root, 'artifacts', 'schedina-approved.png'), fullPage: true });
 
-    for (const width of [320, 360, 390, 430]) {
+    for (const width of [320, 360, 375, 390, 430]) {
       await page.setViewportSize({ width, height: 844 });
+      const targets = await page.locator('#matches-list .match-card .goal-step').evaluateAll(buttons =>
+        buttons.map(button => {
+          const rect = button.getBoundingClientRect();
+          return { width: rect.width, height: rect.height, label: button.getAttribute('aria-label') };
+        }));
+      assert.ok(targets.length > 0, 'Schedina: pulsanti presenti');
+      for (const target of targets) {
+        assert.ok(target.width >= 44 && target.height >= 44,
+          'Schedina: touch target a ' + width + 'px: ' + JSON.stringify(target));
+      }
       const overflow = await page.evaluate(() => ({
         documentWidth: document.documentElement.scrollWidth,
         viewportWidth: window.innerWidth,
