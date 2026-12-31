@@ -222,6 +222,7 @@ async function main() {
       await guide.waitFor({ state: 'visible', timeout: 10000 });
       const onboardingViewport = page.viewportSize();
       fs.mkdirSync(path.join(root, 'artifacts'), { recursive: true });
+      let guideCtaBottom = null;
       async function verifyGuideLayout(width, height, step, screenshot = false) {
         await page.setViewportSize({ width, height });
         const metrics = await page.evaluate(() => {
@@ -238,7 +239,11 @@ async function main() {
         assert.ok(metrics.nextHeight >= 44 && metrics.nextRight <= width, 'CTA accessibile e nel viewport');
         assert.equal(metrics.previewCount, 1, 'Una sola miniatura visibile per passaggio');
         if (height >= 760) assert.ok(metrics.nextBottom <= height, 'CTA visibile senza scroll sul dispositivo alto');
-        if (screenshot) await page.screenshot({path:path.join(root,'artifacts','onboarding-'+step+'-'+width+'.png')});
+        if (screenshot) {
+          if (guideCtaBottom === null) guideCtaBottom = metrics.nextBottom;
+          else assert.ok(Math.abs(metrics.nextBottom-guideCtaBottom) <= 2, 'CTA mantiene la stessa posizione tra i quattro passaggi');
+          await page.screenshot({path:path.join(root,'artifacts','onboarding-'+step+'-'+width+'.png')});
+        }
       }
       assert.match(await page.locator('#onboarding-title').textContent(), /La sfida è/);
       assert.match(await page.locator('#onboarding-copy').textContent(), /Sfida amici, parenti o colleghi di lavoro/);

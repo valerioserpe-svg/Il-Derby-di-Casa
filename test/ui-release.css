@@ -313,7 +313,12 @@
 #onboarding #onboarding-step { white-space: nowrap; }
 #onboarding #onboarding-next { padding-inline: clamp(10px, 3vw, 24px); white-space: nowrap; }
 #onboarding #onboarding-back { padding-inline: clamp(8px, 2vw, 16px); }
-@media (min-height: 760px) { #onboarding .onboarding-shell { margin-top: 24px; } }
+@media (min-height: 760px) {
+  #onboarding .onboarding-shell { margin-top: 24px; }
+  #onboarding .onboarding-card { display: flex; flex-direction: column; min-height: 434px; }
+  #onboarding #onboarding-copy { margin-bottom: 19px; }
+  #onboarding #onboarding-art { margin-top: auto; }
+}
 @media (max-height: 670px) {
   #onboarding .onboarding-card { margin-top: 14px; padding: 15px; }
   #onboarding #onboarding-title { font-size: clamp(1.7rem, 6vw, 2rem); margin-top: 9px; }
