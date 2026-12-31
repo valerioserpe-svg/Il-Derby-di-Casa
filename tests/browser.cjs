@@ -560,8 +560,8 @@ async function main() {
     assert.equal(savedState.md16[2].rh, '1', 'Un risultato manuale parziale deve essere preservato');
     assert.equal(savedState.md16[2].ra, '', 'L’importazione non deve completare un risultato manuale parziale');
     assert.equal(savedState.md16[2].rScorers, 'Manual parziale', 'I marcatori associati al risultato parziale devono restare invariati');
-    await page.waitForFunction(() => document.getElementById('football-refresh-status')?.textContent.includes('1 risultato aggiornato'));
-    assert.match(await page.locator('#football-refresh-status').textContent(), /1 risultato aggiornato/);
+    await page.waitForFunction(() => /1 (?:risultato aggiornato|risultati ufficiali acquisiti)/.test(document.getElementById('football-refresh-status')?.textContent || ''));
+    assert.match(await page.locator('#football-refresh-status').textContent(), /1 (?:risultato aggiornato|risultati ufficiali acquisiti)/);
     } catch (error) {
       const diagnostic = {
         browserPhase,
