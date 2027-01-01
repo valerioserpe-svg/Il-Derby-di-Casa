@@ -142,8 +142,10 @@ const DerbySync = (() => {
         throw new Error('Risposta del server non valida.');
       }
       if (action === 'get') {
-        if (result.data === null) return null;
-        return R.validateState(result.data?.data);
+        if (result.data === null) { this.remoteRevision = null; return null; }
+        const state = R.validateState(result.data?.data);
+        this.remoteRevision = typeof result.data.updated_at === 'string' && result.data.updated_at ? result.data.updated_at : null;
+        return state;
       }
       return result;
     }
@@ -378,6 +380,7 @@ const DerbySync = (() => {
       try {
         const remote = await this.call('get');
         if (epoch !== this.epoch || version !== this.version) return false;
+        const expectedRevision = this.remoteRevision;
         if (!remote) throw new Error('Stanza non trovata. Nessun dato inviato.');
         if (this.dirty && !save && !reload) {
           this.status();
@@ -392,7 +395,7 @@ const DerbySync = (() => {
         }
         if (save && !same(next, remote)) {
           this.persist();
-          await this.call('save', { data: next });
+          await this.call('save', { data: next, ...(expectedRevision ? { expected_updated_at: expectedRevision } : {}) });
           if (epoch !== this.epoch) return false;
           this.base = next;
         }
