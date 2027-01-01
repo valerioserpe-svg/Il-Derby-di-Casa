@@ -91,7 +91,8 @@ Deno.test("solo finale ufficiale e campi entrambi vuoti", () => {
   );
   const [f] = matchCalendar([{ ...a, status: "finished" }, ...rest], 2026, 17);
   ok(!propose(f, saved, false) && propose(f, saved, true)?.home === 0);
-  for (const value of [0, "1", undefined]) {
+  for (const value of [0, "0", "1", undefined]) {
+    ok(!propose(f, { ...saved, home: value, away: value }, true));
     ok(
       !propose(f, { ...saved, home: value }, true) &&
         !propose(f, { ...saved, away: value }, true),

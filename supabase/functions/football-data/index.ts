@@ -10,7 +10,7 @@ import {
 } from "./bigballs.ts";
 import { validSession } from "./test_helpers.ts";
 
-import { approvedTest, type Approval, cacheRows, calendarView } from "./calendar_gate.ts";
+import { approvedTest, type Approval, cacheRows, previewData, provenance } from "./calendar_gate.ts";
 
 const ALLOWED_ORIGINS = new Set([
   "https://valerioserpe-svg.github.io",
@@ -109,15 +109,16 @@ export function handler(
     }
     const db = createClient(url, service, { auth: { persistSession: false }, global: { fetch: transport } });
     const startedAt = Date.now();
-    const cacheKey = preview ? `preview:lega:v1:2026:17:${approval!.revision}` : byRound
+    const cacheKey = preview ? `preview:lega:v2:2026:17:${approval!.revision}` : byRound
       ? `fixtures:serie-a:bigballs:${season}:round:${round}:Europe-Rome`
       : `fixtures:serie-a:bigballs:${season}:${from}:${to}:Europe-Rome`;
     const roundIndexKey = `round-index:serie-a:bigballs:${season}`;
-    const { data: stored, error: cacheReadError } = await db
+    const readCache = () => db
       .from("football_api_cache")
       .select("payload,fetched_at,expires_at")
       .eq("cache_key", cacheKey)
       .maybeSingle();
+    const { data: stored, error: cacheReadError } = await readCache();
     if (cacheReadError) {
       console.error("football-data stage failed", { stage: "cache_read", error_class: safeErrorClass(cacheReadError) });
       throw cacheReadError;
@@ -126,7 +127,7 @@ export function handler(
     let cached = stored;
     if (preview && stored) {
       try {
-        cached = { ...stored, payload: { preview: calendarView(stored.payload, approval!.pins), informational_only: true } };
+        cached = { ...stored, payload: previewData(stored.payload, approval!.pins) };
       } catch {
         cached = null;
       }
@@ -180,6 +181,12 @@ export function handler(
       if (stale) return respond({ ...stale, refresh: { blocked: "quota_unavailable" } });
       throw quotaError;
     }
+    if (preview && (typeof quota?.allowed !== "boolean" ||
+      (quota.allowed && (!Number.isInteger(quota.request_count) || quota.request_count < 1 ||
+        quota.request_count > 80 || quota.remaining !== 80 - quota.request_count)))) {
+      const stale = staleFallback(cached, "quota_unverified");
+      return stale ? respond(stale) : respond({ error: "Quota non verificata" }, 503);
+    }
     if (!quota?.allowed) {
       if (cached?.payload) {
         const stale = staleFallback(cached, quota.reason || "quota_blocked");
@@ -192,9 +199,19 @@ export function handler(
       }, 429, { "Retry-After": String(quota.retry_after_seconds || 60) });
     }
 
+    if (preview) {
+      // A claim serializes admissions, not the provider fetch. Never reuse a
+      // snapshot that changed while waiting for the shared quota.
+      const latest = await readCache();
+      if (latest.error || latest.data?.fetched_at !== stored?.fetched_at) {
+        return respond({ error: "Cache cambiata o non verificabile" }, 503);
+      }
+    }
+    const pages: { meta_source: string | null; meta_cached: boolean | null }[] = [];
     let sourceMatches;
     try {
       sourceMatches = await fetchBigBallsSeason(apiKey, transport, preview ? 2 : 5, season, diagnostics => {
+        if (preview) pages.push(diagnostics);
         console.info("football-data Big Balls list contract", {
           stage: "provider_list_contract",
           ...diagnostics,
@@ -223,20 +240,28 @@ export function handler(
     if (preview) {
       let payload;
       try {
-        payload = cacheRows(sourceMatches, approval!.pins);
+        payload = { rows: cacheRows(sourceMatches, approval!.pins), ...provenance(pages) };
       } catch {
         const stale = staleFallback(cached, "calendar_unverified");
         if (stale) return respond(stale);
         return respond({ error: "G17 non verificata", diagnostic_code: "calendar_unverified" }, 502);
       }
+      if (Date.now() - startedAt >= 60000) return respond({ error: "Refresh scaduto" }, 503);
       const fetched_at = new Date().toISOString();
-      const { error } = await db.from("football_api_cache").upsert({
+      const record = {
         cache_key: cacheKey, payload, fetched_at, provider_status: 200,
         expires_at: new Date(Date.now() + 60000).toISOString(),
-      }, { onConflict: "cache_key" });
-      if (error) throw error;
+      };
+      // Cold insert relies on the primary key. Warm updates compare the
+      // exact version read before the claim. Never upsert over another writer.
+      const table = db.from("football_api_cache");
+      const write = stored
+        ? table.update(record).eq("cache_key", cacheKey).eq("fetched_at", stored.fetched_at)
+        : table.insert(record);
+      const { data: written, error } = await write.select("cache_key");
+      if (error || written?.length !== 1) return respond({ error: "Cache non confermata" }, 503);
       return respond({
-        data: { preview: calendarView(payload, approval!.pins), informational_only: true },
+        data: previewData(payload, approval!.pins),
         cache: { hit: false, stale: false, fetched_at },
       });
     }

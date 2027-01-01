@@ -64,7 +64,12 @@ function setup() {
   );
   const state = {
     pins,
-    allowed: true,
+    allowed: true as unknown,
+    source: ["stored", "stored"],
+    cached: false,
+    race: false,
+    changeDuringClaim: false,
+    coldRace: false,
     limitOne: false,
     status: 200,
     claims: 0,
@@ -75,7 +80,9 @@ function setup() {
     flag: "1",
     project: url,
     rows: structuredClone(rows),
-    cache: null as { payload: unknown; expires_at: string } | null,
+    cache: null as
+      | { payload: unknown; expires_at: string; fetched_at?: string }
+      | null,
   };
   const transport: typeof fetch = async (input, init) => {
     const req = new Request(input, init), u = new URL(req.url);
@@ -86,29 +93,55 @@ function setup() {
       if (req.method === "GET") {
         state.reads++;
         const key = u.searchParams.get("cache_key")!;
-        if (state.flag === "1" && key !== "eq.preview:lega:v1:2026:17:test") {
+        if (state.flag === "1" && key !== "eq.preview:lega:v2:2026:17:test") {
           state.unexpected++;
         }
         return Response.json(state.cache ? [state.cache] : []);
       }
+      if (
+        req.method === "PATCH" &&
+        u.searchParams.get("fetched_at") !== "eq." + state.cache?.fetched_at
+      ) return Response.json([]);
+      if (
+        req.method === "POST" && state.cache &&
+        !req.headers.get("Prefer")?.includes("merge-duplicates")
+      ) return Response.json({ code: "23505" }, { status: 409 });
       state.writes++;
       state.cache = await req.json();
-      return new Response(null, { status: 201 });
+      return Response.json([{ cache_key: "preview" }]);
     }
     if (u.pathname === "/rest/v1/rpc/claim_football_api_request") {
+      if (state.changeDuringClaim && state.cache) {
+        state.cache.fetched_at = "2027-01-02T11:50:00Z";
+      }
       state.claims++;
       const claim = state.claims;
       eq(await req.json(), { p_min_interval_seconds: 60, p_daily_limit: 80 });
       return Response.json({
-        allowed: state.allowed && (!state.limitOne || claim === 1),
+        allowed: state.limitOne ? claim === 1 : state.allowed,
+        request_count: claim,
+        remaining: 80 - claim,
         reason: "daily_limit",
         retry_after_seconds: 90,
       });
     }
     if (u.hostname === "api.bigballsdata.com" && u.pathname === "/v1/matches") {
+      if (state.coldRace) {
+        state.cache = {
+          payload: [],
+          expires_at: "2027-01-02T11:51:00Z",
+          fetched_at: "2027-01-02T11:50:00Z",
+        };
+      }
       state.pages++;
       const offset = (Number(u.searchParams.get("page")) - 1) * 200;
-      return Response.json({ data: state.rows.slice(offset, offset + 200) }, {
+      if (state.race && state.cache) {
+        state.cache.fetched_at = "2027-01-02T11:45:00Z";
+      }
+      return Response.json({
+        meta: { source: state.source[offset / 200], cached: state.cached },
+        data: state.rows.slice(offset, offset + 200),
+      }, {
         status: state.status,
       });
     }
@@ -166,7 +199,13 @@ Deno.test("G17 due sessioni, live e FT fuori dai risultati", async () => {
   const first = await send();
   eq(first.status, 200);
   const data = first.body.data;
-  eq(Object.keys(data).sort(), ["informational_only", "preview"]);
+  eq(Object.keys(data).sort(), [
+    "informational_only",
+    "live_verified",
+    "preview",
+    "provider_cached",
+    "provider_source",
+  ]);
   eq(data.informational_only, true);
   eq(data.preview.length, 10);
   eq(data.preview[0].status, "FT");
@@ -241,4 +280,60 @@ Deno.test("mappa incompleta e cache non verificata", async () => {
   state.pins.clear();
   eq((await send()).status, 403);
   eq(state.pages, 0);
+});
+
+Deno.test("stored non diventa live su cache fresca o stale", async () => {
+  const { state, send } = setup();
+  for (const mode of ["cold", "fresh", "stale"]) {
+    if (mode === "stale") {
+      state.cache!.expires_at = "2000-01-01T00:00Z";
+      state.allowed = false;
+    }
+    const { body } = await send();
+    eq(body.data.provider_source, "stored");
+    eq(body.data.provider_cached, false);
+    eq(body.data.live_verified, false);
+    eq(body.cache.stale, mode === "stale");
+  }
+});
+Deno.test("pagine miste o cached non certificano il live", async () => {
+  const { state, send } = setup();
+  state.source = ["live", "stored"];
+  eq((await send()).body.data.provider_source, "unknown");
+  state.source = ["live", "live"];
+  state.cached = true;
+  state.cache!.expires_at = "2000-01-01T00:00Z";
+  const { body } = await send();
+  eq(body.data.provider_source, "live");
+  eq(body.data.provider_cached, true);
+  eq(body.data.live_verified, false);
+});
+Deno.test("claim malformato non autorizza GET", async () => {
+  const { state, send } = setup();
+  state.allowed = "false";
+  eq((await send()).status, 503);
+  eq(state.pages, 0);
+});
+Deno.test("risposta tardiva non sostituisce una versione concorrente", async () => {
+  const { state, send } = setup();
+  await send();
+  state.cache!.expires_at = "2000-01-01T00:00Z";
+  state.race = true;
+  eq((await send()).status, 503);
+  eq(state.writes, 1);
+});
+
+Deno.test("cache cambiata durante il claim, nessuna GET in più", async () => {
+  const { state, send } = setup();
+  await send();
+  state.cache!.expires_at = "2000-01-01T00:00Z";
+  state.changeDuringClaim = true;
+  eq((await send()).status, 503);
+  eq([state.pages, state.writes], [2, 1]);
+});
+Deno.test("primo inserimento concorrente non sovrascritto", async () => {
+  const { state, send } = setup();
+  state.coldRace = true;
+  eq((await send()).status, 503);
+  eq(state.writes, 0);
 });

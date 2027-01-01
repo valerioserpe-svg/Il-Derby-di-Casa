@@ -58,3 +58,43 @@ export function cacheRows(rows: BigBallsMatch[], pins: Approval["pins"]) {
     score: f.display_score,
   }));
 }
+
+// Provider metadata describes the list response, not the age of a score.
+export function provenance(
+  pages: { meta_source: string | null; meta_cached: boolean | null }[],
+) {
+  const source = pages[0]?.meta_source;
+  return {
+    provider_source: (source === "stored" || source === "live") &&
+        pages.every((p) => p.meta_source === source)
+      ? source
+      : "unknown",
+    provider_cached: pages.some((p) => p.meta_cached === true)
+      ? true
+      : pages.length && pages.every((p) => p.meta_cached === false)
+      ? false
+      : null,
+    live_verified: false,
+  };
+}
+
+export function previewData(
+  payload: {
+    rows: BigBallsMatch[];
+    provider_source: string;
+    provider_cached: boolean | null;
+  },
+  pins: Approval["pins"],
+) {
+  if (!Array.isArray(payload.rows) || payload.rows.length !== 10) {
+    throw Error("invalid preview");
+  }
+  return {
+    preview: calendarView(payload.rows, pins),
+    informational_only: true,
+    ...provenance([{
+      meta_source: payload.provider_source,
+      meta_cached: payload.provider_cached,
+    }]),
+  };
+}
