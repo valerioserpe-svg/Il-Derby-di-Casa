@@ -1,16 +1,27 @@
 # Il Derby di Casa
 
-## Stato verificato — 31 dicembre 2026, ore 17:03 CET
+## Checkpoint di accettazione — 1 gennaio 2027
 
-- **Build online verificata:** PR #209 (Schedina compatta) e #210 (marchio B, icona D, Classifica e correzione badge), commit `fff07bf02492079bf741f0051671a9f205321512`; [CI main](https://github.com/valerioserpe-svg/Il-Derby-di-Casa/actions/runs/52994280014) e [Pages](https://github.com/valerioserpe-svg/Il-Derby-di-Casa/actions/runs/52994278167) verdi, confronto hash 18/18 asset web/TEST, aggiornamento PWA confermato dal Product Owner.
-- **Manutenzione corrente:** questa proposta incrementa cache a web v78 / TEST v18, completa gli stemmi e rimuove duplicazioni non necessarie. Non è dichiarata pubblicata finché non passano CI e Pages.
-- **Big Balls:** chiave TEST ruotata e verificata; 10/10 accoppiamenti G17 corrispondono al calendario ufficiale, ma `round` è nullo e i risultati live non sono ancora collaudati. PR #208 in bozza, flag/approvazione spenti. Nessun ulteriore probe senza autorizzazione. Il percorso manuale resta distinto; release automatica dei risultati ancora NO-GO.
-- **Edge Function, metadata osservati ora:** TEST `derby-auth` v80 e `football-data` v23; produzione v34 e v10. Tutte ACTIVE; digest di football-data TEST invariato rispetto a v22 osservata. Versioni non equivalgono a collaudo live.
-- **Prossime verifiche:** #196 (round e fonte live), #197 (login TEST autenticato e persistenza reale), verifica multidispositivo, controllo permessi/lock server. Non fare merge/deploy del cantiere Big Balls in produzione senza approvazione e prove.
+- **Main verificata:** `5dcd8424f6f36202b3270016afeb06511fc29814` ([CI #1089](https://github.com/valerioserpe-svg/Il-Derby-di-Casa/actions/runs/53160972596), 227/227). Include bonifica CSS #221. Sorgente web v81 / TEST v20; non è una verifica delle cache dei dispositivi.
+- **Candidata P0:** [#216](https://github.com/valerioserpe-svg/Il-Derby-di-Casa/pull/216), checkpoint head `7ff4a87284939cad61965cb0f470e43c485c27ff`, merge collaudato `30f7b429dc81435041c6aa7c94ee03027029875b` ([CI #1087](https://github.com/valerioserpe-svg/Il-Derby-di-Casa/actions/runs/53160641790), 256/256). Web v82 / TEST v21, offline e aggiornamento cache PASS. Backup artifact 18410251412 (scadenza 15/01/2027). Il presente checkpoint richiede nuova CI sulla combinazione con la main aggiornata.
+- **Backend:** ultima lettura TEST derby-auth v82 (guard precedente, identico alla main, non candidata), football-data v23; produzione derby-auth v34/football-data v10 ACTIVE. TEST: una stanza, nessuna fixture attiva e nessuno snapshot undo; non equivale a stanza vuota o a persistenza verificata.
+- **Gate P0:** [#197](https://github.com/valerioserpe-svg/Il-Derby-di-Casa/issues/197). Diagnostica live opt-in saltata; mancano sessione autenticata, percorso isolato e revisione indipendente. Non sovrascrivere la stanza esistente né usare SQL come prova end-to-end.
+- **Big Balls:** #196/#208 sospesi; percorso manuale prioritario. Nessun probe, cambio provider o deploy sperimentale.
+- **Bonifica:** asset storici esclusi dalla cache ma conservati per compatibilità; backup, migrazioni e dati preservati.
+- **Decisione:** NO-GO per il deploy produzione della candidata fino al superamento dei gate; congelate nuove funzionalità e restyling.
+
+### Protocollo di accettazione residuo
+
+Su ambiente TEST isolato, con candidato esatto e accesso condiviso configurato senza esporre credenziali:
+1. Registrare SHA, versioni frontend/Edge, identificativo dell'artefatto e snapshot di ripristino; verificare isolamento da produzione e dalla stanza esistente.
+2. Inserire risultato ufficiale 0–0 su fixture sintetica; salvare, ricaricare e verificare da nuova sessione. Correggere il risultato; verificare punteggi e Classifica.
+3. Su due sessioni, provare scritture concorrenti e revisione obsoleta: HTTP 409, bozza conservata, nessuna perdita di aggiornamenti. Provare lock post-kickoff e partita terminata: HTTP 423 su pronostico, risultato ufficiale consentito. Client legacy: revisione facoltativa durante transizione; non dichiarare protezione universale.
+4. Verificare i cinque badge (En Plein, Re dei Marcatori, Volante d'Oro, Rimontone, Derby King), casi positivi/negativi, destinatari, assenza duplicati, ricalcolo dopo correzione e nuova sessione; chiusura e annullamento giornata secondo regole correnti.
+5. Registrare esiti e richieste senza token, dati personali o segreti; audit indipendente. Solo con tutti i gate PASS, nuova CI sul commit finale, backup e piano rollback, autorizzare merge/deploy. In caso contrario mantenere baseline stabile e #197 aperta.
 
 Riferimenti correnti: [TEST](test/README.md), [ambiente TEST](test/ENVIRONMENT.md), [contratto Big Balls](supabase/functions/football-data/README.md), [brand B/D](docs/brand/BRAND_B_D_2026-12-31.md), [registro manutenzione](docs/MAINTENANCE_2026-12-31.md). Le sezioni sotto sono riferimenti tecnici e storico, non stati live correnti.
 
-## Roadmap UIX Schedina — scadenza obiettivo 2 gennaio 2027
+## Roadmap UIX Schedina — checkpoint storico del 31 dicembre
 
 - Direttiva originaria conservata: [archivio UIX #202](docs/archive/SCHEDINA_UIX_DIRECTIVE_2026-12-31.md); la presentazione è stata superata dalla #209.
 - PR #201 integrata in `main` tramite merge commit `dfcd6f9c23d4c22322168f28607851522fff69c7`.
@@ -53,7 +64,7 @@ Gli stati proposti devono derivare dalla callback globale `client.events.status(
 8. Accessibilità: label, focus tastiera, disabled semantico, annunci, contrasto, zoom 200%, viewport 320/360/375/390/430 px e input numerici almeno 16 px su Safari iOS.
 9. Regressione su build candidata e prove su dispositivi reali.
 
-## Evidenze e integrazioni del 31 dicembre
+## Evidenze e integrazioni precedenti del 31 dicembre
 
 - PR #206: correzione tracciabilità SHA integrata in main (`8d7dd28d4b2e256cb534954a6f611c3c58b84c46`), CI post-merge `52978032393` success.
 - PR #204: regressione touch target RED (`52975295230`, 34×42 px a 320 px) e GREEN con CSS #207 (`52977988588`). CI candidata finale `52980072439`: 202/202 test; verifica SHA del merge candidato `1486ba33f26a63285a2b2c49d20826c49f5afd8c` superata. Merge autorizzato `d2a1e158da53efa0b1b096191c9ddfdbac1e21d7`; CI post-merge `52981590107` success. Diagnostica live opt-in saltata; deploy Pages e dispositivi reali da verificare.
