@@ -178,5 +178,5 @@ test('GitHub Pages publishes the production entry point and local production sty
 
 
 test('Production PWA cache revision advances when publishing refreshed Classifica and Schedina assets', () => {
-  assert.match(worker, /const cacheName = prefix \+ 'v81';/);
+  assert.match(worker, /const cacheName = prefix \+ 'v82';/);
 });
