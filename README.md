@@ -1,14 +1,24 @@
 # Il Derby di Casa
 
-## Stato di consolidamento — 1 gennaio 2027
+## Checkpoint di accettazione — 1 gennaio 2027
 
-- **Main verificata:** `bda3a5f1607c1c73d80dc4369764822f286e25e5`, [CI #1071](https://github.com/valerioserpe-svg/Il-Derby-di-Casa/actions/runs/53023968339) positiva. Service worker nel sorgente: web v81 / TEST v20. La verifica del sorgente non costituisce un nuovo controllo del deploy Pages o delle cache dei dispositivi.
-- **Candidata P0:** [PR #216](https://github.com/valerioserpe-svg/Il-Derby-di-Casa/pull/216), head `086d31efaabe71c86a3616cd06ed7e19d3a3c6cd`, merge collaudato `f25de22adb30764b1b8bbddf7d8d88af1510ac92`. [CI #1075](https://github.com/valerioserpe-svg/Il-Derby-di-Casa/actions/runs/53050449893): 252/252 test, 22 scenari lock e 3 CAS simulati; diagnostica live saltata. Non distribuita, revisione indipendente e collaudo autenticato ancora necessari.
-- **Supabase TEST:** ultima lettura verificata: progetto ACTIVE_HEALTHY, derby-auth v80, football-data v23; una stanza senza partite attive né snapshot undo. Nessuna scrittura. La funzione auth distribuita conserva il guard precedente. Produzione non ricontrollata in questa verifica.
-- **Gate manuale:** #197, persistenza risultati e badge dopo refresh/nuova sessione, concorrenza reale e protezione pronostici. Conservare il record esistente; non usare SQL diretto come prova end-to-end.
-- **Big Balls:** #196/#208 sospesi; dieci accoppiamenti G17 verificati in precedenza, round null e live non certificato. Nessun probe, cambio provider o deploy sperimentale. Percorso manuale prioritario.
-- **Bonifica:** gli asset storici albo-trophy.svg e champion-stadium.svg sono già esclusi dalla cache; conservati per compatibilità con installazioni precedenti e tracciabilità. Nessuna cancellazione di backup, migrazioni o dati.
-- **Rilascio:** obiettivo 02/01/2027; congelate nuove funzionalità e restyling. Il presente aggiornamento documentale non approva il merge o il deploy di #216.
+- **Main verificata:** `5dcd8424f6f36202b3270016afeb06511fc29814` ([CI #1089](https://github.com/valerioserpe-svg/Il-Derby-di-Casa/actions/runs/53160972596), 227/227). Include bonifica CSS #221. Sorgente web v81 / TEST v20; non è una verifica delle cache dei dispositivi.
+- **Candidata P0:** [#216](https://github.com/valerioserpe-svg/Il-Derby-di-Casa/pull/216), checkpoint head `7ff4a87284939cad61965cb0f470e43c485c27ff`, merge collaudato `30f7b429dc81435041c6aa7c94ee03027029875b` ([CI #1087](https://github.com/valerioserpe-svg/Il-Derby-di-Casa/actions/runs/53160641790), 256/256). Web v82 / TEST v21, offline e aggiornamento cache PASS. Backup artifact 18410251412 (scadenza 15/01/2027). Il presente checkpoint richiede nuova CI sulla combinazione con la main aggiornata.
+- **Backend:** ultima lettura TEST derby-auth v82 (guard precedente, identico alla main, non candidata), football-data v23; produzione derby-auth v34/football-data v10 ACTIVE. TEST: una stanza, nessuna fixture attiva e nessuno snapshot undo; non equivale a stanza vuota o a persistenza verificata.
+- **Gate P0:** [#197](https://github.com/valerioserpe-svg/Il-Derby-di-Casa/issues/197). Diagnostica live opt-in saltata; mancano sessione autenticata, percorso isolato e revisione indipendente. Non sovrascrivere la stanza esistente né usare SQL come prova end-to-end.
+- **Big Balls:** #196/#208 sospesi; percorso manuale prioritario. Nessun probe, cambio provider o deploy sperimentale.
+- **Bonifica:** asset storici esclusi dalla cache ma conservati per compatibilità; backup, migrazioni e dati preservati.
+- **Decisione:** NO-GO per il deploy produzione della candidata fino al superamento dei gate; congelate nuove funzionalità e restyling.
+- **Revisione Direzione:** casi compatibilità legacy riprodotti su 086d31e e b651022; aggiornamento mirato nella candidata: 7 regressioni RED → GREEN, due casi anti-manomissione mantenuti. La CI completa deve essere rieseguita sul nuovo head; TEST autenticato non eseguito.
+
+### Protocollo di accettazione residuo
+
+Su ambiente TEST isolato, con candidato esatto e accesso condiviso configurato senza esporre credenziali:
+1. Registrare SHA, versioni frontend/Edge, identificativo dell'artefatto e snapshot di ripristino; verificare isolamento da produzione e dalla stanza esistente.
+2. Inserire risultato ufficiale 0–0 su fixture sintetica; salvare, ricaricare e verificare da nuova sessione. Correggere il risultato; verificare punteggi e Classifica.
+3. Su due sessioni, provare scritture concorrenti e revisione obsoleta: HTTP 409, bozza conservata, nessuna perdita di aggiornamenti. Provare lock post-kickoff e partita terminata: HTTP 423 su pronostico, risultato ufficiale consentito. Client legacy: revisione facoltativa durante transizione; non dichiarare protezione universale.
+4. Verificare i cinque badge (En Plein, Re dei Marcatori, Volante d'Oro, Rimontone, Derby King), casi positivi/negativi, destinatari, assenza duplicati, ricalcolo dopo correzione e nuova sessione; chiusura e annullamento giornata secondo regole correnti.
+5. Registrare esiti e richieste senza token, dati personali o segreti; audit indipendente. Solo con tutti i gate PASS, nuova CI sul commit finale, backup e piano rollback, autorizzare merge/deploy. In caso contrario mantenere baseline stabile e #197 aperta.
 
 Riferimenti correnti: [TEST](test/README.md), [ambiente TEST](test/ENVIRONMENT.md), [contratto Big Balls](supabase/functions/football-data/README.md), [brand B/D](docs/brand/BRAND_B_D_2026-12-31.md), [registro manutenzione](docs/MAINTENANCE_2026-12-31.md). Le sezioni sotto sono riferimenti tecnici e storico, non stati live correnti.
 
