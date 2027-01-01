@@ -182,6 +182,11 @@ Deno.serve(async (req: Request) => {
         if(insertError) throw insertError;
         return respond({success:true,created:true});
       }
+      // Optional during the staged PWA rollout: old clients remain compatible.
+      // New clients bind the save to the exact revision returned by get.
+      if(Object.hasOwn(body,"expected_updated_at") &&
+        (typeof body.expected_updated_at!=="string" || body.expected_updated_at!==current.updated_at))
+        return respond({error:"Dati aggiornati dall'altro dispositivo. Ricarica e riprova."},409);
       const next=body.data;
       // Una competizione chiusa è immutabile anche per il salvataggio completo della stanza.
       if (current.data.supercoppa?.closedAt) {
