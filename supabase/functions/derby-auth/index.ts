@@ -205,6 +205,30 @@ Deno.serve(async (req: Request) => {
         v && typeof v==="object" && !Array.isArray(v)
           ? Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])) : v);
       const snapshotEqual=(a:unknown,b:unknown)=>stableJson(a)===stableJson(b);
+      // Match only the representation conversions explicitly made by validateState
+      // for older records. Never coerce digit strings, booleans or other fields.
+      const legacyFields=["vh","va","ch","ca","rh","ra","vScorers","cScorers","rScorers","rOwnGoals"];
+      const legacyValue=(value:unknown)=>value==null ? "" :
+        typeof value==="number" && Number.isSafeInteger(value) && value>=0 ? String(value) : value;
+      const canonicalMatch=(m:any)=>{
+        if(!m || typeof m!=="object" || Array.isArray(m)) return m;
+        const normalized={...m};
+        for(const k of legacyFields) {
+          // rOwnGoals is optional in historic records; the client leaves it absent.
+          if(k==="rOwnGoals" && m[k]===undefined) continue;
+          normalized[k]=legacyValue(m[k]);
+        }
+        return normalized;
+      };
+      const canonicalDayField=(k:string,value:unknown)=>
+        k==="md16" && Array.isArray(value) ? value.map(canonicalMatch) :
+        k==="md16Prize" ? value??"" : value;
+      const canonicalUndo=(d:any)=>{
+        if(!d || typeof d!=="object" || Array.isArray(d)) return d;
+        return {...d,md16:canonicalDayField("md16",d.md16),md16Prize:canonicalDayField("md16Prize",d.md16Prize)};
+      };
+      const sameProtected=(k:string,a:unknown,b:unknown)=>legacyFields.includes(k) ?
+        same(legacyValue(a),legacyValue(b)) : same(a,b);
       const protectedFields=["time","home","away","vh","va","vScorers","ch","ca","cScorers"];
       const snapshotKeys=["md","baseStandings","md16","md16Prize","albo"];
       const archived=Array.isArray(next.undo?.md16)?next.undo.md16:[];
@@ -217,10 +241,10 @@ Deno.serve(async (req: Request) => {
         ["md","baseStandings","albo"].every(k=>snapshotEqual(next.undo[k],current.data[k]));
       const reopeningDay=!!current.data.undo && Number.isInteger(current.data.md) &&
         next.md===current.data.md-1 && next.undo===null &&
-        snapshotKeys.every(k=>snapshotEqual(next[k],current.data.undo[k]));
+        snapshotKeys.every(k=>snapshotEqual(canonicalDayField(k,next[k]),canonicalDayField(k,current.data.undo[k])));
       if(next.md!==current.data.md && !closingDay && !reopeningDay)
         return respond({error:"Transizione giornata non valida"},423);
-      if(!closingDay && !reopeningDay && !snapshotEqual(next.undo,current.data.undo))
+      if(!closingDay && !reopeningDay && !snapshotEqual(canonicalUndo(next.undo),canonicalUndo(current.data.undo)))
         return respond({error:"Archivio della giornata precedente non modificabile"},423);
       const byId=closingDay?archivedById:new Map(incoming.map((m:any)=>[String(m.id),m]));
       for(const m of old) {
@@ -230,7 +254,7 @@ Deno.serve(async (req: Request) => {
         if(completed && reopeningDay) continue;
         const n:any=byId.get(String(m.id));
         if(!n) return respond({error:"Non puoi rimuovere una partita iniziata"},423);
-        for(const f of protectedFields) if(!same(m[f],n[f]))
+        for(const f of protectedFields) if(!sameProtected(f,m[f],n[f]))
           return respond({error:"Pronostici bloccati dopo il calcio d'inizio"},423);
         // Preserve the prior server refusal for an unfinished started match;
         // accept a composite close when its official result is now complete.

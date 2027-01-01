@@ -14,7 +14,9 @@ const start = source.indexOf('      const old=Array.isArray(current.data.md16)')
 const end = source.indexOf('      if(!await cas(db,current,next))', start);
 assert.ok(start >= 0 && end > start, 'Locate actual save guard');
 const guard = source.slice(start, end).replace(/\(m:any\)/g, '(m)').replace(/const n:any=/g, 'const n=')
-  .replace(/\(value:unknown\)/g, '(value)').replace(/\(a:unknown,b:unknown\)/g, '(a,b)');
+  .replace(/\(value:unknown\)/g, '(value)').replace(/\(a:unknown,b:unknown\)/g, '(a,b)')
+  .replace(/\(d:any\)/g,'(d)').replace(/\(k:string,value:unknown\)/g,'(k,value)')
+  .replace(/\(k:string,a:unknown,b:unknown\)/g,'(k,a,b)');
 // Use the actual backend kickoff parser, rather than the frontend substitute.
 const volanteSource=fs.readFileSync(path.join(__dirname,'../supabase/functions/derby-auth/volante.ts'),'utf8');
 const parserStart=volanteSource.indexOf('export function kickoffTimestamp(');
@@ -194,5 +196,78 @@ test('finished match with invalid kickoff still rejects prediction changes', () 
 test('actual server parser rejects impossible dates and nonexistent DST hour', () => {
   for(const time of ['31/02 15:00','28/03 02:30','02/01 25:00']) {
     assert.equal(kickoffTimestamp(time),null,time);
+  }
+});
+
+// The frontend deliberately normalizes older persisted JSON on every read.
+// Compare the raw archived record with the actual client representation.
+function archivedLegacyDay() {
+  const raw=compositeDay();
+  Object.assign(raw.md16[0],{rh:'0',ra:'0'});
+  R.closeDay(raw);
+  return raw;
+}
+for(const [name,mutate] of [
+  ['missing prize',raw=>delete raw.undo.md16Prize],
+  ['numeric score',raw=>{raw.undo.md16[0].vh=1;}],
+  ['missing scorer',raw=>delete raw.undo.md16[0].vScorers],
+  ['null own goal',raw=>{raw.undo.md16[0].rOwnGoals=null;}]
+]) {
+  test(`legacy archive ${name} allows an unrelated same-day save`,()=>{
+    const raw=archivedLegacyDay();
+    mutate(raw);
+    const next=R.validateState(raw);
+    next.md16Prize='Premio test';
+    assert.equal(check(raw,next),200);
+  });
+}
+test('legacy archive can be reopened through the normalized client snapshot',()=>{
+  const raw=archivedLegacyDay();
+  delete raw.undo.md16Prize;
+  raw.undo.md16[0].vh=1;
+  delete raw.undo.md16[0].vScorers;
+  const next=R.validateState(raw);
+  R.undoClose(next);
+  assert.equal(check(raw,next),200);
+  next.md16[0].vh='9';
+  assert.equal(check(raw,next),423);
+});
+test('active locked legacy match accepts numeric-to-string representation but not changed prediction',()=>{
+  const raw=compositeDay();
+  Object.assign(raw.md16[0],{vh:1,va:0,rh:0,ra:0});
+  const next=R.validateState(raw);
+  next.md16Prize='Premio test';
+  assert.equal(check(raw,next),200);
+  next.md16[0].vh='9';
+  assert.equal(check(raw,next),423);
+});
+test('closing a locked legacy match accepts its normalized archived values',()=>{
+  const raw=compositeDay();
+  Object.assign(raw.md16[0],{vh:1,va:0,rh:0,ra:0});
+  const next=R.validateState(raw);
+  R.closeDay(next);
+  assert.equal(check(raw,next),200);
+  next.undo.md16[0].vh='9';
+  assert.equal(check(raw,next),423);
+});
+test('archive equality never ignores changed historical score, result, scorer, fixture, or unexpected data',()=>{
+  const raw=archivedLegacyDay();
+  raw.undo.md16[0].vh=1;
+  for(const [key,value] of [['vh','9'],['rh','2'],['vScorers','Rossi'],['home','C'],['time','03/01 15:00'],['extraData','new']]) {
+    const next=R.validateState(raw);
+    next.undo.md16[0][key]=value;
+    assert.equal(check(raw,next),423,key);
+  }
+  const next=R.validateState(raw);
+  next.undo.md16Prize='Premio alterato';
+  assert.equal(check(raw,next),423);
+});
+test('archive equality does not coerce numeric-looking text or invalid values',()=>{
+  const raw=archivedLegacyDay();
+  raw.undo.md16[0].vh=1;
+  for(const value of ['01',true,-1,1.5,undefined]) {
+    const next=R.validateState(raw);
+    next.undo.md16[0].vh=value;
+    assert.equal(check(raw,next),423,String(value));
   }
 });

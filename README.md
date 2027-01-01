@@ -9,6 +9,7 @@
 - **Big Balls:** #196/#208 sospesi; percorso manuale prioritario. Nessun probe, cambio provider o deploy sperimentale.
 - **Bonifica:** asset storici esclusi dalla cache ma conservati per compatibilità; backup, migrazioni e dati preservati.
 - **Decisione:** NO-GO per il deploy produzione della candidata fino al superamento dei gate; congelate nuove funzionalità e restyling.
+- **Revisione Direzione:** casi compatibilità legacy riprodotti su 086d31e e b651022; aggiornamento mirato nella candidata: 7 regressioni RED → GREEN, due casi anti-manomissione mantenuti. La CI completa deve essere rieseguita sul nuovo head; TEST autenticato non eseguito.
 
 ### Protocollo di accettazione residuo
 
