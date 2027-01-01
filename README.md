@@ -1,16 +1,18 @@
 # Il Derby di Casa
 
-## Stato verificato — 31 dicembre 2026, ore 17:03 CET
+## Stato di consolidamento — 1 gennaio 2027
 
-- **Build online verificata:** PR #209 (Schedina compatta) e #210 (marchio B, icona D, Classifica e correzione badge), commit `fff07bf02492079bf741f0051671a9f205321512`; [CI main](https://github.com/valerioserpe-svg/Il-Derby-di-Casa/actions/runs/52994280014) e [Pages](https://github.com/valerioserpe-svg/Il-Derby-di-Casa/actions/runs/52994278167) verdi, confronto hash 18/18 asset web/TEST, aggiornamento PWA confermato dal Product Owner.
-- **Manutenzione corrente:** questa proposta incrementa cache a web v78 / TEST v18, completa gli stemmi e rimuove duplicazioni non necessarie. Non è dichiarata pubblicata finché non passano CI e Pages.
-- **Big Balls:** chiave TEST ruotata e verificata; 10/10 accoppiamenti G17 corrispondono al calendario ufficiale, ma `round` è nullo e i risultati live non sono ancora collaudati. PR #208 in bozza, flag/approvazione spenti. Nessun ulteriore probe senza autorizzazione. Il percorso manuale resta distinto; release automatica dei risultati ancora NO-GO.
-- **Edge Function, metadata osservati ora:** TEST `derby-auth` v80 e `football-data` v23; produzione v34 e v10. Tutte ACTIVE; digest di football-data TEST invariato rispetto a v22 osservata. Versioni non equivalgono a collaudo live.
-- **Prossime verifiche:** #196 (round e fonte live), #197 (login TEST autenticato e persistenza reale), verifica multidispositivo, controllo permessi/lock server. Non fare merge/deploy del cantiere Big Balls in produzione senza approvazione e prove.
+- **Main verificata:** `bda3a5f1607c1c73d80dc4369764822f286e25e5`, [CI #1071](https://github.com/valerioserpe-svg/Il-Derby-di-Casa/actions/runs/53023968339) positiva. Service worker nel sorgente: web v81 / TEST v20. La verifica del sorgente non costituisce un nuovo controllo del deploy Pages o delle cache dei dispositivi.
+- **Candidata P0:** [PR #216](https://github.com/valerioserpe-svg/Il-Derby-di-Casa/pull/216), head `086d31efaabe71c86a3616cd06ed7e19d3a3c6cd`, merge collaudato `f25de22adb30764b1b8bbddf7d8d88af1510ac92`. [CI #1075](https://github.com/valerioserpe-svg/Il-Derby-di-Casa/actions/runs/53050449893): 252/252 test, 22 scenari lock e 3 CAS simulati; diagnostica live saltata. Non distribuita, revisione indipendente e collaudo autenticato ancora necessari.
+- **Supabase TEST:** ultima lettura verificata: progetto ACTIVE_HEALTHY, derby-auth v80, football-data v23; una stanza senza partite attive né snapshot undo. Nessuna scrittura. La funzione auth distribuita conserva il guard precedente. Produzione non ricontrollata in questa verifica.
+- **Gate manuale:** #197, persistenza risultati e badge dopo refresh/nuova sessione, concorrenza reale e protezione pronostici. Conservare il record esistente; non usare SQL diretto come prova end-to-end.
+- **Big Balls:** #196/#208 sospesi; dieci accoppiamenti G17 verificati in precedenza, round null e live non certificato. Nessun probe, cambio provider o deploy sperimentale. Percorso manuale prioritario.
+- **Bonifica:** gli asset storici albo-trophy.svg e champion-stadium.svg sono già esclusi dalla cache; conservati per compatibilità con installazioni precedenti e tracciabilità. Nessuna cancellazione di backup, migrazioni o dati.
+- **Rilascio:** obiettivo 02/01/2027; congelate nuove funzionalità e restyling. Il presente aggiornamento documentale non approva il merge o il deploy di #216.
 
 Riferimenti correnti: [TEST](test/README.md), [ambiente TEST](test/ENVIRONMENT.md), [contratto Big Balls](supabase/functions/football-data/README.md), [brand B/D](docs/brand/BRAND_B_D_2026-12-31.md), [registro manutenzione](docs/MAINTENANCE_2026-12-31.md). Le sezioni sotto sono riferimenti tecnici e storico, non stati live correnti.
 
-## Roadmap UIX Schedina — scadenza obiettivo 2 gennaio 2027
+## Roadmap UIX Schedina — checkpoint storico del 31 dicembre
 
 - Direttiva originaria conservata: [archivio UIX #202](docs/archive/SCHEDINA_UIX_DIRECTIVE_2026-12-31.md); la presentazione è stata superata dalla #209.
 - PR #201 integrata in `main` tramite merge commit `dfcd6f9c23d4c22322168f28607851522fff69c7`.
@@ -53,7 +55,7 @@ Gli stati proposti devono derivare dalla callback globale `client.events.status(
 8. Accessibilità: label, focus tastiera, disabled semantico, annunci, contrasto, zoom 200%, viewport 320/360/375/390/430 px e input numerici almeno 16 px su Safari iOS.
 9. Regressione su build candidata e prove su dispositivi reali.
 
-## Evidenze e integrazioni del 31 dicembre
+## Evidenze e integrazioni precedenti del 31 dicembre
 
 - PR #206: correzione tracciabilità SHA integrata in main (`8d7dd28d4b2e256cb534954a6f611c3c58b84c46`), CI post-merge `52978032393` success.
 - PR #204: regressione touch target RED (`52975295230`, 34×42 px a 320 px) e GREEN con CSS #207 (`52977988588`). CI candidata finale `52980072439`: 202/202 test; verifica SHA del merge candidato `1486ba33f26a63285a2b2c49d20826c49f5afd8c` superata. Merge autorizzato `d2a1e158da53efa0b1b096191c9ddfdbac1e21d7`; CI post-merge `52981590107` success. Diagnostica live opt-in saltata; deploy Pages e dispositivi reali da verificare.
