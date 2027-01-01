@@ -520,7 +520,6 @@ dialog .actions button {flex-grow:1}
   .cup-question-head {gap:8px}
   .cup-question-head>div {gap:8px}
   .cup-question-head h3 {font-size:.98rem}
-  .cup .triplet {grid-template-columns:1fr}
   .cup-choice {grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}
 }
 
