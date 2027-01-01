@@ -283,3 +283,39 @@ test('sync client aborts an in-flight football request when the session stops', 
     global.fetch = previousFetch;
   }
 });
+
+test('sync sends the exact fresh revision and retains draft on HTTP 409', async () => {
+  const client = mockClient();
+  client.dirty = true;
+  client.state.md16[0].vh = '2';
+  const revision = '2027-01-01T10:00:00.123456+00:00';
+  client.call = async (action, payload) => {
+    if (action === 'get') {
+      client.remoteRevision = revision;
+      return structuredClone(client.base);
+    }
+    assert.equal(action, 'save');
+    assert.equal(payload.expected_updated_at, revision);
+    assert.equal(payload.data.md16[0].vh, '2');
+    throw Object.assign(new Error('conflict'), {status:409});
+  };
+  assert.equal(await client.sync('save'), false);
+  assert.equal(client.blocked, true);
+  assert.equal(client.dirty, true);
+  assert.equal(client.state.md16[0].vh, '2');
+  assert.ok(client.persisted);
+});
+test('sync preserves compatibility when a legacy get has no revision', async () => {
+  const client = mockClient();
+  client.dirty = true;
+  client.state.md16[0].vh = '2';
+  let saved = false;
+  client.call = async (action, payload) => {
+    if (action === 'get') return structuredClone(client.base);
+    assert.equal(Object.hasOwn(payload,'expected_updated_at'), false);
+    saved = true;
+    return {success:true};
+  };
+  assert.equal(await client.sync('save'),true);
+  assert.ok(saved);
+});
